@@ -40,7 +40,7 @@ export type RpcRequestListProps = {
 };
 
 /** The sources a history's "Sent by" filter offers. */
-const RPC_SOURCES = ['console', 'api', 'automation', 'ota', 'alarm_action', 'dashboard_control'] as const;
+const RPC_SOURCES = ['console', 'api', 'automation', 'ota', 'alarm_action', 'dashboard_control', 'entity_control'] as const;
 
 export function rpcDurationMs(r: Pick<RpcRequest, 'createdAt' | 'completedAt'>): number | null {
   const a = toDate(r.createdAt);

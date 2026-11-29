@@ -68,7 +68,7 @@ export const SNMP_MESSAGES = {
   },
   traps: {
     title: 'Traps',
-    hint: 'A trap sets a key; add an alarm rule on that key to raise an alarm. Traps reach the platform through Roltek routers on site only: the cloud has no public trap listener.',
+    hint: 'A trap sets a key; add an alarm rule on that key to raise an alarm. Traps reach the platform through licensed routers on site only: the cloud has no public trap listener.',
     caption: 'SNMP traps of the profile',
     search: 'Search by trap OID or key',
     add: 'Add trap',

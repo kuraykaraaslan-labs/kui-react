@@ -238,11 +238,11 @@ describe('transport and auth pieces', () => {
       return <ProtocolMappingCard value={v} onChange={(p) => setV({ ...v, ...p })} />;
     }
     render(<H />);
-    expect(screen.getByRole('checkbox', { name: /Roltek default/ })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: /Platform default/ })).toBeDisabled();
     expect(screen.getByText(/no RPC, claiming, provisioning or gateway API/)).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Legacy compatible/ }));
     expect(screen.getByText(/old and new firmware can share this profile/)).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Roltek default/ })).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: /Platform default/ })).toBeEnabled();
     expect((screen.getByLabelText(/Max topic depth/) as HTMLInputElement).value).toBe('8');
     expect((screen.getByLabelText(/Max raw payload/) as HTMLInputElement).value).toBe('4096');
   });
@@ -368,7 +368,7 @@ describe('transport and auth pieces', () => {
     expect(within(box).queryByRole('button')).toBeNull();
     expect(screen.getByLabelText('Provisioning strategy')).toBeDisabled();
     expect(screen.getByRole('option', { name: /Allow creating new devices \(not available yet\)/ })).toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: /Roltek factory/ })).toBeNull();
+    expect(screen.queryByRole('option', { name: /Factory-provisioned units/ })).toBeNull();
   });
 });
 

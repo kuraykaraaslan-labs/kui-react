@@ -144,7 +144,7 @@ export const OTA_MESSAGES = {
     checksum: 'SHA-256 of this file',
     checksumHint: 'Compare it with the one your build gave you. The server checks it again.',
     name: 'Name',
-    nameHint: 'Letters, digits and . _ + - only, for example roltek-rut-fw.',
+    nameHint: 'Letters, digits and . _ + - only, for example router-fw.',
     version: 'Version',
     versionHint: 'For example 24.10.0-r1234. A name and version pair is used once.',
     versionTaken: 'This name already has version {version}.',
@@ -378,7 +378,7 @@ export const OTA_MESSAGES = {
     meteredHint: 'Off by default. An update never starts while the data quota is used up.',
     on: 'allowed',
     off: 'not allowed',
-    approvalNote: 'A Roltek router installs an update only when its own approval setting allows it. That setting is changed on the router\'s Cloud page, not here.',
+    approvalNote: 'A licensed router installs an update only when its own approval setting allows it. That setting is changed on the router\'s Cloud page, not here.',
     error: 'Device error: {code}',
   },
   profile: {

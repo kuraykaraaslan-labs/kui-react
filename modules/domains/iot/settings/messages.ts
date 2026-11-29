@@ -49,7 +49,7 @@ export const SETTINGS_MESSAGES = {
     readOnlyHint: 'This firmware is past its support window. You can still see its settings; update the device to change them.',
     viewOnly: 'You can see these settings but not change them.',
     unsupported: 'This device does not take settings from the cloud',
-    unsupportedHint: 'Its firmware does not support it, or it is not a Roltek router. Update the firmware to manage its settings here.',
+    unsupportedHint: 'Its firmware does not support it, or it is not a licensed router. Update the firmware to manage its settings here.',
     manifestUnknown: 'The settings of this model are not known yet',
     manifestUnknownHint: 'Model {model} with firmware {fw} has not been described to the platform yet. Try again after the next firmware update.',
     section: 'Section',
