@@ -16,18 +16,22 @@ export function ImageGallery({
   lightbox = true,
   showCaptions = false,
   reorderable = false,
+  removable = reorderable,
+  controlled = false,
   onReorder,
   onRemove,
   className,
 }: ImageGalleryProps) {
   /* — Image order state — */
-  const [images, setImages] = useState<ImageGalleryImage[]>(imagesProp);
-  // Re-seed the local order whenever the caller passes a new images array.
+  // Uncontrolled: the gallery's own order, re-seeded (during render, no effect) whenever the caller passes a new
+  // images array. Controlled: the caller's `images` as given; a move is only reported (`onReorder`).
+  const [ownImages, setOwnImages] = useState<ImageGalleryImage[]>(imagesProp);
   const [prevImagesProp, setPrevImagesProp] = useState(imagesProp);
-  if (imagesProp !== prevImagesProp) {
+  if (!controlled && imagesProp !== prevImagesProp) {
     setPrevImagesProp(imagesProp);
-    setImages(imagesProp);
+    setOwnImages(imagesProp);
   }
+  const images = controlled ? imagesProp : ownImages;
 
   /* — Lightbox state — */
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -57,18 +61,22 @@ export function ImageGallery({
   const toggleZoom = useCallback(() => setZoomed((z) => !z), []);
 
   /* — Drag-and-drop reorder + helpers — */
-  const { dragFrom, dragOver, handlers, moveToIndex, removeAt } = useReorder({
+  const { dragFrom, dragOver, handlers, moveToIndex, removing, removeAt } = useReorder({
     images,
-    setImages,
+    setImages: controlled ? undefined : setOwnImages,
     onReorder,
   });
+  const removeImage = useCallback((i: number) => { void removeAt(i, onRemove); }, [removeAt, onRemove]);
 
   /* — Context menu — */
   const { buildItems } = useContextMenu({
     images,
+    reorderable,
+    removable,
+    lightbox,
     openLightbox,
     moveToIndex,
-    removeAt: (i: number) => removeAt(i, onRemove),
+    removeAt: removeImage,
   });
 
   return (
@@ -79,12 +87,16 @@ export function ImageGallery({
         aspect={aspect}
         gap={gap}
         reorderable={reorderable}
+        removable={removable}
+        removing={removing}
         lightbox={lightbox}
         showCaptions={showCaptions}
         dragFrom={dragFrom}
         dragOver={dragOver}
         dragHandlers={handlers}
         onOpenLightbox={openLightbox}
+        onMove={moveToIndex}
+        onRemove={removeImage}
         buildMenuItems={buildItems}
         className={className}
       />

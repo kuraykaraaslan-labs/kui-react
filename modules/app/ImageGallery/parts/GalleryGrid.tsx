@@ -3,12 +3,13 @@ import { cn } from '@/libs/utils/cn';
 import { ContextMenu } from '../../ContextMenu';
 import type { ContextMenuItem } from '../../ContextMenu';
 import { columnClasses, gapClasses, aspectClasses } from '../constants';
-import type {
-  GalleryAspect,
-  GalleryColumns,
-  GalleryGap,
-  ImageGalleryImage,
-  ReorderDragHandlers,
+import {
+  imageKey,
+  type GalleryAspect,
+  type GalleryColumns,
+  type GalleryGap,
+  type ImageGalleryImage,
+  type ReorderDragHandlers,
 } from '../types';
 import { GalleryItem } from './GalleryItem';
 
@@ -18,12 +19,17 @@ type GalleryGridProps = {
   aspect: GalleryAspect;
   gap: GalleryGap;
   reorderable: boolean;
+  removable: boolean;
+  /** Keys (`imageKey`) of the images whose removal is in flight. */
+  removing: ReadonlySet<string>;
   lightbox: boolean;
   showCaptions: boolean;
   dragFrom: number | null;
   dragOver: number | null;
   dragHandlers: ReorderDragHandlers;
   onOpenLightbox: (i: number) => void;
+  onMove: (from: number, to: number) => void;
+  onRemove: (i: number) => void;
   buildMenuItems: (i: number) => ContextMenuItem[];
   className?: string;
 };
@@ -34,12 +40,16 @@ export function GalleryGrid({
   aspect,
   gap,
   reorderable,
+  removable,
+  removing,
   lightbox,
   showCaptions,
   dragFrom,
   dragOver,
   dragHandlers,
   onOpenLightbox,
+  onMove,
+  onRemove,
   buildMenuItems,
   className,
 }: GalleryGridProps) {
@@ -54,29 +64,35 @@ export function GalleryGrid({
       {images.map((img, i) => {
         const isDragging = dragFrom === i;
         const isDropTarget = dragOver === i && dragFrom !== null && dragFrom !== i;
+        const key = imageKey(img, i);
 
         const tile = (
           <GalleryItem
             image={img}
             index={i}
+            count={images.length}
             aspectClass={aspectClasses[aspect]}
             aspectIsAuto={aspectIsAuto}
             reorderable={reorderable}
+            removable={removable}
+            removing={removing.has(key)}
             isDragging={isDragging}
             isDropTarget={isDropTarget}
             lightbox={lightbox}
             showCaptions={showCaptions}
             onOpenLightbox={onOpenLightbox}
+            onMove={onMove}
+            onRemove={onRemove}
             dragHandlers={dragHandlers}
           />
         );
 
-        return reorderable ? (
-          <ContextMenu key={`${img.src}-${i}`} items={buildMenuItems(i)}>
+        return reorderable || removable ? (
+          <ContextMenu key={key} items={buildMenuItems(i)}>
             {tile}
           </ContextMenu>
         ) : (
-          <div key={`${img.src}-${i}`}>{tile}</div>
+          <div key={key}>{tile}</div>
         );
       })}
     </div>
