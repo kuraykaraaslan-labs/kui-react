@@ -9,7 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { useLightboxKeyboard } from '../hooks/useLightboxKeyboard';
-import type { ImageGalleryImage } from '../types';
+import { imageName, type ImageGalleryImage } from '../types';
 
 type LightboxProps = {
   images: ImageGalleryImage[];
@@ -72,16 +72,20 @@ export function Lightbox({
 
       {/* Main image */}
       <div className="relative flex-1 flex items-center justify-center overflow-hidden px-14">
-        <img
-          src={activeImage.src}
-          alt={activeImage.alt}
-          className={cn(
-            'max-h-full max-w-full object-contain transition-transform duration-300 select-none',
-            zoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in',
-          )}
-          onClick={onToggleZoom}
-          draggable={false}
-        />
+        {activeImage.placeholder ? (
+          <div className="text-white/80">{activeImage.placeholder}</div>
+        ) : (
+          <img
+            src={activeImage.src}
+            alt={activeImage.alt}
+            className={cn(
+              'max-h-full max-w-full object-contain transition-transform duration-300 select-none',
+              zoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in',
+            )}
+            onClick={onToggleZoom}
+            draggable={false}
+          />
+        )}
         {images.length > 1 && (
           <>
             <button
@@ -114,7 +118,7 @@ export function Lightbox({
             <button
               key={i}
               onClick={() => onSelectIndex(i)}
-              aria-label={`View ${img.alt}`}
+              aria-label={`View ${imageName(img, i)}`}
               aria-pressed={i === activeIndex}
               className={cn(
                 'shrink-0 w-12 h-12 rounded overflow-hidden transition-all duration-200',
@@ -124,12 +128,16 @@ export function Lightbox({
                   : 'opacity-40 hover:opacity-70',
               )}
             >
-              <img
-                src={img.src}
-                alt={img.alt}
-                className="w-full h-full object-cover"
-                draggable={false}
-              />
+              {img.placeholder ? (
+                <span className="block w-full h-full bg-white/10" aria-hidden="true" />
+              ) : (
+                <img
+                  src={img.src}
+                  alt={img.alt}
+                  className="w-full h-full object-cover"
+                  draggable={false}
+                />
+              )}
             </button>
           ))}
         </div>

@@ -1,10 +1,11 @@
 'use client';
 import { useState, useCallback } from 'react';
-import type { ImageGalleryImage, ReorderDragHandlers } from '../types';
+import { imageKey, type ImageGalleryImage, type RemoveHandler, type ReorderDragHandlers } from '../types';
 
 type UseReorderArgs = {
   images: ImageGalleryImage[];
-  setImages: (images: ImageGalleryImage[]) => void;
+  /** The gallery's own order setter; a controlled gallery passes none and only reports through `onReorder`. */
+  setImages?: React.Dispatch<React.SetStateAction<ImageGalleryImage[]>>;
   onReorder?: (images: ImageGalleryImage[]) => void;
 };
 
@@ -13,12 +14,23 @@ type UseReorderResult = {
   dragOver: number | null;
   handlers: ReorderDragHandlers;
   moveToIndex: (from: number, to: number) => void;
-  removeAt: (i: number, onRemove?: (index: number, image: ImageGalleryImage) => void) => void;
+  /** Keys (`imageKey`) of the images whose removal is in flight: their buttons are disabled meanwhile. */
+  removing: ReadonlySet<string>;
+  removeAt: (i: number, onRemove?: RemoveHandler) => Promise<void>;
 };
 
 export function useReorder({ images, setImages, onReorder }: UseReorderArgs): UseReorderResult {
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState<number | null>(null);
+  const [removing, setRemoving] = useState<ReadonlySet<string>>(() => new Set());
+
+  const commit = useCallback(
+    (next: ImageGalleryImage[]) => {
+      setImages?.(next);
+      onReorder?.(next);
+    },
+    [onReorder, setImages],
+  );
 
   const onDragStart = useCallback((i: number) => setDragFrom(i), []);
 
@@ -42,12 +54,11 @@ export function useReorder({ images, setImages, onReorder }: UseReorderArgs): Us
       const next = [...images];
       const [moved] = next.splice(dragFrom, 1);
       next.splice(dropIdx, 0, moved);
-      setImages(next);
-      onReorder?.(next);
+      commit(next);
       setDragFrom(null);
       setDragOver(null);
     },
-    [dragFrom, images, onReorder, setImages],
+    [dragFrom, images, commit],
   );
 
   const onDragEnd = useCallback(() => {
@@ -57,23 +68,42 @@ export function useReorder({ images, setImages, onReorder }: UseReorderArgs): Us
 
   const moveToIndex = useCallback(
     (from: number, to: number) => {
+      if (from === to || to < 0 || to >= images.length) return;
       const next = [...images];
       const [moved] = next.splice(from, 1);
       next.splice(to, 0, moved);
-      setImages(next);
-      onReorder?.(next);
+      commit(next);
     },
-    [images, onReorder, setImages],
+    [images, commit],
   );
 
+  /**
+   * Removes an image. The caller's `onRemove` is awaited first; only an uncontrolled gallery (one with `setImages`) drops
+   * the tile, and only after it resolved with anything but `false`. A rejection or `false` keeps the tile. A remove never
+   * reports a reorder: the order of the remaining images did not change.
+   */
   const removeAt = useCallback(
-    (i: number, onRemove?: (index: number, image: ImageGalleryImage) => void) => {
-      onRemove?.(i, images[i]);
-      const next = images.filter((_, idx) => idx !== i);
-      setImages(next);
-      onReorder?.(next);
+    async (i: number, onRemove?: RemoveHandler) => {
+      const image = images[i];
+      if (!image) return;
+      const key = imageKey(image, i);
+      setRemoving((s) => new Set(s).add(key));
+      let removed = true;
+      try {
+        removed = (await onRemove?.(i, image)) !== false;
+      } catch {
+        removed = false;
+      } finally {
+        setRemoving((s) => {
+          const next = new Set(s);
+          next.delete(key);
+          return next;
+        });
+      }
+      // the current order, not the one this remove started from (a move may have happened meanwhile)
+      if (removed && setImages) setImages((current) => current.filter((img) => img !== image));
     },
-    [images, onReorder, setImages],
+    [images, setImages],
   );
 
   return {
@@ -81,6 +111,7 @@ export function useReorder({ images, setImages, onReorder }: UseReorderArgs): Us
     dragOver,
     handlers: { onDragStart, onDragOver, onDragLeave, onDrop, onDragEnd },
     moveToIndex,
+    removing,
     removeAt,
   };
 }
