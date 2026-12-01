@@ -78,6 +78,8 @@ export const PricingPlanSchema = z.object({
   interval: PlanIntervalEnum.default('MONTHLY'),
   features: z.array(z.string()).default([]),
   isPopular: z.boolean().optional(),
+  /** Priced by the sales team: the card shows "Custom" instead of a price. With more than four plans the grid shows it as a full-width band. */
+  contactSales: z.boolean().optional(),
   cta: CtaButtonSchema.optional(),
 })
 

@@ -150,6 +150,29 @@ const PLAN_SCALE: PricingPlan = {
   cta: { label: 'Talk to sales', href: '#' },
 };
 
+const PLAN_BASIC: PricingPlan = {
+  planId: 'basic',
+  name: 'Basic',
+  description: 'For small teams getting started.',
+  price: 9,
+  currency: 'USD',
+  interval: 'MONTHLY',
+  features: ['3 projects', '5 team members', '10 GB storage', 'E-mail support'],
+  cta: { label: 'Start free trial', href: '#' },
+};
+
+const PLAN_ENTERPRISE: PricingPlan = {
+  planId: 'enterprise',
+  name: 'Enterprise',
+  description: 'For large organisations.',
+  price: 0,
+  currency: 'USD',
+  interval: 'MONTHLY',
+  contactSales: true,
+  features: ['Unlimited projects', 'Unlimited members', 'SSO & SAML', 'SLA guarantee', 'Dedicated support', 'On-premises option'],
+  cta: { label: 'Contact sales', href: '#' },
+};
+
 const PLAN_PRO_YEARLY: PricingPlan = { ...PLAN_PRO, planId: 'pro-y', price: 23, interval: 'YEARLY' };
 const PLAN_FREE_YEARLY: PricingPlan = { ...PLAN_FREE, planId: 'starter-y', interval: 'YEARLY' };
 const PLAN_SCALE_YEARLY: PricingPlan = { ...PLAN_SCALE, planId: 'scale-y', price: 79, interval: 'YEARLY' };
@@ -282,6 +305,16 @@ function PricingGridMonthlyDemo() {
       eyebrow="Simple pricing"
       title="Start free, scale when ready"
       plans={[PLAN_FREE, PLAN_PRO, PLAN_SCALE]}
+      showIntervalToggle={false}
+    />
+  );
+}
+function PricingGridFivePlansDemo() {
+  return (
+    <PricingGrid
+      eyebrow="Simple pricing"
+      title="A plan for every size"
+      plans={[PLAN_FREE, PLAN_BASIC, PLAN_PRO, PLAN_SCALE, PLAN_ENTERPRISE]}
       showIntervalToggle={false}
     />
   );
@@ -592,7 +625,7 @@ import { PricingPlanCard } from '@/modules/domains/landing/pricing/PricingPlanCa
       title: 'PricingGrid',
       category: 'Domain',
       abbr: 'PG',
-      description: 'Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval.',
+      description: 'Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval. With more than four plans, a single contactSales plan leaves the row and becomes a full-width band under it.',
       filePath: 'modules/domains/landing/pricing/PricingGrid.tsx',
       sourceCode: `'use client';
 import { PricingGrid } from '@/modules/domains/landing/pricing/PricingGrid';
@@ -606,6 +639,7 @@ import { PricingGrid } from '@/modules/domains/landing/pricing/PricingGrid';
       variants: [
         { title: 'Monthly only', layout: 'stack', preview: <PricingGridMonthlyDemo />, code: `<PricingGrid title="Pricing" plans={monthlyPlans} showIntervalToggle={false} />` },
         { title: 'With interval toggle', layout: 'stack', preview: <PricingGridWithToggleDemo />, code: `<PricingGrid title="Pricing" plans={[...monthlyPlans, ...yearlyPlans]} showIntervalToggle />` },
+        { title: 'Five plans, contact-sales band', layout: 'stack', preview: <PricingGridFivePlansDemo />, code: `<PricingGrid title="Pricing" plans={[free, basic, pro, scale, { ...enterprise, contactSales: true }]} showIntervalToggle={false} />` },
       ],
     },
     {
