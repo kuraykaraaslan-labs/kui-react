@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-11-27T11:46:34.829Z",
+  "generatedAt": "2026-12-02T11:09:10.257Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -7700,7 +7700,7 @@
       "category": "Domain",
       "filePath": "modules/domains/landing/pricing/PricingGrid.tsx",
       "abbr": "PG",
-      "description": "Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval.",
+      "description": "Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval. With more than four plans, a single contactSales plan leaves the row and becomes a full-width band under it.",
       "source": "'use client';\nimport { PricingGrid } from '@/modules/domains/landing/pricing/PricingGrid';\n\n// With interval toggle — provide monthly AND yearly plan variants\n<PricingGrid\n  title=\"Start free, scale when ready\"\n  plans={[...monthlyPlans, ...yearlyPlans]}\n  showIntervalToggle\n/>",
       "variants": [
         {
@@ -7710,6 +7710,10 @@
         {
           "title": "With interval toggle",
           "code": "<PricingGrid title=\"Pricing\" plans={[...monthlyPlans, ...yearlyPlans]} showIntervalToggle />"
+        },
+        {
+          "title": "Five plans, contact-sales band",
+          "code": "<PricingGrid title=\"Pricing\" plans={[free, basic, pro, scale, { ...enterprise, contactSales: true }]} showIntervalToggle={false} />"
         }
       ],
       "status": "stable",
@@ -8129,12 +8133,24 @@
       "category": "Domain",
       "filePath": "modules/domains/landing/downloads/Downloads.tsx",
       "abbr": "DL",
-      "description": "Files to download with an icon for their kind, their size and a named download link.",
+      "description": "Files to download with an icon for their kind, their size and a named download link; link items, thumbnails, restricted badges, groups, a cards layout and a signed-out DownloadsSignIn box.",
       "source": "import { Downloads } from '@/modules/domains/landing/downloads/Downloads';\n<Downloads files={[{ title: 'Catalogue 2026', href: '/catalogue.pdf', size: '2.4 MB' }]} />",
       "variants": [
         {
           "title": "Brochures and forms",
           "code": "<Downloads title=\"Downloads\" files={files} />"
+        },
+        {
+          "title": "Cards with covers, a restricted badge and a link",
+          "code": "<Downloads layout=\"cards\" files={[\n  { title: 'Product catalogue 2026', href: '/files/catalogue.pdf', size: '2.4 MB', thumbnail: '/img/catalogue.jpg' },\n  { title: 'Installation guide', href: '/files/install.pdf', badge: 'Employees' },\n  { title: 'Online documentation', href: 'https://example.com/docs', kind: 'link' },\n]} />"
+        },
+        {
+          "title": "Grouped list",
+          "code": "<Downloads files={[\n  { title: 'Brochure', href: '/files/brochure.pdf', group: 'Sales' },\n  { title: 'Handbook', href: '/files/handbook.pdf', group: 'HR', badge: 'Employees' },\n]} />"
+        },
+        {
+          "title": "Signed out (DownloadsSignIn)",
+          "code": "import { DownloadsSignIn } from '@/modules/domains/landing/downloads/DownloadsSignIn';\n<DownloadsSignIn heading=\"These files are for employees\" text=\"Sign in with your work account to see and download them.\" signInLabel=\"Sign in\" signInHref=\"/login\" />"
         }
       ],
       "status": "stable",

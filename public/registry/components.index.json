@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-11-27T11:46:34.829Z",
+  "generatedAt": "2026-12-02T11:09:10.257Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -4636,11 +4636,11 @@
       "category": "Domain",
       "filePath": "modules/domains/landing/pricing/PricingGrid.tsx",
       "abbr": "PG",
-      "description": "Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval.",
+      "description": "Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval. With more than four plans, a single contactSales plan leaves the row and becomes a full-width band under it.",
       "status": "stable",
       "since": "2026-05",
       "designTokens": [],
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "landing-testimonial-card",
@@ -4883,11 +4883,11 @@
       "category": "Domain",
       "filePath": "modules/domains/landing/downloads/Downloads.tsx",
       "abbr": "DL",
-      "description": "Files to download with an icon for their kind, their size and a named download link.",
+      "description": "Files to download with an icon for their kind, their size and a named download link; link items, thumbnails, restricted badges, groups, a cards layout and a signed-out DownloadsSignIn box.",
       "status": "stable",
       "since": "2026-11",
       "designTokens": [],
-      "variantCount": 1
+      "variantCount": 4
     },
     {
       "id": "landing-certificates",
