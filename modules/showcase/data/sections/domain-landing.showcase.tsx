@@ -24,6 +24,7 @@ import { QuoteCalculator } from '@/modules/domains/landing/pricing/QuoteCalculat
 import { EventDates } from '@/modules/domains/landing/events/EventDates';
 import { CareersSection } from '@/modules/domains/landing/careers/CareersSection';
 import { Downloads } from '@/modules/domains/landing/downloads/Downloads';
+import { DownloadsSignIn } from '@/modules/domains/landing/downloads/DownloadsSignIn';
 import { Certificates } from '@/modules/domains/landing/trust/Certificates';
 import { GiftVoucher } from '@/modules/domains/landing/gift/GiftVoucher';
 import { QrCodes } from '@/modules/domains/landing/media/QrCodes';
@@ -1076,7 +1077,7 @@ function Nav() {
       title: 'Downloads',
       category: 'Domain',
       abbr: 'DL',
-      description: 'Files to download with an icon for their kind, their size and a named download link.',
+      description: 'Files to download with an icon for their kind, their size and a named download link; link items, thumbnails, restricted badges, groups, a cards layout and a signed-out DownloadsSignIn box.',
       filePath: 'modules/domains/landing/downloads/Downloads.tsx',
       sourceCode: `import { Downloads } from '@/modules/domains/landing/downloads/Downloads';\n<Downloads files={[{ title: 'Catalogue 2026', href: '/catalogue.pdf', size: '2.4 MB' }]} />`,
       variants: [
@@ -1084,6 +1085,32 @@ function Nav() {
           title: 'Brochures and forms',
           preview: <Downloads title="Downloads" files={[{ title: 'Catalogue 2026', href: '/files/catalogue.pdf', size: '2.4 MB', description: 'All products' }, { title: 'Price list', href: '/files/prices.xlsx', size: '120 KB' }, { title: 'Press kit', href: '/files/press.zip', size: '18 MB' }]} />,
           code: `<Downloads title="Downloads" files={files} />`,
+        },
+        {
+          title: 'Cards with covers, a restricted badge and a link',
+          preview: <Downloads layout="cards" title="Resources" files={[
+            { title: 'Product catalogue 2026', href: '/files/catalogue.pdf', size: '2.4 MB', thumbnail: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&q=80', thumbnailAlt: 'Catalogue cover' },
+            { title: 'Installation guide', href: '/files/install.pdf', size: '860 KB', badge: 'Employees', thumbnail: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&q=80' },
+            { title: 'Price list', href: '/files/prices.xlsx', size: '120 KB', badge: 'Dealers' },
+            { title: 'Online documentation', href: 'https://example.com/docs', kind: 'link', description: 'Always up to date' },
+          ]} />,
+          code: `<Downloads layout="cards" files={[\n  { title: 'Product catalogue 2026', href: '/files/catalogue.pdf', size: '2.4 MB', thumbnail: '/img/catalogue.jpg' },\n  { title: 'Installation guide', href: '/files/install.pdf', badge: 'Employees' },\n  { title: 'Online documentation', href: 'https://example.com/docs', kind: 'link' },\n]} />`,
+        },
+        {
+          title: 'Grouped list',
+          preview: <Downloads title="Documents" files={[
+            { title: 'Brochure', href: '/files/brochure.pdf', size: '1.1 MB', group: 'Sales' },
+            { title: 'Handbook', href: '/files/handbook.pdf', size: '3 MB', group: 'HR', badge: 'Employees' },
+            { title: 'Price list', href: '/files/prices.xlsx', size: '120 KB', group: 'Sales', thumbnail: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&q=80' },
+            { title: 'Leave request form', href: '/files/leave.docx', size: '40 KB', group: 'HR', badge: 'Employees' },
+            { title: 'Benefits portal', href: 'https://example.com/benefits', kind: 'link', group: 'HR' },
+          ]} />,
+          code: `<Downloads files={[\n  { title: 'Brochure', href: '/files/brochure.pdf', group: 'Sales' },\n  { title: 'Handbook', href: '/files/handbook.pdf', group: 'HR', badge: 'Employees' },\n]} />`,
+        },
+        {
+          title: 'Signed out (DownloadsSignIn)',
+          preview: <DownloadsSignIn title="Employee documents" heading="These files are for employees" text="Sign in with your work account to see and download them." signInLabel="Sign in" signInHref="/login" />,
+          code: `import { DownloadsSignIn } from '@/modules/domains/landing/downloads/DownloadsSignIn';\n<DownloadsSignIn heading="These files are for employees" text="Sign in with your work account to see and download them." signInLabel="Sign in" signInHref="/login" />`,
         },
       ],
     },

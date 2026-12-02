@@ -6,6 +6,15 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- `Downloads` (`modules/domains/landing/downloads/`; React-only like the landing vertical, kui-ejs has no Downloads): protected
+  downloads for a website. An item of `kind: 'link'` opens in a new tab with no `download` attribute, an external-link icon, a
+  "LINK" chip in the secondary colour, "Opens in a new tab" (`labels.opensInNewTab`) and the name "Open: <title>". Items take a
+  `thumbnail` (http(s) or a site path only, `thumbnailAlt`), a restricted `badge` (lock pill, e.g. "Employees") and a `group`
+  (headings in the order a group first appears, `groupDownloads`). `layout="cards"` shows a grid of whole-card links with a 16:9
+  cover, the type chip on it and the badge in the foot (`columns` 1, 2 or 3). New `DownloadsSignIn`: what a signed-out visitor
+  sees instead of a restricted list, a dashed box with a lock, a heading, a line of text and a sign-in button, naming no files.
+  Without the new props the output is unchanged.
+
 - `Countdown` (`modules/ui/Countdown/`, kui-campaigns K-3): counts down to `endsAt`, compact ("2d 4h 12m") or boxed, sizes sm/md,
   seconds optional. Ticks once a minute (once a second with `showSeconds`) on the minute of the time left; the numbers sit in
   `role="timer"` with `aria-live="off"` and a visually hidden "Ends <time datetime>" gives the end date; no animation. The server and

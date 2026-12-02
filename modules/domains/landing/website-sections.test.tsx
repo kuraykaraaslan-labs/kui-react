@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { EventDates, sortedDates } from './events/EventDates';
 import { CareersSection } from './careers/CareersSection';
-import { Downloads, fileKind } from './downloads/Downloads';
+import { Downloads, fileKind, groupDownloads } from './downloads/Downloads';
+import { DownloadsSignIn } from './downloads/DownloadsSignIn';
 import { Certificates } from './trust/Certificates';
 import { GiftVoucher, voucherHref } from './gift/GiftVoucher';
 import { QrCodes, qrTargets } from './media/QrCodes';
@@ -33,6 +34,69 @@ describe('website sections (mirrors of the dynamic_page blocks)', () => {
     render(<Downloads files={[{ title: 'Bad', href: 'javascript:alert(1)' }, { title: 'Catalogue', href: '/c.pdf', size: '2 MB' }]} />);
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Download: Catalogue, PDF' })).toHaveAttribute('download');
+  });
+
+  it('Downloads opens a link item in a new tab without a download attribute', () => {
+    render(<Downloads files={[{ title: 'Docs', href: 'https://ex.test/docs', kind: 'link' }]} />);
+    const a = screen.getByRole('link', { name: 'Open: Docs' });
+    expect(a).not.toHaveAttribute('download');
+    expect(a).toHaveAttribute('target', '_blank');
+    expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByText('Opens in a new tab')).toBeInTheDocument();
+  });
+
+  it('Downloads drops an unsafe thumbnail and keeps a safe one', () => {
+    const { container } = render(<Downloads files={[
+      { title: 'A', href: '/a.pdf', thumbnail: 'javascript:alert(1)' },
+      { title: 'B', href: '/b.pdf', thumbnail: '/b.jpg', thumbnailAlt: 'B cover' },
+    ]} />);
+    const imgs = container.querySelectorAll('img');
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0]).toHaveAttribute('src', '/b.jpg');
+    expect(imgs[0]).toHaveAttribute('alt', 'B cover');
+  });
+
+  it('Downloads groups items in the order their group first appears and shows the badge', () => {
+    const files = [
+      { title: 'One', href: '/1.pdf', group: 'Sales' },
+      { title: 'Two', href: '/2.pdf', group: 'HR', badge: 'Employees' },
+      { title: 'Three', href: '/3.pdf', group: 'Sales' },
+    ];
+    expect(groupDownloads(files).map((g) => [g.group, g.files.map((f) => f.title)])).toEqual([['Sales', ['One', 'Three']], ['HR', ['Two']]]);
+    render(<Downloads files={files} />);
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Sales', 'HR']);
+    const lists = screen.getAllByRole('list');
+    expect(lists).toHaveLength(2);
+    expect(lists[0].textContent).toContain('One');
+    expect(lists[0].textContent).toContain('Three');
+    expect(lists[1].textContent).toContain('Employees');
+  });
+
+  it('Downloads without groups keeps one list', () => {
+    render(<Downloads files={[{ title: 'A', href: '/a.pdf' }, { title: 'B', href: '/b.pdf' }]} />);
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('Downloads cards make the whole card the link with a type chip on the cover', () => {
+    render(<Downloads layout="cards" columns={2} files={[{ title: 'Catalogue', href: '/c.pdf', size: '2 MB', badge: 'Employees' }, { title: 'Docs', href: 'https://ex.test', kind: 'link' }]} />);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAccessibleName('Download: Catalogue, PDF');
+    expect(links[0]).toHaveAttribute('download');
+    expect(links[0].textContent).toContain('Employees');
+    expect(links[1]).toHaveAccessibleName('Open: Docs');
+    expect(links[1]).not.toHaveAttribute('download');
+    expect(screen.getByText('LINK')).toHaveClass('bg-secondary-subtle', 'text-secondary');
+    expect(screen.getByRole('list')).toHaveClass('@xl:grid-cols-2');
+    expect(screen.getByRole('list')).not.toHaveClass('@3xl:grid-cols-3');
+  });
+
+  it('DownloadsSignIn shows the sign-in link and no list', () => {
+    render(<DownloadsSignIn heading="For employees" text="Sign in to see the files." signInLabel="Sign in" signInHref="/login" />);
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.getByText('For employees')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
   it('Certificates shows the issuer and number and links only an http(s) register', () => {
