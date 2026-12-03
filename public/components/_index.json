@@ -1739,6 +1739,48 @@
     "category": "Domain",
     "file": "commerce-product-image-gallery.md"
   },
+  "commerce-product-key-facts": {
+    "name": "ProductKeyFacts",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-key-facts.md"
+  },
+  "commerce-product-lifecycle-badge": {
+    "name": "ProductLifecycleBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-lifecycle-badge.md"
+  },
+  "commerce-product-spec-table": {
+    "name": "ProductSpecTable",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-spec-table.md"
+  },
+  "commerce-product-download-list": {
+    "name": "ProductDownloadList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-download-list.md"
+  },
+  "commerce-product-ordering-table": {
+    "name": "ProductOrderingTable",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-ordering-table.md"
+  },
+  "commerce-product-certification-list": {
+    "name": "ProductCertificationList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-certification-list.md"
+  },
+  "commerce-product-section-nav": {
+    "name": "ProductSectionNav",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-section-nav.md"
+  },
   "media-video-status-badge": {
     "name": "VideoStatusBadge",
     "layer": "domain",

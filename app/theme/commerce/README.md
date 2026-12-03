@@ -2,10 +2,13 @@
 
 E-commerce theme demo — product listing/detail, cart, and orders pages. Wires `modules/domains/commerce/`.
 
+`catalog/[slug]` is the B2B / industrial catalogue product page: key facts, grouped specifications, documents, order codes, certifications and lifecycle, with a sticky section menu over one long page (no tabs) and a quote request instead of a price and cart. Sample: `/theme/commerce/catalog/eg-4210-industrial-4g-iot-gateway` (`catalog/catalog.data.ts`, an invented product).
+
 ## Files
 
 ```
 cart/
+catalog/
 commerce.data.ts
 layout.tsx
 orders/

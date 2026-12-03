@@ -10,7 +10,14 @@ import { CartItem } from '@/modules/domains/commerce/cart/CartItem';
 import { WishlistItemCard } from '@/modules/domains/commerce/wishlist/WishlistItemCard';
 import { EmptyWishlistState } from '@/modules/domains/commerce/wishlist/EmptyWishlistState';
 import { ProductImageGallery } from '@/modules/domains/commerce/product/ProductImageGallery';
-import type { ProductStatus, ProductType, StockStatus, OrderStatus } from '@/modules/domains/commerce/types';
+import { ProductKeyFacts } from '@/modules/domains/commerce/product/ProductKeyFacts';
+import { ProductLifecycleBadge } from '@/modules/domains/commerce/product/ProductLifecycleBadge';
+import { ProductSpecTable } from '@/modules/domains/commerce/product/ProductSpecTable';
+import { ProductDownloadList } from '@/modules/domains/commerce/product/ProductDownloadList';
+import { ProductOrderingTable } from '@/modules/domains/commerce/product/ProductOrderingTable';
+import { ProductCertificationList } from '@/modules/domains/commerce/product/ProductCertificationList';
+import { ProductSectionNav } from '@/modules/domains/commerce/product/ProductSectionNav';
+import type { ProductStatus, ProductType, StockStatus, OrderStatus, ProductLifecycle, ProductCertification, ProductDocument, ProductKeyFact, ProductOrderCode, ProductSpecGroup } from '@/modules/domains/commerce/types';
 
 /* ─── demo data ─── */
 
@@ -81,6 +88,55 @@ const DEMO_CART_ITEM_MULTI = {
 };
 
 /* ─── builder ─── */
+
+
+/* ─── B2B / industrial catalogue demo data ─── */
+
+const DEMO_KEY_FACTS: ProductKeyFact[] = [
+  { label: 'Cellular', value: '4G LTE Cat-1, 2G fallback' },
+  { label: 'Serial', value: 'RS485 + RS232' },
+  { label: 'Protocols', value: 'Modbus, MQTT, HTTP' },
+  { label: 'Operating temp.', value: '−40 to +85 °C' },
+];
+
+const DEMO_SPECS: ProductSpecGroup[] = [
+  { title: 'Cellular', rows: [
+    { label: 'Technology', value: 'LTE Cat-1, GSM/GPRS fallback' },
+    { label: 'Speed', value: '10 Mbps down / 5 Mbps up' },
+    { label: 'Antenna', value: '2 × SMA female' },
+  ] },
+  { title: 'Power', rows: [
+    { label: 'Input', value: '9–36 V DC', hint: 'Reverse polarity protection' },
+    { label: 'Consumption', value: '1.8 W typical' },
+  ] },
+];
+
+const DEMO_DOCUMENTS: ProductDocument[] = [
+  { id: 'ds', kind: 'DATASHEET', title: 'EG-4210 datasheet', href: '#', format: 'PDF', size: '1.2 MB', version: '1.4', language: 'EN', updated: '2026-10-02' },
+  { id: 'um', kind: 'MANUAL', title: 'User manual', href: '#', format: 'PDF', size: '6.8 MB', version: '2.1', language: 'EN' },
+  { id: 'fw', kind: 'FIRMWARE', title: 'Firmware 3.2.0', href: '#', format: 'ZIP', size: '18 MB', version: '3.2.0', updated: '2026-11-20' },
+];
+
+const DEMO_ORDER_CODES: ProductOrderCode[] = [
+  { code: 'EG-4210-L1-R', description: 'Standard', attributes: { cellular: 'LTE Cat-1 EU', wifi: '—' } },
+  { code: 'EG-4210-L1-RW', description: 'With Wi-Fi', attributes: { cellular: 'LTE Cat-1 EU', wifi: '2.4 GHz' } },
+  { code: 'EG-4200-L1-R', description: 'Previous model', attributes: { cellular: 'LTE Cat-1 EU', wifi: '—' }, lifecycle: 'NRND' },
+];
+
+const DEMO_CERTS: ProductCertification[] = [
+  { id: 'ce', mark: 'CE', name: 'CE marking', scope: 'RED 2014/53/EU, EMC, LVD', issued: '2026-02-12', href: '#' },
+  { id: 'rohs', mark: 'RoHS', name: 'RoHS 3', scope: 'EU 2015/863', issued: '2026-02-12' },
+  { id: 'ukca', mark: 'UKCA', name: 'UKCA', scope: 'Radio Equipment Regulations 2017', href: '#' },
+];
+
+const DEMO_SECTIONS = [
+  { id: 'demo-overview', label: 'Overview' },
+  { id: 'demo-specifications', label: 'Specifications' },
+  { id: 'demo-downloads', label: 'Downloads' },
+  { id: 'demo-ordering', label: 'Ordering' },
+  { id: 'demo-certifications', label: 'Certifications' },
+  { id: 'demo-use-cases', label: 'Use cases' },
+];
 
 export function buildCommerceDomainData(): ShowcaseComponent[] {
   return [
@@ -527,6 +583,242 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
   aspect="video"
   thumbsVisible={5}
 />`,
+        },
+      ],
+    },
+    {
+      id: 'commerce-product-key-facts',
+      title: 'ProductKeyFacts',
+      category: 'Domain',
+      abbr: 'KF',
+      description:
+        'The four to six numbers a B2B buyer checks first (network, interfaces, temperature range, protection) as a strip of tiles under a product title. Value large, label small; two tiles per row on a phone.',
+      filePath: 'modules/domains/commerce/product/ProductKeyFacts.tsx',
+      sourceCode: `import { ProductKeyFacts } from '@/modules/domains/commerce';
+
+<ProductKeyFacts
+  facts={[
+    { label: 'Cellular', value: '4G LTE Cat-1' },
+    { label: 'Serial', value: 'RS485 + RS232' },
+  ]}
+  columns={2}
+/>`,
+      variants: [
+        {
+          title: 'Two columns (beside a gallery)',
+          layout: 'stack' as const,
+          preview: <div className="w-full max-w-lg"><ProductKeyFacts facts={DEMO_KEY_FACTS} columns={2} /></div>,
+          code: `<ProductKeyFacts facts={facts} columns={2} />`,
+        },
+        {
+          title: 'Four columns (full width)',
+          layout: 'stack' as const,
+          preview: <div className="w-full"><ProductKeyFacts facts={DEMO_KEY_FACTS} columns={4} /></div>,
+          code: `<ProductKeyFacts facts={facts} columns={4} />`,
+        },
+      ],
+    },
+    {
+      id: 'commerce-product-lifecycle-badge',
+      title: 'ProductLifecycleBadge',
+      category: 'Domain',
+      abbr: 'LB',
+      description:
+        'Where a hardware product is in its life: new, active, not recommended for new designs (NRND) or end of life (EOL). NRND and EOL name the replacement and the last-order and end-of-support dates.',
+      filePath: 'modules/domains/commerce/product/ProductLifecycleBadge.tsx',
+      sourceCode: `import { ProductLifecycleBadge } from '@/modules/domains/commerce';
+
+<ProductLifecycleBadge
+  status="EOL"
+  replacement={{ label: 'EG-4210', href: '/products/eg-4210' }}
+  lastOrder="2026-12-31"
+/>`,
+      variants: [
+        {
+          title: 'Every status (compact)',
+          preview: (
+            <div className="flex flex-wrap gap-3">
+              {(['NEW', 'ACTIVE', 'NRND', 'EOL'] as ProductLifecycle[]).map((s) => (
+                <ProductLifecycleBadge key={s} status={s} compact />
+              ))}
+            </div>
+          ),
+          code: `<ProductLifecycleBadge status="ACTIVE" compact />`,
+        },
+        {
+          title: 'End of life with replacement and dates',
+          layout: 'stack' as const,
+          preview: (
+            <ProductLifecycleBadge
+              status="EOL"
+              replacement={{ label: 'EG-4210', href: '#' }}
+              lastOrder="2026-12-31"
+              supportUntil="2029-12-31"
+            />
+          ),
+          code: `<ProductLifecycleBadge
+  status="EOL"
+  replacement={{ label: 'EG-4210', href: '/products/eg-4210' }}
+  lastOrder="2026-12-31"
+  supportUntil="2029-12-31"
+/>`,
+        },
+      ],
+    },
+    {
+      id: 'commerce-product-spec-table',
+      title: 'ProductSpecTable',
+      category: 'Domain',
+      abbr: 'ST',
+      description:
+        'A hardware product\'s full specification: groups (Cellular, Interfaces, Power…) of label/value rows, one real table per group so screen readers, print and search engines read it as data. Two groups side by side on wide screens.',
+      filePath: 'modules/domains/commerce/product/ProductSpecTable.tsx',
+      sourceCode: `import { ProductSpecTable } from '@/modules/domains/commerce';
+
+<ProductSpecTable
+  groups={[
+    { title: 'Cellular', rows: [{ label: 'Technology', value: 'LTE Cat-1' }] },
+    { title: 'Power', rows: [{ label: 'Input', value: '9–36 V DC' }] },
+  ]}
+  columns={2}
+/>`,
+      variants: [
+        {
+          title: 'Two columns',
+          layout: 'stack' as const,
+          preview: <div className="w-full"><ProductSpecTable groups={DEMO_SPECS} columns={2} /></div>,
+          code: `<ProductSpecTable groups={groups} columns={2} />`,
+        },
+        {
+          title: 'One column, dense',
+          layout: 'stack' as const,
+          preview: <div className="w-full max-w-lg"><ProductSpecTable groups={DEMO_SPECS.slice(0, 1)} dense /></div>,
+          code: `<ProductSpecTable groups={groups} dense />`,
+        },
+      ],
+    },
+    {
+      id: 'commerce-product-download-list',
+      title: 'ProductDownloadList',
+      category: 'Domain',
+      abbr: 'DW',
+      description:
+        'A product\'s documents in one list (datasheet, quick start, manual, firmware, software, drawings, certificates). Each row names its kind, format, size, version, language and date before the click; the whole row is the link.',
+      filePath: 'modules/domains/commerce/product/ProductDownloadList.tsx',
+      sourceCode: `import { ProductDownloadList } from '@/modules/domains/commerce';
+
+<ProductDownloadList
+  documents={[
+    { id: 'ds', kind: 'DATASHEET', title: 'Datasheet', href: '/ds.pdf', format: 'PDF', size: '1.2 MB' },
+  ]}
+  grouped
+/>`,
+      variants: [
+        {
+          title: 'Grouped by kind',
+          layout: 'stack' as const,
+          preview: <div className="w-full"><ProductDownloadList documents={DEMO_DOCUMENTS} grouped /></div>,
+          code: `<ProductDownloadList documents={documents} grouped />`,
+        },
+        {
+          title: 'One list',
+          layout: 'stack' as const,
+          preview: <div className="w-full"><ProductDownloadList documents={DEMO_DOCUMENTS} /></div>,
+          code: `<ProductDownloadList documents={documents} />`,
+        },
+      ],
+    },
+    {
+      id: 'commerce-product-ordering-table',
+      title: 'ProductOrderingTable',
+      category: 'Domain',
+      abbr: 'PO',
+      description:
+        'The order codes of a product family and what differs between them. Each code has a copy button for quotes and purchase orders; the page\'s own variant is marked and older variants show their lifecycle.',
+      filePath: 'modules/domains/commerce/product/ProductOrderingTable.tsx',
+      sourceCode: `import { ProductOrderingTable } from '@/modules/domains/commerce';
+
+<ProductOrderingTable
+  variants={[{ code: 'EG-4210-L1-R', description: 'Standard', attributes: { wifi: '—' } }]}
+  columns={[{ id: 'wifi', label: 'Wi-Fi' }]}
+  current="EG-4210-L1-R"
+/>`,
+      variants: [
+        {
+          title: 'With attribute columns and a note',
+          layout: 'stack' as const,
+          preview: (
+            <div className="w-full">
+              <ProductOrderingTable
+                variants={DEMO_ORDER_CODES}
+                columns={[{ id: 'cellular', label: 'Cellular' }, { id: 'wifi', label: 'Wi-Fi' }]}
+                current="EG-4210-L1-R"
+                note="Other band sets are available for project quantities."
+              />
+            </div>
+          ),
+          code: `<ProductOrderingTable variants={variants} columns={columns} current="EG-4210-L1-R" note="…" />`,
+        },
+        {
+          title: 'Codes only',
+          layout: 'stack' as const,
+          preview: <div className="w-full max-w-md"><ProductOrderingTable variants={DEMO_ORDER_CODES.slice(0, 2)} /></div>,
+          code: `<ProductOrderingTable variants={variants} />`,
+        },
+      ],
+    },
+    {
+      id: 'commerce-product-certification-list',
+      title: 'ProductCertificationList',
+      category: 'Domain',
+      abbr: 'PX',
+      description:
+        'The marks and approvals a product carries (CE, RoHS, FCC…), each with its scope, issuer, date and a link to the certificate. Badges for the top of the page, cards for the full section.',
+      filePath: 'modules/domains/commerce/product/ProductCertificationList.tsx',
+      sourceCode: `import { ProductCertificationList } from '@/modules/domains/commerce';
+
+<ProductCertificationList certifications={certs} variant="badges" />
+<ProductCertificationList certifications={certs} />`,
+      variants: [
+        {
+          title: 'Badges',
+          preview: <ProductCertificationList certifications={DEMO_CERTS} variant="badges" />,
+          code: `<ProductCertificationList certifications={certs} variant="badges" />`,
+        },
+        {
+          title: 'Cards',
+          layout: 'stack' as const,
+          preview: <div className="w-full"><ProductCertificationList certifications={DEMO_CERTS} /></div>,
+          code: `<ProductCertificationList certifications={certs} />`,
+        },
+      ],
+    },
+    {
+      id: 'commerce-product-section-nav',
+      title: 'ProductSectionNav',
+      category: 'Domain',
+      abbr: 'SN',
+      description:
+        'The sticky in-page menu of a long product page. Plain anchor links to sections that are all on the page (nothing hidden behind tabs, so it reads, prints and indexes as one document); the section in view is marked as it scrolls.',
+      filePath: 'modules/domains/commerce/product/ProductSectionNav.tsx',
+      sourceCode: `import { ProductSectionNav } from '@/modules/domains/commerce';
+
+<ProductSectionNav
+  sections={[{ id: 'overview', label: 'Overview' }, { id: 'specifications', label: 'Specifications' }]}
+  top={64}
+/>`,
+      variants: [
+        {
+          title: 'Six sections',
+          layout: 'stack' as const,
+          preview: <div className="w-full"><ProductSectionNav sections={DEMO_SECTIONS} className="static" /></div>,
+          code: `<ProductSectionNav sections={sections} top={64} />`,
+        },
+        {
+          title: 'Two sections',
+          layout: 'stack' as const,
+          preview: <div className="w-full max-w-sm"><ProductSectionNav sections={DEMO_SECTIONS.slice(0, 2)} className="static" /></div>,
+          code: `<ProductSectionNav sections={sections.slice(0, 2)} />`,
         },
       ],
     },

@@ -417,6 +417,13 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'commerce-order-card',           title: 'OrderCard',          category: 'Domain', abbr: 'OC', since: '2026-05' },
       { id: 'commerce-cart-item',            title: 'CartItem',           category: 'Domain', abbr: 'CI', since: '2026-05' },
       { id: 'commerce-product-image-gallery', title: 'ProductImageGallery', category: 'Domain', abbr: 'PG', since: '2026-05' },
+      { id: 'commerce-product-key-facts',          title: 'ProductKeyFacts',          category: 'Domain', abbr: 'KF', since: '2026-12' },
+      { id: 'commerce-product-lifecycle-badge',    title: 'ProductLifecycleBadge',    category: 'Domain', abbr: 'LB', since: '2026-12' },
+      { id: 'commerce-product-spec-table',         title: 'ProductSpecTable',         category: 'Domain', abbr: 'ST', since: '2026-12' },
+      { id: 'commerce-product-download-list',      title: 'ProductDownloadList',      category: 'Domain', abbr: 'DW', since: '2026-12' },
+      { id: 'commerce-product-ordering-table',     title: 'ProductOrderingTable',     category: 'Domain', abbr: 'PO', since: '2026-12' },
+      { id: 'commerce-product-certification-list', title: 'ProductCertificationList', category: 'Domain', abbr: 'PX', since: '2026-12' },
+      { id: 'commerce-product-section-nav',        title: 'ProductSectionNav',        category: 'Domain', abbr: 'SN', since: '2026-12' },
     ],
   },
   {
