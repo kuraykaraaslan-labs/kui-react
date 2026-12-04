@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-04T14:57:25.238Z",
+  "generatedAt": "2026-12-04T16:15:28.014Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -8827,6 +8827,29 @@
         {
           "title": "No sites added yet",
           "code": "<SecurityFleetView fleet={{ generatedAt: null, sites: [] }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-firewall-view",
+      "name": "SecurityFirewallView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityFirewallView.tsx",
+      "abbr": "YW",
+      "description": "The PHP firewall's screen: its mode in words and an icon (off, learning with the day it starts blocking, blocking), early protection and today's counts; rate limits and the sign-in challenge, with a note when the site cannot count requests cheaply; what it noticed (outcome, rules, request, field, excerpt, address, the reference a refused visitor can quote) with Allow; the exceptions. Read-only without its callbacks.",
+      "source": "import { SecurityFirewallView } from '@/modules/domains/analytics';\n<SecurityFirewallView firewall={firewall} locale=\"en-US\" onModeChange={setMode} onRateSave={saveRate} onAllow={allow} onRemoveAllow={unallow} />",
+      "variants": [
+        {
+          "title": "Learning: what it would have refused, with Allow",
+          "code": "<SecurityFirewallView firewall={firewall} onModeChange={setMode} onAllow={allow} />"
+        },
+        {
+          "title": "Blocking with an exception; read-only",
+          "code": "<SecurityFirewallView firewall={firewall} />"
         }
       ],
       "status": "stable",

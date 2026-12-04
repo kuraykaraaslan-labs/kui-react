@@ -1613,6 +1613,12 @@
     "category": "Domain",
     "file": "analytics-security-fleet-view.md"
   },
+  "analytics-security-firewall-view": {
+    "name": "SecurityFirewallView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-firewall-view.md"
+  },
   "analytics-search-report-view": {
     "name": "SearchReportView",
     "layer": "domain",

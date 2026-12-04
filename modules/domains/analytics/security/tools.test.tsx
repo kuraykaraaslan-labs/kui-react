@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
-import { SecurityActivitySchema, SecurityBlockingSchema, SecurityFleetSchema, SecurityScansSchema } from './types';
+import { SecurityActivitySchema, SecurityBlockingSchema, SecurityFirewallSchema, SecurityFleetSchema, SecurityScansSchema } from './types';
 import { activityGroup, filterActivity, fleetCounts, fleetState, isIpv6, isNet, netsContain, parseAgents, parseNets, scanState, sortFleet } from './tools';
-import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFleet, demoSecurityScans } from './toolsDemo';
+import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFirewall, demoSecurityFleet, demoSecurityScans } from './toolsDemo';
 import { DEFAULT_SECURITY_TOOLS_MESSAGES as M } from './toolsMessages';
 import { SecurityActivityView } from './SecurityActivityView';
 import { SecurityScansView } from './SecurityScansView';
 import { SecurityBlockingView } from './SecurityBlockingView';
 import { SecurityFleetView } from './SecurityFleetView';
+import { SecurityFirewallView } from './SecurityFirewallView';
 
 describe('contracts', () => {
   it('fill from defaults', () => {
@@ -148,5 +149,38 @@ describe('fleet', () => {
   it('says so with no sites', () => {
     render(<SecurityFleetView fleet={{ generatedAt: null, sites: [] }} />);
     expect(screen.getByText(M.noSites)).toBeTruthy();
+  });
+});
+
+describe('firewall', () => {
+  it('the contract fills from defaults and the demo parses', () => {
+    expect(SecurityFirewallSchema.parse({}).mode).toBe('off');
+    for (const mode of ['off', 'learn', 'block'] as const) {
+      expect(SecurityFirewallSchema.parse(demoSecurityFirewall({ mode }))).toEqual(demoSecurityFirewall({ mode }));
+    }
+  });
+  it('shows the mode in words, the learning end, the hits and Allow', () => {
+    const onAllow = vi.fn();
+    render(<SecurityFirewallView firewall={demoSecurityFirewall()} locale="en-US" onAllow={onAllow} />);
+    expect(screen.getByText(M.modeShort_learn)).toBeTruthy();
+    expect(screen.getByText(/Blocks by itself from/)).toBeTruthy();
+    expect(screen.getAllByText(M.outcome_learned).length).toBe(3);
+    fireEvent.click(screen.getAllByRole('button', { name: M.allowHit })[0]);
+    expect(onAllow).toHaveBeenCalledWith({ rule: 'sqli-union', param: 'orderby', path: '/shop/' });
+  });
+  it('saves the rate limits and the challenge, cleaned', () => {
+    const onRateSave = vi.fn();
+    render(<SecurityFirewallView firewall={demoSecurityFirewall({ mode: 'block' })} onRateSave={onRateSave} />);
+    fireEvent.change(screen.getByLabelText(M.rateAll), { target: { value: '-5' } });
+    fireEvent.change(screen.getByLabelText(M.rateNotfound), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('button', { name: M.save }));
+    expect(onRateSave).toHaveBeenCalledWith({ all: 0, notfound: 30, action: 'throttle', challenge: true });
+    expect(screen.getByText(M.exceptions)).toBeTruthy();
+  });
+  it('says so when the site cannot count requests cheaply, and is read-only without callbacks', () => {
+    render(<SecurityFirewallView firewall={demoSecurityFirewall({ mode: 'off' })} />);
+    expect(screen.getByText(M.noFastCounter)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: M.save })).toBeNull();
+    expect(screen.getAllByText(M.modeShort_off).length).toBeGreaterThan(0);
   });
 });

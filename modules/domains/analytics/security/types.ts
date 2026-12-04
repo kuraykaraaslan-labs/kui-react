@@ -238,3 +238,46 @@ export const SecurityFleetSchema = z.object({
 export type SecurityFleetScan = z.infer<typeof SecurityFleetScanSchema>
 export type SecurityFleetSite = z.infer<typeof SecurityFleetSiteSchema>
 export type SecurityFleet = z.infer<typeof SecurityFleetSchema>
+
+/* =========================================================
+   SECURITY FIREWALL — the PHP firewall's screen (kui-shield: Settings › Shield › Firewall): its mode, early
+   protection, today's counts, the rate limits and the sign-in challenge, what it noticed and the exceptions.
+========================================================= */
+
+export const SecurityFirewallModeEnum = z.enum(['off', 'learn', 'block'])
+/** One request it noticed: refused (`blocked`) or only noted while learning (`learned`). Holds the address. */
+export const SecurityFirewallHitSchema = z.object({
+  at: z.string(),
+  outcome: z.enum(['blocked', 'learned']),
+  /** The rules that matched, comma separated (`sqli-union,xss-script`). */
+  rules: z.string(),
+  method: z.string().default('GET'),
+  path: z.string(),
+  param: z.string().default(''),
+  excerpt: z.string().default(''),
+  ip: z.string().default(''),
+  country: z.string().default(''),
+  /** What the refused visitor was shown, to quote to the site. */
+  ref: z.string().default(''),
+})
+export const SecurityFirewallAllowSchema = z.object({ rule: z.string(), param: z.string().default(''), path: z.string().default('') })
+export const SecurityFirewallSchema = z.object({
+  mode: SecurityFirewallModeEnum.default('off'),
+  /** Learning ends and blocking starts at this time (null: no automatic switch). */
+  learnUntil: z.string().nullable().default(null),
+  early: z.boolean().default(false),
+  blockedToday: count,
+  learnedToday: count,
+  rate: z.object({ all: count, notfound: count, action: z.enum(['throttle', 'block']).default('throttle') }).prefault({}),
+  challenge: z.boolean().default(false),
+  /** Whether counting every request is cheap (an object cache or APCu); without it the rate limits are not applied. */
+  fastCounter: z.boolean().default(true),
+  limitedToday: count,
+  hits: z.array(SecurityFirewallHitSchema).default([]),
+  allow: z.array(SecurityFirewallAllowSchema).default([]),
+})
+
+export type SecurityFirewallMode = z.infer<typeof SecurityFirewallModeEnum>
+export type SecurityFirewallHit = z.infer<typeof SecurityFirewallHitSchema>
+export type SecurityFirewallAllow = z.infer<typeof SecurityFirewallAllowSchema>
+export type SecurityFirewall = z.infer<typeof SecurityFirewallSchema>

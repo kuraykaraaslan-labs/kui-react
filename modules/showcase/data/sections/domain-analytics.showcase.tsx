@@ -16,7 +16,8 @@ import { SecurityActivityView } from '@/modules/domains/analytics/security/Secur
 import { SecurityScansView } from '@/modules/domains/analytics/security/SecurityScansView';
 import { SecurityBlockingView, type SecurityBlockingValue } from '@/modules/domains/analytics/security/SecurityBlockingView';
 import { SecurityFleetView } from '@/modules/domains/analytics/security/SecurityFleetView';
-import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFleet, demoSecurityScans } from '@/modules/domains/analytics/security/toolsDemo';
+import { SecurityFirewallView } from '@/modules/domains/analytics/security/SecurityFirewallView';
+import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFirewall, demoSecurityFleet, demoSecurityScans } from '@/modules/domains/analytics/security/toolsDemo';
 
 /** The summary with its range buttons wired (the demo only rebuilds the snapshot for the chosen length). */
 function SecuritySummaryDemo() {
@@ -362,6 +363,31 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <SecurityFleetView fleet={{ generatedAt: null, sites: [] }} locale="en-US" />,
           code: `<SecurityFleetView fleet={{ generatedAt: null, sites: [] }} />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-security-firewall-view',
+      title: 'SecurityFirewallView',
+      category: 'Domain',
+      abbr: 'YW',
+      description:
+        'The PHP firewall\'s screen: its mode in words and an icon (off, learning with the day it starts blocking, blocking), early protection and today\'s counts; rate limits and the sign-in challenge, with a note when the site cannot count requests cheaply; what it noticed (outcome, rules, request, field, excerpt, address, the reference a refused visitor can quote) with Allow; the exceptions. Read-only without its callbacks.',
+      filePath: 'modules/domains/analytics/security/SecurityFirewallView.tsx',
+      sourceCode: `import { SecurityFirewallView } from '@/modules/domains/analytics';
+<SecurityFirewallView firewall={firewall} locale="en-US" onModeChange={setMode} onRateSave={saveRate} onAllow={allow} onRemoveAllow={unallow} />`,
+      variants: [
+        {
+          title: 'Learning: what it would have refused, with Allow',
+          layout: 'stack',
+          preview: <SecurityFirewallView firewall={demoSecurityFirewall()} locale="en-US" onModeChange={() => {}} onEarlyChange={() => {}} onRateSave={() => {}} onAllow={() => {}} />,
+          code: `<SecurityFirewallView firewall={firewall} onModeChange={setMode} onAllow={allow} />`,
+        },
+        {
+          title: 'Blocking with an exception; read-only',
+          layout: 'stack',
+          preview: <SecurityFirewallView firewall={demoSecurityFirewall({ mode: 'block' })} locale="en-US" />,
+          code: `<SecurityFirewallView firewall={firewall} />`,
         },
       ],
     },

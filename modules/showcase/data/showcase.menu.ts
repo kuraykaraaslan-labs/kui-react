@@ -386,6 +386,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'analytics-security-scans-view',    title: 'SecurityScansView',    category: 'Domain', abbr: 'YN', since: '2026-12' },
       { id: 'analytics-security-blocking-view', title: 'SecurityBlockingView', category: 'Domain', abbr: 'YK', since: '2026-12' },
       { id: 'analytics-security-fleet-view',    title: 'SecurityFleetView',    category: 'Domain', abbr: 'YF', since: '2026-12' },
+      { id: 'analytics-security-firewall-view', title: 'SecurityFirewallView', category: 'Domain', abbr: 'YW', since: '2026-12' },
       { id: 'analytics-search-report-view', title: 'SearchReportView',    category: 'Domain', abbr: 'SQ', since: '2026-11' },
       { id: 'analytics-search-query-table', title: 'SearchQueryTable',    category: 'Domain', abbr: 'QT', since: '2026-11' },
       { id: 'analytics-site-traffic-view',  title: 'SiteTrafficView',     category: 'Domain', abbr: 'ST', since: '2026-12' },
