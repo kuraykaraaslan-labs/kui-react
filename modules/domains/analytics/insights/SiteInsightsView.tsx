@@ -349,8 +349,14 @@ export function SiteInsightsView({
     })),
   ];
 
+  // No external source set up and the Site tab shown: a title only (nothing to fetch, so no range, badges or Refresh).
+  const siteOnly = !!traffic && snapshot.sources.every((s) => s.state === 'off')
+
   return (
     <section className={cn('@container flex w-full min-w-0 flex-col gap-4', className)} aria-label={m.title}>
+      {siteOnly ? (
+        <header><h2 className="text-xl font-bold text-text-primary">{m.title}</h2></header>
+      ) : (<>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-xl font-bold text-text-primary">{m.title}</h2>
@@ -379,6 +385,7 @@ export function SiteInsightsView({
           </li>
         ))}
       </ul>
+      </>)}
       <TabGroup tabs={tabs} defaultTab={defaultTab ?? (traffic ? 'site' : 'overview')} label={m.title} lazy />
     </section>
   );

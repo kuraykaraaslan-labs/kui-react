@@ -125,7 +125,7 @@ export function TrafficOverviewTab({ r, fmt, m, locale }: TrafficCtx) {
   return (
     <div className="flex flex-col gap-4">
       <KpiTiles items={kpis} fmt={fmt} m={m} />
-      {(t.returningShare === null || t.returningShare === undefined) && (
+      {(t.returningShare === null || t.returningShare === undefined) && (t.sessions ?? 0) > 0 && (
         <Callout variant="info" title={null}>{r.cookieConsent ? m.returningNoData : m.returningNoConsent}</Callout>
       )}
       <Card
@@ -136,7 +136,7 @@ export function TrafficOverviewTab({ r, fmt, m, locale }: TrafficCtx) {
           </div>
         }
       >
-        {r.days.length ? (
+        {r.days.some((d) => (d.visitors ?? 0) > 0 || (d.sessions ?? 0) > 0 || (d.views ?? 0) > 0) ? (
           <div className="flex flex-col gap-3">
             <LineChart curve="linear" series={series} xAxis="time" locale={locale} height={260} showLegend={false} yFormat={fmt.int} yMin={0} ariaLabel={title} />
             <TableToggle label={m.showTable}>

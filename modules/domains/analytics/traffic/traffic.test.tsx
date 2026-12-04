@@ -109,6 +109,24 @@ describe('SiteTrafficView', () => {
     expect(screen.getByText(/Cannot read properties of undefined/)).toBeTruthy();
   });
 
+  it('crawlers but no visit yet: the tabs show, with no returning-visitors note and no flat chart', () => {
+    const r = demoTrafficReport({ empty: true })
+    r.crawlers = { bots: [{ key: 'gptbot', operator: 'OpenAI', kind: 'ai', hits: 3, pages: 1 }], pages: [], days: [] }
+    render(<SiteTrafficView report={r} locale="en-US" />)
+    expect(screen.getByRole('tab', { name: 'Crawlers' })).toBeTruthy()
+    expect(screen.queryByText(DEFAULT_SITE_TRAFFIC_MESSAGES.returningNoData)).toBeNull()
+    expect(screen.queryByText(DEFAULT_SITE_TRAFFIC_MESSAGES.returningNoConsent)).toBeNull()
+    expect(screen.queryByText('Show the numbers as a table')).toBeNull()
+  });
+
+  it('insights with no external source set up: the Site tab under a title only', () => {
+    const snap = demoInsightsSnapshot()
+    snap.sources = snap.sources.map((s) => ({ ...s, state: 'off' as const }))
+    render(<SiteInsightsView snapshot={snap} traffic={demoTrafficReport()} locale="en-US" onRefresh={() => {}} />)
+    expect(screen.queryByRole('button', { name: /Refresh now/ })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Site' })).toBeTruthy()
+  });
+
   it('nobody visited yet: an empty state instead of tabs; messages translate the words', () => {
     render(<SiteTrafficView report={demoTrafficReport({ empty: true })} locale="de-DE" messages={{ title: 'Website-Besuche', emptyTitle: 'Noch keine Besuche' }} />);
     expect(screen.getByRole('heading', { name: 'Website-Besuche' })).toBeTruthy();
