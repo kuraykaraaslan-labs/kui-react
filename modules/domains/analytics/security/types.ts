@@ -144,3 +144,59 @@ export const REFUSAL_REASONS = ['country', 'address-limit', 'country-cap', 'staf
 export const SPAM_KINDS = ['honeypot', 'too-fast', 'bot-trap', 'disposable-email', 'rate-limit'] as const
 export const SIGN_IN_METRICS = ['failedPasswords', 'failedSecondSteps', 'lockouts', 'recoveryCodesUsed', 'staffSignIns', 'enrolments'] as const
 export type SignInMetric = (typeof SIGN_IN_METRICS)[number]
+
+/* =========================================================
+   SECURITY TOOLS — the activity log, the scans and the blocking settings beside the summary. The WordPress port
+   (kui-shield: Dashboard › Activity, Settings › Shield › Scans and Blocking) produces these shapes.
+========================================================= */
+
+/** One line of the activity log: who changed what (staff sign-ins, accounts, roles, two-step sign-in, plugins, themes,
+ * updates, key settings). `action` is `group.verb` (`user.role`, `plugin.activated` …); `ip` is kept for incident work. */
+export const SecurityActivityItemSchema = z.object({
+  at: z.string(),
+  actor: z.string().default(''),
+  action: z.string(),
+  object: z.string().default(''),
+  detail: z.string().default(''),
+  ip: z.string().default(''),
+  country: z.string().default(''),
+})
+export const SecurityActivitySchema = z.object({
+  /** How many days lines are kept. */
+  keepDays: z.number().int().positive().default(90),
+  items: z.array(SecurityActivityItemSchema).default([]),
+})
+
+export const SecurityScanKindEnum = z.enum(['files', 'db', 'vuln'])
+/** One finding: the rule that matched (`eval-decoded`, `core-modified`, `update`, `file-editor` …), where, and a short detail. */
+export const SecurityScanFindingSchema = z.object({ rule: z.string(), where: z.string(), detail: z.string().default('') })
+export const SecurityScanRunSchema = z.object({
+  kind: SecurityScanKindEnum,
+  /** When it last ran; null: never. */
+  at: z.string().nullable().default(null),
+  checked: count,
+  findings: z.array(SecurityScanFindingSchema).default([]),
+})
+export const SecurityScansSchema = z.object({ runs: z.array(SecurityScanRunSchema).default([]) })
+
+/** Manual blocking: addresses and ranges, user-agent patterns, fake search engine crawlers; today's refusal counts. */
+export const SecurityBlockingSchema = z.object({
+  nets: z.array(z.string()).default([]),
+  agents: z.array(z.string()).default([]),
+  crawlers: z.boolean().default(true),
+  today: z.object({ address: count, agent: count, 'fake-crawler': count }).prefault({}),
+  /** The viewer's own address, so the view can warn before they block themselves ('' = unknown). */
+  selfIp: z.string().default(''),
+})
+
+export type SecurityActivityItem = z.infer<typeof SecurityActivityItemSchema>
+export type SecurityActivity = z.infer<typeof SecurityActivitySchema>
+export type SecurityScanKind = z.infer<typeof SecurityScanKindEnum>
+export type SecurityScanFinding = z.infer<typeof SecurityScanFindingSchema>
+export type SecurityScanRun = z.infer<typeof SecurityScanRunSchema>
+export type SecurityScans = z.infer<typeof SecurityScansSchema>
+export type SecurityBlocking = z.infer<typeof SecurityBlockingSchema>
+
+/** Activity groups in their display order (the part of `action` before the dot). */
+export const ACTIVITY_GROUPS = ['signin', 'account', 'user', '2fa', 'plugin', 'theme', 'core', 'option', 'scan'] as const
+export const SCAN_KINDS = ['files', 'db', 'vuln'] as const

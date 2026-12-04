@@ -12,6 +12,10 @@ import { SecurityBreakdown } from '@/modules/domains/analytics/security/Security
 import { demoSecuritySnapshot } from '@/modules/domains/analytics/security/demo';
 import { shareRows } from '@/modules/domains/analytics/security/summary';
 import { insightsFormat } from '@/modules/domains/analytics/insights/format';
+import { SecurityActivityView } from '@/modules/domains/analytics/security/SecurityActivityView';
+import { SecurityScansView } from '@/modules/domains/analytics/security/SecurityScansView';
+import { SecurityBlockingView, type SecurityBlockingValue } from '@/modules/domains/analytics/security/SecurityBlockingView';
+import { demoSecurityActivity, demoSecurityBlocking, demoSecurityScans } from '@/modules/domains/analytics/security/toolsDemo';
 
 /** The summary with its range buttons wired (the demo only rebuilds the snapshot for the chosen length). */
 function SecuritySummaryDemo() {
@@ -23,6 +27,37 @@ function SecuritySummaryDemo() {
       rangeOptions={[7, 30, 90]}
       onRangeChange={setDays}
     />
+  );
+}
+
+/** Scan now wired: the demo pretends to scan for a moment and comes back clean. */
+function SecurityScansDemo() {
+  const [scanning, setScanning] = useState(false);
+  const [clean, setClean] = useState(false);
+  return (
+    <SecurityScansView
+      scans={demoSecurityScans({ findings: !clean })}
+      locale="en-US"
+      scanning={scanning}
+      onScan={() => {
+        setScanning(true);
+        setTimeout(() => {
+          setScanning(false);
+          setClean(true);
+        }, 1200);
+      }}
+    />
+  );
+}
+
+/** Save wired: shows what the host would receive. */
+function SecurityBlockingDemo() {
+  const [saved, setSaved] = useState<SecurityBlockingValue | null>(null);
+  return (
+    <div className="flex flex-col gap-3">
+      <SecurityBlockingView blocking={demoSecurityBlocking()} locale="en-US" onSave={setSaved} />
+      {saved && <pre className="overflow-x-auto rounded-md bg-surface-sunken p-3 text-xs text-text-primary">{JSON.stringify(saved, null, 2)}</pre>}
+    </div>
   );
 }
 
@@ -226,6 +261,81 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <SecuritySummaryView snapshot={demoSecuritySnapshot({ server: 'off', quiet: true })} locale="en-US" defaultTab="recent" />,
           code: `<SecuritySummaryView snapshot={snapshot} defaultTab="recent" />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-security-activity-view',
+      title: 'SecurityActivityView',
+      category: 'Domain',
+      abbr: 'YA',
+      description:
+        'The activity log beside the security summary: who changed what that matters for security (staff sign-ins, locked accounts, accounts and roles, two-step sign-in, plugins, themes, updates, key settings), newest first, filtered by group and searchable by person, object or address. The lines hold IP addresses; the note says how long they are kept.',
+      filePath: 'modules/domains/analytics/security/SecurityActivityView.tsx',
+      sourceCode: `import { SecurityActivityView } from '@/modules/domains/analytics';
+<SecurityActivityView activity={activity} locale="en-US" />`,
+      variants: [
+        {
+          title: 'A week of changes',
+          layout: 'stack',
+          preview: <SecurityActivityView activity={demoSecurityActivity()} locale="en-US" />,
+          code: `<SecurityActivityView activity={activity} locale="en-US" />`,
+        },
+        {
+          title: 'Nothing logged yet',
+          layout: 'stack',
+          preview: <SecurityActivityView activity={{ keepDays: 90, items: [] }} locale="en-US" />,
+          code: `<SecurityActivityView activity={{ keepDays: 90, items: [] }} />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-security-scans-view',
+      title: 'SecurityScansView',
+      category: 'Domain',
+      abbr: 'YN',
+      description:
+        'The daily scans: a card per scan (files against web-shell signatures and the official releases, the database for injected scripts and spam, updates, vulnerabilities and weak settings) with its state in words and an icon, when it ran and how much it checked; every finding in one searchable table with its rule in words. "Scan now" when the host can run them on demand.',
+      filePath: 'modules/domains/analytics/security/SecurityScansView.tsx',
+      sourceCode: `import { SecurityScansView } from '@/modules/domains/analytics';
+<SecurityScansView scans={scans} locale="en-US" onScan={runScans} scanning={busy} />`,
+      variants: [
+        {
+          title: 'Findings, Scan now (the demo comes back clean)',
+          layout: 'stack',
+          preview: <SecurityScansDemo />,
+          code: `<SecurityScansView scans={scans} onScan={runScans} scanning={busy} />`,
+        },
+        {
+          title: 'Clean, one scan not run yet, read-only',
+          layout: 'stack',
+          preview: <SecurityScansView scans={{ runs: demoSecurityScans({ findings: false }).runs.slice(0, 2) }} locale="en-US" />,
+          code: `<SecurityScansView scans={scans} />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-security-blocking-view',
+      title: 'SecurityBlockingView',
+      category: 'Domain',
+      abbr: 'YK',
+      description:
+        'Manual blocking: blocked addresses and ranges (checked as typed; a list with the viewer\'s own address cannot be saved), user-agent patterns cleaned the way the host stores them, and the fake search engine crawler check, with what each refused today.',
+      filePath: 'modules/domains/analytics/security/SecurityBlockingView.tsx',
+      sourceCode: `import { SecurityBlockingView } from '@/modules/domains/analytics';
+<SecurityBlockingView blocking={blocking} locale="en-US" onSave={save} saving={busy} />`,
+      variants: [
+        {
+          title: 'Editable (try adding 203.0.113.0/24: your own address in the demo)',
+          layout: 'stack',
+          preview: <SecurityBlockingDemo />,
+          code: `<SecurityBlockingView blocking={blocking} onSave={save} />`,
+        },
+        {
+          title: 'Read-only (no onSave)',
+          layout: 'stack',
+          preview: <SecurityBlockingView blocking={demoSecurityBlocking()} locale="en-US" />,
+          code: `<SecurityBlockingView blocking={blocking} />`,
         },
       ],
     },

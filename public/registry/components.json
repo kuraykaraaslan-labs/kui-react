@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-04T06:00:25.227Z",
+  "generatedAt": "2026-12-04T12:24:16.058Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -8703,6 +8703,75 @@
       ],
       "status": "stable",
       "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-activity-view",
+      "name": "SecurityActivityView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityActivityView.tsx",
+      "abbr": "YA",
+      "description": "The activity log beside the security summary: who changed what that matters for security (staff sign-ins, locked accounts, accounts and roles, two-step sign-in, plugins, themes, updates, key settings), newest first, filtered by group and searchable by person, object or address. The lines hold IP addresses; the note says how long they are kept.",
+      "source": "import { SecurityActivityView } from '@/modules/domains/analytics';\n<SecurityActivityView activity={activity} locale=\"en-US\" />",
+      "variants": [
+        {
+          "title": "A week of changes",
+          "code": "<SecurityActivityView activity={activity} locale=\"en-US\" />"
+        },
+        {
+          "title": "Nothing logged yet",
+          "code": "<SecurityActivityView activity={{ keepDays: 90, items: [] }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-scans-view",
+      "name": "SecurityScansView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityScansView.tsx",
+      "abbr": "YN",
+      "description": "The daily scans: a card per scan (files against web-shell signatures and the official releases, the database for injected scripts and spam, updates, vulnerabilities and weak settings) with its state in words and an icon, when it ran and how much it checked; every finding in one searchable table with its rule in words. \"Scan now\" when the host can run them on demand.",
+      "source": "import { SecurityScansView } from '@/modules/domains/analytics';\n<SecurityScansView scans={scans} locale=\"en-US\" onScan={runScans} scanning={busy} />",
+      "variants": [
+        {
+          "title": "Findings, Scan now (the demo comes back clean)",
+          "code": "<SecurityScansView scans={scans} onScan={runScans} scanning={busy} />"
+        },
+        {
+          "title": "Clean, one scan not run yet, read-only",
+          "code": "<SecurityScansView scans={scans} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-blocking-view",
+      "name": "SecurityBlockingView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityBlockingView.tsx",
+      "abbr": "YK",
+      "description": "Manual blocking: blocked addresses and ranges (checked as typed; a list with the viewer's own address cannot be saved), user-agent patterns cleaned the way the host stores them, and the fake search engine crawler check, with what each refused today.",
+      "source": "import { SecurityBlockingView } from '@/modules/domains/analytics';\n<SecurityBlockingView blocking={blocking} locale=\"en-US\" onSave={save} saving={busy} />",
+      "variants": [
+        {
+          "title": "Editable (try adding 203.0.113.0/24: your own address in the demo)",
+          "code": "<SecurityBlockingView blocking={blocking} onSave={save} />"
+        },
+        {
+          "title": "Read-only (no onSave)",
+          "code": "<SecurityBlockingView blocking={blocking} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
       "designTokens": []
     },
     {

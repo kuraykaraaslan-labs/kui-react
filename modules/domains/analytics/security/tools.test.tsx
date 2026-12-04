@@ -1,0 +1,121 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import { SecurityActivitySchema, SecurityBlockingSchema, SecurityScansSchema } from './types';
+import { activityGroup, filterActivity, isIpv6, isNet, netsContain, parseAgents, parseNets, scanState } from './tools';
+import { demoSecurityActivity, demoSecurityBlocking, demoSecurityScans } from './toolsDemo';
+import { DEFAULT_SECURITY_TOOLS_MESSAGES as M } from './toolsMessages';
+import { SecurityActivityView } from './SecurityActivityView';
+import { SecurityScansView } from './SecurityScansView';
+import { SecurityBlockingView } from './SecurityBlockingView';
+
+describe('contracts', () => {
+  it('fill from defaults', () => {
+    expect(SecurityActivitySchema.parse({})).toEqual({ keepDays: 90, items: [] });
+    expect(SecurityScansSchema.parse({})).toEqual({ runs: [] });
+    expect(SecurityBlockingSchema.parse({})).toEqual({ nets: [], agents: [], crawlers: true, today: { address: 0, agent: 0, 'fake-crawler': 0 }, selfIp: '' });
+  });
+  it('the demos parse and use documentation addresses only', () => {
+    expect(SecurityActivitySchema.parse(demoSecurityActivity())).toEqual(demoSecurityActivity());
+    expect(SecurityScansSchema.parse(demoSecurityScans())).toEqual(demoSecurityScans());
+    expect(SecurityBlockingSchema.parse(demoSecurityBlocking())).toEqual(demoSecurityBlocking());
+    const ips = JSON.stringify([demoSecurityActivity(), demoSecurityBlocking()]).match(/\d+\.\d+\.\d+\.\d+/g) ?? [];
+    expect(ips.every((ip) => /^(203\.0\.113|198\.51\.100)\./.test(ip))).toBe(true);
+  });
+});
+
+describe('helpers', () => {
+  it('groups and filters the log, newest first', () => {
+    expect(activityGroup('user.role')).toBe('user');
+    expect(activityGroup('signin')).toBe('signin');
+    const all = filterActivity(demoSecurityActivity().items, '');
+    expect(all[0].at >= all[all.length - 1].at).toBe(true);
+    expect(filterActivity(demoSecurityActivity().items, 'option').every((r) => r.action.startsWith('option.'))).toBe(true);
+  });
+  it('accepts addresses and ranges the host accepts, and names the rest', () => {
+    for (const ok of ['203.0.113.7', '198.51.100.0/24', '2001:db8::/32', '::1', '2001:db8:0:0:0:0:0:1', '::ffff:203.0.113.7']) expect(isNet(ok)).toBe(true);
+    for (const bad of ['203.0.113.256', '203.0.113.0/33', '2001:db8::/129', '1:2:3', '2001:::1', 'example.com', '10.0.0.0/8/1']) expect(isNet(bad)).toBe(false);
+    expect(isIpv6('2001:db8::')).toBe(true);
+    expect(parseNets(' 203.0.113.7, 203.0.113.7\nnope 2001:db8::/32 ')).toEqual({ nets: ['203.0.113.7', '2001:db8::/32'], invalid: ['nope'] });
+  });
+  it('cleans patterns like the host', () => {
+    expect(parseAgents(' MJ12bot \n\nab\nPetalBot\nmj12bot\n' + 'x'.repeat(300))).toEqual(['mj12bot', 'petalbot']);
+  });
+  it('finds the viewer\'s own address in a list', () => {
+    expect(netsContain('203.0.113.5', ['203.0.113.0/24'])).toBe(true);
+    expect(netsContain('203.0.114.5', ['203.0.113.0/24'])).toBe(false);
+    expect(netsContain('2001:db8::5', ['2001:DB8::5'])).toBe(true);
+    expect(netsContain('', ['0.0.0.0/0'])).toBe(false);
+  });
+  it('scan states', () => {
+    expect(scanState(undefined)).toBe('never');
+    expect(scanState({ kind: 'db', at: null, checked: 0, findings: [] })).toBe('never');
+    expect(scanState({ kind: 'db', at: '2026-11-30T00:00:00Z', checked: 1, findings: [] })).toBe('clean');
+    expect(scanState(demoSecurityScans().runs[0])).toBe('findings');
+  });
+});
+
+describe('SecurityActivityView', () => {
+  it('lists the lines with who, action and address, and filters by group', () => {
+    render(<SecurityActivityView activity={demoSecurityActivity()} locale="en-US" />);
+    expect(screen.getByRole('region', { name: M.activityTitle })).toBeTruthy();
+    expect(screen.getByText(/kept 90 days/)).toBeTruthy();
+    expect(screen.getAllByText('support.cem').length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByLabelText(M.group), { target: { value: 'option' } });
+    const table = screen.getByRole('table');
+    expect(within(table).getAllByText('option.changed').length).toBe(2);
+    expect(within(table).queryByText('user.role')).toBeNull();
+  });
+  it('says so when nothing is logged', () => {
+    render(<SecurityActivityView activity={{ keepDays: 90, items: [] }} />);
+    expect(screen.getByText(M.noActivity)).toBeTruthy();
+  });
+});
+
+describe('SecurityScansView', () => {
+  it('shows each scan\'s state in words and every finding with its rule in words', () => {
+    render(<SecurityScansView scans={demoSecurityScans()} locale="en-US" />);
+    expect(screen.getByText('3 findings')).toBeTruthy();
+    expect(screen.getByText('1 finding')).toBeTruthy();
+    expect(screen.getByText('Runs decoded, hidden code')).toBeTruthy();
+    expect(screen.getByText('Changed WordPress file')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: M.scanNow })).toBeNull();
+  });
+  it('clean and never-run scans, and Scan now', () => {
+    const onScan = vi.fn();
+    const scans = demoSecurityScans({ findings: false });
+    render(<SecurityScansView scans={{ runs: scans.runs.slice(0, 2) }} onScan={onScan} />);
+    expect(screen.getAllByText(M.stateClean)).toHaveLength(2);
+    expect(screen.getByText(M.stateNever)).toBeTruthy();
+    expect(screen.getByText(M.noFindings)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: M.scanNow }));
+    expect(onScan).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SecurityBlockingView', () => {
+  it('saves the cleaned settings', () => {
+    const onSave = vi.fn();
+    render(<SecurityBlockingView blocking={demoSecurityBlocking()} onSave={onSave} locale="en-US" />);
+    fireEvent.change(screen.getByLabelText(M.agents), { target: { value: 'MJ12bot\n  AhrefsBot \nmj12bot' } });
+    fireEvent.click(screen.getByRole('button', { name: M.save }));
+    expect(onSave).toHaveBeenCalledWith({ nets: ['198.51.100.0/24', '2001:db8:dead::/48'], agents: ['mj12bot', 'ahrefsbot'], crawlers: true });
+  });
+  it('names invalid lines and refuses a list with the viewer\'s own address', () => {
+    const onSave = vi.fn();
+    render(<SecurityBlockingView blocking={demoSecurityBlocking()} onSave={onSave} />);
+    const nets = screen.getByLabelText(M.nets);
+    fireEvent.change(nets, { target: { value: '198.51.100.0/24\nnot-an-ip' } });
+    expect(screen.getByText(/Not an address or range: not-an-ip/)).toBeTruthy();
+    fireEvent.change(nets, { target: { value: '203.0.113.0/24' } });
+    expect(screen.getByText(/your own address \(203\.0\.113\.5\)/)).toBeTruthy();
+    const save = screen.getByRole('button', { name: M.save }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.click(save);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+  it('is read-only without onSave and shows today\'s counts', () => {
+    render(<SecurityBlockingView blocking={demoSecurityBlocking()} locale="en-US" />);
+    expect(screen.queryByRole('button', { name: M.save })).toBeNull();
+    expect(screen.getByText('27')).toBeTruthy();
+  });
+});

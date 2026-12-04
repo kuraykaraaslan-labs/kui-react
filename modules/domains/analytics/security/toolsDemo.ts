@@ -1,0 +1,51 @@
+import type { SecurityActivity, SecurityBlocking, SecurityScans } from './types'
+
+/* Demo data for the activity log, the scans and the blocking settings: fixed values (documentation addresses
+   203.0.113.0/24, 198.51.100.0/24 and 2001:db8::/32 only), the same on every render and in tests. */
+
+export function demoSecurityActivity(): SecurityActivity {
+  const items: SecurityActivity['items'] = [
+    { at: '2026-11-30T08:02:11Z', actor: 'editor.anna', action: 'signin', object: 'editor.anna', detail: 'two-step', ip: '203.0.113.24', country: 'TR' },
+    { at: '2026-11-30T08:15:40Z', actor: 'editor.anna', action: '2fa.passkey-added', object: 'editor.anna', detail: '', ip: '203.0.113.24', country: 'TR' },
+    { at: '2026-11-29T22:41:05Z', actor: '', action: 'account.locked', object: 'admin', detail: '', ip: '198.51.100.77', country: 'NL' },
+    { at: '2026-11-29T14:09:12Z', actor: 'owner', action: 'user.role', object: 'support.cem', detail: 'author → editor', ip: '203.0.113.5', country: 'TR' },
+    { at: '2026-11-29T14:05:00Z', actor: 'owner', action: 'user.created', object: 'support.cem', detail: 'author', ip: '203.0.113.5', country: 'TR' },
+    { at: '2026-11-28T03:00:21Z', actor: 'cron', action: 'core.updated', object: 'core', detail: '6.9.1', ip: '', country: '' },
+    { at: '2026-11-28T03:00:19Z', actor: 'cron', action: 'plugin.updated', object: 'bbpress/bbpress.php', detail: '', ip: '', country: '' },
+    { at: '2026-11-27T11:30:44Z', actor: 'owner', action: 'option.changed', object: 'users_can_register', detail: '0 → 1', ip: '2001:db8::14', country: 'DE' },
+    { at: '2026-11-27T11:31:02Z', actor: 'owner', action: 'option.changed', object: 'users_can_register', detail: '1 → 0', ip: '2001:db8::14', country: 'DE' },
+    { at: '2026-11-26T16:20:33Z', actor: 'owner', action: '2fa.reset', object: 'editor.anna', detail: '', ip: '203.0.113.5', country: 'TR' },
+    { at: '2026-11-26T09:12:00Z', actor: 'wp-cli', action: 'plugin.activated', object: 'kui-forms/kui-forms.php', detail: '', ip: '', country: '' },
+    { at: '2026-11-25T19:48:16Z', actor: 'editor.anna', action: 'signin.new-device', object: 'editor.anna', detail: 'Firefox / Linux, DE', ip: '2001:db8::77', country: 'DE' },
+  ]
+  return { keepDays: 90, items }
+}
+
+export function demoSecurityScans({ findings = true }: { findings?: boolean } = {}): SecurityScans {
+  return {
+    runs: [
+      {
+        kind: 'files', at: '2026-11-30T02:00:04Z', checked: 8423,
+        findings: findings
+          ? [
+              { rule: 'eval-decoded', where: 'wp-content/plugins/old-gallery/inc/cache.php', detail: 'eval(base64_decode("ZXZhbChnemluZmxhdGUo…' },
+              { rule: 'core-modified', where: 'wp-includes/version.php', detail: 'Differs from the official WordPress 6.9.1' },
+              { rule: 'code-in-uploads', where: 'wp-content/uploads/2026/11/thumb.php', detail: 'A code file in uploads (uploads never hold code)' },
+            ]
+          : [],
+      },
+      { kind: 'db', at: '2026-11-30T02:00:31Z', checked: 10805, findings: findings ? [{ rule: 'hidden-links', where: 'post #412', detail: '<div style="display:none"><a href="https://pills.example/">' }] : [] },
+      { kind: 'vuln', at: '2026-11-30T02:00:40Z', checked: 6, findings: findings ? [{ rule: 'update', where: 'plugin bbpress/bbpress.php', detail: '2.6.11 → 2.6.12 available' }, { rule: 'file-editor', where: 'settings', detail: 'The theme and plugin code editors are on.' }] : [] },
+    ],
+  }
+}
+
+export function demoSecurityBlocking(): SecurityBlocking {
+  return {
+    nets: ['198.51.100.0/24', '2001:db8:dead::/48'],
+    agents: ['mj12bot', 'petalbot'],
+    crawlers: true,
+    today: { address: 14, agent: 3, 'fake-crawler': 27 },
+    selfIp: '203.0.113.5',
+  }
+}

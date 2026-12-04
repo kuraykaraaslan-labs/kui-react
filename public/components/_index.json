@@ -1589,6 +1589,24 @@
     "category": "Domain",
     "file": "analytics-security-summary-view.md"
   },
+  "analytics-security-activity-view": {
+    "name": "SecurityActivityView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-activity-view.md"
+  },
+  "analytics-security-scans-view": {
+    "name": "SecurityScansView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-scans-view.md"
+  },
+  "analytics-security-blocking-view": {
+    "name": "SecurityBlockingView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-blocking-view.md"
+  },
   "analytics-search-report-view": {
     "name": "SearchReportView",
     "layer": "domain",
