@@ -44,3 +44,18 @@ export type { SearchReportMessages } from './search/messages';
 export { SearchQueryTable } from './search/SearchQueryTable';
 export { SearchReportView, SEARCH_SERIES_COLOR } from './search/SearchReportView';
 export { demoSearchReport } from './search/demo';
+// Site traffic report (the site's own visitor analytics, counted on the site itself).
+export * from './traffic/types';
+export {
+  TRAFFIC_CHANNELS, CHANNEL_COLOR, CRAWLER_COLOR, CRAWLER_KINDS, SOURCE_TREND_COLORS, TRAFFIC_SERIES_COLOR, HEAT_STEPS,
+  trafficDelta, shareOf, withShares, channelShares, sortedSources, sourceTrend, pageFlow, heatGrid, heatLevel, contentRows,
+  contentGroups, crawlerTotals, countryValues, trafficVitalsFormFactors, hasTraffic, trafficLabel, trafficFormat,
+} from './traffic/trafficReport';
+export type { ShareMeasure, WithShare, ChannelShare, SourceTrend, FlowStep, PageFlow, HeatGrid, TrafficFormat } from './traffic/trafficReport';
+export { DEFAULT_SITE_TRAFFIC_MESSAGES } from './traffic/messages';
+export type { SiteTrafficMessages } from './traffic/messages';
+export { TrafficCountryFlag, TrafficChannelBadge } from './traffic/parts';
+export { TrafficHeatmap } from './traffic/TrafficHeatmap';
+export { SiteTrafficView } from './traffic/SiteTrafficView';
+export type { SiteTrafficViewProps, SiteTrafficTab } from './traffic/SiteTrafficView';
+export { demoTrafficReport } from './traffic/demo';

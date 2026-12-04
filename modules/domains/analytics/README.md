@@ -6,7 +6,8 @@ engines combined on the Overview. Security summary: what a site's protections re
 range of days.
 
 The site search report: what visitors search for on the site itself, which searches find nothing and which results
-they open (`search/`).
+they open (`search/`). The site traffic report: the site's own visitor analytics, counted on the site with no third
+party (`traffic/`).
 
 ## Subdirectories
 
@@ -14,6 +15,7 @@ they open (`search/`).
 insights/
 search/
 security/
+traffic/
 index.ts
 types.ts
 ```
@@ -94,6 +96,43 @@ languages searched in. The host keeps its own search log and aggregates it; the 
   a disclosure under it).
 - Parts: `SearchQueryTable` (top or zero-result list); the KPI tiles are `InsightsKpiTile`.
 
+## The site traffic report (`traffic/`)
+
+`SiteTrafficView` reads one `SiteTrafficReport` (`traffic/types.ts`, Zod; every field documented there): who is on the
+site now (`live`), totals against the previous period, a row per day, page views by weekday and hour, pages with reading
+signals, page flow, missing pages, channels, sources with their landing and referring pages, the top sources per day,
+campaigns, countries, languages and the languages asked for, devices, browsers, systems, goals, forms, crawlers,
+real-user Web Vitals, script errors and alerts. The host counts and aggregates; the view never calls an API.
+`SiteInsightsView` takes the same report as `traffic` and shows it as its first tab, "Site".
+
+- **Tabs:** Live (polled through `onLiveRefresh` every `liveIntervalMs`, default 30 s, only while the tab is shown and
+  the page visible), Overview, Sources, Pages, Audience, Goals & forms, Crawlers, Performance. A report without any
+  visit shows one empty state; each card says when its list is empty.
+- **Rules** (`traffic/trafficReport.ts`, mirrored by the WordPress port): changes via `insightsDelta` (none without a
+  previous value above 0; bounce rate lower-is-better); shares are fractions of the list's own total; channels in the
+  fixed order direct, search, ai, social, email, paid, campaign, referral (`channelShares`); sources by sessions with
+  the change against `previousSessions` (`sortedSources`); the top-sources trend keeps at most five sources by their
+  sessions over the range (`sourceTrend`); `pageFlow` sorts both sides with their shares; `heatGrid` pads the hours to
+  7 × 24 and shades each cell in five classes of the busiest hour (`heatLevel` = ceil(v / max × 5)). Returning
+  visitors show only when `returningShare` is not null; otherwise a note says why (`cookieConsent` false: the site does
+  not ask for the cookie; true: nobody allowed it).
+- **Colour:** channels keep one colour each whatever their rank (`CHANNEL_COLOR`): direct `--text-secondary`, then
+  search `--chart-1`, AI `--chart-2`, social `--chart-3`, e-mail `--chart-4`, paid `--chart-5`, campaign `--chart-6`,
+  other sites `--chart-7` (validated as a set on adjacent pairs, light and dark). Crawler kinds follow their channel
+  (AI `--chart-2`, search `--chart-1`, other grey); the top-sources trend takes `--chart-1..5` by rank in the range. Single
+  measures (the daily chart, meters, the heat map, the world map) use `--chart-1`. Magnitude (heat map, world map) is
+  one hue in five classes: `sequentialFill(level)` = `color-mix(in oklab, var(--chart-1) p%, var(--surface-raised))`
+  with p = 25, 44, 63, 81, 100, and `var(--border)` for zero (the WorldMap helper in `modules/ui/WorldMap/model.ts`).
+- **Charts:** one measure per axis (visitors, sessions or page views per day, picked in the card header; sessions of the
+  top sources; crawler hits by kind), all `LineChart`s with a "Show the numbers as a table" disclosure under them. The
+  heat map is a plain `<table>` (`TrafficHeatmap`); the channels are a segmented bar over a table; breakdowns are
+  meter lists that print value and share. Everything renders on the server except the hover tooltips.
+- **Map:** `WorldMap` (`modules/ui/WorldMap`), visitors or page views per country, square-root classes, the country table
+  beside it; flags come from `country-flag-icons` (`TrafficCountryFlag`).
+- **Privacy:** no field names a visitor; the view prints the retention (`retentionMonths`) under the report.
+- Parts: `TrafficHeatmap`, `TrafficChannelBadge`, `TrafficCountryFlag`; the KPI tiles are `InsightsKpiTile`, the Web
+  Vitals tiles `InsightsVitalTile` with the thresholds of `insights/vitals.ts`.
+
 ## Parity
 
 NextJS-only, no EJS or KUInative counterpart. The WordPress set mirrors it: kui-wordpress-saas `plugin/kui-insights`
@@ -101,12 +140,15 @@ NextJS-only, no EJS or KUInative counterpart. The WordPress set mirrors it: kui-
 ports `combineInsights` as `Kui\Insights\Combine` and the vitals thresholds and formats in `assets/insights.js`; keep
 the rules in step. The security summary is ported by kui-wordpress-saas `plugin/kui-shield` (Dashboard › Security,
 `KuiShield\SecurityReport` builds the snapshot, `SecurityView` prints it, `assets/security.js` draws it). The site search report's port is `plugin/kui-search` (Dashboard › Site search): `Kui\Search\Query` mirrors
-`cleanSearchQuery` and `Kui\Search\Report` builds the same `SiteSearchReport`.
+`cleanSearchQuery` and `Kui\Search\Report` builds the same `SiteSearchReport`. The site traffic report's port is the
+"Site" tab of `plugin/kui-insights` (Dashboard › Insights), which produces the same `SiteTrafficReport` and mirrors
+`traffic/trafficReport.ts`.
 
 ## Conventions
 
 1. `'use client';` at top of every component file.
 2. Named exports only; `cn()` for class names; token-only styling.
-3. Words come from `DEFAULT_SITE_INSIGHTS_MESSAGES`, `DEFAULT_SECURITY_SUMMARY_MESSAGES` and `DEFAULT_SEARCH_REPORT_MESSAGES`; a host
+3. Words come from `DEFAULT_SITE_INSIGHTS_MESSAGES`, `DEFAULT_SECURITY_SUMMARY_MESSAGES`, `DEFAULT_SEARCH_REPORT_MESSAGES` and
+   `DEFAULT_SITE_TRAFFIC_MESSAGES`; a host
    translates them with
    `messages`.

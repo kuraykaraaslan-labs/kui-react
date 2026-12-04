@@ -287,7 +287,7 @@ Before adding a component to only one repo, check whether it belongs in the othe
 | Vertical | Directory | Sample components |
 |----------|-----------|-------------------|
 | AI | `ai/` | `ModelCard`, `ChatMessage`, `ChatInputBar`, `UsageStatsCard` |
-| Analytics | `analytics/` | `SiteInsightsView`, `InsightsKpiTile`, `InsightsSourceBadge`, `InsightsTopTable`, `combineInsights` |
+| Analytics | `analytics/` | `SiteInsightsView`, `SiteTrafficView`, `SearchReportView`, `InsightsKpiTile`, `TrafficHeatmap`, `combineInsights` |
 | API documentation | `api-doc/` | `EndpointRow`, `OperationPanel`, `SchemaViewer`, `ParameterTable` |
 | Blog | `blog/` | `PostCard`, `PostContent`, `CommentForm`, `CategoryBadge` |
 | Commerce | `commerce/` | `ProductCard`, `OrderCard`, `CartItem`, `StockStatusBadge` |

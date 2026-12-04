@@ -10,6 +10,7 @@ export const DEFAULT_SITE_INSIGHTS_MESSAGES = {
   refresh: 'Refresh now',
   refreshing: 'Refreshing…',
   tabOverview: 'Overview',
+  tabSite: 'Site',
   stateOk: 'Connected',
   stateOff: 'Not connected',
   stateError: 'Last fetch failed',

@@ -20,6 +20,9 @@ import { InsightsKpiTile } from './InsightsKpiTile';
 import { InsightsSourceBadge } from './InsightsSourceBadge';
 import { InsightsTopTable } from './InsightsTopTable';
 import { DEFAULT_SITE_INSIGHTS_MESSAGES, fillInsights, type SiteInsightsMessages } from './messages';
+import type { SiteTrafficReport } from '../traffic/types';
+import type { SiteTrafficMessages } from '../traffic/messages';
+import { SiteTrafficView } from '../traffic/SiteTrafficView';
 
 type SiteInsightsViewProps = {
   /** The cached snapshot the host fetched (GA4, Search Console, Bing, Yandex, Chrome UX Report). */
@@ -33,8 +36,15 @@ type SiteInsightsViewProps = {
   refreshing?: boolean;
   /** The site's address, to link page paths (e.g. "https://example.com"). */
   siteUrl?: string;
-  /** `overview` (default) or a source id. */
+  /** `site` when `traffic` is given, else `overview` (default), or a source id. */
   defaultTab?: string;
+  /** The site's own visitor analytics: adds a first tab, "Site" (SiteTrafficView), shown first. */
+  traffic?: SiteTrafficReport;
+  /** Any subset of the Site tab's words. */
+  trafficMessages?: Partial<SiteTrafficMessages>;
+  /** Polls the Site tab's live block (SiteTrafficView `onLiveRefresh`). */
+  onTrafficLiveRefresh?: () => void;
+  trafficLiveRefreshing?: boolean;
   className?: string;
 };
 
@@ -309,14 +319,24 @@ function OverviewTab({ snapshot, fmt, m, locale, siteUrl }: { snapshot: Insights
  * source (Google Analytics, Google Search, Bing, Yandex, Core Web Vitals from the Chrome UX Report). Headline numbers
  * compare with the previous period of the same length; charts show one measure per axis; every number is also in a
  * table. The host fetches and caches the snapshot (`InsightsSnapshot`); this view
- * only reads it. Sources that are not connected say so instead of showing empty charts.
+ * only reads it. Sources that are not connected say so instead of showing empty charts. With `traffic` (the site's own
+ * visitor analytics, `SiteTrafficReport`) a first tab, "Site", shows SiteTrafficView and opens by default.
  */
-export function SiteInsightsView({ snapshot, locale, messages, onRefresh, refreshing = false, siteUrl, defaultTab = 'overview', className }: SiteInsightsViewProps) {
+export function SiteInsightsView({
+  snapshot, locale, messages, onRefresh, refreshing = false, siteUrl, defaultTab, traffic, trafficMessages, onTrafficLiveRefresh, trafficLiveRefreshing, className,
+}: SiteInsightsViewProps) {
   const m = useMemo(() => ({ ...DEFAULT_SITE_INSIGHTS_MESSAGES, ...messages }), [messages]);
   const fmt = useMemo(() => insightsFormat(locale), [locale]);
   const stateLabel = (s: InsightsSource) => (s.state === 'ok' ? m.stateOk : s.state === 'off' ? m.stateOff : m.stateError);
 
   const tabs = [
+    ...(traffic
+      ? [{
+          id: 'site',
+          label: m.tabSite,
+          content: <SiteTrafficView embedded report={traffic} locale={locale} messages={trafficMessages} siteUrl={siteUrl} onLiveRefresh={onTrafficLiveRefresh} liveRefreshing={trafficLiveRefreshing} />,
+        }]
+      : []),
     { id: 'overview', label: m.tabOverview, content: <OverviewTab snapshot={snapshot} fmt={fmt} m={m} locale={locale} siteUrl={siteUrl} /> },
     ...snapshot.sources.map((s) => ({
       id: s.id,
@@ -359,7 +379,7 @@ export function SiteInsightsView({ snapshot, locale, messages, onRefresh, refres
           </li>
         ))}
       </ul>
-      <TabGroup tabs={tabs} defaultTab={defaultTab} label={m.title} lazy />
+      <TabGroup tabs={tabs} defaultTab={defaultTab ?? (traffic ? 'site' : 'overview')} label={m.title} lazy />
     </section>
   );
 }

@@ -38,6 +38,21 @@ function SearchReportDemo() {
   return <SearchReportView report={demoSearchReport({ days })} locale="en-US" siteUrl="https://example.com" onRangeChange={setDays} />;
 }
 
+import { SiteTrafficView } from '@/modules/domains/analytics/traffic/SiteTrafficView';
+import { TrafficHeatmap } from '@/modules/domains/analytics/traffic/TrafficHeatmap';
+import { TrafficChannelBadge } from '@/modules/domains/analytics/traffic/parts';
+import { demoTrafficReport } from '@/modules/domains/analytics/traffic/demo';
+import { trafficFormat, TRAFFIC_CHANNELS } from '@/modules/domains/analytics/traffic/trafficReport';
+import { DEFAULT_SITE_TRAFFIC_MESSAGES } from '@/modules/domains/analytics/traffic/messages';
+
+/** The traffic view with a working live refresh (the demo moves the live count a little on every poll). */
+function SiteTrafficDemo() {
+  const [tick, setTick] = useState(0);
+  const base = demoTrafficReport();
+  const report = base.live ? { ...base, live: { ...base.live, visitors: base.live.visitors + (tick % 4) - 1, at: new Date(Date.UTC(2026, 10, 30, 17, 44, 30) + tick * 30000).toISOString() } } : base;
+  return <SiteTrafficView report={report} locale="en-US" siteUrl="https://example.com" onRefresh={() => {}} onLiveRefresh={() => setTick((t) => t + 1)} />;
+}
+
 export function buildAnalyticsDomainData(): ShowcaseComponent[] {
   return [
     {
@@ -62,6 +77,12 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <SiteInsightsView snapshot={demoInsightsSnapshot({ yandex: 'ok', bing: 'error' })} locale="en-US" defaultTab="bing" />,
           code: `<SiteInsightsView snapshot={snapshot} defaultTab="bing" />`,
+        },
+        {
+          title: 'With the site\'s own visitor analytics (the Site tab opens first)',
+          layout: 'stack',
+          preview: <SiteInsightsView snapshot={demoInsightsSnapshot()} traffic={demoTrafficReport()} locale="en-US" siteUrl="https://example.com" />,
+          code: `<SiteInsightsView snapshot={snapshot} traffic={trafficReport} locale="en-US" siteUrl="https://example.com" onTrafficLiveRefresh={pollLive} />`,
         },
         {
           title: 'Core Web Vitals tab (Chrome UX Report: phones fail on LCP, desktops pass)',
@@ -334,6 +355,97 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <SearchQueryTable kind="zero" rows={demoSearchReport().zeroResultQueries} locale="en-US" />,
           code: `<SearchQueryTable kind="zero" rows={report.zeroResultQueries} locale="en-US" />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-site-traffic-view',
+      title: 'SiteTrafficView',
+      category: 'Domain',
+      abbr: 'ST',
+      since: '2026-12',
+      description:
+        'The site\'s own visitor analytics, counted on the site with no third party (a self-hosted, GA-like screen). Live: who is on the site right now, their pages, countries and sources (polled while shown). Overview: visitors, sessions, page views, views per session, bounce rate (lower is better), active time and returning visitors against the previous period, a daily chart, a weekday × hour heat map and alerts. Sources: channels in fixed colours, AI assistants on their own, every source with sessions against the previous period whose row opens to its landing and referring pages, the top-five trend and campaigns. Pages: reading signals, page flow, missing pages, content groups and decaying pages. Audience: a world map and country table, languages and the languages asked for with no version, devices, browsers and systems. Goals & forms, crawlers (AI, search, other) and real-user Web Vitals with script errors. Every chart has its numbers in a table.',
+      filePath: 'modules/domains/analytics/traffic/SiteTrafficView.tsx',
+      sourceCode: `import { SiteTrafficView } from '@/modules/domains/analytics';
+<SiteTrafficView report={report} locale="en-US" siteUrl="https://example.com" onRefresh={refresh} onLiveRefresh={pollLive} />`,
+      variants: [
+        {
+          title: 'Overview (28 days, live polling wired)',
+          layout: 'stack',
+          preview: <SiteTrafficDemo />,
+          code: `<SiteTrafficView report={report} locale="en-US" siteUrl="https://example.com" onRefresh={refresh} onLiveRefresh={pollLive} liveIntervalMs={30000} />`,
+        },
+        {
+          title: 'Sources: channels, AI assistants and every referring site (open a row for its pages)',
+          layout: 'stack',
+          preview: <SiteTrafficView report={demoTrafficReport()} locale="en-US" siteUrl="https://example.com" defaultTab="sources" />,
+          code: `<SiteTrafficView report={report} defaultTab="sources" />`,
+        },
+        {
+          title: 'Audience: the world map, languages asked for and devices',
+          layout: 'stack',
+          preview: <SiteTrafficView report={demoTrafficReport()} locale="en-US" defaultTab="audience" />,
+          code: `<SiteTrafficView report={report} defaultTab="audience" />`,
+        },
+        {
+          title: 'No analytics cookie (returning visitors explained), 7 days, German formats',
+          layout: 'stack',
+          preview: <SiteTrafficView report={demoTrafficReport({ days: 7, cookieConsent: false })} locale="de-DE" messages={{ title: 'Website-Besuche', visitors: 'Besucher', sessions: 'Sitzungen', views: 'Seitenaufrufe', rangeLine: '{start} – {end} · verglichen mit den vorherigen {days} Tagen' }} />,
+          code: `<SiteTrafficView report={report} locale="de-DE" messages={{ title: 'Website-Besuche', visitors: 'Besucher' }} />`,
+        },
+        {
+          title: 'Nobody visited yet',
+          layout: 'stack',
+          preview: <SiteTrafficView report={demoTrafficReport({ empty: true })} locale="en-US" />,
+          code: `<SiteTrafficView report={emptyReport} />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-traffic-heatmap',
+      title: 'TrafficHeatmap',
+      category: 'Domain',
+      abbr: 'TH',
+      since: '2026-12',
+      description:
+        'Page views by weekday (Monday first) and hour as a plain, server-renderable table: five classes of the busiest hour on the one-hue ramp of the world map, an hour without views neutral, every value in the cell title and for screen readers, weekday and hour names from Intl.',
+      filePath: 'modules/domains/analytics/traffic/TrafficHeatmap.tsx',
+      sourceCode: `<TrafficHeatmap hours={report.hours} fmt={trafficFormat('en-US')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />`,
+      variants: [
+        {
+          title: 'Office hours with an evening hump',
+          layout: 'stack',
+          preview: <TrafficHeatmap hours={demoTrafficReport().hours} fmt={trafficFormat('en-US')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />,
+          code: `<TrafficHeatmap hours={report.hours} fmt={trafficFormat('en-US')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />`,
+        },
+        {
+          title: 'German weekday and hour names',
+          layout: 'stack',
+          preview: <TrafficHeatmap hours={demoTrafficReport().hours} fmt={trafficFormat('de-DE')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />,
+          code: `<TrafficHeatmap hours={report.hours} fmt={trafficFormat('de-DE')} m={messages} />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-traffic-channel-badge',
+      title: 'TrafficChannelBadge',
+      category: 'Domain',
+      abbr: 'TC',
+      since: '2026-12',
+      description: 'A traffic channel as its fixed colour swatch and its name (direct grey, then --chart-1..7 for search, AI assistants, social, e-mail, paid, campaign and other sites), so identity is never colour alone.',
+      filePath: 'modules/domains/analytics/traffic/parts.tsx',
+      sourceCode: `<TrafficChannelBadge channel="ai" m={DEFAULT_SITE_TRAFFIC_MESSAGES} />`,
+      variants: [
+        {
+          title: 'Every channel',
+          preview: <div className="flex flex-wrap gap-2">{TRAFFIC_CHANNELS.map((c) => <TrafficChannelBadge key={c} channel={c} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />)}</div>,
+          code: `{TRAFFIC_CHANNELS.map((c) => <TrafficChannelBadge key={c} channel={c} m={messages} />)}`,
+        },
+        {
+          title: 'Translated',
+          preview: <div className="flex flex-wrap gap-2"><TrafficChannelBadge channel="ai" m={{ ...DEFAULT_SITE_TRAFFIC_MESSAGES, channel_ai: 'KI-Assistenten' }} /><TrafficChannelBadge channel="referral" m={{ ...DEFAULT_SITE_TRAFFIC_MESSAGES, channel_referral: 'Andere Websites' }} /></div>,
+          code: `<TrafficChannelBadge channel="ai" m={{ ...messages, channel_ai: 'KI-Assistenten' }} />`,
         },
       ],
     },
