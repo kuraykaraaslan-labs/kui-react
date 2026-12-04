@@ -2,6 +2,22 @@
 import React from 'react';
 import { LineChart, AreaChart, GaugeChart, HeatmapChart, type Series } from '@/modules/ui/Chart';
 import type { ShowcaseComponent } from '../showcase.types';
+import { WorldMap } from '@/modules/ui/WorldMap';
+
+/** Visitors per country (deterministic demo, '' = unknown country). */
+const COUNTRY_VISITORS: Record<string, number> = {
+  tr: 4820, de: 1630, us: 1210, gb: 740, nl: 520, fr: 310, az: 260, ru: 190, in: 170, br: 90, jp: 60, au: 45, sg: 40, ca: 35, '': 80,
+};
+
+function WorldMapPickDemo() {
+  const [picked, setPicked] = React.useState<string | null>('de');
+  return (
+    <div className="flex flex-col gap-2">
+      <WorldMap values={COUNTRY_VISITORS} locale="en-US" label="Visitors by country" valueLabel="Visitors" selected={picked} onCountryClick={(c) => setPicked((p) => (p === c ? null : c))} />
+      <p className="text-xs text-text-secondary">Picked: {picked ?? 'none'}</p>
+    </div>
+  );
+}
 
 // ── Deterministic demo data (no Math.random, no Date.now) ───────────
 const BANDS = [
@@ -225,6 +241,56 @@ import { LineChart, AreaChart } from '@/modules/ui/Chart';
             </Frame>
           ),
           code: `<LineChart series={series} xAxis="time" zoom={false} />`,
+        },
+      ],
+    },
+    {
+      id: 'world-map',
+      title: 'WorldMap',
+      category: 'Molecule',
+      abbr: 'Wm',
+      since: '2026-12',
+      status: 'beta',
+      description:
+        'A choropleth of the world as inline SVG (Natural Earth 1:110m, public domain, via world-atlas; Equal Earth projection, no Antarctica; small countries as dots). Countries are filled on a one-hue sequential scale in five classes (square-root by default, so one big country does not flatten the rest), countries without data in a neutral fill. Hover or focus shows the country name (Intl.DisplayNames), value and share of the total; countries with data are focusable (buttons with `onCountryClick`), and a visually hidden table lists them. Scales to its container; light and dark through tokens.',
+      filePath: 'modules/ui/WorldMap/index.tsx',
+      relatedTo: ['heatmap-chart', 'chart'],
+      designTokens: ['--chart-1', '--surface-raised', '--border', '--border-focus', '--text-primary', '--text-secondary'],
+      a11y: { wcagLevel: 'AA', ariaPatterns: ['img', 'button', 'table'], notes: 'Each country with data is a focusable role="img" (role="button" with aria-pressed when clickable) named "Country: value, share"; the tooltip follows focus; a visually hidden table repeats every value.' },
+      sourceCode: `'use client';
+import { WorldMap } from '@/modules/ui/WorldMap';
+
+<WorldMap values={{ tr: 4820, de: 1630, us: 1210 }} locale="en-US" label="Visitors by country" valueLabel="Visitors" />`,
+      variants: [
+        {
+          title: 'Visitors by country',
+          layout: 'stack' as const,
+          preview: (
+            <Frame title="Visitors by country (square-root classes; hover or tab through the countries)">
+              <WorldMap values={COUNTRY_VISITORS} locale="en-US" label="Visitors by country" valueLabel="Visitors" />
+            </Frame>
+          ),
+          code: `<WorldMap values={visitors} locale="en-US" label="Visitors by country" valueLabel="Visitors" />`,
+        },
+        {
+          title: 'Clickable, one country picked',
+          layout: 'stack' as const,
+          preview: (
+            <Frame title="Click a country to pick it">
+              <WorldMapPickDemo />
+            </Frame>
+          ),
+          code: `<WorldMap values={visitors} selected={picked} onCountryClick={setPicked} />`,
+        },
+        {
+          title: 'Translated, linear scale, another colour',
+          layout: 'stack' as const,
+          preview: (
+            <Frame title="Seitenaufrufe nach Land">
+              <WorldMap values={COUNTRY_VISITORS} locale="de-DE" scale="linear" color="var(--chart-2)" label="Seitenaufrufe" valueLabel="Aufrufe" messages={{ noData: 'Keine Daten', share: 'Anteil', less: 'Weniger', more: 'Mehr', country: 'Land' }} />
+            </Frame>
+          ),
+          code: `<WorldMap values={views} locale="de-DE" scale="linear" color="var(--chart-2)" messages={{ noData: 'Keine Daten', share: 'Anteil' }} />`,
         },
       ],
     },
