@@ -184,7 +184,9 @@ export const SecurityBlockingSchema = z.object({
   nets: z.array(z.string()).default([]),
   agents: z.array(z.string()).default([]),
   crawlers: z.boolean().default(true),
-  today: z.object({ address: count, agent: count, 'fake-crawler': count }).prefault({}),
+  /** Countries refused on the whole site (ISO 3166-1 alpha-2). */
+  countries: z.array(z.string()).default([]),
+  today: z.object({ address: count, agent: count, 'fake-crawler': count, country: count }).prefault({}),
   /** The viewer's own address, so the view can warn before they block themselves ('' = unknown). */
   selfIp: z.string().default(''),
 })

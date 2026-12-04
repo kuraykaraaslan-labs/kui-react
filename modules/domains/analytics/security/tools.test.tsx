@@ -13,7 +13,7 @@ describe('contracts', () => {
   it('fill from defaults', () => {
     expect(SecurityActivitySchema.parse({})).toEqual({ keepDays: 90, items: [] });
     expect(SecurityScansSchema.parse({})).toEqual({ runs: [] });
-    expect(SecurityBlockingSchema.parse({})).toEqual({ nets: [], agents: [], crawlers: true, today: { address: 0, agent: 0, 'fake-crawler': 0 }, selfIp: '' });
+    expect(SecurityBlockingSchema.parse({})).toEqual({ nets: [], agents: [], crawlers: true, countries: [], today: { address: 0, agent: 0, 'fake-crawler': 0, country: 0 }, selfIp: '' });
   });
   it('the demos parse and use documentation addresses only', () => {
     expect(SecurityActivitySchema.parse(demoSecurityActivity())).toEqual(demoSecurityActivity());
@@ -99,7 +99,9 @@ describe('SecurityBlockingView', () => {
     render(<SecurityBlockingView blocking={demoSecurityBlocking()} onSave={onSave} locale="en-US" />);
     fireEvent.change(screen.getByLabelText(M.agents), { target: { value: 'MJ12bot\n  AhrefsBot \nmj12bot' } });
     fireEvent.click(screen.getByRole('button', { name: M.save }));
-    expect(onSave).toHaveBeenCalledWith({ nets: ['198.51.100.0/24', '2001:db8:dead::/48'], agents: ['mj12bot', 'ahrefsbot'], crawlers: true });
+    fireEvent.change(screen.getByLabelText(M.countries), { target: { value: 'kp, ru xx RU' } });
+    fireEvent.click(screen.getByRole('button', { name: M.save }));
+    expect(onSave).toHaveBeenLastCalledWith({ nets: ['198.51.100.0/24', '2001:db8:dead::/48'], agents: ['mj12bot', 'ahrefsbot'], crawlers: true, countries: ['KP', 'RU'] });
   });
   it('names invalid lines and refuses a list with the viewer\'s own address', () => {
     const onSave = vi.fn();

@@ -45,7 +45,8 @@ export function demoSecurityBlocking(): SecurityBlocking {
     nets: ['198.51.100.0/24', '2001:db8:dead::/48'],
     agents: ['mj12bot', 'petalbot'],
     crawlers: true,
-    today: { address: 14, agent: 3, 'fake-crawler': 27 },
+    countries: ['KP'],
+    today: { address: 14, agent: 3, 'fake-crawler': 27, country: 5 },
     selfIp: '203.0.113.5',
   }
 }

@@ -9,9 +9,9 @@ import { insightsFormat } from '../insights/format';
 import { fillInsights } from '../insights/messages';
 import type { SecurityBlocking } from './types';
 import { DEFAULT_SECURITY_TOOLS_MESSAGES, type SecurityToolsMessages } from './toolsMessages';
-import { netsContain, parseAgents, parseNets } from './tools';
+import { netsContain, parseAgents, parseCountries, parseNets } from './tools';
 
-export type SecurityBlockingValue = { nets: string[]; agents: string[]; crawlers: boolean };
+export type SecurityBlockingValue = { nets: string[]; agents: string[]; crawlers: boolean; countries: string[] };
 
 type SecurityBlockingViewProps = {
   /** The saved settings and today's counts. */
@@ -27,7 +27,7 @@ type SecurityBlockingViewProps = {
   className?: string;
 };
 
-const REASONS = ['address', 'agent', 'fake-crawler'] as const;
+const REASONS = ['address', 'agent', 'fake-crawler', 'country'] as const;
 
 /**
  * SecurityBlockingView — manual blocking: addresses and ranges, user-agent patterns and the fake-crawler check, with
@@ -42,6 +42,7 @@ export function SecurityBlockingView({ blocking, locale, messages, onSave, savin
   const [netsText, setNetsText] = useState(blocking.nets.join('\n'));
   const [agentsText, setAgentsText] = useState(blocking.agents.join('\n'));
   const [crawlers, setCrawlers] = useState(blocking.crawlers);
+  const [countriesText, setCountriesText] = useState(blocking.countries.join(', '));
   const parsed = parseNets(netsText);
   const self = netsContain(blocking.selfIp, parsed.nets);
   const netsError = parsed.invalid.length
@@ -59,11 +60,12 @@ export function SecurityBlockingView({ blocking, locale, messages, onSave, savin
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (onSave && !netsError) onSave({ nets: parsed.nets, agents: parseAgents(agentsText), crawlers });
+            if (onSave && !netsError) onSave({ nets: parsed.nets, agents: parseAgents(agentsText), crawlers, countries: parseCountries(countriesText) });
           }}
         >
           <Textarea id={`${id}-nets`} label={m.nets} hint={m.netsHint} error={netsError} rows={4} value={netsText} onChange={(e) => setNetsText(e.target.value)} readOnly={readOnly} spellCheck={false} className="font-mono" />
           <Textarea id={`${id}-agents`} label={m.agents} hint={m.agentsHint} rows={3} value={agentsText} onChange={(e) => setAgentsText(e.target.value)} readOnly={readOnly} spellCheck={false} className="font-mono" />
+          <Textarea id={`${id}-countries`} label={m.countries} hint={m.countriesHint} rows={2} value={countriesText} onChange={(e) => setCountriesText(e.target.value)} readOnly={readOnly} spellCheck={false} className="font-mono" />
           <Toggle id={`${id}-crawlers`} label={m.crawlers} description={m.crawlersHint} checked={crawlers} onChange={setCrawlers} disabled={readOnly} />
           {onSave && (
             <div>
@@ -75,7 +77,7 @@ export function SecurityBlockingView({ blocking, locale, messages, onSave, savin
         </form>
       </Card>
       <Card title={m.today}>
-        <dl className="grid gap-3 @xl:grid-cols-3">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
           {REASONS.map((r) => (
             <div key={r} className="flex flex-col gap-0.5">
               <dt className="text-sm text-text-secondary">{(m as Record<string, string>)[`today_${r}`]}</dt>

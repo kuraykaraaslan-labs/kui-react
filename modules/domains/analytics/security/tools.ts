@@ -87,6 +87,16 @@ export function netsContain(ip: string, nets: string[]): boolean {
   return false
 }
 
+/** Country codes from free text ("ru, KP ir"): two letters, upper case, unique, sorted (XX never). */
+export function parseCountries(text: string): string[] {
+  const out = new Set<string>()
+  for (const raw of text.split(/[\s,;]+/)) {
+    const c = raw.trim().toUpperCase()
+    if (/^[A-Z]{2}$/.test(c) && c !== 'XX') out.add(c)
+  }
+  return [...out].sort()
+}
+
 export type ScanState = 'never' | 'clean' | 'findings'
 
 /** A scan's state: never run, clean, or with findings. */

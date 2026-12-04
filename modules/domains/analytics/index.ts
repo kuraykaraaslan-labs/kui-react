@@ -33,7 +33,7 @@ export { SecurityStatusLine } from './security/SecurityStatusLine';
 export { SecurityBreakdown } from './security/SecurityBreakdown';
 export { SecuritySummaryView } from './security/SecuritySummaryView';
 export { demoSecuritySnapshot } from './security/demo';
-export { activityGroup, filterActivity, isIpv6, isNet, parseNets, parseAgents, netsContain, scanState, fleetState, sortFleet, fleetCounts } from './security/tools';
+export { activityGroup, filterActivity, isIpv6, isNet, parseNets, parseAgents, netsContain, parseCountries, scanState, fleetState, sortFleet, fleetCounts } from './security/tools';
 export type { ScanState, FleetState } from './security/tools';
 export { DEFAULT_SECURITY_TOOLS_MESSAGES } from './security/toolsMessages';
 export type { SecurityToolsMessages } from './security/toolsMessages';
