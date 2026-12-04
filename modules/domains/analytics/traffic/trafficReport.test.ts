@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { SiteTrafficReportSchema } from './types'
 import { demoTrafficReport } from './demo'
 import {
-  CHANNEL_COLOR, TRAFFIC_CHANNELS, channelShares, contentGroups, contentRows, countryValues, crawlerTotals, hasTraffic, heatGrid, heatLevel,
+  CHANNEL_COLOR, CONTENT_GAP_RULES, TRAFFIC_CHANNELS, channelShares, contentGaps, contentGroups, gapPath, isMachinePath, reportContentGaps, contentRows, countryValues, crawlerTotals, hasTraffic, heatGrid, heatLevel,
   pageFlow, shareOf, sortedSources, sourceTrend, trafficDelta, trafficFormat, trafficLabel, trafficVitalsFormFactors, withShares,
 } from './trafficReport'
 import { DEFAULT_SITE_TRAFFIC_MESSAGES as M } from './messages'
@@ -160,5 +160,60 @@ describe('demo report', () => {
     crawlOnly.crawlers = { bots: [{ key: 'gptbot', operator: 'OpenAI', kind: 'ai', hits: 3, pages: 1 }], pages: [], days: [] }
     expect(hasTraffic(crawlOnly)).toBe(true)
     expect(r.totals.visitors).toBe(r.days.reduce((s, d) => s + d.visitors, 0))
+  })
+})
+
+describe('content gaps', () => {
+  it('paths match without query, fragment and trailing slash; machine files are not content', () => {
+    expect(gapPath('/docs/?x=1#a')).toBe('/docs')
+    expect(gapPath('/docs//')).toBe('/docs')
+    expect(gapPath('/')).toBe('/')
+    expect(gapPath('/?utm_source=x')).toBe('/')
+    for (const p of ['/robots.txt', '/llms.txt', '/sitemap.xml', '/wp-sitemap-posts-post-1.xml', '/feed/', '/blog/feed', '/files/a.PDF']) expect(isMachinePath(p)).toBe(true)
+    for (const p of ['/', '/docs/feeder-guide/', '/blog/xml-tips/']) expect(isMachinePath(p)).toBe(false)
+  })
+
+  it('AI reads, people don\'t: at least 5 AI hits and views at most a tenth of them, most AI hits first', () => {
+    const g = contentGaps({
+      pages: [{ key: '/a/', title: 'A', views: 3 }, { key: '/b/', views: 4 }, { key: '/c/', views: 0 }],
+      crawls: [
+        { key: '/a', kind: 'ai', hits: 20 }, { key: '/a/?x=1', kind: 'ai', hits: 10 }, { key: '/a/', kind: 'search', hits: 7 },
+        { key: '/b/', kind: 'ai', hits: 39 }, // 4 × 10 > 39
+        { key: '/c/', kind: 'ai', hits: 4 }, // under 5
+        { key: '/d/', kind: 'ai', hits: 5 }, // no views at all: kept, with the crawled path
+        { key: '/e/', kind: 'search', hits: 500 }, // search only: no AI hits
+        { key: '/llms.txt', kind: 'ai', hits: 900 }, { key: '/gone/', kind: 'ai', hits: 80 },
+      ],
+      notFound: ['/gone'],
+    })
+    expect(g.aiOnly).toEqual([
+      { key: '/a/', title: 'A', aiHits: 30, searchHits: 7, views: 3 },
+      { key: '/d/', title: '', aiHits: 5, searchHits: 0, views: 0 },
+    ])
+  })
+
+  it('people read, AI doesn\'t: at least 20 views and AI hits at most a fiftieth of them, most views first', () => {
+    const g = contentGaps({
+      pages: [{ key: '/x/', title: 'X', views: 100 }, { key: '/x', views: 10 }, { key: '/y/', views: 49 }, { key: '/z/', views: 19 }, { key: '/w/', views: 60 }],
+      crawls: [{ key: '/x/', kind: 'ai', hits: 2 }, { key: '/x/', kind: 'other', hits: 50 }, { key: '/y/', kind: 'ai', hits: 1 }, { key: '/w/', kind: 'ai', hits: 2 }],
+    })
+    // /x/ and /x add up (110 views, the row keeps the busier path and its title); /y/ 1 × 50 > 49; /z/ under 20; /w/ 2 × 50 > 60.
+    expect(g.humanOnly).toEqual([{ key: '/x/', title: 'X', aiHits: 2, searchHits: 0, views: 110 }])
+    expect(g.aiOnly).toEqual([])
+  })
+
+  it('each list keeps 25 rows; a report without gaps reads as two empty lists', () => {
+    const pages = Array.from({ length: 30 }, (_, i) => ({ key: `/p${i}/`, views: 100 + i }))
+    expect(contentGaps({ pages, crawls: [] }).humanOnly).toHaveLength(CONTENT_GAP_RULES.limit)
+    expect(contentGaps({ pages, crawls: [] }).humanOnly[0].key).toBe('/p29/')
+    expect(reportContentGaps({})).toEqual({ aiOnly: [], humanOnly: [] })
+  })
+
+  it('the demo has both lists, built by the rule', () => {
+    const g = demoTrafficReport().contentGaps
+    expect(g.aiOnly.map((x) => x.key)).toEqual(['/blog/opc-ua-basics/', '/docs/api/v1-deprecated/', '/glossary/rs-485/', '/docs/modbus-gateway/register-map/'])
+    expect(g.humanOnly.map((x) => x.key)).toEqual(['/contact/', '/careers/', '/events/spring-fair/'])
+    expect(SiteTrafficReportSchema.parse(demoTrafficReport()).contentGaps.aiOnly).toHaveLength(4)
+    expect(SiteTrafficReportSchema.parse({ range: { start: '2026-11-01', end: '2026-11-28', days: 28 } }).contentGaps).toEqual({ aiOnly: [], humanOnly: [] })
   })
 })

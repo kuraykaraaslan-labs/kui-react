@@ -121,6 +121,27 @@ export const TrafficCrawlersSchema = z.object({
 })
 
 /**
+ * A page in a content-gap list: its path, title ('' when no visitor opened it), the AI-crawler hits (kind `ai`), the
+ * search-engine crawler hits (for context) and the page views over the range.
+ */
+export const TrafficContentGapRowSchema = z.object({ key: z.string(), title: z.string().default(''), aiHits: n, searchHits: n, views: n })
+
+/**
+ * Content gaps: pages AI crawlers and people read very differently over the range (`contentGaps()` in
+ * trafficReport.ts is the rule; the WordPress port mirrors it). Crawled paths and page paths are matched without query
+ * string, fragment and trailing slash. Machine files (robots.txt, llms.txt, sitemaps, feeds, `.txt`/`.xml`/`.pdf`…)
+ * and missing pages (404) are left out.
+ * - `aiOnly`, "AI reads, people don't": at least 5 AI-crawler hits and page views at most a tenth of them (views × 10
+ *   ≤ aiHits), most AI hits first, at most 25 — content AI models learn from that visitors don't find.
+ * - `humanOnly`, "People read, AI doesn't": at least 20 page views and AI-crawler hits at most a fiftieth of them
+ *   (aiHits × 50 ≤ views), most views first, at most 25 — popular content AI models miss.
+ */
+export const TrafficContentGapsSchema = z.object({
+  aiOnly: z.array(TrafficContentGapRowSchema).default([]),
+  humanOnly: z.array(TrafficContentGapRowSchema).default([]),
+})
+
+/**
  * Languages visitors' browsers ask for (two-letter code, first of Accept-Language/navigator.languages) against the
  * language the site served them in (`servedIn`). `available` false: the site has no version in that language.
  */
@@ -248,6 +269,8 @@ export const SiteTrafficReportSchema = z.object({
   decay: z.array(TrafficDecayRowSchema).default([]),
   forms: z.array(TrafficFormRowSchema).default([]),
   crawlers: TrafficCrawlersSchema.prefault({}),
+  /** Optional: a host that does not send it shows two empty lists. */
+  contentGaps: TrafficContentGapsSchema.prefault({}),
   languageDemand: z.array(TrafficLanguageDemandRowSchema).default([]),
   errors: z.array(TrafficErrorRowSchema).default([]),
   vitals: TrafficVitalsSchema.prefault({}),
@@ -274,6 +297,8 @@ export type TrafficDecayRow = z.infer<typeof TrafficDecayRowSchema>
 export type TrafficFormRow = z.infer<typeof TrafficFormRowSchema>
 export type TrafficCrawlerKind = z.infer<typeof TrafficCrawlerKindEnum>
 export type TrafficCrawlers = z.infer<typeof TrafficCrawlersSchema>
+export type TrafficContentGapRow = z.infer<typeof TrafficContentGapRowSchema>
+export type TrafficContentGaps = z.infer<typeof TrafficContentGapsSchema>
 export type TrafficLanguageDemandRow = z.infer<typeof TrafficLanguageDemandRowSchema>
 export type TrafficErrorRow = z.infer<typeof TrafficErrorRowSchema>
 export type TrafficVitals = z.infer<typeof TrafficVitalsSchema>

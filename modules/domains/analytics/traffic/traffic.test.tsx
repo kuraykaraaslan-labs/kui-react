@@ -102,6 +102,10 @@ describe('SiteTrafficView', () => {
     expect(screen.getAllByText('gptbot').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Anthropic').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Crawler hits per day').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'AI reads, people don\'t' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'People read, AI doesn\'t' })).toBeTruthy();
+    expect(screen.getAllByText('REST API v1 (deprecated)').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Meet us at the spring fair').length).toBeGreaterThan(0);
     openTab('Performance');
     expect(screen.getByText('Core Web Vitals of real visitors')).toBeTruthy();
     fireEvent.click(within(screen.getByRole('group', { name: 'Device' })).getByRole('button', { name: 'Desktop' }));
@@ -132,6 +136,13 @@ describe('SiteTrafficView', () => {
     expect(screen.getByRole('heading', { name: 'Website-Besuche' })).toBeTruthy();
     expect(screen.getByText('Noch keine Besuche')).toBeTruthy();
     expect(screen.queryByRole('tab')).toBeNull();
+  });
+
+  it('content gaps: each list says when it is empty, also when the host sent none', () => {
+    const r = { ...demoTrafficReport(), contentGaps: undefined } as unknown as ReturnType<typeof demoTrafficReport>;
+    render(<SiteTrafficView report={r} locale="en-US" defaultTab="crawlers" />);
+    expect(screen.getByText('No page is read by AI crawlers far more often than by visitors.')).toBeTruthy();
+    expect(screen.getByText('AI crawlers read every popular page too.')).toBeTruthy();
   });
 
   it('empty sections say so', () => {

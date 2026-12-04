@@ -13,9 +13,9 @@ import type { VitalFormFactor, VitalMetric } from '../types';
 import { fillInsights } from '../insights/messages';
 import { InsightsVitalTile, VITAL_RATINGS, VitalRatingIcon, type VitalRatingLabels } from '../insights/InsightsVitalTile';
 import { CORE_VITALS, VITAL_ABBR, VITAL_METRICS, vitalRating, vitalsFormat, type VitalsFormat } from '../insights/vitals';
-import type { TrafficCrawlerKind, TrafficErrorRow, TrafficFormRow, TrafficGoalRow, TrafficVitals } from './types';
+import type { TrafficContentGapRow, TrafficCrawlerKind, TrafficErrorRow, TrafficFormRow, TrafficGoalRow, TrafficVitals } from './types';
 import { Chips, Muted, NumbersTable, PagePath, TableToggle, type TrafficCtx } from './parts';
-import { CRAWLER_COLOR, CRAWLER_KINDS, crawlerTotals, shareOf, trafficLabel, trafficVitalsFormFactors } from './trafficReport';
+import { CRAWLER_COLOR, CRAWLER_KINDS, crawlerTotals, reportContentGaps, shareOf, trafficLabel, trafficVitalsFormFactors } from './trafficReport';
 
 /* ---------------- Goals & forms ---------------- */
 
@@ -65,7 +65,43 @@ const KindBadge = ({ kind, m }: { kind: TrafficCrawlerKind; m: TrafficCtx['m'] }
 type BotRow = TrafficCtx['r']['crawlers']['bots'][number] & Record<string, unknown>;
 type CrawledRow = TrafficCtx['r']['crawlers']['pages'][number] & Record<string, unknown>;
 
-/** Crawlers: every bot with its kind, operator, hits and pages; hits per day by kind; the pages crawled most. */
+type GapRow = TrafficContentGapRow & Record<string, unknown>;
+
+/** One content-gap list: what it holds (subtitle), what to do about it, and its pages (or why there are none). */
+function ContentGapCard({ title, hint, todo, empty, rows, fmt, m, siteUrl }: { title: string; hint: string; todo: string; empty: string; rows: TrafficContentGapRow[] } & Pick<TrafficCtx, 'fmt' | 'm' | 'siteUrl'>) {
+  const columns: Column<GapRow>[] = [
+    { key: 'key', header: m.page, sortable: true, tdClass: 'min-w-[12rem]', searchValue: (p) => `${p.title} ${p.key}`, sortValue: (p) => (p.title || p.key).toLowerCase(), render: (p) => <PagePath path={p.key} title={p.title} siteUrl={siteUrl} m={m} /> },
+    { key: 'aiHits', header: m.aiHits, align: 'right', sortable: true, searchable: false, render: (p) => <span className="tabular-nums">{fmt.int(p.aiHits)}</span> },
+    { key: 'searchHits', header: m.searchHits, align: 'right', sortable: true, searchable: false, hideBelow: 'md', render: (p) => <span className="tabular-nums">{fmt.int(p.searchHits)}</span> },
+    { key: 'views', header: m.views, align: 'right', sortable: true, searchable: false, render: (p) => <span className="tabular-nums">{fmt.int(p.views)}</span> },
+  ];
+  return (
+    <Card title={title} subtitle={hint}>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-text-secondary">{todo}</p>
+        {rows.length
+          ? <DataTable<GapRow> mode="paginated" className="overflow-x-auto" caption={title} columns={columns} rows={rows as GapRow[]} rowId={(p) => p.key} pageSize={10} emptyMessage={m.noData} />
+          : <Muted>{empty}</Muted>}
+      </div>
+    </Card>
+  );
+}
+
+/**
+ * Content gaps: pages AI crawlers read that people don't open, and popular pages AI crawlers miss. On the Crawlers tab
+ * because both lists are read against crawler hits: without crawler counts the second list would hold every popular page.
+ */
+function ContentGapCards({ r, fmt, m, siteUrl }: TrafficCtx) {
+  const g = reportContentGaps(r);
+  return (
+    <div className="grid gap-4 @6xl:grid-cols-2">
+      <ContentGapCard title={m.gapAiOnly} hint={m.gapAiOnlyHint} todo={m.gapAiOnlyTodo} empty={m.gapAiOnlyEmpty} rows={g.aiOnly} fmt={fmt} m={m} siteUrl={siteUrl} />
+      <ContentGapCard title={m.gapHumanOnly} hint={m.gapHumanOnlyHint} todo={m.gapHumanOnlyTodo} empty={m.gapHumanOnlyEmpty} rows={g.humanOnly} fmt={fmt} m={m} siteUrl={siteUrl} />
+    </div>
+  );
+}
+
+/** Crawlers: every bot with its kind, operator, hits and pages; hits per day by kind; the pages crawled most; content gaps. */
 export function TrafficCrawlersTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
   const c = r.crawlers;
   if (!c.bots.length && !c.days.some((d) => d.ai + d.search + d.other > 0)) {
@@ -118,6 +154,7 @@ export function TrafficCrawlersTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
           <DataTable<CrawledRow> mode="paginated" className="overflow-x-auto" caption={m.crawledPages} columns={pageColumns} rows={[...c.pages].sort((a, b) => b.hits - a.hits) as CrawledRow[]} rowId={(p) => p.key} pageSize={10} emptyMessage={m.noData} />
         </Card>
       </div>
+      <ContentGapCards r={r} fmt={fmt} m={m} locale={locale} siteUrl={siteUrl} />
     </div>
   );
 }

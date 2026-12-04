@@ -1,4 +1,5 @@
-import type { SiteTrafficReport, TrafficChannel, TrafficSourceRow } from './types'
+import type { SiteTrafficReport, TrafficChannel, TrafficCrawlerKind, TrafficSourceRow } from './types'
+import { contentGaps } from './trafficReport'
 
 /** A deterministic 0..1 wobble (no Math.random, so the showcase and tests are stable). */
 const wob = (i: number, salt = 1) => {
@@ -56,7 +57,8 @@ const COUNTRIES: ReadonlyArray<readonly [string, number]> = [
  * A deterministic demo report (showcase and tests): 28 days ending 2026-11-30 (or `days`) of a small industrial-IoT
  * vendor's site — Turkey first, then Germany, the US, the UK and the Netherlands; search, AI assistants (ChatGPT,
  * Perplexity, Gemini, Copilot, Claude), LinkedIn and a few referring sites with their landing and referring pages;
- * crawlers (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot), real-user Web Vitals and two alerts.
+ * crawlers (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot) with the content gaps they show, real-user Web Vitals
+ * and two alerts.
  * `empty`: a site nobody visited yet. `cookieConsent`: returning visitors recognised (default true). `live`: false drops
  * the live block.
  */
@@ -73,7 +75,7 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     generatedAt, range, previousRange, retentionMonths: 36, cookieConsent: consent,
     previousTotals: {}, hours: [], pages: [], notFound: [], channels: [], sources: [], sourceDays: [], campaigns: [], countries: [], languages: [],
     devices: [], browsers: [], os: [], goals: [], flow: [], content: [], decay: [], forms: [], languageDemand: [], errors: [], alerts: [],
-    crawlers: { bots: [], pages: [], days: [] }, vitals: { samples: 0, site: {}, pages: [] },
+    crawlers: { bots: [], pages: [], days: [] }, contentGaps: { aiOnly: [], humanOnly: [] }, vitals: { samples: 0, site: {}, pages: [] },
   }
   if (opts.empty) {
     return {
@@ -200,6 +202,27 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     ],
     days: dates.map((date, i) => ({ date, ai: r((390 + 120 * wob(i, 17)) * (0.75 + (0.5 * i) / Math.max(1, days - 1))), search: r(520 + 90 * wob(i, 19)), other: r(140 + 60 * wob(i, 23)) })),
   }
+  // Content gaps: AI and search crawler hits per path over 28 days (scaled to the range), read against the page views.
+  // A few pages people rarely open (old API docs, a glossary entry, a register map) and machine files and a missing page
+  // that the rule leaves out.
+  const quiet = [
+    { key: '/docs/api/v1-deprecated/', title: 'REST API v1 (deprecated)', views: r(12 * days / 28) },
+    { key: '/glossary/rs-485/', title: 'RS-485', views: r(31 * days / 28) },
+    { key: '/docs/modbus-gateway/register-map/', title: 'Modbus register map', views: r(22 * days / 28) },
+    { key: '/blog/opc-ua-basics/', title: 'OPC UA basics', views: decay[2].views },
+  ]
+  const CRAWLS: ReadonlyArray<readonly [path: string, ai: number, search: number]> = [
+    ['/', 420, 1900], ['/docs/modbus-gateway/', 740, 610], ['/blog/lorawan-vs-nb-iot/', 580, 260], ['/pricing/', 190, 700], ['/docs/api/', 1110, 520],
+    ['/blog/scada-in-the-browser/', 230, 180], ['/docs/sdk/', 260, 140], ['/contact/', 9, 90], ['/partners/', 40, 60], ['/careers/', 0, 75],
+    ['/events/spring-fair/', 2, 40], ['/blog/edge-gateways-2023/', 310, 55], ['/docs/api/v1-deprecated/', 640, 35], ['/glossary/rs-485/?ref=nav', 410, 70],
+    ['/docs/modbus-gateway/register-map', 380, 25], ['/blog/opc-ua-basics/', 1950, 120], ['/llms.txt', 520, 0], ['/datasheets/gw-200.pdf', 300, 80],
+    ['/docs/modbus-gateway-old/', 220, 40],
+  ]
+  const gaps = contentGaps({
+    pages: [...pages, ...quiet],
+    crawls: CRAWLS.flatMap(([key, ai, search]) => [{ key, kind: 'ai' as TrafficCrawlerKind, hits: r(ai * days / 28) }, { key, kind: 'search' as TrafficCrawlerKind, hits: r(search * days / 28) }]),
+    notFound: ['/docs/modbus-gateway-old/'],
+  })
   const vital = (p75: number, good: number, ni: number) => ({ p75, good, needsImprovement: ni, poor: Math.max(0, Math.round((1 - good - ni) * 100) / 100) })
   const vitals = {
     samples: r(views * 0.38),
@@ -245,6 +268,6 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
       { source: 'spring-fair', medium: 'qr', campaign: 'booth-b12', sessions: r(sessions * 0.008), visitors: r(sessions * 0.007), conversions: r(sessions * 0.0002) },
       { source: 'partner-integrator', medium: '', campaign: '', sessions: r(sessions * 0.004), visitors: r(sessions * 0.004), conversions: r(sessions * 0.0002) },
     ],
-    countries, languages, devices, browsers, os, goals, flow, content, decay, forms, crawlers, languageDemand, errors, vitals, alerts,
+    countries, languages, devices, browsers, os, goals, flow, content, decay, forms, crawlers, contentGaps: gaps, languageDemand, errors, vitals, alerts,
   }
 }

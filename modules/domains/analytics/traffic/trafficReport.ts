@@ -3,8 +3,8 @@ import { insightsDelta } from '../insights/combineInsights'
 import { insightsFormat, type InsightsFormat } from '../insights/format'
 import { VITAL_FORM_FACTORS, hasVitals } from '../insights/vitals'
 import type {
-  SiteTrafficReport, TrafficChannel, TrafficContentGroup, TrafficContentRow, TrafficCrawlerKind, TrafficCrawlers,
-  TrafficFlowRow, TrafficShareRow, TrafficSourceDay, TrafficSourceRow, TrafficVitals,
+  SiteTrafficReport, TrafficChannel, TrafficContentGapRow, TrafficContentGaps, TrafficContentGroup, TrafficContentRow,
+  TrafficCrawlerKind, TrafficCrawlers, TrafficFlowRow, TrafficShareRow, TrafficSourceDay, TrafficSourceRow, TrafficVitals,
 } from './types'
 import type { SiteTrafficMessages } from './messages'
 
@@ -18,6 +18,7 @@ import type { SiteTrafficMessages } from './messages'
  * - Channels keep a fixed order and colour (`TRAFFIC_CHANNELS`, `CHANNEL_COLOR`); direct is the neutral grey.
  * - The top-sources trend draws at most five sources, ordered by their sessions over the range, in `--chart-1..5`.
  * - The weekday × hour grid is always 7 × 24 (missing cells are 0) and is shaded in five classes of the busiest hour.
+ * - Content gaps compare AI-crawler hits with page views per path (`contentGaps`, `CONTENT_GAP_RULES`).
  */
 
 export const TRAFFIC_CHANNELS: readonly TrafficChannel[] = ['direct', 'search', 'ai', 'social', 'email', 'paid', 'campaign', 'referral']
@@ -163,6 +164,83 @@ export function crawlerTotals(c: Pick<TrafficCrawlers, 'bots'>): Record<TrafficC
   const out = { ai: 0, search: 0, other: 0, total: 0 }
   for (const b of c.bots ?? []) { out[b.kind] += num(b.hits); out.total += num(b.hits) }
   return out
+}
+
+/**
+ * The content-gap thresholds (`contentGaps`). "AI reads, people don't": at least `aiOnlyMinHits` AI-crawler hits and
+ * page views × `aiOnlyRatio` ≤ AI hits. "People read, AI doesn't": at least `humanOnlyMinViews` page views and AI hits ×
+ * `humanOnlyRatio` ≤ views. Each list keeps `limit` rows.
+ */
+export const CONTENT_GAP_RULES = { aiOnlyMinHits: 5, aiOnlyRatio: 10, humanOnlyMinViews: 20, humanOnlyRatio: 50, limit: 25 } as const
+
+/** A path as content gaps match it: no query string or fragment, no trailing slash ("/docs/?x=1" → "/docs"; "/" stays). */
+export function gapPath(path: string): string {
+  const p = path.trim().replace(/[?#][\s\S]*$/, '').replace(/\/+$/, '')
+  return p === '' ? '/' : p
+}
+
+/** Files crawlers read that are not content for people: robots.txt, llms.txt, sitemaps, feeds, documents and data. */
+export function isMachinePath(path: string): boolean {
+  const p = gapPath(path).toLowerCase()
+  return /\.(txt|xml|xsl|rss|atom|json|pdf|csv|zip|gz)$/.test(p) || /(^|\/)(feed|wp-sitemap[^/]*)(\/|$)/.test(p)
+}
+
+export type ContentGapInput = {
+  /** Page views per path over the range (the report's `pages`, or every page the host knows). */
+  pages: Array<{ key: string; title?: string; views: number }>
+  /** Crawler hits per path, any number of rows per path (one per bot, say), with the bot's kind. */
+  crawls: Array<{ key: string; kind: TrafficCrawlerKind; hits: number }>
+  /** Missing pages (404): never a gap, whatever crawlers asked for. */
+  notFound?: string[]
+}
+
+/**
+ * The content gaps of a range (the rule the hosts apply; see `TrafficContentGapsSchema`). Paths are matched by
+ * `gapPath`; machine files (`isMachinePath`) and missing pages are left out. Each row keeps the page's own path and
+ * title when visitors opened it, else the crawled path. aiOnly: most AI hits first (then fewer views, then path);
+ * humanOnly: most views first (then fewer AI hits, then path).
+ */
+export function contentGaps(input: ContentGapInput, rules: typeof CONTENT_GAP_RULES = CONTENT_GAP_RULES): TrafficContentGaps {
+  const by = new Map<string, TrafficContentGapRow>()
+  const keyViews = new Map<string, number>()
+  const nf = new Set((input.notFound ?? []).map(gapPath))
+  const get = (key: string): TrafficContentGapRow | null => {
+    const g = gapPath(key)
+    if (!key.trim().startsWith('/') || isMachinePath(g) || nf.has(g)) return null
+    let a = by.get(g)
+    if (!a) { a = { key: key.trim(), title: '', aiHits: 0, searchHits: 0, views: 0 }; by.set(g, a) }
+    return a
+  }
+  for (const p of input.pages) {
+    const a = get(p.key)
+    if (!a) continue
+    const v = num(p.views)
+    a.views += v
+    const g = gapPath(p.key)
+    if (v > (keyViews.get(g) ?? -1)) { a.key = p.key.trim(); a.title = p.title ?? ''; keyViews.set(g, v) }
+  }
+  for (const c of input.crawls) {
+    const a = get(c.key)
+    if (!a) continue
+    if (c.kind === 'ai') a.aiHits += num(c.hits)
+    else if (c.kind === 'search') a.searchHits += num(c.hits)
+  }
+  const rows = [...by.values()]
+  const aiOnly = rows
+    .filter((r) => r.aiHits >= rules.aiOnlyMinHits && r.views * rules.aiOnlyRatio <= r.aiHits)
+    .sort((a, b) => b.aiHits - a.aiHits || a.views - b.views || a.key.localeCompare(b.key))
+    .slice(0, rules.limit)
+  const humanOnly = rows
+    .filter((r) => r.views >= rules.humanOnlyMinViews && r.aiHits * rules.humanOnlyRatio <= r.views)
+    .sort((a, b) => b.views - a.views || a.aiHits - b.aiHits || a.key.localeCompare(b.key))
+    .slice(0, rules.limit)
+  return { aiOnly, humanOnly }
+}
+
+/** The report's content gaps, two empty lists when the host sent none. */
+export function reportContentGaps(r: Pick<SiteTrafficReport, 'contentGaps'> | { contentGaps?: Partial<TrafficContentGaps> }): TrafficContentGaps {
+  const g = (r as { contentGaps?: Partial<TrafficContentGaps> }).contentGaps
+  return { aiOnly: Array.isArray(g?.aiOnly) ? g.aiOnly : [], humanOnly: Array.isArray(g?.humanOnly) ? g.humanOnly : [] }
 }
 
 /** Country values for the map (lower-case alpha-2 → measure). */

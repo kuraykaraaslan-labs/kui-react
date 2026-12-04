@@ -116,6 +116,13 @@ real-user Web Vitals, script errors and alerts. The host counts and aggregates; 
   7 × 24 and shades each cell in five classes of the busiest hour (`heatLevel` = ceil(v / max × 5)). Returning
   visitors show only when `returningShare` is not null; otherwise a note says why (`cookieConsent` false: the site does
   not ask for the cookie; true: nobody allowed it).
+- **Content gaps** (`contentGaps` in the report, `contentGaps()` the rule, `CONTENT_GAP_RULES` its thresholds): two
+  lists on the Crawlers tab comparing AI-crawler hits (kind `ai`) with page views per path, matched without query,
+  fragment and trailing slash (`gapPath`); machine files (`isMachinePath`: robots.txt, llms.txt, sitemaps, feeds,
+  documents) and missing pages are left out. "AI reads, people don't" (`aiOnly`): aiHits ≥ 5 and views × 10 ≤ aiHits,
+  most AI hits first; "People read, AI doesn't" (`humanOnly`): views ≥ 20 and aiHits × 50 ≤ views, most views first;
+  25 rows each. Each card says what to do about its pages. They sit on the Crawlers tab, not Pages, because both are
+  read against crawler counts: without them the second list would hold every popular page.
 - **Colour:** channels keep one colour each whatever their rank (`CHANNEL_COLOR`): direct `--text-secondary`, then
   search `--chart-1`, AI `--chart-2`, social `--chart-3`, e-mail `--chart-4`, paid `--chart-5`, campaign `--chart-6`,
   other sites `--chart-7` (validated as a set on adjacent pairs, light and dark). Crawler kinds follow their channel
