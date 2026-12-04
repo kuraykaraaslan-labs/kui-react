@@ -46,7 +46,12 @@ export function demoSecurityBlocking(): SecurityBlocking {
     agents: ['mj12bot', 'petalbot'],
     crawlers: true,
     countries: ['KP'],
-    today: { address: 14, agent: 3, 'fake-crawler': 27, country: 5 },
+    reputation: true,
+    lists: [
+      { source: 'spamhaus', ranges: 1560, updatedAt: '2026-11-30T04:17:00Z', expired: false, error: '' },
+      { source: 'feed', ranges: 42, updatedAt: '2026-11-30T05:23:00Z', expired: false, error: '' },
+    ],
+    today: { address: 14, agent: 3, 'fake-crawler': 27, country: 5, reputation: 61 },
     selfIp: '203.0.113.5',
   }
 }
@@ -80,6 +85,7 @@ export function demoSecurityFirewall({ mode = 'learn' }: { mode?: 'off' | 'learn
     challenge: true,
     fastCounter: mode !== 'off',
     limitedToday: 4,
+    feed: { on: true, issuedAt: '2026-11-30T05:23:00Z', rules: 7, disabled: mode === 'block' ? ['xss-tags'] : [], error: mode === 'off' ? 'HTTP 503' : '' },
     hits: [
       { at: '2026-11-30T08:41:12Z', outcome: mode === 'block' ? 'blocked' : 'learned', rules: 'sqli-union', method: 'GET', path: '/shop/', param: 'orderby', excerpt: "price' union select user_pass from wp_users-- -", ip: '198.51.100.23', country: 'NL', ref: '7f3a91c2' },
       { at: '2026-11-30T07:02:55Z', outcome: mode === 'block' ? 'blocked' : 'learned', rules: 'lfi-sensitive', method: 'GET', path: '/', param: 'file', excerpt: '../../../wp-config.php', ip: '203.0.113.77', country: 'US', ref: '0b44d1e9' },

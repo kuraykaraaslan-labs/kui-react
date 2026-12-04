@@ -14,7 +14,7 @@ describe('contracts', () => {
   it('fill from defaults', () => {
     expect(SecurityActivitySchema.parse({})).toEqual({ keepDays: 90, items: [] });
     expect(SecurityScansSchema.parse({})).toEqual({ runs: [] });
-    expect(SecurityBlockingSchema.parse({})).toEqual({ nets: [], agents: [], crawlers: true, countries: [], today: { address: 0, agent: 0, 'fake-crawler': 0, country: 0 }, selfIp: '' });
+    expect(SecurityBlockingSchema.parse({})).toEqual({ nets: [], agents: [], crawlers: true, countries: [], reputation: true, lists: [], today: { address: 0, agent: 0, 'fake-crawler': 0, country: 0, reputation: 0 }, selfIp: '' });
   });
   it('the demos parse and use documentation addresses only', () => {
     expect(SecurityActivitySchema.parse(demoSecurityActivity())).toEqual(demoSecurityActivity());
@@ -102,7 +102,10 @@ describe('SecurityBlockingView', () => {
     fireEvent.click(screen.getByRole('button', { name: M.save }));
     fireEvent.change(screen.getByLabelText(M.countries), { target: { value: 'kp, ru xx RU' } });
     fireEvent.click(screen.getByRole('button', { name: M.save }));
-    expect(onSave).toHaveBeenLastCalledWith({ nets: ['198.51.100.0/24', '2001:db8:dead::/48'], agents: ['mj12bot', 'ahrefsbot'], crawlers: true, countries: ['KP', 'RU'] });
+    expect(onSave).toHaveBeenLastCalledWith({ nets: ['198.51.100.0/24', '2001:db8:dead::/48'], agents: ['mj12bot', 'ahrefsbot'], crawlers: true, countries: ['KP', 'RU'], reputation: true });
+    fireEvent.click(screen.getByRole('switch', { name: new RegExp(`^${M.reputation}`) }));
+    fireEvent.click(screen.getByRole('button', { name: M.save }));
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ reputation: false }));
   });
   it('names invalid lines and refuses a list with the viewer\'s own address', () => {
     const onSave = vi.fn();
@@ -121,6 +124,14 @@ describe('SecurityBlockingView', () => {
     render(<SecurityBlockingView blocking={demoSecurityBlocking()} locale="en-US" />);
     expect(screen.queryByRole('button', { name: M.save })).toBeNull();
     expect(screen.getByText('27')).toBeTruthy();
+    expect(screen.getByText(M.today_reputation)).toBeTruthy();
+    expect(screen.getByText(/Spamhaus DROP: 1,560 ranges, updated/)).toBeTruthy();
+  });
+  it('says when a list was never downloaded, has expired or failed', () => {
+    const b = { ...demoSecurityBlocking(), lists: [{ source: 'feed' as const, ranges: 3, updatedAt: '2026-11-01T00:00:00Z', expired: true, error: 'HTTP 503' }] };
+    render(<SecurityBlockingView blocking={b} locale="en-US" />);
+    expect(screen.getByText(/Spamhaus DROP: not downloaded yet/)).toBeTruthy();
+    expect(screen.getByText(/expired, not used · last download failed: HTTP 503/)).toBeTruthy();
   });
 });
 
@@ -182,5 +193,14 @@ describe('firewall', () => {
     expect(screen.getByText(M.noFastCounter)).toBeTruthy();
     expect(screen.queryByRole('button', { name: M.save })).toBeNull();
     expect(screen.getAllByText(M.modeShort_off).length).toBeGreaterThan(0);
+    expect(screen.getByText(/The last check failed \(HTTP 503\)/)).toBeTruthy();
+  });
+  it('shows the rule feed: extra rules, switched-off ones, or none yet', () => {
+    const { unmount } = render(<SecurityFirewallView firewall={demoSecurityFirewall({ mode: 'block' })} locale="en-US" />);
+    expect(screen.getByText(/Rule updates: 7 extra rules, signed feed of/)).toBeTruthy();
+    expect(screen.getByText(/Switched off by the feed: xss-tags/)).toBeTruthy();
+    unmount();
+    render(<SecurityFirewallView firewall={{ ...demoSecurityFirewall(), feed: { on: true, issuedAt: null, rules: 0, disabled: [], error: '' } }} />);
+    expect(screen.getByText(/Rule updates: none received yet/)).toBeTruthy();
   });
 });

@@ -44,7 +44,7 @@ const MODE: Record<SecurityFirewallMode, { variant: 'neutral' | 'warning' | 'suc
 
 /**
  * SecurityFirewallView — the PHP firewall's screen: its mode in words and an icon (off, learning with the day it
- * starts blocking, blocking), early protection, today's counts; the rate limits and the sign-in challenge (with a note
+ * starts blocking, blocking), early protection, today's counts, the signed rule feed's state; the rate limits and the sign-in challenge (with a note
  * when the site cannot count requests cheaply); what it noticed (outcome, rules, request, field, excerpt, address and
  * the reference a refused visitor can quote) with Allow; and the exceptions. Read-only without the callbacks.
  */
@@ -93,6 +93,15 @@ export function SecurityFirewallView({ firewall, locale, messages, onModeChange,
             <div><dt className="text-sm text-text-secondary">{m.blockedToday}</dt><dd className="text-2xl font-semibold tabular-nums text-text-primary">{fmt.int(firewall.blockedToday)}</dd></div>
             <div><dt className="text-sm text-text-secondary">{m.learnedToday}</dt><dd className="text-2xl font-semibold tabular-nums text-text-primary">{fmt.int(firewall.learnedToday)}</dd></div>
           </dl>
+          <p className="text-sm text-text-secondary">
+            {!firewall.feed.on
+              ? m.feedOff
+              : !firewall.feed.issuedAt
+                ? m.feedNone
+                : fillInsights(m.feedState, { count: fmt.int(firewall.feed.rules), date: fmt.dateTime(firewall.feed.issuedAt) })}
+            {firewall.feed.on && firewall.feed.issuedAt && firewall.feed.disabled.length > 0 && ` ${fillInsights(m.feedDisabled, { list: firewall.feed.disabled.join(', ') })}`}
+            {firewall.feed.on && firewall.feed.error && ` ${fillInsights(m.feedError, { error: firewall.feed.error })}`} {m.feedNote}
+          </p>
         </div>
       </Card>
       <Card title={m.rateTitle}>

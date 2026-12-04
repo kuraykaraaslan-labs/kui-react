@@ -180,14 +180,30 @@ export const SecurityScanRunSchema = z.object({
 })
 export const SecurityScansSchema = z.object({ runs: z.array(SecurityScanRunSchema).default([]) })
 
-/** Manual blocking: addresses and ranges, user-agent patterns, fake search engine crawlers; today's refusal counts. */
+/** One reputation source's state: Spamhaus DROP, or the bans our servers share through the signed feed. */
+export const SecurityReputationListSchema = z.object({
+  source: z.enum(['spamhaus', 'feed']),
+  /** Address ranges (and fingerprinted addresses for the feed) on the list. */
+  ranges: count,
+  /** Last good download (null: never). */
+  updatedAt: z.string().nullable().default(null),
+  /** The feed's list is past its expiry and no longer used. */
+  expired: z.boolean().default(false),
+  /** The last download's error ('' = it worked). */
+  error: z.string().default(''),
+})
+
+/** Manual blocking: addresses and ranges, user-agent patterns, fake search engine crawlers, the reputation list; today's refusal counts. */
 export const SecurityBlockingSchema = z.object({
   nets: z.array(z.string()).default([]),
   agents: z.array(z.string()).default([]),
   crawlers: z.boolean().default(true),
   /** Countries refused on the whole site (ISO 3166-1 alpha-2). */
   countries: z.array(z.string()).default([]),
-  today: z.object({ address: count, agent: count, 'fake-crawler': count, country: count }).prefault({}),
+  /** Refuse addresses on the reputation list (Spamhaus DROP, shared bans). */
+  reputation: z.boolean().default(true),
+  lists: z.array(SecurityReputationListSchema).default([]),
+  today: z.object({ address: count, agent: count, 'fake-crawler': count, country: count, reputation: count }).prefault({}),
   /** The viewer's own address, so the view can warn before they block themselves ('' = unknown). */
   selfIp: z.string().default(''),
 })
@@ -199,6 +215,7 @@ export type SecurityScanFinding = z.infer<typeof SecurityScanFindingSchema>
 export type SecurityScanRun = z.infer<typeof SecurityScanRunSchema>
 export type SecurityScans = z.infer<typeof SecurityScansSchema>
 export type SecurityBlocking = z.infer<typeof SecurityBlockingSchema>
+export type SecurityReputationList = z.infer<typeof SecurityReputationListSchema>
 
 /** Activity groups in their display order (the part of `action` before the dot). */
 export const ACTIVITY_GROUPS = ['signin', 'account', 'user', '2fa', 'plugin', 'theme', 'core', 'option', 'scan'] as const
@@ -274,6 +291,21 @@ export const SecurityFirewallSchema = z.object({
   /** Whether counting every request is cheap (an object cache or APCu); without it the rate limits are not applied. */
   fastCounter: z.boolean().default(true),
   limitedToday: count,
+  /** Rule updates from the signed feed. */
+  feed: z
+    .object({
+      /** false: the site turned rule updates off. */
+      on: z.boolean().default(true),
+      /** The feed in use was signed at (null: none received yet). */
+      issuedAt: z.string().nullable().default(null),
+      /** Extra rules the feed added. */
+      rules: count,
+      /** Built-in rules the feed switched off. */
+      disabled: z.array(z.string()).default([]),
+      /** The last check's error ('' = fine); the last good feed stays in use. */
+      error: z.string().default(''),
+    })
+    .prefault({}),
   hits: z.array(SecurityFirewallHitSchema).default([]),
   allow: z.array(SecurityFirewallAllowSchema).default([]),
 })
