@@ -59,6 +59,10 @@
   --chart-1:         #2a78d6;
   --chart-2:         #eb6834;
   --chart-3:         #1baf7a;
+  --chart-4:         #f2a600;
+  --chart-5:         #ee7fac;
+  --chart-6:         #008a17;
+  --chart-7:         #6a4ce2;
 }
 
 .dark {
@@ -112,6 +116,10 @@
   --chart-1:         #3987e5;
   --chart-2:         #d95926;
   --chart-3:         #199e70;
+  --chart-4:         #d28e05;
+  --chart-5:         #e24d8b;
+  --chart-6:         #0aac23;
+  --chart-7:         #9887ef;
 }
 
 /* Sidebar scrollbar utility — used by AppSidebar */
