@@ -52,7 +52,8 @@ export const SecuritySignInSchema = z.object({
 
 /**
  * Spam the forms caught: kinds are `honeypot` (the hidden field was filled), `too-fast` (sent under the minimum fill
- * time), `bot-trap` (no or a forged signed timestamp), `disposable-email` and `rate-limit`; surfaces as above.
+ * time), `bot-trap` (no or a forged signed timestamp), `disposable-email`, `rate-limit` and `content` (links, spam
+ * words, repeats, the learned model); surfaces as above.
  */
 export const SecuritySpamDaySchema = z.object({ date: z.string(), total: count, byKind: counts, bySurface: counts })
 export const SecuritySpamSchema = z.object({
@@ -141,7 +142,7 @@ export type SecuritySnapshot = z.infer<typeof SecuritySnapshotSchema>
 /** Known keys in their fixed display order (an unknown key from a newer producer is shown after them, by its key). */
 export const SECURITY_SURFACES = ['signin', 'register', 'contact', 'forum', 'comment', 'api', 'chat', 'quote', 'newsletter'] as const
 export const REFUSAL_REASONS = ['country', 'address-limit', 'country-cap', 'staff-country'] as const
-export const SPAM_KINDS = ['honeypot', 'too-fast', 'bot-trap', 'disposable-email', 'rate-limit'] as const
+export const SPAM_KINDS = ['honeypot', 'too-fast', 'bot-trap', 'disposable-email', 'rate-limit', 'content'] as const
 export const SIGN_IN_METRICS = ['failedPasswords', 'failedSecondSteps', 'lockouts', 'recoveryCodesUsed', 'staffSignIns', 'enrolments'] as const
 export type SignInMetric = (typeof SIGN_IN_METRICS)[number]
 

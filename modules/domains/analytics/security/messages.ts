@@ -77,6 +77,7 @@ export const DEFAULT_SECURITY_SUMMARY_MESSAGES = {
   'spam_bot-trap': 'Bot trap (no signed form)',
   'spam_disposable-email': 'Disposable e-mail',
   'spam_rate-limit': 'Rate limit',
+  spam_content: 'Content (links, spam words, learned)',
   // Server
   serverOffTitle: 'The server has not reported yet',
   serverOffDescription: 'Server bans and file-integrity and health alerts appear here once the server scripts report to the site (see the install notes).',
