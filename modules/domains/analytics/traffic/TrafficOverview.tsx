@@ -66,6 +66,7 @@ export function TrafficLiveTab({ r, fmt, m, siteUrl, onLiveRefresh, refreshing }
           </Card>
         </div>
       )}
+      <p className="text-xs text-text-secondary">{m.liveHint}</p>
     </div>
   );
 }

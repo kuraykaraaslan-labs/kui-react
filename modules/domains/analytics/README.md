@@ -105,7 +105,7 @@ campaigns, countries, languages and the languages asked for, devices, browsers, 
 real-user Web Vitals, script errors and alerts. The host counts and aggregates; the view never calls an API.
 `SiteInsightsView` takes the same report as `traffic` and shows it as its first tab, "Site".
 
-- **Tabs:** Live (polled through `onLiveRefresh` every `liveIntervalMs`, default 30 s, only while the tab is shown and
+- **Tabs:** Live (polled through `onLiveRefresh` every `liveIntervalMs`, default 5 s, only while the tab is shown and
   the page visible), Overview, Sources, Pages, Audience, Goals & forms, Crawlers, Performance. A report without any
   visit shows one empty state; each card says when its list is empty.
 - **Rules** (`traffic/trafficReport.ts`, mirrored by the WordPress port): changes via `insightsDelta` (none without a

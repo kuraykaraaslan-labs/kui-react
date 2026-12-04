@@ -34,7 +34,7 @@ export type SiteTrafficViewProps = {
    * the Live tab's Refresh button). The host fetches `live` again and passes the new report.
    */
   onLiveRefresh?: () => void;
-  /** Default 30 000 (30 s); at least 5 000. */
+  /** Default 5 000 (5 s, near realtime); at least 5 000. */
   liveIntervalMs?: number;
   liveRefreshing?: boolean;
   /** The site's address, to link page paths (e.g. "https://example.com"). */
@@ -56,7 +56,7 @@ export type SiteTrafficViewProps = {
  * The host aggregates one `SiteTrafficReport`; this view only reads it. Every chart has its numbers in a table.
  */
 export function SiteTrafficView({
-  report, locale, messages, onRefresh, refreshing = false, onLiveRefresh, liveIntervalMs = 30000, liveRefreshing = false, siteUrl,
+  report, locale, messages, onRefresh, refreshing = false, onLiveRefresh, liveIntervalMs = 5000, liveRefreshing = false, siteUrl,
   defaultTab = 'overview', embedded = false, className,
 }: SiteTrafficViewProps) {
   const m = useMemo(() => ({ ...DEFAULT_SITE_TRAFFIC_MESSAGES, ...messages }), [messages]);

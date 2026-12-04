@@ -41,6 +41,7 @@ export const DEFAULT_SITE_TRAFFIC_MESSAGES = {
   liveOff: 'Live numbers are not available',
   liveOffDescription: 'The host has not sent who is on the site right now.',
   liveNobody: 'Nobody is on the site right now.',
+  liveHint: 'Updated every few seconds. Signed-in editors and browsers that send Do Not Track or Global Privacy Control are not counted.',
   livePages: 'Pages being read',
   liveCountries: 'Where they are',
   liveSources: 'Where they came from',
