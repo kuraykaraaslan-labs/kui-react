@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-03T15:46:09.699Z",
+  "generatedAt": "2026-12-04T06:00:25.227Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -175,6 +175,26 @@
       "name": "--chart-3",
       "light": "#1baf7a",
       "purpose": "Chart series 3 (categorical, fixed order)"
+    },
+    {
+      "name": "--chart-4",
+      "light": "#f2a600",
+      "purpose": "Chart series 4 (categorical, fixed order; adjacent pairs only)"
+    },
+    {
+      "name": "--chart-5",
+      "light": "#ee7fac",
+      "purpose": "Chart series 5 (categorical, fixed order; adjacent pairs only)"
+    },
+    {
+      "name": "--chart-6",
+      "light": "#008a17",
+      "purpose": "Chart series 6 (categorical, fixed order; adjacent pairs only)"
+    },
+    {
+      "name": "--chart-7",
+      "light": "#6a4ce2",
+      "purpose": "Chart series 7 (categorical, fixed order; adjacent pairs only)"
     }
   ],
   "components": [
@@ -2283,6 +2303,53 @@
         "--border",
         "--text-secondary",
         "--surface-raised"
+      ]
+    },
+    {
+      "id": "world-map",
+      "name": "WorldMap",
+      "layer": "ui",
+      "category": "Molecule",
+      "filePath": "modules/ui/WorldMap/index.tsx",
+      "abbr": "Wm",
+      "description": "A choropleth of the world as inline SVG (Natural Earth 1:110m, public domain, via world-atlas; Equal Earth projection, no Antarctica; small countries as dots). Countries are filled on a one-hue sequential scale in five classes (square-root by default, so one big country does not flatten the rest), countries without data in a neutral fill. Hover or focus shows the country name (Intl.DisplayNames), value and share of the total; countries with data are focusable (buttons with `onCountryClick`), and a visually hidden table lists them. Scales to its container; light and dark through tokens.",
+      "source": "'use client';\nimport { WorldMap } from '@/modules/ui/WorldMap';\n\n<WorldMap values={{ tr: 4820, de: 1630, us: 1210 }} locale=\"en-US\" label=\"Visitors by country\" valueLabel=\"Visitors\" />",
+      "variants": [
+        {
+          "title": "Visitors by country",
+          "code": "<WorldMap values={visitors} locale=\"en-US\" label=\"Visitors by country\" valueLabel=\"Visitors\" />"
+        },
+        {
+          "title": "Clickable, one country picked",
+          "code": "<WorldMap values={visitors} selected={picked} onCountryClick={setPicked} />"
+        },
+        {
+          "title": "Translated, linear scale, another colour",
+          "code": "<WorldMap values={views} locale=\"de-DE\" scale=\"linear\" color=\"var(--chart-2)\" messages={{ noData: 'Keine Daten', share: 'Anteil' }} />"
+        }
+      ],
+      "status": "beta",
+      "since": "2026-12",
+      "relatedTo": [
+        "heatmap-chart",
+        "chart"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "img",
+          "button",
+          "table"
+        ],
+        "notes": "Each country with data is a focusable role=\"img\" (role=\"button\" with aria-pressed when clickable) named \"Country: value, share\"; the tooltip follows focus; a visually hidden table repeats every value."
+      },
+      "designTokens": [
+        "--chart-1",
+        "--surface-raised",
+        "--border",
+        "--border-focus",
+        "--text-primary",
+        "--text-secondary"
       ]
     },
     {
@@ -8530,6 +8597,10 @@
           "code": "<SiteInsightsView snapshot={snapshot} defaultTab=\"bing\" />"
         },
         {
+          "title": "With the site's own visitor analytics (the Site tab opens first)",
+          "code": "<SiteInsightsView snapshot={snapshot} traffic={trafficReport} locale=\"en-US\" siteUrl=\"https://example.com\" onTrafficLiveRefresh={pollLive} />"
+        },
+        {
           "title": "Core Web Vitals tab (Chrome UX Report: phones fail on LCP, desktops pass)",
           "code": "<SiteInsightsView snapshot={snapshot} locale=\"en-US\" defaultTab=\"crux\" />"
         }
@@ -8728,6 +8799,87 @@
       ],
       "status": "stable",
       "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-site-traffic-view",
+      "name": "SiteTrafficView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/traffic/SiteTrafficView.tsx",
+      "abbr": "ST",
+      "description": "The site's own visitor analytics, counted on the site with no third party (a self-hosted, GA-like screen). Live: who is on the site right now, their pages, countries and sources (polled while shown). Overview: visitors, sessions, page views, views per session, bounce rate (lower is better), active time and returning visitors against the previous period, a daily chart, a weekday × hour heat map and alerts. Sources: channels in fixed colours, AI assistants on their own, every source with sessions against the previous period whose row opens to its landing and referring pages, the top-five trend and campaigns. Pages: reading signals, page flow, missing pages, content groups and decaying pages. Audience: a world map and country table, languages and the languages asked for with no version, devices, browsers and systems. Goals & forms, crawlers (AI, search, other) and real-user Web Vitals with script errors. Every chart has its numbers in a table.",
+      "source": "import { SiteTrafficView } from '@/modules/domains/analytics';\n<SiteTrafficView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" onRefresh={refresh} onLiveRefresh={pollLive} />",
+      "variants": [
+        {
+          "title": "Overview (28 days, live polling wired)",
+          "code": "<SiteTrafficView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" onRefresh={refresh} onLiveRefresh={pollLive} liveIntervalMs={30000} />"
+        },
+        {
+          "title": "Sources: channels, AI assistants and every referring site (open a row for its pages)",
+          "code": "<SiteTrafficView report={report} defaultTab=\"sources\" />"
+        },
+        {
+          "title": "Audience: the world map, languages asked for and devices",
+          "code": "<SiteTrafficView report={report} defaultTab=\"audience\" />"
+        },
+        {
+          "title": "No analytics cookie (returning visitors explained), 7 days, German formats",
+          "code": "<SiteTrafficView report={report} locale=\"de-DE\" messages={{ title: 'Website-Besuche', visitors: 'Besucher' }} />"
+        },
+        {
+          "title": "Nobody visited yet",
+          "code": "<SiteTrafficView report={emptyReport} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-traffic-heatmap",
+      "name": "TrafficHeatmap",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/traffic/TrafficHeatmap.tsx",
+      "abbr": "TH",
+      "description": "Page views by weekday (Monday first) and hour as a plain, server-renderable table: five classes of the busiest hour on the one-hue ramp of the world map, an hour without views neutral, every value in the cell title and for screen readers, weekday and hour names from Intl.",
+      "source": "<TrafficHeatmap hours={report.hours} fmt={trafficFormat('en-US')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />",
+      "variants": [
+        {
+          "title": "Office hours with an evening hump",
+          "code": "<TrafficHeatmap hours={report.hours} fmt={trafficFormat('en-US')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />"
+        },
+        {
+          "title": "German weekday and hour names",
+          "code": "<TrafficHeatmap hours={report.hours} fmt={trafficFormat('de-DE')} m={messages} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-traffic-channel-badge",
+      "name": "TrafficChannelBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/traffic/parts.tsx",
+      "abbr": "TC",
+      "description": "A traffic channel as its fixed colour swatch and its name (direct grey, then --chart-1..7 for search, AI assistants, social, e-mail, paid, campaign and other sites), so identity is never colour alone.",
+      "source": "<TrafficChannelBadge channel=\"ai\" m={DEFAULT_SITE_TRAFFIC_MESSAGES} />",
+      "variants": [
+        {
+          "title": "Every channel",
+          "code": "{TRAFFIC_CHANNELS.map((c) => <TrafficChannelBadge key={c} channel={c} m={messages} />)}"
+        },
+        {
+          "title": "Translated",
+          "code": "<TrafficChannelBadge channel=\"ai\" m={{ ...messages, channel_ai: 'KI-Assistenten' }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
       "designTokens": []
     },
     {

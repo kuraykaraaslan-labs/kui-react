@@ -23,6 +23,12 @@ A site's analytics and search data in one place: an Overview combining every con
 <SiteInsightsView snapshot={snapshot} defaultTab="bing" />
 ```
 
+### With the site's own visitor analytics (the Site tab opens first)
+
+```tsx
+<SiteInsightsView snapshot={snapshot} traffic={trafficReport} locale="en-US" siteUrl="https://example.com" onTrafficLiveRefresh={pollLive} />
+```
+
 ### Core Web Vitals tab (Chrome UX Report: phones fail on LCP, desktops pass)
 
 ```tsx

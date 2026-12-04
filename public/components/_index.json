@@ -281,6 +281,12 @@
     "category": "Molecule",
     "file": "time-series-chart.md"
   },
+  "world-map": {
+    "name": "WorldMap",
+    "layer": "ui",
+    "category": "Molecule",
+    "file": "world-map.md"
+  },
   "card": {
     "name": "Card",
     "layer": "ui",
@@ -1606,6 +1612,24 @@
     "layer": "domain",
     "category": "Domain",
     "file": "analytics-search-query-table.md"
+  },
+  "analytics-site-traffic-view": {
+    "name": "SiteTrafficView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-site-traffic-view.md"
+  },
+  "analytics-traffic-heatmap": {
+    "name": "TrafficHeatmap",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-traffic-heatmap.md"
+  },
+  "analytics-traffic-channel-badge": {
+    "name": "TrafficChannelBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-traffic-channel-badge.md"
   },
   "fintech-wallet-status-badge": {
     "name": "WalletStatusBadge",
