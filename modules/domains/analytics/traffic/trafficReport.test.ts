@@ -156,6 +156,9 @@ describe('demo report', () => {
     expect(r.hours).toHaveLength(7)
     expect(hasTraffic(r)).toBe(true)
     expect(hasTraffic(demoTrafficReport({ empty: true }))).toBe(false)
+    const crawlOnly = demoTrafficReport({ empty: true })
+    crawlOnly.crawlers = { bots: [{ key: 'gptbot', operator: 'OpenAI', kind: 'ai', hits: 3, pages: 1 }], pages: [], days: [] }
+    expect(hasTraffic(crawlOnly)).toBe(true)
     expect(r.totals.visitors).toBe(r.days.reduce((s, d) => s + d.visitors, 0))
   })
 })

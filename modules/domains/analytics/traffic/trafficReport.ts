@@ -180,9 +180,10 @@ export function trafficVitalsFormFactors(v: Pick<TrafficVitals, 'site'>): VitalF
   return VITAL_FORM_FACTORS.filter((ff) => hasVitals(v.site?.[ff]))
 }
 
-/** Whether the report holds any visit at all (or anyone on the site right now). */
+/** Whether the report holds anything to show: a visit, anyone on the site right now, or crawler hits (counted on the server, so they exist before the first visitor). */
 export function hasTraffic(r: SiteTrafficReport): boolean {
   return num(r.totals?.sessions) > 0 || num(r.totals?.views) > 0 || r.days.some((d) => num(d.views) > 0) || num(r.live?.visitors) > 0
+    || (r.crawlers?.bots ?? []).some((b) => num(b.hits) > 0)
 }
 
 /** A word from `messages` by prefix and key (`channel_ai`), the key itself when there is none. */
