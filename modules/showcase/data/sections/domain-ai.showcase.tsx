@@ -140,7 +140,7 @@ export function buildAIDomainData(): ShowcaseComponent[] {
       id: 'ai-model-provider-badge',
       title: 'ModelProviderBadge',
       category: 'Domain',
-      abbr: 'MP',
+      abbr: 'Am',
       description: 'Colour-coded badge that maps an AI provider name to a semantic variant.',
       filePath: 'modules/domains/ai/model/ModelProviderBadge.tsx',
       sourceCode: `import { ModelProviderBadge } from '@/modules/domains/ai/model/ModelProviderBadge';
@@ -284,7 +284,7 @@ export function buildAIDomainData(): ShowcaseComponent[] {
       id: 'ai-chat-message',
       title: 'ChatMessage',
       category: 'Domain',
-      abbr: 'CM',
+      abbr: 'Ah',
       description: 'Chat bubble for AI conversations — USER bubbles are right-aligned (primary bg), ASSISTANT bubbles are left-aligned (surface-raised).',
       filePath: 'modules/domains/ai/chat/ChatMessage.tsx',
       sourceCode: `import { ChatMessage } from '@/modules/domains/ai/chat/ChatMessage';
@@ -355,7 +355,7 @@ export function buildAIDomainData(): ShowcaseComponent[] {
       id: 'ai-model-score-sparkline',
       title: 'ModelScoreSparkline',
       category: 'Domain',
-      abbr: 'SS',
+      abbr: 'AQ',
       description: 'Compact inline sparkline for AI model benchmark scores over time.',
       filePath: 'modules/domains/ai/compare/ModelScoreSparkline.tsx',
       sourceCode: `import { ModelScoreSparkline } from '@/modules/domains/ai/compare/ModelScoreSparkline';

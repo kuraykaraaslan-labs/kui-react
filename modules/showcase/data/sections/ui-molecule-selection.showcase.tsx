@@ -517,7 +517,7 @@ export function CheckboxGroup({ legend, options, selected, onChange, disabled, e
       id: 'select',
       title: 'Select',
       category: 'Molecule',
-      abbr: 'Sl',
+      abbr: 'SO',
       description: 'Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon.',
       filePath: 'modules/ui/Select.tsx',
       sourceCode: `'use client';

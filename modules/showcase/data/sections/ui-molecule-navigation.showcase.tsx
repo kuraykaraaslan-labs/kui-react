@@ -295,7 +295,7 @@ export function Pagination({ page, totalPages, onPageChange, className }) {
       id: 'tab-group',
       title: 'TabGroup',
       category: 'Organism',
-      abbr: 'Tg',
+      abbr: 'TO',
       description: 'Accessible tab navigation following the role="tablist" / role="tab" / role="tabpanel" ARIA pattern. Arrow-key navigation; tabIndex=-1 on inactive tabs. Optional per-tab isolation (error boundary + Suspense), `order` and per-tab `lazy` for tabs other modules contribute.',
       filePath: 'modules/ui/TabGroup.tsx',
       sourceCode: `'use client';
@@ -522,7 +522,7 @@ export function Breadcrumb({ items, className, renderLink, ariaLabel = 'Breadcru
       id: 'stepper',
       title: 'Stepper',
       category: 'Organism',
-      abbr: 'St',
+      abbr: 'Sr',
       description: 'Multi-step progress indicator with complete, active, warning, error, and pending states. Supports horizontal and vertical orientations.',
       filePath: 'modules/ui/Stepper.tsx',
       sourceCode: `import { cn } from '@/libs/utils/cn';\n\nexport function Stepper({ steps, orientation = 'horizontal' }) {\n  // renders step circles with connectors, supports complete/active/warning/error/pending states\n}`,

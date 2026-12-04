@@ -1115,7 +1115,7 @@ const [method, setMethod] = useState<PaymentMethod>('CREDIT_CARD');
       id: 'common-payment-summary-card',
       title: 'PaymentSummaryCard',
       category: 'Domain',
-      abbr: 'SC',
+      abbr: 'CN',
       description: 'Read-only payment summary card: amount, method, provider, provider reference, and status badge.',
       filePath: 'modules/domains/common/payment/PaymentSummaryCard.tsx',
       sourceCode: `'use client';
@@ -1191,7 +1191,7 @@ import { PaymentSummaryCard } from '@/modules/domains/common/payment/PaymentSumm
       id: 'common-address-selector',
       title: 'AddressSelector',
       category: 'Domain',
-      abbr: 'AS',
+      abbr: 'Cm',
       description: 'Selectable list of saved addresses built on AddressCard. Supports add, edit, and delete callbacks.',
       filePath: 'modules/domains/common/address/AddressSelector.tsx',
       sourceCode: `<AddressSelector
@@ -1387,7 +1387,7 @@ import { PaymentSummaryCard } from '@/modules/domains/common/payment/PaymentSumm
       id: 'common-saved-card-selector',
       title: 'SavedCardSelector',
       category: 'Domain',
-      abbr: 'SC',
+      abbr: 'Cv',
       description: 'Radio-group list of saved payment cards. Shows the CardBrandBadge, masked number, expiry, and default indicator. Remove asks through the ConfirmDialog first; add-new callback; every string from `messages`.',
       filePath: 'modules/domains/common/payment/SavedCardSelector.tsx',
       sourceCode: `<SavedCardSelector
@@ -1428,7 +1428,7 @@ import { NotFoundPage } from '@/modules/app/NotFoundPage';
       id: 'common-chat-box',
       title: 'ChatBox',
       category: 'Domain',
-      abbr: 'CB',
+      abbr: 'CH',
       description: 'Floating chat widget that anchors to the bottom-right of the screen. Includes a FAB toggle, collapsible panel, scrollable message list with typing indicator, and an auto-growing textarea input.',
       filePath: 'modules/domains/common/chat/ChatBox.tsx',
       sourceCode: `'use client';
@@ -1525,7 +1525,7 @@ const [items, setItems] = useState(initialNotifications);
       id: 'common-subscription-plan-card',
       title: 'SubscriptionPlanCard',
       category: 'Domain',
-      abbr: 'SP',
+      abbr: 'CU',
       description: 'Subscription plan card: name, locale-aware price ("Free" at zero, a struck list price beside a discount), an optional interval switch, a price note, the renewal line ("Renews on <date> for <amount>" / "Ends on <date>"), the trial line ("Trial ends on <date>; then <amount>"), the "Assigned by the operator" badge, features and one action (none without onSelect or on the current plan; "Selected" with aria-pressed; actionNote in its place). "Cancel renewal" confirms in a ConfirmDialog with the no-refund sentence; "Resume renewal" on a plan that ends.',
       filePath: 'modules/domains/common/subscription/SubscriptionPlanCard.tsx',
       sourceCode: `'use client';
@@ -1585,7 +1585,7 @@ import { SubscriptionPlanCard } from '@/modules/domains/common/subscription/Subs
       id: 'common-charts',
       title: 'Charts',
       category: 'Domain',
-      abbr: 'Ch',
+      abbr: 'Cr',
       description: 'react-chartjs-2 chart components wrapped in Cards: Bar, Line, Doughnut, Radar, and Polar Area.',
       filePath: 'modules/domains/common/charts/Charts.tsx',
       sourceCode: `import {

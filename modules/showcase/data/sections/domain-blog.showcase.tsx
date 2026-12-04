@@ -290,7 +290,7 @@ export function buildBlogDomainData(): ShowcaseComponent[] {
       id: 'blog-post-status-badge',
       title: 'PostStatusBadge',
       category: 'Domain',
-      abbr: 'PS',
+      abbr: 'BO',
       description: 'Color-coded dot-badge for blog post status. PUBLISHED (green), DRAFT (amber), SCHEDULED (blue), ARCHIVED (neutral). Extends common/PublishStatusBadge by adding the SCHEDULED value.',
       filePath: 'modules/domains/blog/post/PostStatusBadge.tsx',
       sourceCode: `'use client';
@@ -309,7 +309,7 @@ import { PostStatusBadge } from '@/modules/domains/blog/post/PostStatusBadge';
       id: 'blog-category-badge',
       title: 'CategoryBadge',
       category: 'Domain',
-      abbr: 'CB',
+      abbr: 'BC',
       description: 'Renders a category name as a small primary-colored pill. Accepts Pick<Category, "title" | "slug"> — the full Category object is not required.',
       filePath: 'modules/domains/blog/category/CategoryBadge.tsx',
       sourceCode: `'use client';
@@ -326,7 +326,7 @@ import { CategoryBadge } from '@/modules/domains/blog/category/CategoryBadge';
       id: 'blog-post-meta',
       title: 'PostMeta',
       category: 'Domain',
-      abbr: 'PM',
+      abbr: 'BP',
       description: 'Inline row showing author avatar, name, publish date, estimated read time, and view count. Read time is calculated by stripping HTML tags and dividing word count by 200.',
       filePath: 'modules/domains/blog/post/PostMeta.tsx',
       sourceCode: `'use client';
@@ -346,7 +346,7 @@ import { PostMeta } from '@/modules/domains/blog/post/PostMeta';
       id: 'blog-post-content',
       title: 'PostContent',
       category: 'Domain',
-      abbr: 'PC',
+      abbr: 'BT',
       description: 'Renders HTML blog content with token-based typography styles. Separate styles are defined for h1–h3, p, a, ul/ol, blockquote, code, pre, img, hr, and table.',
       filePath: 'modules/domains/blog/post/PostContent.tsx',
       sourceCode: `'use client';
@@ -362,7 +362,7 @@ import { PostContent } from '@/modules/domains/blog/post/PostContent';
       id: 'blog-post-card',
       title: 'PostCard',
       category: 'Domain',
-      abbr: 'Pc',
+      abbr: 'BD',
       description: 'Listing card consuming PostWithData. Composed of cover image, category badge, title, description, and a PostMeta row. href renders an <a>, onClick a <button>, neither a plain <div>.',
       filePath: 'modules/domains/blog/post/PostCard.tsx',
       sourceCode: `'use client';
@@ -382,7 +382,7 @@ import { PostCard } from '@/modules/domains/blog/post/PostCard';
       id: 'blog-comment-form',
       title: 'CommentForm',
       category: 'Domain',
-      abbr: 'CF',
+      abbr: 'BE',
       description: 'Name, email, and content comment form with inline validation. Providing parentId switches it to reply mode; onCancel shows a Cancel button.',
       filePath: 'modules/domains/blog/comment/CommentForm.tsx',
       sourceCode: `'use client';
@@ -407,7 +407,7 @@ import { CommentForm } from '@/modules/domains/blog/comment/CommentForm';
       id: 'blog-comment-item',
       title: 'CommentItem',
       category: 'Domain',
-      abbr: 'CI',
+      abbr: 'BN',
       description: 'Single comment with initials-fallback avatar, name, date, content, and a Reply button. At depth < 1, clicking Reply opens an inline CommentForm; nested replies are indented with a left border.',
       filePath: 'modules/domains/blog/comment/CommentItem.tsx',
       sourceCode: `'use client';
@@ -543,7 +543,7 @@ import { CommentList } from '@/modules/domains/blog/comment/CommentList';
       id: 'blog-author-stats-row',
       title: 'AuthorStatsRow',
       category: 'Domain',
-      abbr: 'AS',
+      abbr: 'BW',
       description: 'Horizontal stat strip for an author profile — posts, views, comments, likes, followers.',
       filePath: 'modules/domains/blog/author/AuthorStatsRow.tsx',
       sourceCode: `import { AuthorStatsRow } from '@/modules/domains/blog/author/AuthorStatsRow';

@@ -192,7 +192,7 @@ export function buildJobsDomainData(): ShowcaseComponent[] {
       id: 'jobs-application-status-badge',
       title: 'ApplicationStatusBadge',
       category: 'Domain',
-      abbr: 'AS',
+      abbr: 'JO',
       description: 'Tracks an application\'s lifecycle from Pending through Offered or Rejected.',
       filePath: 'modules/domains/jobs/application/ApplicationStatusBadge.tsx',
       sourceCode: `import { ApplicationStatusBadge } from '@/modules/domains/jobs/application/ApplicationStatusBadge';

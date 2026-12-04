@@ -17,6 +17,12 @@ Tour dates, fixtures or performances: a calendar badge, the venue, a status and 
 <EventDates title="Tour dates" dates={[{ date: '2030-10-02', time: '20:00', title: 'Live at the Arena', venue: 'Arena', city: 'Lisbon', href: '/tickets' }]} />
 ```
 
+### Nothing coming up (past dates hidden)
+
+```tsx
+<EventDates title="Upcoming events" dates={pastDates} labels={{ none: 'No dates announced yet.' }} />
+```
+
 ## Full source
 
 ```tsx

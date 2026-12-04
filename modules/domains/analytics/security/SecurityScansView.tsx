@@ -54,9 +54,9 @@ export function SecurityScansView({ scans, locale, messages, onScan, scanning = 
 
   const columns: Column<Row>[] = [
     { key: 'kind', header: m.scan, sortable: true, searchValue: (r) => label(`kind_${r.kind}`, r.kind), render: (r) => label(`kind_${r.kind}`, r.kind) },
-    { key: 'where', header: m.where, sortable: true, render: (r) => <code className="break-all text-xs">{r.where}</code> },
+    { key: 'where', header: m.where, sortable: true, render: (r) => <code className="inline-block min-w-48 text-xs [overflow-wrap:anywhere]">{r.where}</code> },
     { key: 'rule', header: m.rule, sortable: true, searchValue: (r) => `${r.rule} ${label(`rule_${r.rule}`, r.rule)}`, render: (r) => label(`rule_${r.rule}`, r.rule) },
-    { key: 'detail', header: m.detail, render: (r) => <span className="break-words text-text-secondary">{r.detail}</span> },
+    { key: 'detail', header: m.detail, render: (r) => <span className="inline-block min-w-48 text-text-secondary [overflow-wrap:anywhere]">{r.detail}</span> },
   ];
 
   return (

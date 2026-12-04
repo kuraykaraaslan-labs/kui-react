@@ -57,8 +57,8 @@ describe('registry snapshot consistency', () => {
   // fixing 130 pre-existing components in one sitting.
   //
   // Lower a baseline for real, then update the number here in the same PR.
-  const ABBR_COLLISION_BASELINE = 101;
-  const LOW_VARIANT_BASELINE = 29;
+  const ABBR_COLLISION_BASELINE = 0;
+  const LOW_VARIANT_BASELINE = 28;
 
   it('component abbr collisions do not exceed the tracked baseline', () => {
     const seen = new Map<string, string>();

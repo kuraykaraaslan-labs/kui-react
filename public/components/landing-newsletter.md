@@ -17,6 +17,12 @@ An e-mail sign-up with a required consent box and a privacy link; the host sends
 <NewsletterSignup title="Stay in the loop" privacyHref="/privacy" onSubscribe={async (email) => subscribe(email)} />
 ```
 
+### The service refuses (shows the error)
+
+```tsx
+<NewsletterSignup onSubscribe={async (email) => subscribe(email)} labels={{ failed: 'That did not work.' }} />
+```
+
 ## Full source
 
 ```tsx

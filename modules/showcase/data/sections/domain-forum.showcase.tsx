@@ -153,7 +153,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-topic-status-badge',
       title: 'TopicStatusBadge',
       category: 'Domain',
-      abbr: 'TS',
+      abbr: 'FM',
       description: 'Displays forum topic status with semantic colour coding — open, locked, pinned, archived, or deleted.',
       filePath: 'modules/domains/forum/topic/TopicStatusBadge.tsx',
       sourceCode: `import { TopicStatusBadge } from '@/modules/domains/forum/topic/TopicStatusBadge';
@@ -191,7 +191,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-post-status-badge',
       title: 'PostStatusBadge',
       category: 'Domain',
-      abbr: 'PS',
+      abbr: 'Fo',
       description: 'Indicates the moderation state of a forum post: published, pending review, hidden, deleted, or spam.',
       filePath: 'modules/domains/forum/post/PostStatusBadge.tsx',
       sourceCode: `import { PostStatusBadge } from '@/modules/domains/forum/post/PostStatusBadge';
@@ -229,7 +229,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-reaction-type-badge',
       title: 'ReactionTypeBadge',
       category: 'Domain',
-      abbr: 'RT',
+      abbr: 'FY',
       description: 'Pill badge with icon and optional count for each forum reaction type: like, dislike, thanks, laugh, and confused.',
       filePath: 'modules/domains/forum/reaction/ReactionTypeBadge.tsx',
       sourceCode: `import { ReactionTypeBadge } from '@/modules/domains/forum/reaction/ReactionTypeBadge';
@@ -271,7 +271,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-category-card',
       title: 'ForumCategoryCard',
       category: 'Domain',
-      abbr: 'FC',
+      abbr: 'Fr',
       description: 'Hoverable card displaying a forum category with icon, description, topic/post stats, and last activity timestamp.',
       filePath: 'modules/domains/forum/category/ForumCategoryCard.tsx',
       sourceCode: `import { ForumCategoryCard } from '@/modules/domains/forum/category/ForumCategoryCard';
@@ -301,7 +301,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-topic-row',
       title: 'TopicRow',
       category: 'Domain',
-      abbr: 'TR',
+      abbr: 'FW',
       description: 'Horizontal list row for a forum topic showing title, status badges, pin/lock indicators, author, and reply/view counts.',
       filePath: 'modules/domains/forum/topic/TopicRow.tsx',
       sourceCode: `import { TopicRow } from '@/modules/domains/forum/topic/TopicRow';
@@ -335,7 +335,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-user-card',
       title: 'ForumUserCard',
       category: 'Domain',
-      abbr: 'FU',
+      abbr: 'Fu',
       description: 'Profile card for a forum user: avatar with online dot, role badge, joined / posts / reputation.',
       filePath: 'modules/domains/forum/user/ForumUserCard.tsx',
       sourceCode: `import { ForumUserCard } from '@/modules/domains/forum/user/ForumUserCard';
@@ -391,7 +391,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-reputation-bar',
       title: 'ReputationBar',
       category: 'Domain',
-      abbr: 'RB',
+      abbr: 'Fe',
       description: 'Progress bar with tiered milestones showing the user\'s reputation and distance to the next tier.',
       filePath: 'modules/domains/forum/user/ReputationBar.tsx',
       sourceCode: `import { ReputationBar } from '@/modules/domains/forum/user/ReputationBar';
@@ -464,7 +464,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-user-activity-row',
       title: 'UserActivityRow',
       category: 'Domain',
-      abbr: 'UA',
+      abbr: 'FV',
       description: 'Single activity entry in a user feed: kind icon, action verb, topic link, excerpt, time-ago.',
       filePath: 'modules/domains/forum/user/UserActivityRow.tsx',
       sourceCode: `import { UserActivityRow } from '@/modules/domains/forum/user/UserActivityRow';
@@ -509,7 +509,7 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       id: 'forum-post-composer',
       title: 'PostComposer',
       category: 'Domain',
-      abbr: 'PC',
+      abbr: 'Fp',
       description: 'Topic creation form: title + category + write/preview tabs + tag input. Composes UI primitives.',
       filePath: 'modules/domains/forum/post/PostComposer.tsx',
       sourceCode: `import { PostComposer } from '@/modules/domains/forum/post/PostComposer';

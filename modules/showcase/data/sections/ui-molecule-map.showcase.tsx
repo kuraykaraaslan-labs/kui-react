@@ -222,7 +222,7 @@ export function buildMapData(): ShowcaseComponent[] {
       id: 'map-view',
       title: 'MapView',
       category: 'Molecule',
-      abbr: 'Mp',
+      abbr: 'MA',
       description:
         'Leaflet-based interactive map. Tooltip-enabled markers, predefined zones (polygon), route lines (polyline), and click-to-add marker mode.',
       filePath: 'modules/ui/MapView/index.tsx',

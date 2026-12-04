@@ -155,7 +155,7 @@ export function buildNftDomainData(): ShowcaseComponent[] {
       id: 'nft-rarity-badge',
       title: 'RarityBadge',
       category: 'Domain',
-      abbr: 'RB',
+      abbr: 'NT',
       description: 'Tier-coloured badge — Common, Uncommon, Rare, Epic, Legendary, Mythic.',
       filePath: 'modules/domains/nft/asset/RarityBadge.tsx',
       sourceCode: `'use client';
@@ -243,7 +243,7 @@ export function BlockchainBadge({ chain, size = 'md', iconOnly = false }) {
       id: 'nft-price-tag',
       title: 'PriceTag',
       category: 'Domain',
-      abbr: 'PT',
+      abbr: 'NP',
       description: 'Dual ETH / USD price display with optional last-sale delta arrow.',
       filePath: 'modules/domains/nft/asset/PriceTag.tsx',
       sourceCode: `'use client';
@@ -278,7 +278,7 @@ export function PriceTag({ label, priceEth, priceUsd, lastSalePriceEth, size = '
       id: 'nft-trait-tag',
       title: 'TraitTag',
       category: 'Domain',
-      abbr: 'TT',
+      abbr: 'NR',
       description: 'Single trait chip — type, value, and rarity percentage.',
       filePath: 'modules/domains/nft/asset/TraitTag.tsx',
       sourceCode: `'use client';
@@ -353,7 +353,7 @@ export function NftCard({ asset, href, onLike }) {
       id: 'nft-detail-header',
       title: 'NftDetailHeader',
       category: 'Domain',
-      abbr: 'DH',
+      abbr: 'NA',
       description: 'Asset page header — collection link, name, token id, owner, share / like actions.',
       filePath: 'modules/domains/nft/asset/NftDetailHeader.tsx',
       sourceCode: `'use client';
@@ -385,7 +385,7 @@ export function NftDetailHeader({ asset, collectionName, collectionSlug }) {
       id: 'nft-collection-card',
       title: 'CollectionCard',
       category: 'Domain',
-      abbr: 'CC',
+      abbr: 'NO',
       description: 'Collection tile — banner + avatar, floor, 24h volume, chain badge.',
       filePath: 'modules/domains/nft/collection/CollectionCard.tsx',
       sourceCode: `'use client';
@@ -423,7 +423,7 @@ export function CollectionCard({ collection, href }) {
       id: 'nft-collection-stats-bar',
       title: 'CollectionStatsBar',
       category: 'Domain',
-      abbr: 'SB',
+      abbr: 'NN',
       description: 'Horizontal stat strip — floor, volume, items, owners, listed %.',
       filePath: 'modules/domains/nft/collection/CollectionStatsBar.tsx',
       sourceCode: `'use client';
@@ -444,7 +444,7 @@ export function CollectionStatsBar({ collection }) {
       id: 'nft-floor-price-chart',
       title: 'FloorPriceChart',
       category: 'Domain',
-      abbr: 'FC',
+      abbr: 'NH',
       description: 'Time-series chart of collection floor price over a configurable window.',
       filePath: 'modules/domains/nft/collection/FloorPriceChart.tsx',
       sourceCode: `'use client';
@@ -465,7 +465,7 @@ export function FloorPriceChart({ points, height = 220 }) {
       id: 'nft-creator-profile-card',
       title: 'CreatorProfileCard',
       category: 'Domain',
-      abbr: 'CP',
+      abbr: 'Nf',
       description: 'Creator block — avatar, handle, verified, wallet, follower count, social links.',
       filePath: 'modules/domains/nft/creator/CreatorProfileCard.tsx',
       sourceCode: `'use client';
@@ -529,7 +529,7 @@ export function CreatorLeaderboardRow({ rank, creator, changePct }) {
       id: 'nft-activity-feed-row',
       title: 'ActivityFeedRow',
       category: 'Domain',
-      abbr: 'AF',
+      abbr: 'NV',
       description: 'Single activity event — kind icon, asset thumb, parties, price, chain, time.',
       filePath: 'modules/domains/nft/activity/ActivityFeedRow.tsx',
       sourceCode: `'use client';
@@ -568,7 +568,7 @@ export function ActivityFeedRow({ event }) {
       id: 'nft-auction-countdown',
       title: 'AuctionCountdown',
       category: 'Domain',
-      abbr: 'AC',
+      abbr: 'NU',
       description: 'Live ticking countdown to an auction end — days, hours, minutes, seconds.',
       filePath: 'modules/domains/nft/auction/AuctionCountdown.tsx',
       sourceCode: `'use client';
@@ -622,7 +622,7 @@ export function BidHistoryRow({ bid, winning }) {
       id: 'nft-wallet-connect-button',
       title: 'WalletConnectButton',
       category: 'Domain',
-      abbr: 'WC',
+      abbr: 'NW',
       description: 'Two-state wallet connector — disconnected (provider picker) or connected (address + balance menu).',
       filePath: 'modules/domains/nft/wallet/WalletConnectButton.tsx',
       sourceCode: `'use client';
@@ -660,7 +660,7 @@ export function WalletConnectButton({ wallet, onConnect, onDisconnect }) {
       id: 'nft-mint-progress-bar',
       title: 'MintProgressBar',
       category: 'Domain',
-      abbr: 'MP',
+      abbr: 'NG',
       description: 'Mint progress strip — "X / Y minted" with percentage, mint price, and hot/sold-out state colour.',
       filePath: 'modules/domains/nft/mint/MintProgressBar.tsx',
       sourceCode: `'use client';

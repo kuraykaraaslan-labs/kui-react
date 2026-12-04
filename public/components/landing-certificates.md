@@ -17,6 +17,12 @@ Certificates, memberships and awards as badges with issuer, year, number and a v
 <Certificates title="Licences and awards" items={items} />
 ```
 
+### Two items, no section title
+
+```tsx
+<Certificates items={[{ title: 'ISO 27001', issuer: '…', year: '2026', verifyHref: '…' }, …]} />
+```
+
 ## Full source
 
 ```tsx

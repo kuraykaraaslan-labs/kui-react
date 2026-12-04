@@ -135,7 +135,7 @@ export function buildFintechDomainData(): ShowcaseComponent[] {
       id: 'fintech-currency-badge',
       title: 'CurrencyBadge',
       category: 'Domain',
-      abbr: 'CB',
+      abbr: 'FI',
       description: 'Currency code badge with distinct colour per currency: TRY, USD, EUR, GBP, BTC, ETH.',
       filePath: 'modules/domains/fintech/wallet/CurrencyBadge.tsx',
       sourceCode: `import { CurrencyBadge } from '@/modules/domains/fintech/wallet/CurrencyBadge';
@@ -175,7 +175,7 @@ export function buildFintechDomainData(): ShowcaseComponent[] {
       id: 'fintech-transaction-type-badge',
       title: 'TransactionTypeBadge',
       category: 'Domain',
-      abbr: 'TT',
+      abbr: 'FN',
       description: 'Colour-coded badge for transaction type: DEPOSIT, WITHDRAW, TRANSFER, PAYMENT, REFUND, FX, FEE.',
       filePath: 'modules/domains/fintech/transaction/TransactionTypeBadge.tsx',
       sourceCode: `import { TransactionTypeBadge } from '@/modules/domains/fintech/transaction/TransactionTypeBadge';
@@ -215,7 +215,7 @@ export function buildFintechDomainData(): ShowcaseComponent[] {
       id: 'fintech-transaction-status-badge',
       title: 'TransactionStatusBadge',
       category: 'Domain',
-      abbr: 'TS',
+      abbr: 'FT',
       description: 'Status badge tracking a transaction lifecycle: PENDING, COMPLETED, FAILED, CANCELLED.',
       filePath: 'modules/domains/fintech/transaction/TransactionStatusBadge.tsx',
       sourceCode: `import { TransactionStatusBadge } from '@/modules/domains/fintech/transaction/TransactionStatusBadge';
@@ -414,7 +414,7 @@ export function buildFintechDomainData(): ShowcaseComponent[] {
       id: 'fintech-performance-sparkline',
       title: 'PerformanceSparkline',
       category: 'Domain',
-      abbr: 'PS',
+      abbr: 'FE',
       description: 'Inline sparkline + percent change label. Auto-colors green / red based on net change.',
       filePath: 'modules/domains/fintech/portfolio/PerformanceSparkline.tsx',
       sourceCode: `import { PerformanceSparkline } from '@/modules/domains/fintech/portfolio/PerformanceSparkline';
@@ -446,7 +446,7 @@ export function buildFintechDomainData(): ShowcaseComponent[] {
       id: 'fintech-payment-card-tile',
       title: 'PaymentCardTile',
       category: 'Domain',
-      abbr: 'PT',
+      abbr: 'FH',
       description: 'Skeuomorphic payment card tile with scheme brand, kind icon (virtual / physical), and status badge.',
       filePath: 'modules/domains/fintech/card/PaymentCardTile.tsx',
       sourceCode: `import { PaymentCardTile } from '@/modules/domains/fintech/card/PaymentCardTile';

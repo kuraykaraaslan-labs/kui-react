@@ -76,7 +76,7 @@ export function buildAppFormBuilderData(): ShowcaseComponent[] {
       id: 'form-builder',
       title: 'FormBuilder',
       category: 'App',
-      abbr: 'FB',
+      abbr: 'FR',
       description:
         'Typeform / JotForm-style drag-to-build form designer. M1 ships the field palette (text / email / number / textarea / select / radio / checkbox / date / file — multiselect / signature / rating are palette stubs), a draggable canvas with reorder + duplicate + delete, a right-hand settings panel (label, name, placeholder, helper text, required, default value, options), JSON schema export / import, and a paired FormRenderer with required + email-format validation. Future milestones: full validation engine + custom validators (M2), conditional logic editor + runtime AST eval (M3), multi-page + save & resume (M4), schema I/O + webhooks + signature / rating (M5), full WAI-ARIA / keyboard parity + i18n + theming (M6). Pixel-identical EJS sibling at modules/app/FormBuilder/FormBuilder.ejs.',
       filePath: 'modules/app/FormBuilder/index.tsx',

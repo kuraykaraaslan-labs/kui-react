@@ -99,7 +99,7 @@ export function buildFoodDomainData(): ShowcaseComponent[] {
       id: 'food-restaurant-status-badge',
       title: 'RestaurantStatusBadge',
       category: 'Domain',
-      abbr: 'RS',
+      abbr: 'Fd',
       description: 'Displays restaurant operational status with semantic colour coding.',
       filePath: 'modules/domains/food/restaurant/RestaurantStatusBadge.tsx',
       sourceCode: `import { RestaurantStatusBadge } from '@/modules/domains/food/restaurant/RestaurantStatusBadge';
@@ -215,7 +215,7 @@ export function buildFoodDomainData(): ShowcaseComponent[] {
       id: 'food-restaurant-card',
       title: 'RestaurantCard',
       category: 'Domain',
-      abbr: 'RC',
+      abbr: 'Fs',
       description: 'Hoverable restaurant summary card with gradient image placeholder, cuisine tags, star rating, and delivery estimate.',
       filePath: 'modules/domains/food/restaurant/RestaurantCard.tsx',
       sourceCode: `import { RestaurantCard } from '@/modules/domains/food/restaurant/RestaurantCard';
@@ -284,7 +284,7 @@ export function buildFoodDomainData(): ShowcaseComponent[] {
       id: 'food-order-tracking-timeline',
       title: 'OrderTrackingTimeline',
       category: 'Domain',
-      abbr: 'OT',
+      abbr: 'Ft',
       description: 'Vertical timeline of order milestones (placed → preparing → on the way → delivered) with timestamps.',
       filePath: 'modules/domains/food/order/OrderTrackingTimeline.tsx',
       sourceCode: `import { OrderTrackingTimeline } from '@/modules/domains/food/order/OrderTrackingTimeline';
@@ -380,7 +380,7 @@ export function buildFoodDomainData(): ShowcaseComponent[] {
       id: 'food-eta-countdown-card',
       title: 'EtaCountdownCard',
       category: 'Domain',
-      abbr: 'EC',
+      abbr: 'Fa',
       description: 'Live ETA tile: shows minutes remaining and arrival clock time. Auto-refreshes every 30s.',
       filePath: 'modules/domains/food/order/EtaCountdownCard.tsx',
       sourceCode: `import { EtaCountdownCard } from '@/modules/domains/food/order/EtaCountdownCard';
@@ -418,7 +418,7 @@ export function buildFoodDomainData(): ShowcaseComponent[] {
       id: 'food-cuisine-hero-banner',
       title: 'CuisineHeroBanner',
       category: 'Domain',
-      abbr: 'CB',
+      abbr: 'Fc',
       description: 'Hero banner for a cuisine landing page: icon, headline, description, key stats over a tinted image.',
       filePath: 'modules/domains/food/cuisine/CuisineHeroBanner.tsx',
       sourceCode: `import { CuisineHeroBanner } from '@/modules/domains/food/cuisine/CuisineHeroBanner';
@@ -457,7 +457,7 @@ export function buildFoodDomainData(): ShowcaseComponent[] {
       id: 'food-cuisine-tag-chip',
       title: 'CuisineTagChip',
       category: 'Domain',
-      abbr: 'TC',
+      abbr: 'Fn',
       description: 'Pill button for cuisine filtering. Supports selected state and an optional result count badge.',
       filePath: 'modules/domains/food/cuisine/CuisineTagChip.tsx',
       sourceCode: `import { CuisineTagChip } from '@/modules/domains/food/cuisine/CuisineTagChip';

@@ -280,7 +280,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       id: 'drawer',
       title: 'Drawer',
       category: 'Organism',
-      abbr: 'Dr',
+      abbr: 'Da',
       description: 'Side panel sliding in from the screen edge. Left / right placement with focus management and Escape close. Body scroll is locked while open via the shared Overlays useScrollLock hook (iOS rubber-band safe). closeOnRouteChange closes it when the Next.js pathname changes while open, as the AppShell mobile sidebar does.',
       filePath: 'modules/ui/Overlays/Drawer/index.tsx',
       sourceCode: `'use client';

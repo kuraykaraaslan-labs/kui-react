@@ -18,6 +18,12 @@ Large marks set into a picture (2D, 3D, Map, Live), so a card says what kind of 
 <ImageMarks marks={['Map', 'Live']} size="md" position="top-left" />
 ```
 
+### One mark, bottom right
+
+```tsx
+<ImageMarks marks={['Live']} size="md" position="bottom-right" />
+```
+
 ## Full source
 
 ```tsx

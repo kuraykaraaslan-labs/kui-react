@@ -676,7 +676,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-alarm-severity-badge',
       title: 'AlarmSeverityBadge',
-      abbr: 'AS',
+      abbr: 'IR',
       description: 'The five alarm severities of OD-9 (Critical, Major, Minor, Warning, Info), each with its own icon and tone from alarm-severity.ts. Renamed from AlertSeverityBadge (OD-9).',
       filePath: 'modules/domains/iot/alarm/AlarmSeverityBadge.tsx',
       usage: `import { AlarmSeverityBadge } from '@/modules/domains/iot';\n<AlarmSeverityBadge severity="CRITICAL" />`,
@@ -736,7 +736,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-alarm-list-view',
       title: 'AlarmListView',
-      abbr: 'AL',
+      abbr: 'II',
       description: 'The alarm list through the IoT adapter: count chips, status / severity filters and search, server paging, selection with bulk acknowledge / clear sharing one note, live arrivals ("N new alarms") and a 30 s re-read without a live source.',
       filePath: 'modules/domains/iot/alarm/AlarmListView.tsx',
       usage: `<IotAdapterProvider adapter={adapter} live={live}><AlarmListView hrefs={{ alarm, device }} onQueryChange={toUrl} /></IotAdapterProvider>`,
@@ -1112,7 +1112,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-cfg-schema-table',
       title: 'CfgSchemaTable',
-      abbr: 'QC',
+      abbr: 'IC',
       description: 'A profile’s fallback cfg.* allowlist: integer, boolean or string keys with ranges, lengths, allowed values and the write-only secret flag; read-only when the firmware describes them.',
       filePath: 'modules/domains/iot/profile/CfgSchemaTable.tsx',
       usage: `<CfgSchemaTable value={draft.cfgSchema} onChange={(v) => set({ cfgSchema: v })} />`,
@@ -1174,7 +1174,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-rpc-command-catalog-editor',
       title: 'RpcCommandCatalogEditor',
-      abbr: 'QR',
+      abbr: 'IN',
       description: 'The command catalog of a device profile through the IoT adapter: tier, high impact with a typed phrase, one-way, long-running, parameters; add, edit, remove, export and import (replaces the catalog after typing REPLACE). Never a factory reset (OD-8).',
       filePath: 'modules/domains/iot/rpc/RpcCommandCatalogEditor.tsx',
       usage: `<IotAdapterProvider adapter={adapter}><RpcCommandCatalogEditor profileId={id} /></IotAdapterProvider>`,
@@ -1345,7 +1345,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
       id: 'iot-subject-access-panel',
       since: '2026-11',
       title: 'SubjectAccessPanel',
-      abbr: 'SA',
+      abbr: 'IU',
       description: 'What a member or group can see (restricted IoT access): for a member, a preview of what they see now (every site and device through their role or the Full IoT view group, or how many through their grants); their grants with a Site or asset / Device badge ("Removed" when the target is gone); Add a site or asset (the asset tree), Add a device (a device search) and Remove, each refreshing the preview.',
       filePath: 'modules/domains/iot/access/SubjectAccessPanel.tsx',
       usage: `<IotAdapterProvider adapter={adapter}><SubjectAccessPanel subject={{ type: 'USER', id, label: name }} /></IotAdapterProvider>`,

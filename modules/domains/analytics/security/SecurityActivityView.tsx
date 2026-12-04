@@ -46,7 +46,7 @@ export function SecurityActivityView({ activity, locale, messages, className }: 
     { key: 'at', header: m.when, sortable: true, searchable: false, sortValue: (r) => r.at, render: (r) => <span className="whitespace-nowrap tabular-nums">{fmt.dateTime(r.at)}</span> },
     { key: 'actor', header: m.who, sortable: true, render: (r) => r.actor || '—' },
     { key: 'action', header: m.action, sortable: true, render: (r) => <code className="text-xs">{r.action}</code> },
-    { key: 'object', header: m.object, sortable: true, render: (r) => <span className="break-all">{r.object}</span> },
+    { key: 'object', header: m.object, sortable: true, render: (r) => <span className="inline-block min-w-48 [overflow-wrap:anywhere]">{r.object}</span> },
     { key: 'detail', header: m.detail, render: (r) => <span className="text-text-secondary">{r.detail}</span> },
     { key: 'ip', header: m.address, searchValue: (r) => `${r.ip} ${r.country}`, render: (r) => (r.ip ? <code className="text-xs">{r.ip}{r.country ? ` (${r.country})` : ''}</code> : '—') },
   ];

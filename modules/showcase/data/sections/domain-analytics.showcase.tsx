@@ -541,7 +541,7 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
       id: 'analytics-traffic-channel-badge',
       title: 'TrafficChannelBadge',
       category: 'Domain',
-      abbr: 'TC',
+      abbr: 'An',
       since: '2026-12',
       description: 'A traffic channel as its fixed colour swatch and its name (direct grey, then --chart-1..7 for search, AI assistants, social, e-mail, paid, campaign and other sites), so identity is never colour alone.',
       filePath: 'modules/domains/analytics/traffic/parts.tsx',

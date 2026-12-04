@@ -108,7 +108,7 @@ export function buildReviewsDomainData(): ShowcaseComponent[] {
       id: 'reviews-review-card',
       title: 'ReviewCard',
       category: 'Domain',
-      abbr: 'RC',
+      abbr: 'RI',
       description:
         'Single user review with avatar, star rating, optional verified badge, body, and an optimistic helpful counter.',
       filePath: 'modules/domains/reviews/ReviewCard.tsx',
@@ -144,7 +144,7 @@ export function buildReviewsDomainData(): ShowcaseComponent[] {
       id: 'reviews-review-summary-card',
       title: 'ReviewSummaryCard',
       category: 'Domain',
-      abbr: 'RS',
+      abbr: 'RU',
       description:
         'Aggregated rating summary. Combines the average score, a big star strip, and the per-bucket distribution into a single card.',
       filePath: 'modules/domains/reviews/ReviewSummaryCard.tsx',
@@ -190,7 +190,7 @@ export function buildReviewsDomainData(): ShowcaseComponent[] {
       id: 'reviews-review-submit-form',
       title: 'ReviewSubmitForm',
       category: 'Domain',
-      abbr: 'RF',
+      abbr: 'RM',
       description:
         'Composable submit form: interactive StarRating, optional title input, textarea with min-length validation, submit button.',
       filePath: 'modules/domains/reviews/ReviewSubmitForm.tsx',

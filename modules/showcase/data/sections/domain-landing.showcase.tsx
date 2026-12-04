@@ -541,7 +541,7 @@ export function buildLandingDomainData(): ShowcaseComponent[] {
       id: 'landing-hero-section',
       title: 'HeroSection',
       category: 'Domain',
-      abbr: 'HS',
+      abbr: 'LA',
       description: 'Full-width landing hero with eyebrow label, headline, subheadline, dual CTAs, and an optional right-column image. Gradient blobs are applied in-component.',
       filePath: 'modules/domains/landing/hero/HeroSection.tsx',
       sourceCode: `'use client';
@@ -647,7 +647,7 @@ import { PricingGrid } from '@/modules/domains/landing/pricing/PricingGrid';
       id: 'landing-testimonial-card',
       title: 'TestimonialCard',
       category: 'Domain',
-      abbr: 'TC',
+      abbr: 'LN',
       description: 'Customer quote card with optional star rating, author initials fallback avatar, name, title, company, and company logo. All fields except quote and authorName are optional.',
       filePath: 'modules/domains/landing/testimonial/TestimonialCard.tsx',
       sourceCode: `'use client';
@@ -709,7 +709,7 @@ import { FaqAccordion } from '@/modules/domains/landing/faq/FaqAccordion';
       id: 'landing-stats-bar',
       title: 'StatsBar',
       category: 'Domain',
-      abbr: 'SB',
+      abbr: 'LD',
       description: 'Social proof stats display in two variants. band renders a full-width <dl> grid with dividers; cards renders a grid of bordered stat cards.',
       filePath: 'modules/domains/landing/stat/StatsBar.tsx',
       sourceCode: `'use client';
@@ -729,7 +729,7 @@ import { StatsBar } from '@/modules/domains/landing/stat/StatsBar';
       id: 'landing-team-member-card',
       title: 'TeamMemberCard',
       category: 'Domain',
-      abbr: 'TM',
+      abbr: 'LI',
       description: 'Centered team card showing avatar (or initials fallback), name, role, optional bio, and social link icons for LinkedIn, X (Twitter), and GitHub.',
       filePath: 'modules/domains/landing/team/TeamMemberCard.tsx',
       sourceCode: `'use client';
@@ -800,7 +800,7 @@ import { HowItWorksSection } from '@/modules/domains/landing/how-it-works/HowItW
       id: 'landing-announcement-bar',
       title: 'AnnouncementBar',
       category: 'Domain',
-      abbr: 'AB',
+      abbr: 'LG',
       description: 'Dismissible top-of-page banner for promotions and announcements. Supports an optional icon, rich message content, a CTA link, and a dismiss button. Renders null once dismissed.',
       filePath: 'modules/domains/landing/nav/AnnouncementBar.tsx',
       sourceCode: `'use client';
@@ -969,6 +969,13 @@ function Nav() {
           ),
           code: `<ImageMarks marks={['2D', '3D']} />\n<ImageMarks marks={['Map', 'Live']} size="md" position="top-left" />`,
         },
+        {
+          title: 'One mark, bottom right',
+          preview: (
+            <div className="relative max-w-md overflow-hidden rounded-xl"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80" alt="" className="aspect-[16/10] w-full object-cover" /><ImageMarks marks={['Live']} size="md" position="bottom-right" /></div>
+          ),
+          code: `<ImageMarks marks={['Live']} size="md" position="bottom-right" />`,
+        },
       ],
     },
 
@@ -1038,6 +1045,18 @@ function Nav() {
           ),
           code: `<QuoteCalculator currency="€" baseFee={150} roundTo={10} inputs={[…]} extras={[…]} ctaHref="/contact" />`,
         },
+        {
+          title: 'A cleaning service, Turkish lira, no extras',
+          preview: (
+            <QuoteCalculator
+              title="Temizlik ne tutar?" currency="₺" locale="tr-TR" baseFee={500} roundTo={50}
+              inputs={[{ label: 'Alan', unit: 'm²', min: 30, max: 400, step: 10, value: 120, rate: 18 }, { label: 'Banyo sayısı', min: 1, max: 6, value: 2, rate: 250 }]}
+              labels={{ estimate: 'Tahmini tutar', base: 'Sabit ücret', cta: 'Teklif iste' }}
+              ctaHref="#"
+            />
+          ),
+          code: `<QuoteCalculator currency="₺" locale="tr-TR" baseFee={500} roundTo={50} inputs={[…]} labels={{ estimate: 'Tahmini tutar', cta: 'Teklif iste' }} />`,
+        },
       ],
     },
     {
@@ -1054,13 +1073,18 @@ function Nav() {
           preview: <EventDates title="Tour dates" dates={[{ date: '2030-10-02', time: '20:00', title: 'Live at the Arena', venue: 'Arena', city: 'Lisbon', href: '#' }, { date: '2030-10-04', time: '21:00', title: 'Club night', venue: 'Lux', city: 'Porto', status: 'Sold out' }, { date: '2030-10-09', time: '20:00', title: 'Festival', venue: 'Main stage', city: 'Madrid', status: 'Few left', href: '#' }]} />,
           code: `<EventDates title="Tour dates" dates={[{ date: '2030-10-02', time: '20:00', title: 'Live at the Arena', venue: 'Arena', city: 'Lisbon', href: '/tickets' }]} />`,
         },
+        {
+          title: 'Nothing coming up (past dates hidden)',
+          preview: <EventDates title="Upcoming events" dates={[{ date: '2020-05-01', time: '19:00', title: 'Spring opening', city: 'Lisbon' }]} labels={{ none: 'No dates announced yet. Follow us to hear first.' }} />,
+          code: `<EventDates title="Upcoming events" dates={pastDates} labels={{ none: 'No dates announced yet.' }} />`,
+        },
       ],
     },
     {
       id: 'landing-careers',
       title: 'CareersSection',
       category: 'Domain',
-      abbr: 'CS',
+      abbr: 'LE',
       description: 'Open positions with team, place, contract and an apply link, a team filter and an open application.',
       filePath: 'modules/domains/landing/careers/CareersSection.tsx',
       sourceCode: `import { CareersSection } from '@/modules/domains/landing/careers/CareersSection';\n<CareersSection title="Work with us" roles={roles} generalHref="/contact" />`,
@@ -1069,6 +1093,11 @@ function Nav() {
           title: 'Two teams',
           preview: <CareersSection title="Work with us" generalHref="#" roles={[{ title: 'Chef de partie', team: 'Kitchen', location: 'City centre', type: 'Full-time', description: 'Hot section, modern Mediterranean.', href: '#' }, { title: 'Host', team: 'Floor', location: 'City centre', type: 'Part-time', href: '#' }, { title: 'Pastry chef', team: 'Kitchen', location: 'Bakery', type: 'Full-time', href: '#' }]} />,
           code: `<CareersSection title="Work with us" roles={roles} generalHref="/contact" />`,
+        },
+        {
+          title: 'No open roles, general application',
+          preview: <CareersSection title="Careers" subtitle="We hire a few times a year." roles={[]} generalHref="#" />,
+          code: `<CareersSection title="Careers" roles={[]} generalHref="/contact" />`,
         },
       ],
     },
@@ -1118,7 +1147,7 @@ function Nav() {
       id: 'landing-certificates',
       title: 'Certificates',
       category: 'Domain',
-      abbr: 'CE',
+      abbr: 'La',
       description: 'Certificates, memberships and awards as badges with issuer, year, number and a verify link.',
       filePath: 'modules/domains/landing/trust/Certificates.tsx',
       sourceCode: `import { Certificates } from '@/modules/domains/landing/trust/Certificates';\n<Certificates items={[{ title: 'ISO 9001', issuer: 'Bureau', year: '2025', verifyHref: 'https://…' }]} />`,
@@ -1127,6 +1156,11 @@ function Nav() {
           title: 'Licences and awards',
           preview: <Certificates title="Licences and awards" items={[{ title: 'ISO 9001', issuer: 'Certification body', year: '2025', number: 'Q-4411', verifyHref: 'https://example.com' }, { title: 'Hygiene rating 5', issuer: 'Food agency', year: '2026' }, { title: 'Best new studio', issuer: 'Design awards', year: '2024' }, { title: 'Member', issuer: 'Trade association' }]} />,
           code: `<Certificates title="Licences and awards" items={items} />`,
+        },
+        {
+          title: 'Two items, no section title',
+          preview: <Certificates items={[{ title: 'ISO 27001', issuer: 'Certification body', year: '2026', number: 'IS-2081', verifyHref: 'https://example.com' }, { title: 'GDPR compliant', issuer: 'External audit', year: '2026' }]} />,
+          code: `<Certificates items={[{ title: 'ISO 27001', issuer: '…', year: '2026', verifyHref: '…' }, …]} />`,
         },
       ],
     },
@@ -1143,6 +1177,11 @@ function Nav() {
           title: 'A spa voucher',
           preview: <GiftVoucher title="Give a day of calm" subtitle="A voucher for any treatment." businessName="Serene Spa" currency="€" amounts={[50, 100, 150]} buyHref="#" terms="Valid for 12 months. Not exchangeable for cash." />,
           code: `<GiftVoucher businessName="Serene Spa" currency="€" amounts={[50, 100, 150]} buyHref="/shop/voucher" terms="Valid for 12 months." />`,
+        },
+        {
+          title: 'A restaurant, Turkish lira and labels',
+          preview: <GiftVoucher title="Bir akşam yemeği hediye edin" businessName="Meyhane Ada" currency="₺" locale="tr-TR" amounts={[500, 1000, 2000]} buyHref="#" terms="12 ay geçerlidir." labels={{ card: 'Hediye çeki', buy: 'Satın al', amount: 'Tutar' }} />,
+          code: `<GiftVoucher businessName="Meyhane Ada" currency="₺" locale="tr-TR" amounts={[500, 1000, 2000]} labels={{ card: 'Hediye çeki', buy: 'Satın al' }} />`,
         },
       ],
     },
@@ -1181,6 +1220,11 @@ function Nav() {
           preview: <NewsletterSignup title="Stay in the loop" subtitle="News and offers, about once a month." privacyHref="#" onSubscribe={async () => true} />,
           code: `<NewsletterSignup title="Stay in the loop" privacyHref="/privacy" onSubscribe={async (email) => subscribe(email)} />`,
         },
+        {
+          title: 'The service refuses (shows the error)',
+          preview: <NewsletterSignup title="Stay in the loop" onSubscribe={async () => false} labels={{ failed: 'That did not work. Please try again later.' }} />,
+          code: `<NewsletterSignup onSubscribe={async (email) => subscribe(email)} labels={{ failed: 'That did not work.' }} />`,
+        },
       ],
     },
     {
@@ -1196,6 +1240,11 @@ function Nav() {
           title: 'Google reviews',
           preview: <ReviewsStrip title="What guests say" score={4.8} count={128} source="google" profileHref="https://example.com" reviews={[{ name: 'Ada', rating: 5, text: 'Lovely staff and the best coffee in town.', date: 'Oct 2026' }, { name: 'Mert', rating: 5, text: 'Booked a birthday, everything was perfect.', source: 'instagram' }, { name: 'Lea', rating: 4, text: 'Great food, a little busy on Saturdays.', source: 'tripadvisor' }]} />,
           code: `<ReviewsStrip title="What guests say" score={4.8} count={128} source="google" reviews={reviews} />`,
+        },
+        {
+          title: 'Tripadvisor, without a score',
+          preview: <ReviewsStrip title="Reviews" source="tripadvisor" profileHref="https://example.com" reviews={[{ name: 'Tom', rating: 5, text: 'Our best dinner of the trip.', date: 'Sep 2026' }, { name: 'Ines', rating: 4, text: 'Friendly and fresh, book ahead.' }]} />,
+          code: `<ReviewsStrip title="Reviews" source="tripadvisor" reviews={reviews} />`,
         },
       ],
     },

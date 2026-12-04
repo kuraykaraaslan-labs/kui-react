@@ -17,6 +17,12 @@ Sliders and extras that add up to an estimate with the sum written out, and a bu
 <QuoteCalculator currency="€" baseFee={150} roundTo={10} inputs={[…]} extras={[…]} ctaHref="/contact" />
 ```
 
+### A cleaning service, Turkish lira, no extras
+
+```tsx
+<QuoteCalculator currency="₺" locale="tr-TR" baseFee={500} roundTo={50} inputs={[…]} labels={{ estimate: 'Tahmini tutar', cta: 'Teklif iste' }} />
+```
+
 ## Full source
 
 ```tsx

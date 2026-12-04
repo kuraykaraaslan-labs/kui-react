@@ -144,7 +144,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-product-status-badge',
       title: 'ProductStatusBadge',
       category: 'Domain',
-      abbr: 'PS',
+      abbr: 'CG',
       description: 'Displays product lifecycle status with semantic colour coding.',
       filePath: 'modules/domains/commerce/product/ProductStatusBadge.tsx',
       sourceCode: `import { ProductStatusBadge } from '@/modules/domains/commerce/product/ProductStatusBadge';
@@ -182,7 +182,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-product-type-badge',
       title: 'ProductTypeBadge',
       category: 'Domain',
-      abbr: 'PT',
+      abbr: 'CY',
       description: 'Colour-coded badge for product type: Physical, Digital, or Service.',
       filePath: 'modules/domains/commerce/product/ProductTypeBadge.tsx',
       sourceCode: `import { ProductTypeBadge } from '@/modules/domains/commerce/product/ProductTypeBadge';
@@ -222,7 +222,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-stock-status-badge',
       title: 'StockStatusBadge',
       category: 'Domain',
-      abbr: 'SS',
+      abbr: 'Cu',
       description: 'Inventory status badge mapping stock levels to semantic colours.',
       filePath: 'modules/domains/commerce/product/StockStatusBadge.tsx',
       sourceCode: `import { StockStatusBadge } from '@/modules/domains/commerce/product/StockStatusBadge';
@@ -302,7 +302,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-product-card',
       title: 'ProductCard',
       category: 'Domain',
-      abbr: 'PC',
+      abbr: 'CJ',
       description: 'Product card with image, price, type and stock badges, and tags.',
       filePath: 'modules/domains/commerce/product/ProductCard.tsx',
       sourceCode: `import { ProductCard } from '@/modules/domains/commerce/product/ProductCard';
@@ -332,7 +332,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-order-card',
       title: 'OrderCard',
       category: 'Domain',
-      abbr: 'OC',
+      abbr: 'CX',
       description: 'Compact order row showing order number, status badge, item count, and total.',
       filePath: 'modules/domains/commerce/order/OrderCard.tsx',
       sourceCode: `import { OrderCard } from '@/modules/domains/commerce/order/OrderCard';
@@ -364,7 +364,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-cart-item',
       title: 'CartItem',
       category: 'Domain',
-      abbr: 'CI',
+      abbr: 'Ci',
       description: 'Cart line item row with product image, name, quantity, unit price, and remove action.',
       filePath: 'modules/domains/commerce/cart/CartItem.tsx',
       sourceCode: `import { CartItem } from '@/modules/domains/commerce/cart/CartItem';
@@ -494,7 +494,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-product-image-gallery',
       title: 'ProductImageGallery',
       category: 'Domain',
-      abbr: 'PG',
+      abbr: 'Cy',
       description:
         'Product image viewer: large main image with a thumbnail strip below. Hovering a thumbnail instantly swaps the main image via crossfade. When the image count exceeds thumbsVisible (default 5), the strip grows left/right arrows and becomes a slider.',
       filePath: 'modules/domains/commerce/product/ProductImageGallery.tsx',
@@ -669,7 +669,7 @@ export function buildCommerceDomainData(): ShowcaseComponent[] {
       id: 'commerce-product-spec-table',
       title: 'ProductSpecTable',
       category: 'Domain',
-      abbr: 'ST',
+      abbr: 'CZ',
       description:
         'A hardware product\'s full specification: groups (Cellular, Interfaces, Power…) of label/value rows, one real table per group so screen readers, print and search engines read it as data. Two groups side by side on wide screens.',
       filePath: 'modules/domains/commerce/product/ProductSpecTable.tsx',

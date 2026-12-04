@@ -17,6 +17,12 @@ Reviews copied from Google, Instagram, Facebook or Tripadvisor with stars and so
 <ReviewsStrip title="What guests say" score={4.8} count={128} source="google" reviews={reviews} />
 ```
 
+### Tripadvisor, without a score
+
+```tsx
+<ReviewsStrip title="Reviews" source="tripadvisor" reviews={reviews} />
+```
+
 ## Full source
 
 ```tsx
