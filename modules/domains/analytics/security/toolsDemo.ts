@@ -1,4 +1,4 @@
-import type { SecurityActivity, SecurityBlocking, SecurityScans } from './types'
+import type { SecurityActivity, SecurityBlocking, SecurityFleet, SecurityScans } from './types'
 
 /* Demo data for the activity log, the scans and the blocking settings: fixed values (documentation addresses
    203.0.113.0/24, 198.51.100.0/24 and 2001:db8::/32 only), the same on every render and in tests. */
@@ -47,5 +47,23 @@ export function demoSecurityBlocking(): SecurityBlocking {
     crawlers: true,
     today: { address: 14, agent: 3, 'fake-crawler': 27 },
     selfIp: '203.0.113.5',
+  }
+}
+
+export function demoSecurityFleet(): SecurityFleet {
+  const scans = (files: number, db: number, vuln: number) => [
+    { kind: 'files' as const, at: '2026-11-30T02:00:04Z', findings: files },
+    { kind: 'db' as const, at: '2026-11-30T02:00:31Z', findings: db },
+    { kind: 'vuln' as const, at: '2026-11-30T02:00:40Z', findings: vuln },
+  ]
+  return {
+    generatedAt: '2026-11-30T09:00:00Z',
+    sites: [
+      { name: 'Example Store', url: 'https://store.example.com', adminUrl: '#', reachable: true, error: '', checkedAt: '2026-11-30T09:00:00Z', version: '1.6.1', tone: 'ok', integrityOpen: 0, healthOpen: 0, week: { refusals: 412, failedSignIns: 38, spam: 91, bans: 17, blocked: 230 }, scans: scans(0, 0, 0) },
+      { name: 'Example Docs', url: 'https://docs.example.com', adminUrl: '#', reachable: true, error: '', checkedAt: '2026-11-30T09:00:00Z', version: '1.6.1', tone: 'ok', integrityOpen: 0, healthOpen: 0, week: { refusals: 35, failedSignIns: 2, spam: 4, bans: 3, blocked: 12 }, scans: scans(0, 0, 2) },
+      { name: 'Example Blog', url: 'https://blog.example.org', adminUrl: '#', reachable: true, error: '', checkedAt: '2026-11-30T09:00:00Z', version: '1.6.0', tone: 'critical', integrityOpen: 1, healthOpen: 0, week: { refusals: 88, failedSignIns: 150, spam: 12, bans: 41, blocked: 66 }, scans: scans(3, 1, 0) },
+      { name: 'Example Shop (new)', url: 'https://shop.example.net', adminUrl: '', reachable: true, error: '', checkedAt: '2026-11-30T09:00:00Z', version: '1.6.1', tone: 'off', integrityOpen: 0, healthOpen: 0, week: { refusals: 0, failedSignIns: 0, spam: 0, bans: 0, blocked: 0 }, scans: [] },
+      { name: 'Example Events', url: 'https://events.example.com', adminUrl: '#', reachable: false, error: 'The key was refused (HTTP 403).', checkedAt: null, version: '', tone: 'off', integrityOpen: 0, healthOpen: 0, week: { refusals: 0, failedSignIns: 0, spam: 0, bans: 0, blocked: 0 }, scans: [] },
+    ],
   }
 }

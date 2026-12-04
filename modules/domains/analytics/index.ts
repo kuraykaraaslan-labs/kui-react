@@ -33,15 +33,16 @@ export { SecurityStatusLine } from './security/SecurityStatusLine';
 export { SecurityBreakdown } from './security/SecurityBreakdown';
 export { SecuritySummaryView } from './security/SecuritySummaryView';
 export { demoSecuritySnapshot } from './security/demo';
-export { activityGroup, filterActivity, isIpv6, isNet, parseNets, parseAgents, netsContain, scanState } from './security/tools';
-export type { ScanState } from './security/tools';
+export { activityGroup, filterActivity, isIpv6, isNet, parseNets, parseAgents, netsContain, scanState, fleetState, sortFleet, fleetCounts } from './security/tools';
+export type { ScanState, FleetState } from './security/tools';
 export { DEFAULT_SECURITY_TOOLS_MESSAGES } from './security/toolsMessages';
 export type { SecurityToolsMessages } from './security/toolsMessages';
 export { SecurityActivityView } from './security/SecurityActivityView';
 export { SecurityScansView } from './security/SecurityScansView';
 export { SecurityBlockingView } from './security/SecurityBlockingView';
 export type { SecurityBlockingValue } from './security/SecurityBlockingView';
-export { demoSecurityActivity, demoSecurityScans, demoSecurityBlocking } from './security/toolsDemo';
+export { SecurityFleetView } from './security/SecurityFleetView';
+export { demoSecurityActivity, demoSecurityScans, demoSecurityBlocking, demoSecurityFleet } from './security/toolsDemo';
 // Site search report (what visitors search for on the site itself).
 export {
   combineSearchReport, mergeSearchQueries, cleanSearchQuery, maskSearchQuery, searchReportRates, searchLanguageName,

@@ -200,3 +200,39 @@ export type SecurityBlocking = z.infer<typeof SecurityBlockingSchema>
 /** Activity groups in their display order (the part of `action` before the dot). */
 export const ACTIVITY_GROUPS = ['signin', 'account', 'user', '2fa', 'plugin', 'theme', 'core', 'option', 'scan'] as const
 export const SCAN_KINDS = ['files', 'db', 'vuln'] as const
+
+/* =========================================================
+   SECURITY FLEET — one line per site for whoever looks after several: each site's status, open alerts, last 7 days'
+   counts and scan states, from a compact report each site serves (kui-shield: /api/kui-shield/v1/fleet-report, with
+   a key). No IP address is part of it.
+========================================================= */
+
+export const SecurityFleetScanSchema = z.object({
+  kind: SecurityScanKindEnum,
+  at: z.string().nullable().default(null),
+  findings: count,
+})
+export const SecurityFleetSiteSchema = z.object({
+  name: z.string(),
+  url: z.string(),
+  /** Where its security screens are (opened from the line). */
+  adminUrl: z.string().default(''),
+  /** false: the site did not answer (or refused the key); then only `error` is meaningful. */
+  reachable: z.boolean().default(true),
+  error: z.string().default(''),
+  checkedAt: z.string().nullable().default(null),
+  version: z.string().default(''),
+  tone: z.enum(['ok', 'off', 'warning', 'critical']).default('off'),
+  integrityOpen: count,
+  healthOpen: count,
+  week: z.object({ refusals: count, failedSignIns: count, spam: count, bans: count, blocked: count }).prefault({}),
+  scans: z.array(SecurityFleetScanSchema).default([]),
+})
+export const SecurityFleetSchema = z.object({
+  generatedAt: z.string().nullable().default(null),
+  sites: z.array(SecurityFleetSiteSchema).default([]),
+})
+
+export type SecurityFleetScan = z.infer<typeof SecurityFleetScanSchema>
+export type SecurityFleetSite = z.infer<typeof SecurityFleetSiteSchema>
+export type SecurityFleet = z.infer<typeof SecurityFleetSchema>

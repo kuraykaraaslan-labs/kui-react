@@ -15,7 +15,8 @@ import { insightsFormat } from '@/modules/domains/analytics/insights/format';
 import { SecurityActivityView } from '@/modules/domains/analytics/security/SecurityActivityView';
 import { SecurityScansView } from '@/modules/domains/analytics/security/SecurityScansView';
 import { SecurityBlockingView, type SecurityBlockingValue } from '@/modules/domains/analytics/security/SecurityBlockingView';
-import { demoSecurityActivity, demoSecurityBlocking, demoSecurityScans } from '@/modules/domains/analytics/security/toolsDemo';
+import { SecurityFleetView } from '@/modules/domains/analytics/security/SecurityFleetView';
+import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFleet, demoSecurityScans } from '@/modules/domains/analytics/security/toolsDemo';
 
 /** The summary with its range buttons wired (the demo only rebuilds the snapshot for the chosen length). */
 function SecuritySummaryDemo() {
@@ -336,6 +337,31 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <SecurityBlockingView blocking={demoSecurityBlocking()} locale="en-US" />,
           code: `<SecurityBlockingView blocking={blocking} />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-security-fleet-view',
+      title: 'SecurityFleetView',
+      category: 'Domain',
+      abbr: 'YF',
+      description:
+        'Every site one person looks after on one screen: its state in words and an icon (not answering, integrity alert, needs a look, server not reporting, no alerts), open alerts, the last 7 days\' refusals, failed sign-ins, bans and blocked requests, each scan\'s findings and the version; the sites that need attention first, a count per state on top, each line opening that site\'s own security screens. No IP addresses.',
+      filePath: 'modules/domains/analytics/security/SecurityFleetView.tsx',
+      sourceCode: `import { SecurityFleetView } from '@/modules/domains/analytics';
+<SecurityFleetView fleet={fleet} locale="en-US" />`,
+      variants: [
+        {
+          title: 'Five sites, one in each state',
+          layout: 'stack',
+          preview: <SecurityFleetView fleet={demoSecurityFleet()} locale="en-US" />,
+          code: `<SecurityFleetView fleet={fleet} locale="en-US" />`,
+        },
+        {
+          title: 'No sites added yet',
+          layout: 'stack',
+          preview: <SecurityFleetView fleet={{ generatedAt: null, sites: [] }} locale="en-US" />,
+          code: `<SecurityFleetView fleet={{ generatedAt: null, sites: [] }} />`,
         },
       ],
     },

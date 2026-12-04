@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-04T12:53:38.407Z",
+  "generatedAt": "2026-12-04T12:56:45.024Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -8804,6 +8804,29 @@
         {
           "title": "Read-only (no onSave)",
           "code": "<SecurityBlockingView blocking={blocking} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-fleet-view",
+      "name": "SecurityFleetView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityFleetView.tsx",
+      "abbr": "YF",
+      "description": "Every site one person looks after on one screen: its state in words and an icon (not answering, integrity alert, needs a look, server not reporting, no alerts), open alerts, the last 7 days' refusals, failed sign-ins, bans and blocked requests, each scan's findings and the version; the sites that need attention first, a count per state on top, each line opening that site's own security screens. No IP addresses.",
+      "source": "import { SecurityFleetView } from '@/modules/domains/analytics';\n<SecurityFleetView fleet={fleet} locale=\"en-US\" />",
+      "variants": [
+        {
+          "title": "Five sites, one in each state",
+          "code": "<SecurityFleetView fleet={fleet} locale=\"en-US\" />"
+        },
+        {
+          "title": "No sites added yet",
+          "code": "<SecurityFleetView fleet={{ generatedAt: null, sites: [] }} />"
         }
       ],
       "status": "stable",

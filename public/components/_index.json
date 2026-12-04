@@ -1607,6 +1607,12 @@
     "category": "Domain",
     "file": "analytics-security-blocking-view.md"
   },
+  "analytics-security-fleet-view": {
+    "name": "SecurityFleetView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-fleet-view.md"
+  },
   "analytics-search-report-view": {
     "name": "SearchReportView",
     "layer": "domain",

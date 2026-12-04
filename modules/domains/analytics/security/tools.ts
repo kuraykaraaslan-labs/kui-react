@@ -1,4 +1,4 @@
-import type { SecurityActivityItem, SecurityScanRun } from './types'
+import type { SecurityActivityItem, SecurityFleetSite, SecurityScanRun } from './types'
 
 /* =========================================================
    Pure helpers for the activity log, the scans and the blocking settings. The address and pattern rules mirror the
@@ -93,4 +93,27 @@ export type ScanState = 'never' | 'clean' | 'findings'
 export function scanState(run: SecurityScanRun | undefined): ScanState {
   if (!run || !run.at) return 'never'
   return run.findings.length ? 'findings' : 'clean'
+}
+
+export type FleetState = 'ok' | 'off' | 'warning' | 'critical' | 'unreachable'
+
+/** A site's state on the fleet line: unreachable first, then its own tone; scan findings make an ok site a warning. */
+export function fleetState(site: SecurityFleetSite): FleetState {
+  if (!site.reachable) return 'unreachable'
+  if (site.tone === 'ok' && site.scans.some((s) => s.findings > 0)) return 'warning'
+  return site.tone
+}
+
+const SEVERITY: Record<FleetState, number> = { unreachable: 0, critical: 1, warning: 2, off: 3, ok: 4 }
+
+/** Sites, the ones that need attention first (unreachable, critical, warning, not reporting, fine), then by name. */
+export function sortFleet(sites: SecurityFleetSite[]): SecurityFleetSite[] {
+  return sites.slice().sort((a, b) => SEVERITY[fleetState(a)] - SEVERITY[fleetState(b)] || a.name.localeCompare(b.name))
+}
+
+/** How many sites are in each state. */
+export function fleetCounts(sites: SecurityFleetSite[]): Record<FleetState, number> {
+  const out: Record<FleetState, number> = { ok: 0, off: 0, warning: 0, critical: 0, unreachable: 0 }
+  for (const s of sites) out[fleetState(s)]++
+  return out
 }

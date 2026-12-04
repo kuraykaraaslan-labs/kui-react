@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
-import { SecurityActivitySchema, SecurityBlockingSchema, SecurityScansSchema } from './types';
-import { activityGroup, filterActivity, isIpv6, isNet, netsContain, parseAgents, parseNets, scanState } from './tools';
-import { demoSecurityActivity, demoSecurityBlocking, demoSecurityScans } from './toolsDemo';
+import { SecurityActivitySchema, SecurityBlockingSchema, SecurityFleetSchema, SecurityScansSchema } from './types';
+import { activityGroup, filterActivity, fleetCounts, fleetState, isIpv6, isNet, netsContain, parseAgents, parseNets, scanState, sortFleet } from './tools';
+import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFleet, demoSecurityScans } from './toolsDemo';
 import { DEFAULT_SECURITY_TOOLS_MESSAGES as M } from './toolsMessages';
 import { SecurityActivityView } from './SecurityActivityView';
 import { SecurityScansView } from './SecurityScansView';
 import { SecurityBlockingView } from './SecurityBlockingView';
+import { SecurityFleetView } from './SecurityFleetView';
 
 describe('contracts', () => {
   it('fill from defaults', () => {
@@ -117,5 +118,33 @@ describe('SecurityBlockingView', () => {
     render(<SecurityBlockingView blocking={demoSecurityBlocking()} locale="en-US" />);
     expect(screen.queryByRole('button', { name: M.save })).toBeNull();
     expect(screen.getByText('27')).toBeTruthy();
+  });
+});
+
+describe('fleet', () => {
+  it('the demo parses and holds no address', () => {
+    expect(SecurityFleetSchema.parse(demoSecurityFleet())).toEqual(demoSecurityFleet());
+    expect(JSON.stringify(demoSecurityFleet())).not.toMatch(/\d+\.\d+\.\d+\.\d+/);
+  });
+  it('states: unreachable first, findings make an ok site a warning, sorted by need', () => {
+    const sites = demoSecurityFleet().sites;
+    expect(sites.map(fleetState)).toEqual(['ok', 'warning', 'critical', 'off', 'unreachable']);
+    expect(sortFleet(sites).map((s) => s.name)).toEqual(['Example Events', 'Example Blog', 'Example Docs', 'Example Shop (new)', 'Example Store']);
+    expect(fleetCounts(sites)).toEqual({ ok: 1, off: 1, warning: 1, critical: 1, unreachable: 1 });
+  });
+  it('shows each site with its state in words, the error of one that does not answer, and the summary', () => {
+    render(<SecurityFleetView fleet={demoSecurityFleet()} locale="en-US" />);
+    const table = screen.getByRole('table');
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(within(rows[0]).getByText('Example Events')).toBeTruthy();
+    expect(within(rows[0]).getByText(M.state_unreachable)).toBeTruthy();
+    expect(within(rows[0]).getByText(/key was refused/)).toBeTruthy();
+    expect(within(rows[1]).getByText(M.state_critical)).toBeTruthy();
+    expect(screen.getByRole('list', { name: '5 sites' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Example Blog' }).getAttribute('href')).toBe('#');
+  });
+  it('says so with no sites', () => {
+    render(<SecurityFleetView fleet={{ generatedAt: null, sites: [] }} />);
+    expect(screen.getByText(M.noSites)).toBeTruthy();
   });
 });
