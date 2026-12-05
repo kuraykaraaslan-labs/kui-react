@@ -43,8 +43,10 @@ export { SecurityBlockingView } from './security/SecurityBlockingView';
 export type { SecurityBlockingValue } from './security/SecurityBlockingView';
 export { SecurityFleetView } from './security/SecurityFleetView';
 export { SecurityFirewallView } from './security/SecurityFirewallView';
+export { SecurityBackupsView, formatBytes as formatBackupBytes } from './security/SecurityBackupsView';
+export type { SecurityBackupsValue } from './security/SecurityBackupsView';
 export type { SecurityFirewallRate } from './security/SecurityFirewallView';
-export { demoSecurityActivity, demoSecurityScans, demoSecurityBlocking, demoSecurityFleet, demoSecurityFirewall } from './security/toolsDemo';
+export { demoSecurityActivity, demoSecurityScans, demoSecurityBlocking, demoSecurityFleet, demoSecurityFirewall, demoSecurityBackups } from './security/toolsDemo';
 // Site search report (what visitors search for on the site itself).
 export {
   combineSearchReport, mergeSearchQueries, cleanSearchQuery, maskSearchQuery, searchReportRates, searchLanguageName,

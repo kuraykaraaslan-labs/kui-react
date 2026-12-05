@@ -17,7 +17,8 @@ import { SecurityScansView } from '@/modules/domains/analytics/security/Security
 import { SecurityBlockingView, type SecurityBlockingValue } from '@/modules/domains/analytics/security/SecurityBlockingView';
 import { SecurityFleetView } from '@/modules/domains/analytics/security/SecurityFleetView';
 import { SecurityFirewallView } from '@/modules/domains/analytics/security/SecurityFirewallView';
-import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFirewall, demoSecurityFleet, demoSecurityScans } from '@/modules/domains/analytics/security/toolsDemo';
+import { SecurityBackupsView } from '@/modules/domains/analytics/security/SecurityBackupsView';
+import { demoSecurityActivity, demoSecurityBackups, demoSecurityBlocking, demoSecurityFirewall, demoSecurityFleet, demoSecurityScans } from '@/modules/domains/analytics/security/toolsDemo';
 
 /** The summary with its range buttons wired (the demo only rebuilds the snapshot for the chosen length). */
 function SecuritySummaryDemo() {
@@ -388,6 +389,37 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <SecurityFirewallView firewall={demoSecurityFirewall({ mode: 'block' })} locale="en-US" />,
           code: `<SecurityFirewallView firewall={firewall} />`,
+        },
+      ],
+    },
+    {
+      id: 'analytics-security-backups-view',
+      title: 'SecurityBackupsView',
+      category: 'Domain',
+      abbr: 'YU',
+      description:
+        'Off-site backups: the state (not set up, storage error, off, on with the next run, last backup failed); the storage form for any S3-compatible bucket, with a secret that is never shown back; the current run or Back up now; the recovery key behind a disclosure, and a field to use another site\'s key; the snapshots (restore files, download or restore the database, the last only once the snapshot\'s date is typed); the last runs. Read-only without its callbacks.',
+      filePath: 'modules/domains/analytics/security/SecurityBackupsView.tsx',
+      sourceCode: `import { SecurityBackupsView } from '@/modules/domains/analytics';
+<SecurityBackupsView backups={backups} locale="en-US" onSave={save} onBackupNow={start} onRestoreFiles={restoreFiles} onRestoreDatabase={restoreDb} onDownloadDatabase={download} onUseRecoveryKey={useKey} />`,
+      variants: [
+        {
+          title: 'On: snapshots with their restore actions, the last runs',
+          layout: 'stack',
+          preview: <SecurityBackupsView backups={demoSecurityBackups()} locale="en-US" onSave={() => {}} onBackupNow={() => {}} onRestoreFiles={() => {}} onRestoreDatabase={() => {}} onDownloadDatabase={() => {}} onUseRecoveryKey={() => {}} />,
+          code: `<SecurityBackupsView backups={backups} onSave={save} onRestoreFiles={restoreFiles} onRestoreDatabase={restoreDb} />`,
+        },
+        {
+          title: 'A backup in progress',
+          layout: 'stack',
+          preview: <SecurityBackupsView backups={demoSecurityBackups({ state: 'running' })} locale="en-US" />,
+          code: `<SecurityBackupsView backups={backups} />`,
+        },
+        {
+          title: 'Not set up yet',
+          layout: 'stack',
+          preview: <SecurityBackupsView backups={demoSecurityBackups({ state: 'empty' })} locale="en-US" onSave={() => {}} />,
+          code: `<SecurityBackupsView backups={backups} onSave={save} />`,
         },
       ],
     },

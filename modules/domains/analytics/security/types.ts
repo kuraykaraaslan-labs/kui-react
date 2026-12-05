@@ -218,7 +218,7 @@ export type SecurityBlocking = z.infer<typeof SecurityBlockingSchema>
 export type SecurityReputationList = z.infer<typeof SecurityReputationListSchema>
 
 /** Activity groups in their display order (the part of `action` before the dot). */
-export const ACTIVITY_GROUPS = ['signin', 'account', 'user', '2fa', 'plugin', 'theme', 'core', 'option', 'scan'] as const
+export const ACTIVITY_GROUPS = ['signin', 'account', 'user', '2fa', 'plugin', 'theme', 'core', 'option', 'scan', 'backup'] as const
 export const SCAN_KINDS = ['files', 'db', 'vuln'] as const
 
 /* =========================================================
@@ -314,3 +314,57 @@ export type SecurityFirewallMode = z.infer<typeof SecurityFirewallModeEnum>
 export type SecurityFirewallHit = z.infer<typeof SecurityFirewallHitSchema>
 export type SecurityFirewallAllow = z.infer<typeof SecurityFirewallAllowSchema>
 export type SecurityFirewall = z.infer<typeof SecurityFirewallSchema>
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   SECURITY BACKUPS — off-site, encrypted, incremental snapshots (kui-shield: Settings › Shield › Backups): the
+   storage (any S3-compatible bucket), the current run, the recovery key, the snapshots and the last runs.
+   ────────────────────────────────────────────────────────────────────────────── */
+
+export const SecurityBackupPhaseEnum = z.enum(['list', 'scan', 'upload', 'manifest', 'retention', 'files'])
+export const SecurityBackupStorageSchema = z.object({
+  endpoint: z.string().default(''),
+  region: z.string().default('us-east-1'),
+  bucket: z.string().default(''),
+  /** The folder in the bucket ('' = defaultPrefix). */
+  prefix: z.string().default(''),
+  defaultPrefix: z.string().default(''),
+  access: z.string().default(''),
+  /** A secret is stored (it is never sent back). */
+  secretSaved: z.boolean().default(false),
+  /** Hour of the daily backup, in the site's time zone. */
+  hour: z.number().int().min(0).max(23).default(3),
+  keepDays: z.number().int().min(7).max(3650).default(30),
+  maxMb: z.number().int().min(1).max(4096).default(256),
+  exclude: z.array(z.string()).default([]),
+})
+export const SecurityBackupRunSchema = z.object({
+  at: z.string(),
+  ok: z.boolean(),
+  files: count,
+  uploaded: count,
+  bytes: count,
+  skipped: count,
+  error: z.string().default(''),
+})
+export const SecurityBackupsSchema = z.object({
+  /** The storage is filled in. */
+  configured: z.boolean().default(false),
+  on: z.boolean().default(false),
+  /** The storage could not be read ('' = fine). */
+  error: z.string().default(''),
+  next: z.string().nullable().default(null),
+  storage: SecurityBackupStorageSchema.prefault({}),
+  running: z
+    .object({ kind: z.enum(['backup', 'restore']), phase: SecurityBackupPhaseEnum, done: count, total: count, uploaded: count })
+    .nullable()
+    .default(null),
+  /** The recovery text (kuib1-…) for whoever may see it; '' = not shown. */
+  recovery: z.string().default(''),
+  snapshots: z.array(z.object({ key: z.string(), takenAt: z.string() })).default([]),
+  runs: z.array(SecurityBackupRunSchema).default([]),
+})
+
+export type SecurityBackupPhase = z.infer<typeof SecurityBackupPhaseEnum>
+export type SecurityBackupStorage = z.infer<typeof SecurityBackupStorageSchema>
+export type SecurityBackupRun = z.infer<typeof SecurityBackupRunSchema>
+export type SecurityBackups = z.infer<typeof SecurityBackupsSchema>

@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
-import { SecurityActivitySchema, SecurityBlockingSchema, SecurityFirewallSchema, SecurityFleetSchema, SecurityScansSchema } from './types';
+import { SecurityActivitySchema, SecurityBackupsSchema, SecurityBlockingSchema, SecurityFirewallSchema, SecurityFleetSchema, SecurityScansSchema } from './types';
 import { activityGroup, filterActivity, fleetCounts, fleetState, isIpv6, isNet, netsContain, parseAgents, parseNets, scanState, sortFleet } from './tools';
-import { demoSecurityActivity, demoSecurityBlocking, demoSecurityFirewall, demoSecurityFleet, demoSecurityScans } from './toolsDemo';
+import { demoSecurityActivity, demoSecurityBackups, demoSecurityBlocking, demoSecurityFirewall, demoSecurityFleet, demoSecurityScans } from './toolsDemo';
+import { SecurityBackupsView, formatBytes, snapshotDay } from './SecurityBackupsView';
 import { DEFAULT_SECURITY_TOOLS_MESSAGES as M } from './toolsMessages';
 import { SecurityActivityView } from './SecurityActivityView';
 import { SecurityScansView } from './SecurityScansView';
@@ -202,5 +203,76 @@ describe('firewall', () => {
     unmount();
     render(<SecurityFirewallView firewall={{ ...demoSecurityFirewall(), feed: { on: true, issuedAt: null, rules: 0, disabled: [], error: '' } }} />);
     expect(screen.getByText(/Rule updates: none received yet/)).toBeTruthy();
+  });
+});
+
+describe('backups', () => {
+  it('the contract fills from defaults and the demos parse', () => {
+    const d = SecurityBackupsSchema.parse({});
+    expect(d.configured).toBe(false);
+    expect(d.storage.keepDays).toBe(30);
+    for (const state of ['on', 'running', 'empty', 'failed'] as const) {
+      expect(SecurityBackupsSchema.parse(demoSecurityBackups({ state }))).toEqual(demoSecurityBackups({ state }));
+    }
+  });
+  it('formats sizes and snapshot days', () => {
+    expect(formatBytes(0, 'en-US')).toBe('0 B');
+    expect(formatBytes(48_234_496, 'en-US')).toBe('46 MB');
+    expect(formatBytes(2_147_483_648, 'en-US')).toBe('2 GB');
+    expect(snapshotDay('2026-11-30T00:17:02Z')).toBe('2026-11-30');
+  });
+  it('saves the storage cleaned; the secret is never shown back and is sent only when typed', () => {
+    const onSave = vi.fn();
+    render(<SecurityBackupsView backups={demoSecurityBackups()} locale="en-US" onSave={onSave} />);
+    const secret = screen.getByLabelText(M.backupSecret) as HTMLInputElement;
+    expect(secret.value).toBe('');
+    expect(secret.placeholder).toBe(M.backupSecretSaved);
+    fireEvent.change(screen.getByLabelText(M.backupKeep), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(M.backupExclude), { target: { value: '/wp-content/uploads/videos/\n\n wp-content/cache2 ' } });
+    fireEvent.click(screen.getByRole('button', { name: M.backupSaveTest }));
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ secret: '', keepDays: 7, hour: 3, exclude: ['wp-content/uploads/videos', 'wp-content/cache2'], bucket: 'example-backups' }));
+    fireEvent.change(secret, { target: { value: ' new-secret ' } });
+    fireEvent.click(screen.getByRole('button', { name: M.backupSaveTest }));
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ secret: 'new-secret' }));
+  });
+  it('refuses an endpoint that is not an http(s) address', () => {
+    const onSave = vi.fn();
+    render(<SecurityBackupsView backups={demoSecurityBackups({ state: 'empty' })} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText(M.backupEndpoint), { target: { value: 'ftp://x' } });
+    expect(screen.getByText(M.backupEndpointInvalid)).toBeTruthy();
+    expect((screen.getByRole('button', { name: M.backupSaveTest }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(M.backupNotSetUp)).toBeTruthy();
+    expect(screen.queryByText(M.backupSnapshots)).toBeNull();
+  });
+  it('restores a database only once the snapshot\'s date is typed', () => {
+    const onRestoreDatabase = vi.fn();
+    const onRestoreFiles = vi.fn();
+    render(<SecurityBackupsView backups={demoSecurityBackups()} locale="en-US" onRestoreDatabase={onRestoreDatabase} onRestoreFiles={onRestoreFiles} />);
+    const restore = screen.getAllByRole('button', { name: M.backupRestoreDb })[0] as HTMLButtonElement;
+    expect(restore.disabled).toBe(true);
+    fireEvent.change(screen.getAllByLabelText(M.backupConfirmDate)[0], { target: { value: '2026-11-29' } });
+    expect(restore.disabled).toBe(true);
+    fireEvent.change(screen.getAllByLabelText(M.backupConfirmDate)[0], { target: { value: '2026-11-30' } });
+    fireEvent.click(restore);
+    expect(onRestoreDatabase).toHaveBeenCalledWith('store.example.com/snapshots/20261130-001702.kuib');
+    fireEvent.click(screen.getAllByRole('button', { name: M.backupRestoreFiles })[1]);
+    expect(onRestoreFiles).toHaveBeenCalledWith('store.example.com/snapshots/20261129-001705.kuib');
+  });
+  it('shows a run in progress, a failed last run, and the recovery key only on request', () => {
+    const { unmount } = render(<SecurityBackupsView backups={demoSecurityBackups({ state: 'running' })} locale="en-US" onBackupNow={() => {}} />);
+    expect(screen.getByText(/Backing up \(uploading\): 8,412 of 21,730 files, 96 uploaded/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: M.backupNow })).toBeNull();
+    unmount();
+    const onUse = vi.fn();
+    render(<SecurityBackupsView backups={demoSecurityBackups({ state: 'failed' })} locale="en-US" onBackupNow={() => {}} onUseRecoveryKey={onUse} />);
+    expect(screen.getByText(M.backupLastFailed)).toBeTruthy();
+    expect(screen.getByText(/SignatureDoesNotMatch/)).toBeTruthy();
+    expect(screen.getByText(M.backupRecoveryShow).closest('details')?.open).toBe(false);
+    const field = screen.getByLabelText(M.backupRecoveryUse);
+    fireEvent.change(field, { target: { value: 'nope' } });
+    expect(screen.getByText(M.backupRecoveryInvalid)).toBeTruthy();
+    fireEvent.change(field, { target: { value: 'kuib1-' + 'a'.repeat(43) } });
+    fireEvent.click(screen.getByRole('button', { name: M.backupRecoveryUseButton }));
+    expect(onUse).toHaveBeenCalledWith('kuib1-' + 'a'.repeat(43));
   });
 });
