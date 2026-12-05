@@ -115,6 +115,7 @@ export function demoSecurityBackups({ state = 'on' }: { state?: 'on' | 'running'
       maxMb: 256,
       exclude: empty ? [] : ['wp-content/uploads/videos'],
     },
+    queued: false,
     running: state === 'running' ? { kind: 'backup', phase: 'upload', done: 8412, total: 21730, uploaded: 96 } : null,
     recovery: empty ? '' : 'kuib1-EXAMPLEexampleEXAMPLEexampleEXAMPLEexample123',
     snapshots: empty

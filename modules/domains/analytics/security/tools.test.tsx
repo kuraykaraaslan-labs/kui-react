@@ -263,6 +263,10 @@ describe('backups', () => {
     expect(screen.getByText(/Backing up \(uploading\): 8,412 of 21,730 files, 96 uploaded/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: M.backupNow })).toBeNull();
     unmount();
+    const { unmount: u2 } = render(<SecurityBackupsView backups={{ ...demoSecurityBackups(), queued: true }} onBackupNow={() => {}} />);
+    expect(screen.getByText(M.backupQueued)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: M.backupNow })).toBeNull();
+    u2();
     const onUse = vi.fn();
     render(<SecurityBackupsView backups={demoSecurityBackups({ state: 'failed' })} locale="en-US" onBackupNow={() => {}} onUseRecoveryKey={onUse} />);
     expect(screen.getByText(M.backupLastFailed)).toBeTruthy();

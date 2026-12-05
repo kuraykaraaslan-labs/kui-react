@@ -76,7 +76,7 @@ type RunRow = SecurityBackupRun & { _id: string };
 /**
  * SecurityBackupsView — off-site backups: the state (not set up, storage error, off, on with the next run, last
  * backup failed), the storage form (endpoint, region, bucket, folder, access key, a secret that is never shown back,
- * the hour, retention, the largest file, exclusions), the current run's progress or Back up now, the recovery key
+ * the hour, retention, the largest file, exclusions), the current run's progress, a queued backup or Back up now, the recovery key
  * behind a disclosure with a field to use another site's key, the snapshots (restore files, download or restore the
  * database — the last only once the snapshot's date is typed) and the last runs. Read-only without the callbacks.
  */
@@ -202,6 +202,10 @@ export function SecurityBackupsView({ backups, locale, messages, onSave, onBacku
               : fillInsights(m.backupProgress, { phase: word(`backupPhase_${run.phase}`), done: fmt.int(run.done), total: fmt.int(run.total), uploaded: fmt.int(run.uploaded) })}
           </p>
           <p className="mt-1 text-sm text-text-secondary">{m.backupRunningHint}</p>
+        </Card>
+      ) : backups.queued ? (
+        <Card title={m.backupNow}>
+          <p className="text-sm text-text-primary">{m.backupQueued}</p>
         </Card>
       ) : (
         backups.configured && !backups.error && onBackupNow && (

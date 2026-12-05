@@ -358,6 +358,8 @@ export const SecurityBackupsSchema = z.object({
     .object({ kind: z.enum(['backup', 'restore']), phase: SecurityBackupPhaseEnum, done: count, total: count, uploaded: count })
     .nullable()
     .default(null),
+  /** "Back up now" was pressed and the backup waits for the site's next scheduled tasks. */
+  queued: z.boolean().default(false),
   /** The recovery text (kuib1-…) for whoever may see it; '' = not shown. */
   recovery: z.string().default(''),
   snapshots: z.array(z.object({ key: z.string(), takenAt: z.string() })).default([]),
