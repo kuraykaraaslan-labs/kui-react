@@ -8,7 +8,7 @@
 // model, the history, snapping, assemblies and problems list live in their own files and are re-exported here.
 
 import { isScadaSymbol } from './scada-logic';
-import { parsePort, type SceneModel, type SceneSettings, type SceneShapeSetting, type SceneSide } from './scada-scene-logic';
+import { LABEL_SIZE_MAX, LABEL_SIZE_MIN, parsePort, type SceneModel, type SceneSettings, type SceneShapeSetting, type SceneSide } from './scada-scene-logic';
 import {
   appendCopies, arr, capRefusal, elementIds, elementsOf, finite, formatPort, freeId, isFormKey, isLinkKind, isRec, isSafeKey, mapList,
   noop, patched, pruneRules, refuse, replacePortId, round, sceneRules, shortName, targetNames, type EditResult, type EditSettings, type Rec, type Selection,
@@ -52,9 +52,12 @@ function ownFields(patch: Rec): Rec {
   return out;
 }
 
-const NUM_RANGES: Record<string, [number, number]> = { x: [-1e5, 1e5], y: [-1e5, 1e5], scale: [0.2, 4], min: [-1e9, 1e9], max: [-1e9, 1e9] };
-const ENUMS: Record<string, readonly string[]> = { labelPos: ['b', 't', 'n'], valuePos: ['b', 'r'], length: ['1', '2', '3'] };
-const NULLABLE = new Set(['scale', 'min', 'max']);
+const NUM_RANGES: Record<string, [number, number]> = {
+  x: [-1e5, 1e5], y: [-1e5, 1e5], scale: [0.2, 4], min: [-1e9, 1e9], max: [-1e9, 1e9],
+  labelSize: [LABEL_SIZE_MIN, LABEL_SIZE_MAX], valueSize: [LABEL_SIZE_MIN, LABEL_SIZE_MAX],
+};
+const ENUMS: Record<string, readonly string[]> = { labelPos: ['b', 't', 'n'], valuePos: ['b', 'r'], length: ['1', '2', '3'], clickArea: ['element', 'symbol'] };
+const NULLABLE = new Set(['scale', 'min', 'max', 'labelSize', 'valueSize']);
 
 /** Why a patch of a symbol's own fields cannot be written, or null. Unknown fields pass if they are plain values. */
 function checkElementPatch(patch: Rec): string | null {

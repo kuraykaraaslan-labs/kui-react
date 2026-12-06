@@ -6,6 +6,14 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- WidgetKit `scada.scene`: an element's name and live number take its clicks. A symbol with an action answers a click, double click
+  and right click on its name and number as on its own box (transparent `aria-hidden` areas, `data-label-of`, drawn under the symbols'
+  areas so a symbol always wins over a neighbour's label); the symbol's area stays the one focusable button with the same name. New
+  optional element fields: `clickArea` (`'element'`, the default, or `'symbol'` for the box only), `labelSize` and `valueSize` (the
+  name's and the number's letters in scene units, 8 to 48, empty = 14; `LABEL_SIZE`, `labelSizeOf`). Validated by the template, the
+  editor's property checks and the copied pieces (assemblies); shown in the properties panel under "Name and number". A scene without
+  them draws exactly as before; `SceneHit.labels` lists the label areas.
+
 - `Downloads` (`modules/domains/landing/downloads/`; React-only like the landing vertical, kui-ejs has no Downloads): protected
   downloads for a website. An item of `kind: 'link'` opens in a new tab with no `download` attribute, an external-link icon, a
   "LINK" chip in the secondary colour, "Opens in a new tab" (`labels.opensInNewTab`) and the name "Open: <title>". Items take a
