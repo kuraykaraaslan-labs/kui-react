@@ -5,6 +5,7 @@ import type { DeviceSettings, DeviceSettingsSchema, SettingsSchemaNode, Settings
 import { DeviceSettingsView } from './DeviceSettingsView';
 import { BaselineEditorDrawer } from './BaselineEditorDrawer';
 import { AssignmentsDrawer } from './AssignmentsDrawer';
+import { JobsView } from './JobsView';
 import { JobDetailView } from './JobDetailView';
 import type { SettingsFleetAdapter } from './settings-adapter';
 import type { SettingsBaseline, SettingsJobView } from '../types/settings';
@@ -203,6 +204,15 @@ describe('DeviceSettingsView', () => {
     expect(input.values.country).toBe('TR');
   });
 
+  it('opens a section a workspace policy keeps the viewer off read only, with the notice; the others stay editable', async () => {
+    const a = adapterOf(settings({ viewer: { classes: ['operate', 'admin', 'dangerous'], deniedSections: ['lte'] } }));
+    render(<DeviceSettingsView adapter={a} deviceId="d1" pollMs={0} />);
+    await userEvent.click(await screen.findByText('LTE'));
+    const drawer = await screen.findByRole('dialog', { name: 'LTE settings' });
+    expect(within(drawer).getByText(/Your access lets you see this section but not change it/)).toBeTruthy();
+    expect(within(drawer).queryByRole('button', { name: 'Save' })).toBeNull();
+  });
+
   it('asks for the section name typed before a change that can cut the device off', async () => {
     const a = adapterOf(settings(), async (_d, id, input) => (input.dryRun
       ? { dryRun: true, section: id, rev: 4, class: 'dangerous', paths: [{ path: 'mode', before: 'auto', after: '4g' }], needsConfirm: true, secrets: 0, manifestHash: 'h1' }
@@ -364,6 +374,26 @@ describe('AssignmentsDrawer', () => {
   });
 });
 
+describe('Support by model', () => {
+  const outcomes = [{ model: 'roltek-420', fw: '1.4.2', applied: 80, reverted: 20, rejected: 2, expired: 1, needsReview: 3, workspaces: 2, revertShare: 0.2 }];
+  it('shows the button only to a host that passes supportModels and showSupport; the drawer lists the outcomes and changes the window', async () => {
+    const fleet = fleetOf();
+    fleet.jobs.list = vi.fn(async () => ({ data: [], total: 0, canManage: false }));
+    const { unmount } = render(<JobsView adapter={fleet} jobHref={(id) => `/j/${id}`} showSupport />);
+    expect(screen.queryByRole('button', { name: 'Support by model' })).toBeNull();
+    unmount();
+    const supportModels = vi.fn(async (days: number) => ({ days, data: outcomes }));
+    render(<JobsView adapter={{ ...fleet, supportModels }} jobHref={(id) => `/j/${id}`} showSupport />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Support by model' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Settings outcomes by model' });
+    expect(await within(drawer).findByText('roltek-420')).toBeTruthy();
+    expect(within(drawer).getByText('20 %')).toBeTruthy();
+    expect(supportModels).toHaveBeenCalledWith(7, expect.anything());
+    await userEvent.selectOptions(within(drawer).getByLabelText('Period'), '30');
+    await waitFor(() => expect(supportModels).toHaveBeenLastCalledWith(30, expect.anything()));
+  });
+});
+
 describe('JobDetailView', () => {
   it('says why a job paused and asks before going on past a failed wave', async () => {
     const fleet = fleetOf();
@@ -373,6 +403,16 @@ describe('JobDetailView', () => {
     const ask = await screen.findByRole('dialog', { name: 'Go on past a failed wave?' });
     expect(within(ask).getByText(/This is recorded/)).toBeTruthy();
     await userEvent.click(within(ask).getByRole('button', { name: 'Go on anyway' }));
+    await waitFor(() => expect(fleet.jobs.resume).toHaveBeenCalledWith('j1'));
+  });
+
+  it('says a job paused because the person who started it left, and resumes it without the gate dialog', async () => {
+    const fleet = fleetOf();
+    const base = await fleetOf().jobs.get('j1');
+    (fleet.jobs.get as ReturnType<typeof vi.fn>).mockImplementation(async () => ({ ...base, job: { ...base.job, pauseReason: 'creator_left' as const } }));
+    render(<JobDetailView adapter={fleet} jobId="j1" pollMs={0} />);
+    expect(await screen.findByText(/no longer a member of this workspace/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
     await waitFor(() => expect(fleet.jobs.resume).toHaveBeenCalledWith('j1'));
   });
 });

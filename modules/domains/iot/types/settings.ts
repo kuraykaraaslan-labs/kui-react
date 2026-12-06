@@ -105,8 +105,11 @@ export interface DeviceSettings {
   /** `false` once the firmware is past its support window: everything stays readable. */
   writable: boolean;
   sections: SettingsSection[];
-  /** The classes the viewer may change (none: read only). */
-  viewer?: { classes: SettingClass[] };
+  /**
+   * The classes the viewer may change (none: read only), and the sections a workspace access policy keeps the viewer off (the per-section
+   * allow-list: such a section opens read only; the server judges every write again).
+   */
+  viewer?: { classes: SettingClass[]; deniedSections?: string[] };
 }
 
 export interface SettingsHistoryEntry {
@@ -206,7 +209,8 @@ export interface SettingsJob {
   state: SettingsJobState;
   /** Cancelled or completed, with devices still answering. */
   settling: boolean;
-  pauseReason: 'manual' | 'gate_failed' | 'no_data' | null;
+  /** `creator_left`: the person who started the job is no longer a member of the workspace. */
+  pauseReason: 'manual' | 'gate_failed' | 'no_data' | 'creator_left' | null;
   currentWave: number;
   waveStartedAt: number | null;
   createdBy: string | null;
@@ -317,3 +321,18 @@ export interface NewSettingsAssignment {
 }
 
 export interface SettingsPage<T> { data: T[]; total: number }
+
+/** Settings outcomes of one model and firmware over every workspace (the platform's support view; counts only, never which workspace). */
+export interface SettingsModelOutcome {
+  model: string;
+  fw: string;
+  applied: number;
+  reverted: number;
+  rejected: number;
+  expired: number;
+  needsReview: number;
+  /** In how many workspaces devices of this model and firmware had outcomes. */
+  workspaces: number;
+  /** reverted / (applied + reverted); 0 with none. */
+  revertShare: number;
+}
