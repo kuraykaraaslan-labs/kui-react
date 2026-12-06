@@ -6,6 +6,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- WidgetKit `SceneSetupPreview2D`: an optional `nonce` prop, put on the scoped `<style>` that outlines the picked symbol, so a host
+  with a strict Content Security Policy (a nonce in `style-src`) keeps the outline. Without it the output is unchanged.
+
 - RulesetEditor `ParamForm`: a `list` whose items (or the list itself) name a host `source` with `free: true` keeps values the host
   list does not offer. The list still shows as checkboxes; the values it does not offer are shown and typed, comma separated, in an
   "Other value" field below it, and a typed value the list offers is not added twice (next-boilerplate iot-automation 11 §1.10:

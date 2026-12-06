@@ -5,6 +5,9 @@
 //
 // The diagram is drawn as it is stored, with no data: its rules run on nothing, so they are left out, and a symbol that is locked out (mode `lockout`)
 // is drawn as a plain one, because a lock is a reason not to RUN it, not a reason not to pick it.
+//
+// The outline is a scoped `<style>` element. Under a strict Content Security Policy (a nonce in `style-src`) the browser drops a `<style>` without the
+// request's nonce, so the host passes it as `nonce` (next-boilerplate reads it from its CspNonceProvider); without one the tag carries no nonce.
 import { useId, useMemo } from 'react';
 import type { ElementGesture, WidgetViewProps } from '../kind';
 import { ScadaSceneView } from './ScadaSceneView';
@@ -38,6 +41,8 @@ export interface SceneSetupPreview2DProps {
   messages?: Partial<SceneSetupPreview2DMessages>;
   locale?: string;
   className?: string;
+  /** The request's CSP nonce, put on the outline's `<style>` element so a strict `style-src` policy keeps it. Omitted: no nonce attribute. */
+  nonce?: string;
 }
 
 const NO_DATA: WidgetViewProps['data'] = {};
@@ -56,7 +61,7 @@ export function previewSettings(document: Record<string, unknown>): Record<strin
   return { ...document, elements, rules: [] };
 }
 
-export function SceneSetupPreview2D({ document, selected = null, onPick, messages, locale, className }: SceneSetupPreview2DProps) {
+export function SceneSetupPreview2D({ document, selected = null, onPick, messages, locale, className, nonce }: SceneSetupPreview2DProps) {
   const m = { ...DEFAULT_MESSAGES, ...messages };
   const scope = useId().replace(/[^\w-]/g, '');
   const settings = useMemo(() => previewSettings(document), [document]);
@@ -71,7 +76,7 @@ export function SceneSetupPreview2D({ document, selected = null, onPick, message
   return (
     <div className={cn('space-y-1', className)} data-scene-preview={scope} data-testid="scene-preview-2d">
       {outlined && (
-        <style>{`[data-scene-preview="${scope}"] rect[data-element=${cssAttrValue(outlined)}]{fill:color-mix(in srgb,var(--primary) 22%,transparent);stroke:var(--primary);stroke-width:4}`}</style>
+        <style nonce={nonce}>{`[data-scene-preview="${scope}"] rect[data-element=${cssAttrValue(outlined)}]{fill:color-mix(in srgb,var(--primary) 22%,transparent);stroke:var(--primary);stroke-width:4}`}</style>
       )}
       <div className="h-64 w-full">
         <ScadaSceneView

@@ -81,6 +81,14 @@ describe('SceneSetupPreview2D', () => {
     const b = render(<SceneSetupPreview2D document={DIAGRAM} selected="ghost" onPick={vi.fn()} />);
     expect(b.container.querySelector('style')).toBeNull();
   });
+  it('puts the CSP nonce on the outline style when the host passes one, and none without it', () => {
+    const a = render(<SceneSetupPreview2D document={DIAGRAM} selected="cam" onPick={vi.fn()} nonce="r4nd0m-n0nce" />);
+    const style = a.container.querySelector('style') as HTMLStyleElement;
+    expect(style.nonce || style.getAttribute('nonce')).toBe('r4nd0m-n0nce');
+    a.unmount();
+    const b = render(<SceneSetupPreview2D document={DIAGRAM} selected="cam" onPick={vi.fn()} />);
+    expect(b.container.querySelector('style')?.hasAttribute('nonce')).toBe(false);
+  });
   it('says so for a diagram with no symbols', () => {
     render(<SceneSetupPreview2D document={{ elements: [] }} onPick={vi.fn()} />);
     expect(screen.getByText('This diagram has no symbols.')).toBeInTheDocument();
