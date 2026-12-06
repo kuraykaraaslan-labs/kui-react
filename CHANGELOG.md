@@ -6,6 +6,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- WidgetKit `SceneSetupPreview2D`: an optional `nonce` prop, put on the scoped `<style>` that outlines the picked symbol, so a host
+  with a strict Content Security Policy (a nonce in `style-src`) keeps the outline. Without it the output is unchanged.
+
 - WidgetKit `scada.scene`: an element's name and live number take its clicks. A symbol with an action answers a click, double click
   and right click on its name and number as on its own box (transparent `aria-hidden` areas, `data-label-of`, drawn under the symbols'
   areas so a symbol always wins over a neighbour's label); the symbol's area stays the one focusable button with the same name. New
