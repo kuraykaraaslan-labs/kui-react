@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-04T16:15:28.014Z",
+  "generatedAt": "2026-12-06T09:59:40.111Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -2116,6 +2116,10 @@
         {
           "title": "LineChart",
           "code": "<LineChart\n  series={[\n    { id: 'active',  name: 'Active users', data: [{ x: 'Mon', y: 1200 }, /* … */] },\n    { id: 'signups', name: 'New signups',  data: [{ x: 'Mon', y: 300 },  /* … */] },\n  ]}\n  height={220}\n/>"
+        },
+        {
+          "title": "Interval series (forecast band)",
+          "code": "<LineChart\n  xAxis=\"time\"\n  series={[\n    { id: 'actual',   name: 'Temperature', data: [{ x: 1763596800000, y: 20.1 }, /* … */] },\n    // a point with lower and upper draws a shaded range under its line; null leaves a gap\n    { id: 'forecast', name: 'Forecast', lineStyle: 'dashed', data: [{ x: 1763722800000, y: 23.4, lower: 22.8, upper: 24.0 }, /* … */] },\n  ]}\n/>"
         },
         {
           "title": "Stacked bars and areas",
@@ -8615,6 +8619,286 @@
       "designTokens": []
     },
     {
+      "id": "partner-status-badge",
+      "name": "PartnerStatusBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/PartnerStatusBadge.tsx",
+      "abbr": "PSb",
+      "description": "The application / membership status (draft … ended) as a coloured badge; labels translatable.",
+      "source": "import { PartnerStatusBadge } from '@/modules/domains/partner';\n<PartnerStatusBadge status=\"information_requested\" />",
+      "variants": [
+        {
+          "title": "Every status",
+          "code": "{PartnerMembershipStatusEnum.options.map((s) => <PartnerStatusBadge key={s} status={s} />)}"
+        },
+        {
+          "title": "Translated labels, small",
+          "code": "<PartnerStatusBadge status=\"active\" size=\"sm\" labels={{ active: 'Aktiv' }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-levels",
+      "name": "PartnerLevels",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/PartnerLevels.tsx",
+      "abbr": "PLv",
+      "description": "The programme levels side by side: name, discount, requirements and benefits; current level highlighted, accepted level marked.",
+      "source": "import { PartnerLevels, PartnerSteps, ApplicationTracker } from '@/modules/domains/partner';\n<PartnerLevels levels={levels} current=\"certified\" accepted=\"registered\" />",
+      "variants": [
+        {
+          "title": "The programme (public)",
+          "code": "<PartnerLevels\n  levels={levels}\n  renderAction={(l) => <Button variant=\"outline\" size=\"sm\" fullWidth>Apply</Button>}\n/>"
+        },
+        {
+          "title": "A partner: current and accepted level, requirement checks",
+          "code": "<PartnerLevels levels={levels} current=\"certified\" accepted=\"registered\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-steps",
+      "name": "PartnerSteps",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/steps/PartnerSteps.tsx",
+      "abbr": "PSt",
+      "description": "The steps of becoming a partner (Sign → Train → Register → Grow), each done, current or upcoming. Built on Stepper.",
+      "source": "import { PartnerLevels, PartnerSteps, ApplicationTracker } from '@/modules/domains/partner';\n<PartnerSteps steps={steps} />",
+      "variants": [
+        {
+          "title": "Horizontal, just accepted",
+          "code": "<PartnerSteps steps={[\n  { key: 'sign', label: 'Sign', state: 'done' },\n  { key: 'train', label: 'Train', state: 'current' },\n  { key: 'register', label: 'Register' },\n  { key: 'grow', label: 'Grow' },\n]} />"
+        },
+        {
+          "title": "Vertical, growing",
+          "code": "<PartnerSteps steps={steps} orientation=\"vertical\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-application-tracker",
+      "name": "ApplicationTracker",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationTracker.tsx",
+      "abbr": "PAt",
+      "description": "The company’s application: submitted → under review → decision with dates, a polite live headline, the team’s question with an answer box, the accepted level, the agreement to sign, or the decline reason and the apply-again date.",
+      "source": "import { PartnerLevels, PartnerSteps, ApplicationTracker } from '@/modules/domains/partner';\n<ApplicationTracker application={application} onAnswer={sendAnswer} onShowHistory={openHistory} />",
+      "variants": [
+        {
+          "title": "Information requested (answer it)",
+          "code": "<ApplicationTracker\n  application={{ status: 'information_requested', infoRequest: { question: '…' }, … }}\n  onAnswer={async (answer) => api.answer(answer)}\n/>"
+        },
+        {
+          "title": "Accepted, agreement pending",
+          "code": "<ApplicationTracker\n  application={{ status: 'agreement_pending', acceptedLevel: { name: 'Registered integrator', discount: 30 }, … }}\n  onSignAgreement={openAgreement}\n  footer={<PartnerSteps steps={steps} />}\n/>"
+        },
+        {
+          "title": "Declined with a visible reason",
+          "code": "<ApplicationTracker\n  application={{ status: 'declined', declineReason: '…', reapplyAfter: '2027-04-20', … }}\n  onApplyAgain={startNewApplication}\n/>"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-application-form",
+      "name": "ApplicationForm",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationForm.tsx",
+      "abbr": "PAf",
+      "description": "The partner application: apply as integrator or distributor, then the programme’s questions (text, textarea, select, checkbox, file) with validation, save draft and submit.",
+      "source": "import { ApplicationForm } from '@/modules/domains/partner';\n<ApplicationForm questions={questions} onSubmit={send} onSaveDraft={saveDraft} />",
+      "variants": [
+        {
+          "title": "Empty (press Send to see the messages)",
+          "code": "<ApplicationForm questions={questions} onSubmit={send} onSaveDraft={saveDraft} />"
+        },
+        {
+          "title": "Distributor, prefilled, submitting",
+          "code": "<ApplicationForm questions={questions} initialApplyingAs=\"distributor\" initialAnswers={draft} submitting />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-membership-history",
+      "name": "MembershipHistory",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/MembershipHistory.tsx",
+      "abbr": "PMh",
+      "description": "Append-only status and level changes (from → to, who, when, note), newest first. Built on Timeline.",
+      "source": "import { MembershipHistory } from '@/modules/domains/partner';\n<MembershipHistory entries={history} />",
+      "variants": [
+        {
+          "title": "From application to a level up",
+          "code": "<MembershipHistory entries={history} locale=\"en-US\" />"
+        },
+        {
+          "title": "Grouped by day, empty state",
+          "code": "<MembershipHistory entries={history} groupByDay />\n<MembershipHistory entries={[]} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-membership-card",
+      "name": "PartnerMembershipCard",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/PartnerMembershipCard.tsx",
+      "abbr": "PMc",
+      "description": "Level and discount, status, accepted-at level and date, member since, next review (countdown when near) and the account manager.",
+      "source": "import { PartnerMembershipCard } from '@/modules/domains/partner';\n<PartnerMembershipCard membership={membership} />",
+      "variants": [
+        {
+          "title": "Active, review near",
+          "code": "<PartnerMembershipCard membership={membership} now={serverNow} />"
+        },
+        {
+          "title": "Suspended (discount paused)",
+          "code": "<PartnerMembershipCard membership={{ status: 'suspended', suspensionReason: '…', … }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-level-progress",
+      "name": "LevelProgress",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/LevelProgress.tsx",
+      "abbr": "PLp",
+      "description": "Progress to the next level: purchases per currency against the threshold, certified people against the requirement, the activity checks; a top-level state.",
+      "source": "import { LevelProgress } from '@/modules/domains/partner';\n<LevelProgress progress={progress} />",
+      "variants": [
+        {
+          "title": "Towards Certified integrator",
+          "code": "<LevelProgress progress={{ currentLevel, nextLevel, purchases: [{ currency: 'USD', total: 5200, threshold: 7500 }, …], certified: { count: 1, required: 2 }, activity }} />"
+        },
+        {
+          "title": "Top level reached",
+          "code": "<LevelProgress progress={{ currentLevel: distributor, nextLevel: null, purchases, certified: { count: 6 } }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-team-list",
+      "name": "TeamList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/team/TeamList.tsx",
+      "abbr": "PTl",
+      "description": "The company’s people: name, e-mail, portal role (partner admin / member) and certification, with add / remove requests.",
+      "source": "import { TeamList } from '@/modules/domains/partner';\n<TeamList people={people} onRequestAdd={add} onRequestRemove={remove} />",
+      "variants": [
+        {
+          "title": "Partner admin (with requests)",
+          "code": "<TeamList people={people} currentPersonId={me.id} onRequestAdd={requestAdd} onRequestRemove={requestRemove} />"
+        },
+        {
+          "title": "Member (read only)",
+          "code": "<TeamList people={people} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-integrator-list",
+      "name": "IntegratorList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/team/IntegratorList.tsx",
+      "abbr": "PIl",
+      "description": "A distributor’s integrators: level, status, open registrations, the discount passed on, and an invite.",
+      "source": "import { IntegratorList } from '@/modules/domains/partner';\n<IntegratorList integrators={integrators} onInvite={invite} />",
+      "variants": [
+        {
+          "title": "With invite and passed-on discount",
+          "code": "<IntegratorList integrators={integrators} showPassedOn onInvite={invite} onOpen={openIntegrator} />"
+        },
+        {
+          "title": "Empty",
+          "code": "<IntegratorList integrators={[]} onInvite={invite} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-application-review",
+      "name": "ApplicationReview",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationReview.tsx",
+      "abbr": "PAr",
+      "description": "Admin: the application’s answers and the decision: accept at a level, decline with a reason (shown or not) and an apply-again date, or ask for information.",
+      "source": "import { ApplicationReview } from '@/modules/domains/partner';\n<ApplicationReview application={application} questions={questions} levels={levels} onDecide={decide} />",
+      "variants": [
+        {
+          "title": "Distributor applicant (try each decision)",
+          "code": "<ApplicationReview application={application} questions={questions} levels={levels} suggestedLevelKey=\"distributor\" onDecide={decide} />"
+        },
+        {
+          "title": "Read only",
+          "code": "<ApplicationReview application={application} questions={questions} levels={levels} readOnly />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-level-review",
+      "name": "LevelReview",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/LevelReview.tsx",
+      "abbr": "PLr",
+      "description": "Admin: a partner’s twelve-month figures, current and suggested level, and the decision (keep, up, down) with a note.",
+      "source": "import { LevelReview } from '@/modules/domains/partner';\n<LevelReview review={review} levels={levels} onDecide={decide} />",
+      "variants": [
+        {
+          "title": "Suggested up",
+          "code": "<LevelReview review={{ currentLevelKey: 'registered', suggestedLevelKey: 'certified', purchases, certified, activity }} levels={levels} onDecide={decide} />"
+        },
+        {
+          "title": "Keep (no suggestion)",
+          "code": "<LevelReview review={{ currentLevelKey: 'registered', suggestedLevelKey: 'registered', … }} levels={levels} onDecide={decide} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
       "id": "analytics-site-insights-view",
       "name": "SiteInsightsView",
       "layer": "domain",
@@ -8850,6 +9134,33 @@
         {
           "title": "Blocking with an exception; read-only",
           "code": "<SecurityFirewallView firewall={firewall} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-backups-view",
+      "name": "SecurityBackupsView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityBackupsView.tsx",
+      "abbr": "YU",
+      "description": "Off-site backups: the state (not set up, storage error, off, on with the next run, last backup failed); the storage form for any S3-compatible bucket, with a secret that is never shown back; the current run or Back up now; the recovery key behind a disclosure, and a field to use another site's key; the snapshots (restore files, download or restore the database, the last only once the snapshot's date is typed); the last runs. Read-only without its callbacks.",
+      "source": "import { SecurityBackupsView } from '@/modules/domains/analytics';\n<SecurityBackupsView backups={backups} locale=\"en-US\" onSave={save} onBackupNow={start} onRestoreFiles={restoreFiles} onRestoreDatabase={restoreDb} onDownloadDatabase={download} onUseRecoveryKey={useKey} />",
+      "variants": [
+        {
+          "title": "On: snapshots with their restore actions, the last runs",
+          "code": "<SecurityBackupsView backups={backups} onSave={save} onRestoreFiles={restoreFiles} onRestoreDatabase={restoreDb} />"
+        },
+        {
+          "title": "A backup in progress",
+          "code": "<SecurityBackupsView backups={backups} />"
+        },
+        {
+          "title": "Not set up yet",
+          "code": "<SecurityBackupsView backups={backups} onSave={save} />"
         }
       ],
       "status": "stable",
@@ -14285,6 +14596,14 @@
       "route": "/theme/scada",
       "consumesDomain": "scada",
       "since": "2026-10",
+      "status": "stable"
+    },
+    {
+      "id": "partner",
+      "title": "Partner Theme",
+      "route": "/theme/partner",
+      "consumesDomain": "partner",
+      "since": "2026-12",
       "status": "stable"
     }
   ]

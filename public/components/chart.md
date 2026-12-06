@@ -48,6 +48,19 @@ Each chart SVG uses role="img" + aria-label. M5 will add a visually hidden data 
 />
 ```
 
+### Interval series (forecast band)
+
+```tsx
+<LineChart
+  xAxis="time"
+  series={[
+    { id: 'actual',   name: 'Temperature', data: [{ x: 1763596800000, y: 20.1 }, /* … */] },
+    // a point with lower and upper draws a shaded range under its line; null leaves a gap
+    { id: 'forecast', name: 'Forecast', lineStyle: 'dashed', data: [{ x: 1763722800000, y: 23.4, lower: 22.8, upper: 24.0 }, /* … */] },
+  ]}
+/>
+```
+
 ### Stacked bars and areas
 
 ```tsx

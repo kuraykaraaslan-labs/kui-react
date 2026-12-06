@@ -1559,6 +1559,78 @@
     "category": "Domain",
     "file": "jobs-company-card.md"
   },
+  "partner-status-badge": {
+    "name": "PartnerStatusBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-status-badge.md"
+  },
+  "partner-levels": {
+    "name": "PartnerLevels",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-levels.md"
+  },
+  "partner-steps": {
+    "name": "PartnerSteps",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-steps.md"
+  },
+  "partner-application-tracker": {
+    "name": "ApplicationTracker",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-application-tracker.md"
+  },
+  "partner-application-form": {
+    "name": "ApplicationForm",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-application-form.md"
+  },
+  "partner-membership-history": {
+    "name": "MembershipHistory",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-membership-history.md"
+  },
+  "partner-membership-card": {
+    "name": "PartnerMembershipCard",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-membership-card.md"
+  },
+  "partner-level-progress": {
+    "name": "LevelProgress",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-level-progress.md"
+  },
+  "partner-team-list": {
+    "name": "TeamList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-team-list.md"
+  },
+  "partner-integrator-list": {
+    "name": "IntegratorList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-integrator-list.md"
+  },
+  "partner-application-review": {
+    "name": "ApplicationReview",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-application-review.md"
+  },
+  "partner-level-review": {
+    "name": "LevelReview",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-level-review.md"
+  },
   "analytics-site-insights-view": {
     "name": "SiteInsightsView",
     "layer": "domain",
@@ -1618,6 +1690,12 @@
     "layer": "domain",
     "category": "Domain",
     "file": "analytics-security-firewall-view.md"
+  },
+  "analytics-security-backups-view": {
+    "name": "SecurityBackupsView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-backups-view.md"
   },
   "analytics-search-report-view": {
     "name": "SearchReportView",

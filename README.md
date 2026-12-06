@@ -23,6 +23,11 @@ kui-react's dev server runs on **3002**, kui-ejs's on **3003** — chosen so
 both can run side by side when comparing a component across the two
 implementations (`docs/adr/0003-react-ejs-parity-contract.md`).
 
+Not every vertical exists in both: the React-only verticals are listed in
+`AGENTS.md` ("Parity with kui-ejs"). The newest, `partner` (partner programme:
+levels, application tracker, membership, team, admin reviews), is React-only by
+design: its port is the WordPress member area, not kui-ejs.
+
 ## Theme demos
 
 Seventeen full-page demos — one per industry vertical — built entirely from the component library.

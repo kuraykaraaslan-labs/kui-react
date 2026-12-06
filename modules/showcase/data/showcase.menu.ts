@@ -371,6 +371,25 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Domain — Partner',
+    collapsible: true,
+    sectionStart: 'Domain — Partner',
+    items: [
+      { id: 'partner-status-badge',        title: 'PartnerStatusBadge',    category: 'Domain', abbr: 'PSb', since: '2026-12' },
+      { id: 'partner-levels',              title: 'PartnerLevels',         category: 'Domain', abbr: 'PLv', since: '2026-12' },
+      { id: 'partner-steps',               title: 'PartnerSteps',          category: 'Domain', abbr: 'PSt', since: '2026-12' },
+      { id: 'partner-application-tracker', title: 'ApplicationTracker',    category: 'Domain', abbr: 'PAt', since: '2026-12' },
+      { id: 'partner-application-form',    title: 'ApplicationForm',       category: 'Domain', abbr: 'PAf', since: '2026-12' },
+      { id: 'partner-membership-history',  title: 'MembershipHistory',     category: 'Domain', abbr: 'PMh', since: '2026-12' },
+      { id: 'partner-membership-card',     title: 'PartnerMembershipCard', category: 'Domain', abbr: 'PMc', since: '2026-12' },
+      { id: 'partner-level-progress',      title: 'LevelProgress',         category: 'Domain', abbr: 'PLp', since: '2026-12' },
+      { id: 'partner-team-list',           title: 'TeamList',              category: 'Domain', abbr: 'PTl', since: '2026-12' },
+      { id: 'partner-integrator-list',     title: 'IntegratorList',        category: 'Domain', abbr: 'PIl', since: '2026-12' },
+      { id: 'partner-application-review',  title: 'ApplicationReview',     category: 'Domain', abbr: 'PAr', since: '2026-12' },
+      { id: 'partner-level-review',        title: 'LevelReview',           category: 'Domain', abbr: 'PLr', since: '2026-12' },
+    ],
+  },
+  {
     label: 'Domain — Analytics',
     collapsible: true,
     sectionStart: 'Domain — Analytics',
@@ -677,6 +696,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'nft',          title: 'NFT Theme',          category: 'Theme', abbr: 'NT', href: '/theme/nft',            since: '2026-05' },
       { id: 'promozone',    title: 'Personalise Theme',  category: 'Theme', abbr: 'PE', href: '/theme/promozone',      since: '2026-07' },
       { id: 'scada',        title: 'SCADA Theme',        category: 'Theme', abbr: 'ST', href: '/theme/scada',          since: '2026-10' },
+      { id: 'partner',      title: 'Partner Theme',      category: 'Theme', abbr: 'PT', href: '/theme/partner',        since: '2026-12' },
     ],
   },
   {

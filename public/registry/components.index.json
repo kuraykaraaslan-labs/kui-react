@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-04T16:15:28.014Z",
+  "generatedAt": "2026-12-06T09:59:40.111Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -1343,7 +1343,7 @@
         "burn-chart",
         "widget-kit"
       ],
-      "variantCount": 7
+      "variantCount": 8
     },
     {
       "id": "gauge-chart",
@@ -5167,6 +5167,162 @@
       "variantCount": 2
     },
     {
+      "id": "partner-status-badge",
+      "name": "PartnerStatusBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/PartnerStatusBadge.tsx",
+      "abbr": "PSb",
+      "description": "The application / membership status (draft … ended) as a coloured badge; labels translatable.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-levels",
+      "name": "PartnerLevels",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/PartnerLevels.tsx",
+      "abbr": "PLv",
+      "description": "The programme levels side by side: name, discount, requirements and benefits; current level highlighted, accepted level marked.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-steps",
+      "name": "PartnerSteps",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/steps/PartnerSteps.tsx",
+      "abbr": "PSt",
+      "description": "The steps of becoming a partner (Sign → Train → Register → Grow), each done, current or upcoming. Built on Stepper.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-application-tracker",
+      "name": "ApplicationTracker",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationTracker.tsx",
+      "abbr": "PAt",
+      "description": "The company’s application: submitted → under review → decision with dates, a polite live headline, the team’s question with an answer box, the accepted level, the agreement to sign, or the decline reason and the apply-again date.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 3
+    },
+    {
+      "id": "partner-application-form",
+      "name": "ApplicationForm",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationForm.tsx",
+      "abbr": "PAf",
+      "description": "The partner application: apply as integrator or distributor, then the programme’s questions (text, textarea, select, checkbox, file) with validation, save draft and submit.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-membership-history",
+      "name": "MembershipHistory",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/MembershipHistory.tsx",
+      "abbr": "PMh",
+      "description": "Append-only status and level changes (from → to, who, when, note), newest first. Built on Timeline.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-membership-card",
+      "name": "PartnerMembershipCard",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/PartnerMembershipCard.tsx",
+      "abbr": "PMc",
+      "description": "Level and discount, status, accepted-at level and date, member since, next review (countdown when near) and the account manager.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-level-progress",
+      "name": "LevelProgress",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/LevelProgress.tsx",
+      "abbr": "PLp",
+      "description": "Progress to the next level: purchases per currency against the threshold, certified people against the requirement, the activity checks; a top-level state.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-team-list",
+      "name": "TeamList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/team/TeamList.tsx",
+      "abbr": "PTl",
+      "description": "The company’s people: name, e-mail, portal role (partner admin / member) and certification, with add / remove requests.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-integrator-list",
+      "name": "IntegratorList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/team/IntegratorList.tsx",
+      "abbr": "PIl",
+      "description": "A distributor’s integrators: level, status, open registrations, the discount passed on, and an invite.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-application-review",
+      "name": "ApplicationReview",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationReview.tsx",
+      "abbr": "PAr",
+      "description": "Admin: the application’s answers and the decision: accept at a level, decline with a reason (shown or not) and an apply-again date, or ask for information.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
+      "id": "partner-level-review",
+      "name": "LevelReview",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/LevelReview.tsx",
+      "abbr": "PLr",
+      "description": "Admin: a partner’s twelve-month figures, current and suggested level, and the decision (keep, up, down) with a note.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 2
+    },
+    {
       "id": "analytics-site-insights-view",
       "name": "SiteInsightsView",
       "layer": "domain",
@@ -5295,6 +5451,19 @@
       "since": "2026-12",
       "designTokens": [],
       "variantCount": 2
+    },
+    {
+      "id": "analytics-security-backups-view",
+      "name": "SecurityBackupsView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityBackupsView.tsx",
+      "abbr": "YU",
+      "description": "Off-site backups: the state (not set up, storage error, off, on with the next run, last backup failed); the storage form for any S3-compatible bucket, with a secret that is never shown back; the current run or Back up now; the recovery key behind a disclosure, and a field to use another site's key; the snapshots (restore files, download or restore the database, the last only once the snapshot's date is typed); the last runs. Read-only without its callbacks.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 3
     },
     {
       "id": "analytics-search-report-view",
@@ -8576,6 +8745,14 @@
       "route": "/theme/scada",
       "consumesDomain": "scada",
       "since": "2026-10",
+      "status": "stable"
+    },
+    {
+      "id": "partner",
+      "title": "Partner Theme",
+      "route": "/theme/partner",
+      "consumesDomain": "partner",
+      "since": "2026-12",
       "status": "stable"
     }
   ]
