@@ -179,6 +179,16 @@ describe('DeviceSettingsView', () => {
     expect(screen.getByText('Changed on the device')).toBeTruthy();
   });
 
+  it('marks a section a baseline governs, and a detached one with the way back (W8bS-4)', async () => {
+    const s = settings();
+    s.sections[2] = section('wifi', { governedBy: { assignmentId: 'a1', baselineId: 'b1', baselineName: 'Shop Wi-Fi', detached: false } });
+    s.sections[3] = section('lte', { governedBy: { assignmentId: 'a2', baselineId: 'b2', baselineName: 'Field LTE', detached: true } });
+    render(<DeviceSettingsView adapter={adapterOf(s)} deviceId="d1" pollMs={0} />);
+    expect(await screen.findByText('Baseline: Shop Wi-Fi')).toBeTruthy();
+    const detached = screen.getByText('Detached from Field LTE');
+    expect(detached.getAttribute('title')).toMatch(/Re-attach it from the profile's Assignments/);
+  });
+
   it('changes an SSID: the row drawer, a dry run, the confirmation, then the write with If-Match and the kept password', async () => {
     const a = adapterOf(settings());
     render(<DeviceSettingsView adapter={a} deviceId="d1" pollMs={0} />);
@@ -291,15 +301,38 @@ describe('BaselineEditorDrawer', () => {
     render(<BaselineEditorDrawer open adapter={fleet} baseline={b} canManage onClose={() => undefined} onSaved={() => undefined} />);
     const drawer = await screen.findByRole('dialog', { name: 'Shop Wi-Fi' });
     await screen.findAllByText('Wi-Fi networks');
-    expect(within(drawer).queryByText('Password')).toBeNull();
-    expect(within(drawer).getByText(/Passwords and keys are not part of a baseline/)).toBeTruthy();
+    expect(within(drawer).getByText(/Passwords and keys you set here are stored sealed/)).toBeTruthy();
     await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalled());
     expect((fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1]).toMatchObject({ sections: { wifi: { ssids: [{ ssid: 'Shop', band: '2g', security: 'open' }] } }, models: ['roltek-420'] });
+    expect((fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1].secrets).toBeUndefined();
     await userEvent.click(within(drawer).getByLabelText(/Include: Wi-Fi networks/));
     await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalledTimes(2));
     expect((fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[1][1].sections).toEqual({});
+  });
+});
+
+describe('BaselineEditorDrawer sealed passwords (W8bS-6)', () => {
+  const b: SettingsBaseline = {
+    baselineId: 'b1', name: 'Office Wi-Fi', description: null, models: ['roltek-420'], sections: { wifi: { ssids: [{ ssid: 'Office', band: '2g', security: 'wpa2-psk' }] } },
+    driftPolicy: 'REPORT', offlineExpiryDays: 7, createdBy: null, createdAt: '', updatedAt: '', secrets: [{ section: 'wifi', path: 'ssids.0.key', updatedAt: '2026-11-22T00:00:00Z' }],
+  };
+
+  it('a sealed password stays as it is: never in the patch, nothing sent for it; a save that dropped one says which before closing', async () => {
+    const fleet = fleetOf();
+    const onSaved = vi.fn();
+    (fleet.baselines.update as ReturnType<typeof vi.fn>).mockImplementation(async () => ({ ...b, secrets: [], secretsDropped: [{ section: 'wifi', path: 'ssids.0.key' }] }));
+    render(<BaselineEditorDrawer open adapter={fleet} baseline={b} canManage onClose={() => undefined} onSaved={onSaved} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Office Wi-Fi' });
+    await screen.findAllByText('Wi-Fi networks');
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalled());
+    const sent = (fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    expect(sent.sections).toEqual({ wifi: { ssids: [{ ssid: 'Office', band: '2g', security: 'wpa2-psk' }] } });
+    expect(sent.secrets).toBeUndefined();
+    expect(await within(drawer).findByText(/Enter these passwords again: .*wifi\.ssids\.0\.key/)).toBeTruthy();
+    expect(onSaved).not.toHaveBeenCalled();
   });
 });
 
@@ -412,6 +445,16 @@ describe('JobDetailView', () => {
     (fleet.jobs.get as ReturnType<typeof vi.fn>).mockImplementation(async () => ({ ...base, job: { ...base.job, pauseReason: 'creator_left' as const } }));
     render(<JobDetailView adapter={fleet} jobId="j1" pollMs={0} />);
     expect(await screen.findByText(/no longer a member of this workspace/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    await waitFor(() => expect(fleet.jobs.resume).toHaveBeenCalledWith('j1'));
+  });
+
+  it('says a job paused because its creator\'s role changed, and resumes it without the gate dialog (W8bS-5)', async () => {
+    const fleet = fleetOf();
+    const base = await fleetOf().jobs.get('j1');
+    (fleet.jobs.get as ReturnType<typeof vi.fn>).mockImplementation(async () => ({ ...base, job: { ...base.job, pauseReason: 'creator_rights_changed' as const } }));
+    render(<JobDetailView adapter={fleet} jobId="j1" pollMs={0} />);
+    expect(await screen.findByText(/role of the person who started this job changed/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
     await waitFor(() => expect(fleet.jobs.resume).toHaveBeenCalledWith('j1'));
   });
