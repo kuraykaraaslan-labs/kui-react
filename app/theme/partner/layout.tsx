@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGauge, faFileSignature, faLayerGroup, faUsers, faNetworkWired } from '@fortawesome/free-solid-svg-icons';
+import { faGauge, faFileSignature, faLayerGroup, faUsers, faNetworkWired, faHandshake } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { SkipLink } from '@/modules/ui/SkipLink';
 import { COMPANY_NAME } from './partner.data';
@@ -13,6 +13,7 @@ const NAV = [
   { label: 'Levels and benefits', href: '/theme/partner/levels',    icon: faLayerGroup },
   { label: 'Team',              href: '/theme/partner/team',        icon: faUsers },
   { label: 'Integrators',       href: '/theme/partner/integrators', icon: faNetworkWired },
+  { label: 'Deal registration', href: '/theme/partner/deals',       icon: faHandshake },
 ];
 
 /** The partner member area: an account-style side menu (as in /theme/common/account) and the section on the right. */

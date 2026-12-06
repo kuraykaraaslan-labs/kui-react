@@ -15,3 +15,4 @@ export { ProductSpecTable } from './product/ProductSpecTable';
 export { ProductStatusBadge } from './product/ProductStatusBadge';
 export { ProductTypeBadge } from './product/ProductTypeBadge';
 export { StockStatusBadge } from './product/StockStatusBadge';
+export * from './request';
