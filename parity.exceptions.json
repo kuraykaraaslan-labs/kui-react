@@ -378,6 +378,20 @@
         "KUInative"
       ],
       "reason": "IoT claim and release (next-boilerplate iot_provisioning 04, OD-6 / OD-24 / OD-82): the IoT vertical exists only in kui-react; mobile is responsive web + PWA until the native app."
+    },
+    {
+      "id": "iot-asset-add-relation",
+      "name": "AddRelationDrawer",
+      "layer": "domain",
+      "path": "modules/domains/iot/asset/AddRelationDrawer.tsx",
+      "presentIn": [
+        "kui-react"
+      ],
+      "absentIn": [
+        "kui-ejs",
+        "KUInative"
+      ],
+      "reason": "IoT typed relations editor (next-boilerplate iot-dashboard 09 §9.5, W8bV-1): the IoT vertical exists only in kui-react (checked 2026-11-22: neither repo has an IoT domain or the asset relations section it extends); not created there, per the rule that absent components are not created."
     }
   ]
 }
