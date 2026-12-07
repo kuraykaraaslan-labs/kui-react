@@ -287,6 +287,9 @@ All notable changes to this project will be documented here. Format follows [Kee
   the minimap holds its frame during a drag (the view ran away past the canvas edge); the "what if" number fields can be
   emptied to type a new number; moving a rule up or down keeps the focus on the moved rule; the zoom level button's name
   starts with the level it shows.
+- `Modal` (and so `ConfirmDialog` and every control's question): a backdrop click in the first half second after it opened
+  (`OPEN_GRACE_MS`) does not close it. It was the second press of the double click, or slow double click, that opened it,
+  and the question closed as it appeared. Escape and the dialog's own buttons work at once.
 - WidgetKit `scada.scene`: a click waiting for its second one runs at once when another symbol is clicked (it was dropped); Enter
   and Space act on their release and only on the symbol they went down on (a held key's repeats closed the question they opened); a locked-out symbol is checked when its gesture
   runs, not when it was made. `ElementActions.locked(ids)` (optional) tells the host the locked set whenever it changes, so a
