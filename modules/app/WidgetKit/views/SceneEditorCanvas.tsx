@@ -34,6 +34,8 @@ export interface CanvasHandle {
   focus: () => void;
   /** Cancels a drag in progress (Escape); true when there was one. */
   cancelDrag: () => boolean;
+  /** A pointer gesture is in progress: the shell holds back edit keys until it ends, so a key never edits under a drag. */
+  isDragging: () => boolean;
 }
 
 export interface SceneEditorCanvasProps {
@@ -90,9 +92,9 @@ type Drag =
   | { kind: 'marquee'; start: Pt; additive: boolean; before: Selection }
   | { kind: 'connect'; from: PortPt; reconnect?: { index: number; end: 'from' | 'to'; fixed: Pt; other: string }; target: PortHit | null; start?: Pt }
   | { kind: 'draw'; shape: 'zone' | 'divider'; start: Pt; startClient: Pt }
-  | { kind: 'resize'; index: number; handle: ShapeHandle; base: SceneSettings; group: string }
-  | { kind: 'ownsize'; id: string; anchor: Pt; startPointer: Pt; startScale: number; base: SceneSettings; group: string }
-  | { kind: 'mid'; index: number; leg: LinkLeg; base: SceneSettings; group: string };
+  | { kind: 'resize'; index: number; handle: ShapeHandle; base: SceneSettings; group: string; startClient: Pt; moved: boolean }
+  | { kind: 'ownsize'; id: string; anchor: Pt; startPointer: Pt; startScale: number; base: SceneSettings; group: string; startClient: Pt; moved: boolean }
+  | { kind: 'mid'; index: number; leg: LinkLeg; base: SceneSettings; group: string; startClient: Pt; moved: boolean };
 
 interface PortPt { id: string; side: SceneSide; at: number; x: number; y: number }
 
@@ -168,25 +170,46 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
       e.preventDefault();
       const cur = live.current;
       const at = clientToScene({ x: e.clientX, y: e.clientY }, rect(), cur.vb);
-      p.onViewport(zoomAt(cur.viewport, cur.base, wheelFactor(e.deltaY, e.ctrlKey), at));
+      const zoomed = zoomAt(cur.viewport, cur.base, wheelFactor(e.deltaY, e.ctrlKey), at);
+      p.onViewport(zoomed);
+      // a pan in progress goes on from the zoomed view (it would snap the zoom back on the next move)
+      const d = drag.current;
+      if (d?.kind === 'pan') { d.vp = zoomed; d.start = { x: e.clientX, y: e.clientY }; }
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** Ends the gesture in progress as if it never happened: its edits taken back, a marquee's selection given back. */
+  const cancelGesture = (): boolean => {
+    const d = drag.current;
+    if (!d) return false;
+    drag.current = null;
+    setPreview(NO_PREVIEW);
+    setPanning(false);
+    if ('group' in d) p.onCancelGroup(d.group);
+    if (d.kind === 'marquee') setSelection(d.before);
+    return true;
+  };
+  const cancelRef = useRef(cancelGesture);
+  useEffect(() => { cancelRef.current = cancelGesture; });
+
   useImperativeHandle(ref, () => ({
     focus: () => wrapRef.current?.focus({ preventScroll: true }),
-    cancelDrag: () => {
-      const d = drag.current;
-      if (!d) return false;
-      drag.current = null;
-      setPreview(NO_PREVIEW);
-      setPanning(false);
-      if ('group' in d) p.onCancelGroup(d.group);
-      return true;
-    },
+    cancelDrag: () => cancelGesture(),
+    isDragging: () => !!drag.current && drag.current.kind !== 'pinch',
   }));
+
+  // A gesture never outlives the window's focus (Alt+Tab mid-drag: the release happens elsewhere and never arrives), and
+  // Space held for panning is let go with it, or every later press would pan (its keyup went to another window).
+  useEffect(() => {
+    const onBlur = () => { space.current = false; cancelRef.current(); };
+    const onKeyUpAnywhere = (e: KeyboardEvent) => { if (e.key === ' ') space.current = false; };
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('keyup', onKeyUpAnywhere);
+    return () => { window.removeEventListener('blur', onBlur); window.removeEventListener('keyup', onKeyUpAnywhere); };
+  }, []);
 
   const skip = (id: string) => p.locked.has(id) || p.hidden.has(id);
   const reach = HANDLE_PX * unit;
@@ -268,7 +291,7 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
 
     // The select tool. Handles of the single selected thing come first.
     const handle = handleAt(pt);
-    if (handle) { startHandleDrag(handle, pt); return; }
+    if (handle) { startHandleDrag(handle, pt, client); return; }
 
     const ports = [...new Set([...(hover ? [hover] : []), ...(selection.elements ?? [])])].filter((id) => !skip(id));
     const hit = pick(geo, settings, pt, { ports: ports.length ? ports : 'none', portRadius: reach, anchors: p.anchors });
@@ -295,11 +318,13 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
     const sel = already ? selection : only(item);
     if (!already) setSelection(sel);
     const boxes = elementBoxes(geo);
-    const mine = new Set(sel.elements ?? []);
-    const box = selectionBox(sel, geo, settings);
+    // a locked or hidden symbol in the selection stays where it is (as the arrow keys, align and distribute leave it)
+    const movable: Selection = { ...sel, elements: (sel.elements ?? []).filter((id) => !skip(id)) };
+    const mine = new Set(movable.elements ?? []);
+    const box = selectionBox(movable, geo, settings);
     if (!box) return;
     drag.current = {
-      kind: 'move', start: pt, startClient: client, base: settings, sel, box, group: nextGroup('move'), moved: false, last: settings,
+      kind: 'move', start: pt, startClient: client, base: settings, sel: movable, box, group: nextGroup('move'), moved: false, last: settings,
       others: [...boxes.entries()].filter(([id]) => !mine.has(id) && !p.hidden.has(id)).map(([, b]) => b),
       collapseTo: already && selectionBoxCount(sel) > 1 ? only(item) : null,
     };
@@ -317,7 +342,7 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
     const near = (a: Pt, r = reach * 1.3) => Math.hypot(a.x - pt.x, a.y - pt.y) <= r;
     if (selectionBoxCount(selection) !== 1) return null;
     if (selection.elements?.length === 1) {
-      const b = elementBoxes(geo).get(selection.elements[0]);
+      const b = skip(selection.elements[0]) ? undefined : elementBoxes(geo).get(selection.elements[0]);
       if (b && near({ x: b.x + b.w, y: b.y + b.h })) return { kind: 'ownsize', id: selection.elements[0] };
     } else if (selection.shapes?.length === 1) {
       const shape = shapesOf(settings)[selection.shapes[0]] as SceneShapeSetting;
@@ -334,17 +359,17 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
     return null;
   };
 
-  const startHandleDrag = (h: HandleHit, pt: Pt) => {
+  const startHandleDrag = (h: HandleHit, pt: Pt, client: Pt) => {
     if (h.kind === 'ownsize') {
       const el = elementOf(settings, h.id);
       const b = elementBoxes(geo).get(h.id) as Box;
       const centred = settings.anchor !== 'corner';
       drag.current = {
         kind: 'ownsize', id: h.id, anchor: centred ? { x: b.x + b.w / 2, y: b.y + b.h / 2 } : { x: b.x, y: b.y }, startPointer: pt,
-        startScale: num(el?.scale, 1) > 0 ? num(el?.scale, 1) : 1, base: settings, group: nextGroup('size'),
+        startScale: num(el?.scale, 1) > 0 ? num(el?.scale, 1) : 1, base: settings, group: nextGroup('size'), startClient: client, moved: false,
       };
-    } else if (h.kind === 'shape') drag.current = { kind: 'resize', index: h.index, handle: h.handle, base: settings, group: nextGroup('resize') };
-    else if (h.kind === 'mid') drag.current = { kind: 'mid', index: h.leg.index, leg: h.leg, base: settings, group: nextGroup('mid') };
+    } else if (h.kind === 'shape') drag.current = { kind: 'resize', index: h.index, handle: h.handle, base: settings, group: nextGroup('resize'), startClient: client, moved: false };
+    else if (h.kind === 'mid') drag.current = { kind: 'mid', index: h.leg.index, leg: h.leg, base: settings, group: nextGroup('mid'), startClient: client, moved: false };
     else {
       const fixedEnd = h.end === 'from' ? h.leg.points[h.leg.points.length - 1] : h.leg.points[0];
       const moving = h.end === 'from' ? h.leg.points[0] : h.leg.points[h.leg.points.length - 1];
@@ -362,6 +387,14 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
     p.onPointer?.(pt);
     const d = drag.current;
 
+    // The release never came (a context menu or another window took it): the mouse has no button down any more, so the gesture
+    // ends here as a release would have ended it.
+    if (d && d.kind !== 'pinch' && e.pointerType === 'mouse' && e.buttons === 0) { finish(e, false); return; }
+    // A handle answers only a real drag: a click on it (a hand's jitter) resizes nothing and leaves no undo step.
+    if (d && (d.kind === 'resize' || d.kind === 'ownsize' || d.kind === 'mid') && !d.moved) {
+      if (Math.hypot(client.x - d.startClient.x, client.y - d.startClient.y) < DRAG_PX) return;
+      d.moved = true;
+    }
     if (d?.kind === 'pinch') {
       const [i, j] = d.ids;
       const a1 = pointers.current.get(i); const b1 = pointers.current.get(j);
@@ -448,6 +481,8 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
 
     if (d.kind === 'move') {
       if (!d.moved) { if (d.collapseTo) setSelection(d.collapseTo); return; }
+      // dragged away and back to where it was: no change, so no undo step either
+      if (d.last === d.base) { p.onCancelGroup(d.group); return; }
       const ids = d.sel.elements ?? [];
       const count = ids.length + (d.sel.shapes?.length ?? 0);
       const one = count === 1 && ids.length === 1 ? elementOf(d.last, ids[0]) : undefined;
@@ -494,6 +529,8 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
         announce(fill(m.addedShape, { kind: d.shape === 'zone' ? m.toolZone : m.toolDivider, x: Math.round(at.x), y: Math.round(at.y) }));
       }
       setTool('select');
+    } else if ((d.kind === 'resize' || d.kind === 'ownsize' || d.kind === 'mid') && !d.moved) {
+      // a click on a handle: nothing changed, nothing to say
     } else if (d.kind === 'resize') announce(fill(m.resized, { name: d.handle === 'end' ? m.toolDivider : m.toolZone }));
     else if (d.kind === 'ownsize') announce(fill(m.resized, { name: d.id }));
     else if (d.kind === 'mid') announce(m.midMoved);
@@ -553,7 +590,8 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
   const elementName = (id: string) => (hits.find((h) => h.id === id) ?? p.anchors?.find((h) => h.id === id))?.name ?? id;
   const showGrid = grid && ppu * 10 >= 4;
   const cursor = panning ? 'cursor-grabbing' : tool === 'pan' ? 'cursor-grab' : tool === 'select' ? 'cursor-default' : 'cursor-crosshair';
-  const only1 = single && selection.elements?.length === 1 ? elementBoxes(geo).get(selection.elements[0]) : undefined;
+  // a locked or hidden symbol has no size handle (it is not resized from the canvas, as it is not moved)
+  const only1 = single && selection.elements?.length === 1 && !skip(selection.elements[0]) ? elementBoxes(geo).get(selection.elements[0]) : undefined;
   const oneShape = single && selection.shapes?.length === 1 ? (shapes[selection.shapes[0]] as SceneShapeSetting | undefined) : undefined;
   const oneLeg = single && selection.links?.length === 1 ? legs.find((l) => l.index === selection.links?.[0]) : undefined;
   const selectEl = (item: Parameters<typeof only>[0]) => { if (!hasItem(selection, item) || selectionBoxCount(selection) !== 1) setSelection(only(item)); };
@@ -585,6 +623,10 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
         onPointerUp={(e) => finish(e, false)}
         onPointerCancel={(e) => finish(e, true)}
         onPointerLeave={onPointerLeave}
+        // A right click during a gesture cancels it (as Escape does) and opens no menu: the menu would take the release
+        onContextMenu={(e) => { if (drag.current && drag.current.kind !== 'pinch') { e.preventDefault(); cancelGesture(); } }}
+        // capture lost while a gesture runs (the element went away, the system took the pointer): taken back as a cancel
+        onLostPointerCapture={() => { if (drag.current && drag.current.kind !== 'pinch' && drag.current.kind !== 'pan') cancelGesture(); }}
         onDoubleClick={onDoubleClick}
       >
         <defs>
@@ -711,10 +753,19 @@ function RenameBox(p: SceneEditorCanvasProps & { vb: ViewBox }): ReactNode {
   const [error, setError] = useState<string | null>(null);
   const area = r.kind === 'element' ? elementBoxes(p.geo).get(r.id) : shapeBounds(shapesOf(p.settings)[r.index] as SceneShapeSetting);
   const el = useRef<HTMLInputElement>(null);
+  // Escape or a written name closes the box; the blur its removal causes must not act again
+  const closing = useRef(false);
   useEffect(() => { el.current?.focus(); el.current?.select(); }, []);
   if (!area) return null;
   const local = sceneToLocal({ x: area.x + area.w / 2, y: area.y + area.h / 2 }, { left: 0, top: 0, width: p.size.w, height: p.size.h }, p.vb);
-  const commit = () => { const why = p.onRename(value); if (why) { setError(why); return false; } return true; };
+  // a name written closes the box: the blur that causes (the shell moves the focus back to the canvas while it writes) must not
+  // write it a second time, so the box counts as closing before the write and only a refusal opens it again
+  const commit = () => {
+    closing.current = true;
+    const why = p.onRename(value);
+    if (why) { closing.current = false; setError(why); return false; }
+    return true;
+  };
   return (
     <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: local.x, top: local.y }}>
       <input
@@ -725,9 +776,15 @@ function RenameBox(p: SceneEditorCanvasProps & { vb: ViewBox }): ReactNode {
         onChange={(e) => { setValue(e.target.value); setError(null); }}
         onKeyDown={(e) => {
           e.stopPropagation();
-          if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') { e.preventDefault(); p.onRenameCancel(); }
+          if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') { e.preventDefault(); closing.current = true; p.onRenameCancel(); }
         }}
-        onBlur={() => p.onRenameCancel()}
+        // Leaving the box keeps what was typed, as every other text field of the editor does (a click on the canvas, Save or a
+        // tile never drops a name silently); nothing typed closes it; a refused name stays on screen with its reason.
+        onBlur={() => {
+          if (closing.current) return;
+          if (value === initial) { p.onRenameCancel(); return; }
+          commit();
+        }}
         aria-invalid={error ? true : undefined}
         className="h-8 w-44 rounded-md border border-border bg-surface-base px-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       />

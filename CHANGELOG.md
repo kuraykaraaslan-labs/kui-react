@@ -272,6 +272,16 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Fixed
 
+- WidgetKit `SceneEditor` under an imperfect hand (next-boilerplate phase 57): a gesture that is interrupted leaves the drawing
+  as it was and one gesture stays one undo step. Escape, a right click, the window losing focus or a lost pointer capture cancel
+  a drag (a marquee gives back the selection it replaced), and a cancelled drag is no longer offered by Redo, while a redo that
+  waited before it comes back. A mouse that moves with no button held ends a drag whose release went elsewhere. Edit keys
+  (Delete, undo, redo, paste, duplicate) are ignored while a drag runs, so the drag's next move can no longer rebuild them away.
+  Resize, own-size and waypoint handles need a real drag (3 px), so a click on one changes nothing; a drag that ends where it
+  began leaves no undo step; a wheel zoom during a pan is kept. Locked symbols are never moved with a selection and show no size
+  handle. Space held for panning is let go when the window loses focus. The in-place rename keeps what was typed when the box
+  loses focus (Escape still drops it). New `CanvasHandle.isDragging()`.
+
 - IoT kit list views (`DeviceListView`, `DeviceProfileListView`, `AlarmListView`, the asset's devices tab, `PlaceDevicesDialog`) on
   the DataTable's own toolbar: search, the Filters panel (the old labelled selects and the severity chips; the alarm status is a
   toolbar choice), sortable columns, rows per page and pagination, server-side through the adapter. The query types carry
