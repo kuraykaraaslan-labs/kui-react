@@ -107,6 +107,7 @@ Stateless or locally-stateful primitive components. No business logic, no extern
 | Separator | `Separator.tsx` | `orientation`, `decorative`, `label` |
 | StarRating | `StarRating.tsx` | `value` (0–5), `readonly`, `onChange`, `size` |
 | Statistic | `Statistic.tsx` | `label`, `value`, `precision`, `prefix`, `suffix`, `trend`, `loading` |
+| Countdown | `Countdown/` | `endsAt`, `now` (server time), `showSeconds`, `variant` (compact\|boxed), `size` (sm\|md), `locale`, `labels`, `endedLabel`, `onEnd` |
 
 ### Molecules — composed from atoms
 
@@ -277,7 +278,7 @@ kui-react and kui-ejs are two implementations of the same design system (see `do
 
 - Shared verticals, kept in parity: `common`, `api-doc`.
 - Shared themes without a domain vertical: `scada` (WidgetKit SCADA console; its diagram editor page is React-only, kui-ejs has Overview and Diagram).
-- React-only by design (13 verticals): `ai`, `blog`, `commerce`, `event`, `fintech`, `food`, `forum`, `iot`, `jobs`, `landing`, `media`, `nft`, `real-estate`, `reviews`, `social`, `travel`.
+- React-only by design (18 verticals): `ai`, `analytics`, `blog`, `commerce`, `event`, `fintech`, `food`, `forum`, `iot`, `jobs`, `landing`, `media`, `nft`, `partner`, `real-estate`, `reviews`, `social`, `travel`. (`partner` is ported to WordPress, kui-wordpress-saas `kui-partners`, not to kui-ejs or KUInative.)
 - EJS-only by design: `invoice`, `modem`, `ups` — device/admin-panel demos with no React counterpart.
 - App-layer exceptions: kui-ejs deliberately reverted `Gantt` and `FormBuilder` after shipping them ("moved out of scope" commits) — do not re-add without deciding scope first.
 
@@ -286,6 +287,7 @@ Before adding a component to only one repo, check whether it belongs in the othe
 | Vertical | Directory | Sample components |
 |----------|-----------|-------------------|
 | AI | `ai/` | `ModelCard`, `ChatMessage`, `ChatInputBar`, `UsageStatsCard` |
+| Analytics | `analytics/` | `SiteInsightsView`, `SiteTrafficView`, `SearchReportView`, `InsightsKpiTile`, `TrafficHeatmap`, `combineInsights` |
 | API documentation | `api-doc/` | `EndpointRow`, `OperationPanel`, `SchemaViewer`, `ParameterTable` |
 | Blog | `blog/` | `PostCard`, `PostContent`, `CommentForm`, `CategoryBadge` |
 | Commerce | `commerce/` | `ProductCard`, `OrderCard`, `CartItem`, `StockStatusBadge` |
@@ -296,9 +298,10 @@ Before adding a component to only one repo, check whether it belongs in the othe
 | Forum | `forum/` | `ForumCategoryCard`, `TopicRow`, `ReactionTypeBadge` |
 | IoT | `iot/` | `DeviceCard`, `CloudWorkspaceCard`, `RulesetEditor`, `AlarmSeverityBadge`, `DeviceListView`, `AlarmListView`, `RpcConsoleView`, `DeviceProfileEditorView` |
 | Jobs | `jobs/` | `JobCard`, `CompanyCard`, `JobMeta`, `ApplicationStatusBadge` |
-| Landing | `landing/` | `HeroSection`, `PricingGrid`, `FeatureCard`, `FaqAccordion` |
+| Landing | `landing/` | `HeroSection`, `PricingGrid`, `FeatureCard`, `FaqAccordion`, `PromoBanner` |
 | Media | `media/` | `VideoCard`, `ChannelCard`, `VideoStatusBadge` |
 | NFT marketplace | `nft/` | `NftCard`, `NftDetailHeader`, `CollectionCard`, `RarityBadge` |
+| Partner programme | `partner/` | `PartnerLevels`, `PartnerSteps`, `ApplicationTracker`, `ApplicationForm`, `PartnerMembershipCard`, `LevelProgress`, `TeamList`, `IntegratorList`, `ApplicationReview`, `LevelReview` |
 | Real estate | `real-estate/` | `PropertyCard`, `AgentCard`, `MortgageCalculator` |
 | Reviews (cross-domain) | `reviews/` | `ReviewCard`, `ReviewSummaryCard`, `RatingDistribution`, `ReviewSubmitForm` |
 | Social | `social/` | `PostCard`, `SocialProfileCard`, `MarketplaceListingCard` |
@@ -421,6 +424,7 @@ One theme demo per domain vertical. For the live route + status of each, see the
 | Landing page | `/theme/landing/` | `modules/domains/landing/` |
 | Media (video) | `/theme/media/` | `modules/domains/media/` |
 | NFT marketplace | `/theme/nft/` | `modules/domains/nft/` |
+| Partner portal | `/theme/partner/` | `modules/domains/partner/` |
 | Personalise (B2B promo catalog) | `/theme/promozone/` | theme-local components under `app/theme/promozone/` (no domain vertical yet) |
 | Real estate | `/theme/real-estate/` | `modules/domains/real-estate/` |
 | SCADA console (home network) | `/theme/scada/` | `modules/app/WidgetKit/` (`scada.scene`, `scada.symbol`, `SceneEditor`); no domain vertical |

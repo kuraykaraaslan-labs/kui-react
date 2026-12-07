@@ -138,7 +138,7 @@ export function buildMediaDomainData(): ShowcaseComponent[] {
       id: 'media-channel-card',
       title: 'ChannelCard',
       category: 'Domain',
-      abbr: 'CC',
+      abbr: 'ME',
       description: 'Channel profile card: avatar, name, verified badge, subscriber count, and subscribe button.',
       filePath: 'modules/domains/media/channel/ChannelCard.tsx',
       sourceCode: `import { ChannelCard } from '@/modules/domains/media/channel/ChannelCard';
@@ -208,7 +208,7 @@ export function buildMediaDomainData(): ShowcaseComponent[] {
       id: 'media-channel-stats-card',
       title: 'ChannelStatsCard',
       category: 'Domain',
-      abbr: 'CS',
+      abbr: 'MD',
       description: 'Creator dashboard tile: 4 KPI metrics with deltas (subscribers, views, watch time, videos).',
       filePath: 'modules/domains/media/channel/ChannelStatsCard.tsx',
       sourceCode: `import { ChannelStatsCard } from '@/modules/domains/media/channel/ChannelStatsCard';
@@ -400,7 +400,7 @@ export function buildMediaDomainData(): ShowcaseComponent[] {
       id: 'media-playlist-video-row',
       title: 'PlaylistVideoRow',
       category: 'Domain',
-      abbr: 'PR',
+      abbr: 'MY',
       description: 'Numbered playlist row: position, thumbnail with duration, title, channel, now-playing state.',
       filePath: 'modules/domains/media/playlist/PlaylistVideoRow.tsx',
       sourceCode: `import { PlaylistVideoRow } from '@/modules/domains/media/playlist/PlaylistVideoRow';

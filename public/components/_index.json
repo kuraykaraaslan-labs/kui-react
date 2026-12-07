@@ -83,6 +83,12 @@
     "category": "Atom",
     "file": "statistic.md"
   },
+  "countdown": {
+    "name": "Countdown",
+    "layer": "ui",
+    "category": "Atom",
+    "file": "countdown.md"
+  },
   "input": {
     "name": "Input",
     "layer": "ui",
@@ -274,6 +280,12 @@
     "layer": "ui",
     "category": "Molecule",
     "file": "time-series-chart.md"
+  },
+  "world-map": {
+    "name": "WorldMap",
+    "layer": "ui",
+    "category": "Molecule",
+    "file": "world-map.md"
   },
   "card": {
     "name": "Card",
@@ -965,6 +977,24 @@
     "category": "Domain",
     "file": "common-credit-card-visual.md"
   },
+  "common-card-brand-badge": {
+    "name": "CardBrandBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "common-card-brand-badge.md"
+  },
+  "common-payment-method-list": {
+    "name": "PaymentMethodList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "common-payment-method-list.md"
+  },
+  "common-consent-checkbox": {
+    "name": "ConsentCheckbox",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "common-consent-checkbox.md"
+  },
   "common-credit-card-form": {
     "name": "CreditCardForm",
     "layer": "domain",
@@ -1469,6 +1499,12 @@
     "category": "Domain",
     "file": "landing-reviews-strip.md"
   },
+  "landing-promo-banner": {
+    "name": "PromoBanner",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "landing-promo-banner.md"
+  },
   "jobs-status-badge": {
     "name": "JobStatusBadge",
     "layer": "domain",
@@ -1511,11 +1547,197 @@
     "category": "Domain",
     "file": "jobs-job-card.md"
   },
+  "jobs-apply-actions": {
+    "name": "JobApplyActions",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "jobs-apply-actions.md"
+  },
   "jobs-company-card": {
     "name": "CompanyCard",
     "layer": "domain",
     "category": "Domain",
     "file": "jobs-company-card.md"
+  },
+  "partner-status-badge": {
+    "name": "PartnerStatusBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-status-badge.md"
+  },
+  "partner-levels": {
+    "name": "PartnerLevels",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-levels.md"
+  },
+  "partner-steps": {
+    "name": "PartnerSteps",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-steps.md"
+  },
+  "partner-application-tracker": {
+    "name": "ApplicationTracker",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-application-tracker.md"
+  },
+  "partner-application-form": {
+    "name": "ApplicationForm",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-application-form.md"
+  },
+  "partner-membership-history": {
+    "name": "MembershipHistory",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-membership-history.md"
+  },
+  "partner-membership-card": {
+    "name": "PartnerMembershipCard",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-membership-card.md"
+  },
+  "partner-level-progress": {
+    "name": "LevelProgress",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-level-progress.md"
+  },
+  "partner-team-list": {
+    "name": "TeamList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-team-list.md"
+  },
+  "partner-integrator-list": {
+    "name": "IntegratorList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-integrator-list.md"
+  },
+  "partner-application-review": {
+    "name": "ApplicationReview",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-application-review.md"
+  },
+  "partner-level-review": {
+    "name": "LevelReview",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-level-review.md"
+  },
+  "analytics-site-insights-view": {
+    "name": "SiteInsightsView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-site-insights-view.md"
+  },
+  "analytics-vital-tile": {
+    "name": "InsightsVitalTile",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-vital-tile.md"
+  },
+  "analytics-kpi-tile": {
+    "name": "InsightsKpiTile",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-kpi-tile.md"
+  },
+  "analytics-source-badge": {
+    "name": "InsightsSourceBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-source-badge.md"
+  },
+  "analytics-security-summary-view": {
+    "name": "SecuritySummaryView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-summary-view.md"
+  },
+  "analytics-security-activity-view": {
+    "name": "SecurityActivityView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-activity-view.md"
+  },
+  "analytics-security-scans-view": {
+    "name": "SecurityScansView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-scans-view.md"
+  },
+  "analytics-security-blocking-view": {
+    "name": "SecurityBlockingView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-blocking-view.md"
+  },
+  "analytics-security-fleet-view": {
+    "name": "SecurityFleetView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-fleet-view.md"
+  },
+  "analytics-security-firewall-view": {
+    "name": "SecurityFirewallView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-firewall-view.md"
+  },
+  "analytics-security-backups-view": {
+    "name": "SecurityBackupsView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-backups-view.md"
+  },
+  "analytics-search-report-view": {
+    "name": "SearchReportView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-search-report-view.md"
+  },
+  "analytics-security-status-line": {
+    "name": "SecurityStatusLine",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-status-line.md"
+  },
+  "analytics-security-breakdown": {
+    "name": "SecurityBreakdown",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-security-breakdown.md"
+  },
+  "analytics-search-query-table": {
+    "name": "SearchQueryTable",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-search-query-table.md"
+  },
+  "analytics-site-traffic-view": {
+    "name": "SiteTrafficView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-site-traffic-view.md"
+  },
+  "analytics-traffic-heatmap": {
+    "name": "TrafficHeatmap",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-traffic-heatmap.md"
+  },
+  "analytics-traffic-channel-badge": {
+    "name": "TrafficChannelBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "analytics-traffic-channel-badge.md"
   },
   "fintech-wallet-status-badge": {
     "name": "WalletStatusBadge",
@@ -1648,6 +1870,48 @@
     "layer": "domain",
     "category": "Domain",
     "file": "commerce-product-image-gallery.md"
+  },
+  "commerce-product-key-facts": {
+    "name": "ProductKeyFacts",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-key-facts.md"
+  },
+  "commerce-product-lifecycle-badge": {
+    "name": "ProductLifecycleBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-lifecycle-badge.md"
+  },
+  "commerce-product-spec-table": {
+    "name": "ProductSpecTable",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-spec-table.md"
+  },
+  "commerce-product-download-list": {
+    "name": "ProductDownloadList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-download-list.md"
+  },
+  "commerce-product-ordering-table": {
+    "name": "ProductOrderingTable",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-ordering-table.md"
+  },
+  "commerce-product-certification-list": {
+    "name": "ProductCertificationList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-certification-list.md"
+  },
+  "commerce-product-section-nav": {
+    "name": "ProductSectionNav",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "commerce-product-section-nav.md"
   },
   "media-video-status-badge": {
     "name": "VideoStatusBadge",
@@ -1786,6 +2050,18 @@
     "layer": "domain",
     "category": "Domain",
     "file": "forum-similar-topics.md"
+  },
+  "forum-moderation-queue": {
+    "name": "ModerationQueueView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "forum-moderation-queue.md"
+  },
+  "forum-report-post": {
+    "name": "ReportPostDialog",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "forum-report-post.md"
   },
   "real-estate-property-status-badge": {
     "name": "PropertyStatusBadge",
@@ -1972,6 +2248,30 @@
     "layer": "domain",
     "category": "Domain",
     "file": "ai-usage-stats-card.md"
+  },
+  "ai-chatbot-report-view": {
+    "name": "ChatbotReportView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "ai-chatbot-report-view.md"
+  },
+  "ai-chatbot-outcome-badge": {
+    "name": "ChatbotOutcomeBadge",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "ai-chatbot-outcome-badge.md"
+  },
+  "ai-chatbot-questions-table": {
+    "name": "ChatbotQuestionsTable",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "ai-chatbot-questions-table.md"
+  },
+  "ai-forum-help-bot-card": {
+    "name": "ForumHelpBotCard",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "ai-forum-help-bot-card.md"
   },
   "social-post-status-badge": {
     "name": "PostStatusBadge",
@@ -2380,6 +2680,24 @@
     "layer": "domain",
     "category": "Domain",
     "file": "iot-device-placement-panel.md"
+  },
+  "iot-target-access-panel": {
+    "name": "TargetAccessPanel",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "iot-target-access-panel.md"
+  },
+  "iot-subject-access-panel": {
+    "name": "SubjectAccessPanel",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "iot-subject-access-panel.md"
+  },
+  "iot-access-view": {
+    "name": "IotAccessView",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "iot-access-view.md"
   },
   "iot-device-settings-view": {
     "name": "DeviceSettingsView",

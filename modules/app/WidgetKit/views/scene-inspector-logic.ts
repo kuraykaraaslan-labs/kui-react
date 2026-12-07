@@ -47,7 +47,7 @@ export interface FieldEntry { key: string; field: FieldSchema; group: string }
 const GROUPS: Record<FieldScope, Record<string, string>> = {
   element: {
     id: 'symbol', symbol: 'symbol', x: 'placement', y: 'placement', turn: 'placement', mirror: 'placement', length: 'placement', scale: 'placement',
-    label: 'label', labelPos: 'label', valuePos: 'label', showValue: 'label', min: 'data', max: 'data', unit: 'data', decimals: 'data',
+    label: 'label', labelPos: 'label', valuePos: 'label', showValue: 'label', labelSize: 'label', valueSize: 'label', clickArea: 'label', min: 'data', max: 'data', unit: 'data', decimals: 'data',
     medium: 'medium', mediumColor: 'medium',
     fillColor: 'colours', idleColor: 'colours', runningColor: 'colours', warningColor: 'colours', criticalColor: 'colours',
   },
@@ -88,7 +88,7 @@ export function fieldVisible(scope: FieldScope, key: string, rows: readonly Rec[
   const any = (test: (r: Rec) => boolean) => rows.length === 0 || rows.some(test);
   if (scope === 'element') {
     if (key === 'min' || key === 'max') return any((r) => def(r)?.scaled === true || def(r) === undefined);
-    if (key === 'valuePos' || key === 'showValue') return any((r) => def(r)?.valueUnder === true || def(r) === undefined);
+    if (key === 'valuePos' || key === 'showValue' || key === 'valueSize') return any((r) => def(r)?.valueUnder === true || def(r) === undefined);
     if (key === 'length') return any((r) => def(r)?.runs === true || def(r) === undefined);
     if (key === 'mediumColor') return any((r) => r.medium === 'custom');
   }

@@ -74,7 +74,7 @@ export function buildTravelDomainData(): ShowcaseComponent[] {
       id: 'travel-booking-status-badge',
       title: 'BookingStatusBadge',
       category: 'Domain',
-      abbr: 'BS',
+      abbr: 'TV',
       description: 'Displays travel booking lifecycle status with semantic colour coding.',
       filePath: 'modules/domains/travel/booking/BookingStatusBadge.tsx',
       sourceCode: `import { BookingStatusBadge } from '@/modules/domains/travel/booking/BookingStatusBadge';
@@ -112,7 +112,7 @@ export function buildTravelDomainData(): ShowcaseComponent[] {
       id: 'travel-flight-cabin-badge',
       title: 'FlightCabinBadge',
       category: 'Domain',
-      abbr: 'FC',
+      abbr: 'TL',
       description: 'Colour-coded badge for flight cabin class (Economy through First).',
       filePath: 'modules/domains/travel/flight/FlightCabinBadge.tsx',
       sourceCode: `import { FlightCabinBadge } from '@/modules/domains/travel/flight/FlightCabinBadge';

@@ -45,6 +45,15 @@ export type SceneElementSetting = {
   labelPos?: 'b' | 't' | 'n';
   /** Where the number of a level or dial sits: under the symbol (default) or beside it. */
   valuePos?: 'b' | 'r';
+  /** The size of the name's letters, in scene units (LABEL_SIZE_MIN to LABEL_SIZE_MAX); empty = LABEL_SIZE. */
+  labelSize?: number | null;
+  /** The size of the live number's letters, in scene units (LABEL_SIZE_MIN to LABEL_SIZE_MAX); empty = LABEL_SIZE. */
+  valueSize?: number | null;
+  /**
+   * What takes a click when the symbol has an action: the symbol with its name and number (`element`, the default), or
+   * only the symbol's own box (`symbol`).
+   */
+  clickArea?: 'element' | 'symbol';
   /** Own colours and number words; empty = the scene's or the symbol's default. */
   fillColor?: string;
   idleColor?: string;
@@ -124,9 +133,20 @@ export type SceneSettings = {
   thingsOriginY?: number;
 };
 
-/** The height of a label line and the margin around the content, in scene units. */
-const LABEL = 16;
+/** The margin around the content, in scene units. */
 const MARGIN = 20;
+/** The letters of a symbol's name and number: 14 scene units high unless the element sets its own size, within these bounds. */
+export const LABEL_SIZE = 14;
+export const LABEL_SIZE_MIN = 8;
+export const LABEL_SIZE_MAX = 48;
+/** An element's own name or number size, kept within the bounds; anything else is the default. */
+export const labelSizeOf = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v)
+  ? Math.min(LABEL_SIZE_MAX, Math.max(LABEL_SIZE_MIN, r2(v))) : LABEL_SIZE);
+/** The box a label's letters cover: about 0.56 of their size wide per character, from the cap line to just under the baseline. */
+const textBox = (x: number, baseline: number, words: string, size: number, anchor: 'start' | 'middle'): SceneBox => {
+  const w = r2(words.length * size * 0.56);
+  return { x: r2(anchor === 'middle' ? x - w / 2 : x), y: r2(baseline - size), w, h: r2(size * 1.3) };
+};
 
 export const MAX_SCENE_ELEMENTS = 200;
 export const MAX_SCENE_LINKS = 300;
@@ -399,6 +419,9 @@ export interface SceneModelInput {
   patch?: ScenePatch | null;
 }
 
+/** A rectangle on the canvas, in scene units. */
+export interface SceneBox { x: number; y: number; w: number; h: number }
+
 /** A clickable box: a symbol's or a thing's, its name, whether it is locked out, and where it came from. */
 export interface SceneHit {
   id: string;
@@ -410,6 +433,8 @@ export interface SceneHit {
   locked: boolean;
   /** Placed by a row of the things table (or a patch); absent for an authored symbol. */
   from?: 'things';
+  /** Where its name and number are drawn, when they take its clicks too (`clickArea` other than `symbol`). */
+  labels?: SceneBox[];
 }
 
 /** A thing's turn from its row: degrees snapped to the nearest quarter (0, 90, 180, 270), or the words of a turn. */
@@ -561,6 +586,7 @@ export function sceneModel(s: SceneSettings, data: Record<string, SlotData | und
   const hidden = new Set<string>();
   const locked = new Set<string>();
   const names = new Map<string, string>();
+  const labelAreas = new Map<string, SceneBox[]>();
   let problems = placed.problems;
 
   /**
@@ -589,7 +615,9 @@ export function sceneModel(s: SceneSettings, data: Record<string, SlotData | und
     boxes.set(id, box);
     settingsOf.set(id, e);
     const named = s.showLabels !== false && (!!e.label || !!fx.label || typeof row?.label === 'string') && e.labelPos !== 'n';
-    grow(x - 2, y - (named && e.labelPos === 't' ? LABEL : 2), x + w + (e.valuePos === 'r' ? 56 : 2), y + h + (s.showLabels !== false && e.labelPos !== 'n' ? LABEL * 2 + 2 : 2));
+    // the name's and the number's own sizes (14 by default: a line of 16 units, a number beside the symbol 56 units wide)
+    const ns = labelSizeOf(e.labelSize); const vs = labelSizeOf(e.valueSize);
+    grow(x - 2, y - (named && e.labelPos === 't' ? ns + 2 : 2), x + w + (e.valuePos === 'r' ? vs * 4 : 2), y + h + (s.showLabels !== false && e.labelPos !== 'n' ? ns + vs + 6 : 2));
     const name = fx.label ?? (typeof row?.label === 'string' && row.label ? row.label : e.label ?? '');
     names.set(id, name || id);
     // A hidden symbol keeps its box (connections still join it and the view does not jump), but draws nothing.
@@ -597,17 +625,25 @@ export function sceneModel(s: SceneSettings, data: Record<string, SlotData | und
     elementNodes.push(el('g', { transform: `translate(${x} ${y}) scale(${r2(k * 1000) / 1000})`, ...(from ? { 'data-from': from } : {}) }, dressed(drawn.nodes, paint, fx)));
     if (s.showLabels !== false) {
       const showValue = def?.valueUnder === true && e.showValue !== false && paint.value !== null;
-      let ty = y + box.h + 14;
+      // what the name and the number cover: they take the symbol's clicks too unless it says `clickArea: 'symbol'`
+      const areas: SceneBox[] = [];
+      let ty = y + box.h;
       if (name && e.labelPos !== 'n') {
         const above = e.labelPos === 't';
-        labelNodes.push(text(r2(x + box.w / 2), r2(above ? y - 7 : ty), name, { 'text-anchor': 'middle', 'font-size': 14, fill: MUTED, 'font-family': 'inherit' }));
-        if (!above) ty += 16;
+        const nx = r2(x + box.w / 2); const ny = r2(above ? y - 7 : ty + ns);
+        labelNodes.push(text(nx, ny, name, { 'text-anchor': 'middle', 'font-size': ns, fill: MUTED, 'font-family': 'inherit' }));
+        areas.push(textBox(nx, ny, name, ns, 'middle'));
+        if (!above) ty += ns + 2;
       }
       if (showValue) {
         const beside = e.valuePos === 'r';
-        labelNodes.push(text(r2(beside ? x + box.w + 8 : x + box.w / 2), r2(beside ? y + box.h / 2 + 5 : ty), fmtE(paint.value as number),
-          { 'text-anchor': beside ? 'start' : 'middle', 'font-size': 14, 'font-weight': 600, fill: INK, 'font-family': 'inherit' }));
+        const words = fmtE(paint.value as number);
+        const vx = r2(beside ? x + box.w + 8 : x + box.w / 2); const vy = r2(beside ? y + box.h / 2 + (vs * 5) / 14 : ty + vs);
+        labelNodes.push(text(vx, vy, words,
+          { 'text-anchor': beside ? 'start' : 'middle', 'font-size': vs, 'font-weight': 600, fill: INK, 'font-family': 'inherit' }));
+        areas.push(textBox(vx, vy, words, vs, beside ? 'start' : 'middle'));
       }
+      if (areas.length && e.clickArea !== 'symbol') labelAreas.set(id, areas);
     }
   };
 
@@ -691,6 +727,7 @@ export function sceneModel(s: SceneSettings, data: Record<string, SlotData | und
   // has an action); a thing's hit says so (`from: 'things'`), so a host looks its row up in the things table.
   const hits = [...boxes.values()].filter((b) => !hidden.has(b.id)).map((b): SceneHit => ({
     id: b.id, name: names.get(b.id) ?? b.id, x: b.x, y: b.y, w: b.w, h: b.h, locked: locked.has(b.id), ...(b.from ? { from: b.from } : {}),
+    ...(labelAreas.has(b.id) ? { labels: labelAreas.get(b.id) } : {}),
   }));
   const patchProblems = patch?.problems ?? [];
 

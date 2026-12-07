@@ -415,7 +415,7 @@ export function AppShell({ logo, compactLogo, sidebarCollapsed = false, sidebar,
       id: 'app-sidebar',
       title: 'AppSidebar',
       category: 'App',
-      abbr: 'Ab',
+      abbr: 'Ap',
       description: 'Collapsible side navigation. Accepts navGroups or navItems with a built-in collapse toggle. The searchable prop adds an inline filter; a header slot (above the nav groups) and a footer slot can host a workspace switcher, a user block or any content. Item badges take a count or any node. Items nest through children, indented behind a disclosure toggle; the branch holding the active item opens, also when activeId changes after client-side navigation, and search keeps the branch down to a match. renderLink swaps the plain anchors for a router Link; an external item (href + external) stays a plain anchor that opens a new tab, with a trailing outside-link icon and a hidden "(opens in a new tab)" note (messages.opensInNewTab), and is never marked active. headerClassName / footerClassName style the slot wrappers, e.g. to hide the whole strip at a breakpoint. The active item, link or button, is marked aria-current="page"; collapsed, the nav shows top-level items only and reserves no scrollbar gutter, so the icons stay centered.',
       filePath: 'modules/app/AppSidebar.tsx',
       sourceCode: `'use client';

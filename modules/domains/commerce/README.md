@@ -8,6 +8,7 @@ E-commerce domain — product cards, cart/checkout, orders, and wishlist compone
 cart/
 order/
 product/
+request/        requests from the account: quote request and other kinds (deal registration…)
 wishlist/
 index.ts
 types.ts

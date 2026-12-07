@@ -17,6 +17,12 @@ A gift voucher card in the brand colours, amount buttons and a buy link with the
 <GiftVoucher businessName="Serene Spa" currency="€" amounts={[50, 100, 150]} buyHref="/shop/voucher" terms="Valid for 12 months." />
 ```
 
+### A restaurant, Turkish lira and labels
+
+```tsx
+<GiftVoucher businessName="Meyhane Ada" currency="₺" locale="tr-TR" amounts={[500, 1000, 2000]} labels={{ card: 'Hediye çeki', buy: 'Satın al' }} />
+```
+
 ## Full source
 
 ```tsx

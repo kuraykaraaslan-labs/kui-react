@@ -104,6 +104,20 @@ export function FirmwareDetailView({ adapter, packageId, can = {}, backHref, dev
     [m.detail.uploaded, formatDateTime(pkg.createdAt, { locale: lang })],
   ];
   const targetLabel = (a: OtaAssignment) => (a.targetType === 'PROFILE' ? m.detail.targetProfile : a.targetType === 'DEVICE' ? m.detail.targetDevice : m.detail.targetGroup);
+  // What a group was frozen from (NB iot_ota OA-2): the asset by its name then (it may be renamed or deleted since), the profile by its
+  // name now (a neutral word while the list loads or after it was removed), and when it was matched. Null for a hand-picked list.
+  const selectorText = (a: OtaAssignment): string | null => {
+    const s = a.selector;
+    if (a.targetType !== 'GROUP' || !s || (!s.assetId && !s.profileId)) return null;
+    const parts: string[] = [];
+    if (s.assetId) parts.push(s.assetName ? fill(m.detail.selectorAsset, { name: s.assetName }) : m.detail.selectorAssetUnnamed);
+    if (s.profileId) {
+      const name = profiles.find((p) => p.id === s.profileId)?.name;
+      parts.push(name ? fill(m.detail.selectorProfile, { name }) : m.detail.selectorProfileUnnamed);
+    }
+    if (s.resolvedAt) parts.push(fill(m.detail.selectorAt, { date: formatDateTime(s.resolvedAt, { locale: lang }) }));
+    return parts.join(' · ');
+  };
   const columns: Column<AssignmentRow>[] = [
     { key: 'targetType', header: m.detail.target, sortable: true, render: (r) => targetLabel(r) },
     {
@@ -114,6 +128,7 @@ export function FirmwareDetailView({ adapter, packageId, can = {}, backHref, dev
             : r.targetType === 'DEVICE' && deviceHref ? <a href={deviceHref(r.targetId)} className="text-primary hover:underline">{r.targetName ?? r.targetId}</a>
               : r.targetName ?? r.targetId}
           {r.rolloutId ? <span className="text-text-secondary"> · {m.detail.inWaves}</span> : null}
+          {selectorText(r) ? <span className="block text-xs text-text-secondary" data-testid="ota-assignment-selector">{selectorText(r)}</span> : null}
         </span>
       ),
     },
@@ -128,6 +143,8 @@ export function FirmwareDetailView({ adapter, packageId, can = {}, backHref, dev
   ];
   const title = { title: pkg.title, version: pkg.version };
 
+  // what reaches many devices at once (profile / group assignments, rollouts); absent: the same as `assign`
+  const fleet = can.assignFleet ?? can.assign;
   return (
     <div className={cn('space-y-5', className)} data-ota-package={pkg.packageId}>
       {backHref && <a href={backHref} className="text-sm text-text-secondary hover:text-text-primary">← {m.detail.back}</a>}
@@ -189,13 +206,15 @@ export function FirmwareDetailView({ adapter, packageId, can = {}, backHref, dev
         filterFields={filters}
         defaultSort={[{ key: 'createdAt', dir: 'desc' }]}
         emptyMessage={m.detail.noAssignments}
-        rowActions={can.assign ? [{ id: 'remove', label: m.detail.remove, destructive: true, onClick: (r) => setAsk({ remove: r }) }] : undefined}
+        // a device's assignment is the viewer's with `assign`; a profile's or a group's reaches many devices (`assignFleet`)
+        rowActions={can.assign ? [{ id: 'remove', label: m.detail.remove, destructive: true, hidden: (r) => r.targetType !== 'DEVICE' && !fleet, onClick: (r) => setAsk({ remove: r }) }] : undefined}
       />
       <OtaRolloutView
-        adapter={adapter} packageId={pkg.packageId} counts={counts} canRetry={can.assign} canManageRollouts={can.assign} title={pkg.title} version={pkg.version}
+        adapter={adapter} packageId={pkg.packageId} counts={counts} canRetry={can.assign} canManageRollouts={fleet} title={pkg.title} version={pkg.version}
         deviceHref={deviceHref} reloadKey={tick} messages={m} locale={lang}
       />
       <OtaAssignDrawer
+        targetTypes={fleet ? undefined : ['DEVICE']}
         open={assigning}
         onClose={() => setAssigning(false)}
         adapter={adapter}

@@ -29,6 +29,8 @@ export interface OtaAssignDrawerProps {
   pkg?: OtaPackage | null;
   packages?: readonly OtaPackage[];
   preset?: OtaAssignPreset;
+  /** The kinds of target offered (absent: profile, group and device). A viewer who may assign single devices only gets `['DEVICE']`. */
+  targetTypes?: readonly OtaTargetType[];
   onAssigned: () => void;
   messages?: OtaMessagesInput;
   locale?: string;
@@ -46,19 +48,25 @@ export function previewLines(m: OtaMessages, p: OtaAssignPreview): { lines: stri
 
 /**
  * OtaAssignDrawer — who gets a package: every device of a profile (later ones too), some devices (a list frozen now: picked one by one,
- * or all devices a profile has now), or one device. "Check" runs a dry run and shows what would happen (devices covered, offline, already
+ * all devices a profile has now, or, with a host that lists `assets` (and has some), all devices on a site or asset and below it,
+ * narrowed to a profile when one is chosen), or one device. "Check" runs a dry run and shows what would happen (devices covered, offline, already
  * on the version, and the ones that would not take it with the reason in words, plus the metered-link and router-approval rules,
  * OD-7/OD-13); "Assign" asks once more through the ConfirmDialog with the device count. With a host that runs rollouts (`adapter.rollouts`),
  * a profile or some devices may be sent in waves (`OtaWavesEditor`, the usual plan to start from); the check then shows each wave's size.
  * Nothing is saved before "Assign".
  */
-export function OtaAssignDrawer({ open, onClose, adapter, pkg, packages, preset, onAssigned, messages, locale }: OtaAssignDrawerProps) {
+export function OtaAssignDrawer({ open, onClose, adapter, pkg, packages, preset, targetTypes, onAssigned, messages, locale }: OtaAssignDrawerProps) {
   const { m } = useOtaText(messages, locale);
+  const offered: readonly OtaTargetType[] = targetTypes?.length ? targetTypes : ['PROFILE', 'GROUP', 'DEVICE'];
+  const firstType: OtaTargetType = preset?.targetType ?? (offered.includes('PROFILE') ? 'PROFILE' : offered[0]!);
   const [chosenId, setChosenId] = useState('');
-  const [targetType, setTargetType] = useState<OtaTargetType>(preset?.targetType ?? 'PROFILE');
+  const [targetType, setTargetType] = useState<OtaTargetType>(firstType);
   const [profiles, setProfiles] = useState<OtaOption[]>([]);
   const [profileId, setProfileId] = useState('');
   const [wholeProfile, setWholeProfile] = useState(false);
+  const [assets, setAssets] = useState<OtaOption[]>([]);
+  const [underAsset, setUnderAsset] = useState(false);
+  const [assetId, setAssetId] = useState('');
   const [search, setSearch] = useState('');
   const [found, setFound] = useState<OtaOption[]>([]);
   const [picked, setPicked] = useState<DataTableRowId[]>([]);
@@ -73,7 +81,7 @@ export function OtaAssignDrawer({ open, onClose, adapter, pkg, packages, preset,
   const chosen = pkg ?? ready.find((p) => p.packageId === chosenId) ?? null;
 
   const close = () => {
-    setChosenId(''); setTargetType(preset?.targetType ?? 'PROFILE'); setProfileId(''); setWholeProfile(false); setSearch(''); setPicked([]);
+    setChosenId(''); setTargetType(firstType); setProfileId(''); setWholeProfile(false); setUnderAsset(false); setAssetId(''); setSearch(''); setPicked([]);
     setPreview(null); setError(null); setAsking(false); setInWaves(false); setWaves(defaultOtaWaves());
     onClose();
   };
@@ -82,10 +90,12 @@ export function OtaAssignDrawer({ open, onClose, adapter, pkg, packages, preset,
     if (!open || preset) return;
     const ac = new AbortController();
     adapter.profiles(ac.signal).then(setProfiles, () => setProfiles([]));
+    adapter.assets?.(ac.signal).then(setAssets, () => setAssets([]));
     return () => ac.abort();
   }, [open, preset, adapter]);
 
-  const listing = open && !preset && (targetType === 'DEVICE' || (targetType === 'GROUP' && !wholeProfile));
+  const byAsset = !!adapter.assets && underAsset;
+  const listing = open && !preset && (targetType === 'DEVICE' || (targetType === 'GROUP' && !wholeProfile && !byAsset));
   useEffect(() => {
     if (!listing) return;
     const ac = new AbortController();
@@ -100,6 +110,7 @@ export function OtaAssignDrawer({ open, onClose, adapter, pkg, packages, preset,
     ? { targetType: preset.targetType, targetId: preset.targetId }
     : targetType === 'PROFILE' ? (profileId ? { targetType: 'PROFILE', targetId: profileId } : null)
       : targetType === 'DEVICE' ? (picked[0] ? { targetType: 'DEVICE', targetId: String(picked[0]) } : null)
+        : byAsset ? (assetId ? { targetType: 'GROUP', selector: { assetId, ...(profileId ? { profileId } : {}) } } : null)
         : wholeProfile ? (profileId ? { targetType: 'GROUP', selector: { profileId } } : null)
           : picked.length ? { targetType: 'GROUP', deviceIds: picked.map(String) } : null;
 
@@ -174,7 +185,8 @@ export function OtaAssignDrawer({ open, onClose, adapter, pkg, packages, preset,
           <>
             <Select
               id="ota-assign-to" label={m.assign.to} value={targetType} onChange={(e) => { setTargetType(e.target.value as OtaTargetType); setPicked([]); }}
-              options={[{ value: 'PROFILE', label: m.assign.toProfile }, { value: 'GROUP', label: m.assign.toGroup }, { value: 'DEVICE', label: m.assign.toDevice }]}
+              options={[{ value: 'PROFILE', label: m.assign.toProfile }, { value: 'GROUP', label: m.assign.toGroup }, { value: 'DEVICE', label: m.assign.toDevice }]
+                .filter((o) => offered.includes(o.value as OtaTargetType))}
               hint={targetType === 'PROFILE' ? m.assign.toProfileHint : targetType === 'GROUP' ? m.assign.toGroupHint : undefined}
             />
             <Select
@@ -182,9 +194,22 @@ export function OtaAssignDrawer({ open, onClose, adapter, pkg, packages, preset,
               options={[...(targetType === 'PROFILE' ? [] : [{ value: '', label: m.common.anyProfile }]), ...profiles.map((p) => ({ value: p.id, label: p.name }))]}
             />
             {targetType === 'GROUP' && (
-              <Checkbox id="ota-assign-whole" label={m.assign.allOfProfile} checked={wholeProfile} onChange={(e) => setWholeProfile(e.target.checked)} />
+              <Checkbox id="ota-assign-whole" label={m.assign.allOfProfile} checked={wholeProfile} onChange={(e) => { setWholeProfile(e.target.checked); if (e.target.checked) setUnderAsset(false); }} />
             )}
             {targetType === 'GROUP' && wholeProfile && !profileId && <p className="text-sm text-text-secondary">{m.assign.pickProfileFirst}</p>}
+            {targetType === 'GROUP' && adapter.assets && assets.length > 0 && (
+              <Checkbox
+                id="ota-assign-under-asset" label={m.assign.allUnderAsset} hint={m.assign.allUnderAssetHint} checked={underAsset}
+                onChange={(e) => { setUnderAsset(e.target.checked); if (e.target.checked) setWholeProfile(false); }}
+              />
+            )}
+            {targetType === 'GROUP' && byAsset && (
+              <Select
+                id="ota-assign-asset" label={m.assign.asset} value={assetId} onChange={(e) => setAssetId(e.target.value)} placeholder={m.assign.asset}
+                options={assets.map((a) => ({ value: a.id, label: a.hint ? `${a.name} (${a.hint})` : a.name }))}
+              />
+            )}
+            {targetType === 'GROUP' && byAsset && !assetId && <p className="text-sm text-text-secondary">{m.assign.pickAssetFirst}</p>}
             {listing && (
               <div className="space-y-2">
                 <Input id="ota-assign-search" label={m.assign.devices} placeholder={m.assign.searchDevices} value={search} onChange={(e) => setSearch(e.target.value)} />

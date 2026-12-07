@@ -137,7 +137,7 @@ export function buildSocialDomainData(): ShowcaseComponent[] {
       id: 'social-post-status-badge',
       title: 'PostStatusBadge',
       category: 'Domain',
-      abbr: 'PS',
+      abbr: 'SU',
       description: 'Displays the publication status of a social post — published, draft, archived, or deleted.',
       filePath: 'modules/domains/social/post/PostStatusBadge.tsx',
       sourceCode: `import { PostStatusBadge } from '@/modules/domains/social/post/PostStatusBadge';
@@ -178,7 +178,7 @@ export function buildSocialDomainData(): ShowcaseComponent[] {
       id: 'social-post-privacy-badge',
       title: 'PostPrivacyBadge',
       category: 'Domain',
-      abbr: 'PP',
+      abbr: 'SY',
       description: 'Compact icon (+ optional label) showing post visibility — public, friends only, or private.',
       filePath: 'modules/domains/social/post/PostPrivacyBadge.tsx',
       sourceCode: `import { PostPrivacyBadge } from '@/modules/domains/social/post/PostPrivacyBadge';
@@ -220,7 +220,7 @@ export function buildSocialDomainData(): ShowcaseComponent[] {
       id: 'social-post-card',
       title: 'PostCard',
       category: 'Domain',
-      abbr: 'PC',
+      abbr: 'Sa',
       description: 'Social media post card with author info, text content, optional media grid, and like / comment / share / bookmark actions.',
       filePath: 'modules/domains/social/post/PostCard.tsx',
       sourceCode: `import { PostCard } from '@/modules/domains/social/post/PostCard';
@@ -261,7 +261,7 @@ export function buildSocialDomainData(): ShowcaseComponent[] {
       id: 'social-profile-card',
       title: 'SocialProfileCard',
       category: 'Domain',
-      abbr: 'SC',
+      abbr: 'Sd',
       description: 'User profile card with cover image, avatar, bio, location, website, follower / following stats, and follow / message actions.',
       filePath: 'modules/domains/social/profile/SocialProfileCard.tsx',
       sourceCode: `import { SocialProfileCard } from '@/modules/domains/social/profile/SocialProfileCard';

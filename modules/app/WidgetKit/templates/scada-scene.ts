@@ -3,7 +3,7 @@ import type { SettingsTemplate, Sparse } from '../settings/types';
 import type { BuiltinKindSpec } from '../kind';
 import { isFormKey } from '../views/control-form-logic';
 import {
-  DEFAULT_THINGS_SCALE, MAX_SCENE_ELEMENTS, MAX_SCENE_LINKS, MAX_SCENE_SHAPES, MAX_SCENE_THINGS, parsePort,
+  DEFAULT_THINGS_SCALE, LABEL_SIZE, LABEL_SIZE_MAX, LABEL_SIZE_MIN, MAX_SCENE_ELEMENTS, MAX_SCENE_LINKS, MAX_SCENE_SHAPES, MAX_SCENE_THINGS, parsePort,
   type SceneElementSetting, type SceneLinkSetting, type SceneShapeSetting,
 } from '../views/scada-scene-logic';
 import { MAX_RULE_LABEL, MAX_SCENE_RULES, validateRules } from '../views/scene-rules-logic';
@@ -76,6 +76,18 @@ export const SCADA_SCENE: SettingsTemplate = {
         label: { label: 'Name', type: 'text', maxLength: 60 },
         labelPos: { label: 'Name position', type: 'select', value: 'b', options: [opt('b', 'Below'), opt('t', 'Above'), opt('n', 'Hidden')] },
         valuePos: { label: 'Number position', type: 'select', value: 'b', options: [opt('b', 'Below'), opt('r', 'Beside')] },
+        labelSize: {
+          label: 'Name size', type: 'number', nullable: true, display: 'input', min: LABEL_SIZE_MIN, max: LABEL_SIZE_MAX, step: 1, placeholder: String(LABEL_SIZE),
+          description: 'The height of the name\'s letters in scene units. Empty = 14.',
+        },
+        valueSize: {
+          label: 'Number size', type: 'number', nullable: true, display: 'input', min: LABEL_SIZE_MIN, max: LABEL_SIZE_MAX, step: 1, placeholder: String(LABEL_SIZE),
+          description: 'The height of the live number\'s letters in scene units, so a reading can be larger than its name. Empty = 14.',
+        },
+        clickArea: {
+          label: 'Click area', type: 'select', value: 'element', options: [opt('element', 'Symbol, name and number'), opt('symbol', 'The symbol only')],
+          description: 'What answers a click when the symbol has an action.',
+        },
         medium: { label: 'Medium', type: 'select', value: 'none', options: MEDIUM_OPTIONS, description: 'Empty (none) = the medium of a connection that touches it.' },
         mediumColor: { label: 'Medium colour', type: 'color', value: 'var(--info)', description: 'For the medium "A colour of my own".' },
         min: { label: 'Minimum', type: 'number', nullable: true, display: 'input', placeholder: '0' },

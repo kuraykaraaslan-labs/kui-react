@@ -17,6 +17,12 @@ A top-down tree of the host's own cards joined by connector lines: nested or fla
 <OrgChart roots={roots} getId={…} getChildren={…} highlight={match} renderNode={(n) => <EmployeeCard … />} />
 ```
 
+### Every level open, no zoom, Turkish labels
+
+```tsx
+<OrgChart roots={roots} getId={…} getChildren={…} defaultExpandedDepth={9} zoomable={false} messages={{ expand: 'Aç', collapse: 'Kapat' }} renderNode={…} />
+```
+
 ## Full source
 
 ```tsx

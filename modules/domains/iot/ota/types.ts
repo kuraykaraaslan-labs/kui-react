@@ -90,20 +90,40 @@ export interface OtaAssignment {
   deviceCount: number | null;
   /** The rollout in waves of this assignment, when it has one (NB iot_ota 03). */
   rolloutId?: string | null;
+  /** What a group was frozen from, when it was made from a selector (NB iot_ota OA-2); absent for a hand-picked device list. */
+  selector?: OtaGroupSelectorRecord | null;
   createdAt: string;
 }
 
-/** Assign to a profile (its devices), one device, or a group: a device list or a profile's devices frozen now. */
+/**
+ * A group's selector as recorded when it was resolved (NB iot_ota OA-2): the profile, the asset (and its name then, since it may be
+ * renamed or deleted later), how many devices it gave and when. The list itself stays frozen; this answers "why this device".
+ */
+export interface OtaGroupSelectorRecord {
+  profileId?: string;
+  assetId?: string;
+  assetName?: string | null;
+  devices: number;
+  resolvedAt: string;
+}
+
+/**
+ * Assign to a profile (its devices), one device, or a group: a device list, or the devices a selector matches frozen now (a profile's,
+ * the ones on an asset and below it, or the ones in both).
+ */
 export type OtaAssignTarget =
   | { targetType: 'PROFILE'; targetId: string }
   | { targetType: 'DEVICE'; targetId: string }
   | { targetType: 'GROUP'; deviceIds: string[] }
-  | { targetType: 'GROUP'; selector: { profileId: string } };
+  | { targetType: 'GROUP'; selector: { profileId?: string; assetId?: string } };
 
 /** Why a device would not take the package (it is SKIPPED). */
 export const OTA_BLOCK_REASONS = [
   'package_not_ready', 'profile_mismatch', 'hardware_mismatch', 'version_unknown', 'version_too_old', 'ota_disabled', 'unsigned_not_allowed',
+  'signature_required',
 ] as const;
+/** NB W8P-12 (DS-Q11): the signature schemes a profile may require; absent or null = any. */
+export const OTA_REQUIRED_SIGNATURES = ['usign-ed25519', 'esp32-secure-boot-v2'] as const;
 export type OtaBlockReason = (typeof OTA_BLOCK_REASONS)[number];
 
 /** The counts an assignment's confirmation shows (a dry run; nothing is written). */
@@ -162,6 +182,8 @@ export interface OtaProfileSettings {
   otaEnabled: boolean;
   allowMetered: boolean;
   allowUnsigned: boolean;
+  /** NB W8P-12: the only scheme the profile's devices take (the Roltek router templates: usign); null = any. */
+  requiredSignature?: string | null;
   downloadTimeoutMin: number;
   updateTimeoutMin: number;
   maxAttempts: number;
@@ -185,8 +207,16 @@ export interface OtaAbilities {
   managePackages?: boolean;
   /** Assign, change OTA settings, retry. */
   assign?: boolean;
+  /**
+   * Assign to a profile or a group, remove such an assignment, change a profile's OTA settings and act on rollouts: what reaches many
+   * devices at once. Absent: the same as `assign`. A host whose viewer works on single devices only (a member restricted to some devices)
+   * gives `assign` without this.
+   */
+  assignFleet?: boolean;
   /** Register and revoke signing public keys. */
   manageKeys?: boolean;
+  /** Revoke a signing key (it cancels attempts across the fleet). Absent: the same as `manageKeys`. */
+  revokeKeys?: boolean;
 }
 
 // ── rollouts in waves (NB iot_ota 03) ────────────────────────────────────────────────────────────────────────────────────────────

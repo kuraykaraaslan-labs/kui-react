@@ -170,4 +170,5 @@ export const THEME_TITLES: Record<string, string> = {
   nft:           'NFT Theme',
   promozone:     'Personalise Theme',
   scada:         'SCADA Theme',
+  partner:       'Partner Theme',
 };

@@ -700,3 +700,92 @@ export type ProductReview = z.infer<typeof ProductReviewSchema>
 
 export type ReturnRequest = z.infer<typeof ReturnRequestSchema>
 export type ReturnItem = z.infer<typeof ReturnItemSchema>
+
+
+/* =========================================================
+   B2B / INDUSTRIAL CATALOGUE (product detail page)
+   A hardware maker's product page: key facts, grouped specifications, documents, order codes,
+   certifications and the product's lifecycle. No price, stock or cart: buyers ask for a quote.
+========================================================= */
+
+export const ProductLifecycleEnum = z.enum([
+  'NEW',
+  'ACTIVE',
+  'NRND', // not recommended for new designs
+  'EOL',
+])
+
+export const ProductKeyFactSchema = z.object({
+  id: z.string().optional(),
+  label: z.string(),
+  value: z.string(),
+})
+
+export const ProductSpecRowSchema = z.object({
+  label: z.string(),
+  value: z.string(),
+  hint: z.string().optional(),
+})
+
+export const ProductSpecGroupSchema = z.object({
+  title: z.string().optional(),
+  rows: z.array(ProductSpecRowSchema),
+})
+
+export const ProductDocumentKindEnum = z.enum([
+  'DATASHEET',
+  'QUICK_START',
+  'MANUAL',
+  'FIRMWARE',
+  'SOFTWARE',
+  'DRAWING',
+  'CERTIFICATE',
+  'OTHER',
+])
+
+export const ProductDocumentSchema = z.object({
+  id: z.string(),
+  kind: ProductDocumentKindEnum,
+  title: z.string(),
+  href: z.string(),
+  /** File format shown to the reader: PDF, ZIP, EXE, STEP… */
+  format: z.string(),
+  /** Human size, e.g. "1.2 MB". */
+  size: z.string().optional(),
+  version: z.string().optional(),
+  language: z.string().optional(),
+  /** ISO date of the last update. */
+  updated: z.string().optional(),
+})
+
+export const ProductOrderCodeSchema = z.object({
+  /** The order code buyers quote. */
+  code: z.string(),
+  description: z.string().optional(),
+  /** Column id → value, the differences between variants (e.g. { network: '4G LTE Cat-1', serial: 'RS485' }). */
+  attributes: z.record(z.string(), z.string()).default({}),
+  lifecycle: ProductLifecycleEnum.optional(),
+})
+
+export const ProductCertificationSchema = z.object({
+  id: z.string(),
+  /** Short mark shown in the badge: CE, RoHS, FCC, UKCA… */
+  mark: z.string(),
+  name: z.string(),
+  /** What it covers: a standard, a region, a test. */
+  scope: z.string().optional(),
+  issuer: z.string().optional(),
+  /** ISO date issued. */
+  issued: z.string().optional(),
+  /** The certificate or declaration document. */
+  href: z.string().optional(),
+})
+
+export type ProductLifecycle = z.infer<typeof ProductLifecycleEnum>
+export type ProductKeyFact = z.infer<typeof ProductKeyFactSchema>
+export type ProductSpecRow = z.infer<typeof ProductSpecRowSchema>
+export type ProductSpecGroup = z.infer<typeof ProductSpecGroupSchema>
+export type ProductDocumentKind = z.infer<typeof ProductDocumentKindEnum>
+export type ProductDocument = z.infer<typeof ProductDocumentSchema>
+export type ProductOrderCode = z.infer<typeof ProductOrderCodeSchema>
+export type ProductCertification = z.infer<typeof ProductCertificationSchema>

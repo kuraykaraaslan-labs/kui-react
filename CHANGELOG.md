@@ -6,6 +6,45 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- WidgetKit `SceneSetupPreview2D`: an optional `nonce` prop, put on the scoped `<style>` that outlines the picked symbol, so a host
+  with a strict Content Security Policy (a nonce in `style-src`) keeps the outline. Without it the output is unchanged.
+
+- WidgetKit `scada.scene`: an element's name and live number take its clicks. A symbol with an action answers a click, double click
+  and right click on its name and number as on its own box (transparent `aria-hidden` areas, `data-label-of`, drawn under the symbols'
+  areas so a symbol always wins over a neighbour's label); the symbol's area stays the one focusable button with the same name. New
+  optional element fields: `clickArea` (`'element'`, the default, or `'symbol'` for the box only), `labelSize` and `valueSize` (the
+  name's and the number's letters in scene units, 8 to 48, empty = 14; `LABEL_SIZE`, `labelSizeOf`). Validated by the template, the
+  editor's property checks and the copied pieces (assemblies); shown in the properties panel under "Name and number". A scene without
+  them draws exactly as before; `SceneHit.labels` lists the label areas.
+
+- `Downloads` (`modules/domains/landing/downloads/`; React-only like the landing vertical, kui-ejs has no Downloads): protected
+  downloads for a website. An item of `kind: 'link'` opens in a new tab with no `download` attribute, an external-link icon, a
+  "LINK" chip in the secondary colour, "Opens in a new tab" (`labels.opensInNewTab`) and the name "Open: <title>". Items take a
+  `thumbnail` (http(s) or a site path only, `thumbnailAlt`), a restricted `badge` (lock pill, e.g. "Employees") and a `group`
+  (headings in the order a group first appears, `groupDownloads`). `layout="cards"` shows a grid of whole-card links with a 16:9
+  cover, the type chip on it and the badge in the foot (`columns` 1, 2 or 3). New `DownloadsSignIn`: what a signed-out visitor
+  sees instead of a restricted list, a dashed box with a lock, a heading, a line of text and a sign-in button, naming no files.
+  Without the new props the output is unchanged.
+
+- `Countdown` (`modules/ui/Countdown/`, kui-campaigns K-3): counts down to `endsAt`, compact ("2d 4h 12m") or boxed, sizes sm/md,
+  seconds optional. Ticks once a minute (once a second with `showSeconds`) on the minute of the time left; the numbers sit in
+  `role="timer"` with `aria-live="off"` and a visually hidden "Ends <time datetime>" gives the end date; no animation. The server and
+  the first client render show "--" (or the time at `now`), so hydration never mismatches. English and Turkish words built in
+  (`locale`, `labels`, `endedLabel`), `onEnd` once on the client. The pure helpers (`splitRemaining`, `msUntilNextTick`) count elapsed
+  time, so a daylight-saving change never shifts the countdown. kui-ejs `modules/ui/Countdown.ejs` draws the same DOM.
+
+- `PromoBanner` (`modules/domains/landing/promo/`, kui-campaigns K-2; React-only like the landing vertical): a time-boxed campaign as a
+  `banner` (image beside the text, stacks on phones, the image box keeps its aspect ratio), a one-line `strip` (closable through
+  `onDismiss`) or a pricing-card `ribbon` (a Badge). Eyebrow, headline, body, a Button link, a Countdown to `endsAt` and a coupon code
+  with a copy button (`PromoCoupon`); tones primary, success, warning, info and neutral from the existing tokens. `PromoSchema` in the
+  landing types.
+
+- RulesetEditor `ParamForm`: a `list` whose items (or the list itself) name a host `source` with `free: true` keeps values the host
+  list does not offer. The list still shows as checkboxes; the values it does not offer are shown and typed, comma separated, in an
+  "Other value" field below it, and a typed value the list offers is not added twice (next-boilerplate iot-automation 11 §1.10:
+  `enrich.related`'s relation types, picked from `iot_asset.relation_types` while a tenant's own type can still be typed). Without
+  `free` nothing changes.
+
 - Payment methods and consent for recurring subscriptions (next-boilerplate phase 68 step 06 §3, D68-54). `PaymentMethodList`
   (`modules/domains/common/payment/`): a subscriber's saved methods in a DataTable: cards, direct-debit mandates, billing agreements,
   SEPA mandates and bank tokens (`SavedPaymentMethod.kind`) with the card brand chip, last four, expiry, status (`active`, `expiring`,

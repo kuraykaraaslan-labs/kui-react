@@ -13,6 +13,8 @@ export { LogStreamRow } from './telemetry/LogStreamRow';
 export type { LogLevel } from './telemetry/LogStreamRow';
 export { RecordingTimeline } from './camera/RecordingTimeline';
 export type { RecordingTimelineProps, RecordingRange, RecordingClipRange, RecordingMarker } from './camera/RecordingTimeline';
+export { SnapshotSchedule, SNAPSHOT_INTERVAL_MIN, SNAPSHOT_INTERVAL_MAX } from './camera/SnapshotSchedule';
+export type { SnapshotScheduleProps } from './camera/SnapshotSchedule';
 
 // ── Platform screens: adapter, live, texts (phase 00) ─────────────────────────────────────────────────────────────────
 export * from './api/adapter';
@@ -95,6 +97,10 @@ export type { DeviceProfileEditorViewProps } from './profile/DeviceProfileEditor
 export { NewDeviceProfileDrawer } from './profile/NewDeviceProfileDrawer';
 export { LicensedProfilesSection } from './profile/LicensedProfilesSection';
 export type { LicensedProfilesSectionProps } from './profile/LicensedProfilesSection';
+export { TemplateUpdateBanner, templateFieldLabel, describeTemplateValue, defaultPicks } from './profile/TemplateUpdateBanner';
+export type { TemplateUpdateBannerProps } from './profile/TemplateUpdateBanner';
+export { PlatformTemplatesDrawer } from './profile/PlatformTemplatesDrawer';
+export type { PlatformTemplatesDrawerProps } from './profile/PlatformTemplatesDrawer';
 export { OnlineRuleField, formatSeconds } from './profile/OnlineRuleField';
 export type { OnlineRuleValue, OnlineRuleFieldProps } from './profile/OnlineRuleField';
 export { AuthModeSelector } from './profile/AuthModeSelector';
@@ -109,6 +115,11 @@ export type { ProvisioningKeysPanelProps } from './profile/ProvisioningKeysPanel
 export { AlarmRuleSetEditor } from './alarm/AlarmRuleSetEditor';
 export { AlarmRuleDrawer, parseRuleValue, formatRuleValue, isFormable } from './alarm/AlarmRuleDrawer';
 export { RpcCommandCatalogEditor } from './rpc/RpcCommandCatalogEditor';
+export { RpcCommandBindingsDrawer, CommandBindingEditorDrawer } from './rpc/RpcCommandBindingsDrawer';
+export type { RpcCommandBindingsDrawerProps, CommandBindingEditorDrawerProps } from './rpc/RpcCommandBindingsDrawer';
+export { EntityControlsDrawer } from './rpc/EntityControlsDrawer';
+export type { EntityControlsDrawerProps } from './rpc/EntityControlsDrawer';
+export { boundText, controlParams, paramMapOf, newPressKey } from './rpc/entity-controls';
 
 // ── Sites and assets (phase 08; NB iot_asset 03) ─────────────────────────────────────────────────────────────────────
 export { AssetKindBadge } from './asset/AssetKindBadge';
@@ -143,6 +154,17 @@ export { DevicePlacementPanel } from './asset/DevicePlacementPanel';
 export type { DevicePlacementPanelProps } from './asset/DevicePlacementPanel';
 export { RelationsSection } from './asset/RelationsSection';
 export type { RelationsSectionProps } from './asset/RelationsSection';
+
+// ── Restricted IoT access (NB restricted IoT access): who sees which sites, assets and devices ─────────────────────────────
+export { TargetAccessPanel } from './access/TargetAccessPanel';
+export type { TargetAccessPanelProps } from './access/TargetAccessPanel';
+export { SubjectAccessPanel, EffectiveAccessCard, scopeText } from './access/SubjectAccessPanel';
+export type { SubjectAccessPanelProps, EffectiveAccessCardProps } from './access/SubjectAccessPanel';
+export { IotAccessView } from './access/IotAccessView';
+export type { IotAccessViewProps } from './access/IotAccessView';
+export { AccessSubjectPicker } from './access/AccessSubjectPicker';
+export type { AccessSubjectPickerProps } from './access/AccessSubjectPicker';
+export { AccessSubjectBadge, AccessTargetBadge } from './access/AccessGrantTable';
 
 // ── Deprecated (OD-9): the Alert* names, for one release; removed in the next minor ───────────────────────────────────
 /** @deprecated use AlarmSeverityBadge; removed in the next minor. */
@@ -188,6 +210,8 @@ export { SettingsHistoryTable } from './settings/SettingsHistoryTable';
 export { BaselinesView } from './settings/BaselinesView';
 export type { BaselinesViewProps } from './settings/BaselinesView';
 export { BaselineEditorDrawer } from './settings/BaselineEditorDrawer';
+export { AssignmentsDrawer } from './settings/AssignmentsDrawer';
+export type { AssignmentsDrawerProps } from './settings/AssignmentsDrawer';
 export { JobsView, JobStateBadge } from './settings/JobsView';
 export type { JobsViewProps } from './settings/JobsView';
 export { NewJobDrawer, JobPlanSummary } from './settings/NewJobDrawer';
@@ -213,3 +237,14 @@ export {
   ESIM_MESSAGES, mergeEsimMessages, esimMessagesFrom, flattenEsimMessages,
 } from './esim';
 export type { EsimAdapter, EsimMessages, EsimMessagesInput } from './esim';
+
+// ── Rate limits (next-boilerplate iot-gateway 06 §6.4, W8G-6): the device page's "Rate limits" header button and drawer (read-only) ──────
+export {
+  DeviceRateLimitsAction, DeviceRateLimitsPanel, limitText, createDemoRateLimitsAdapter, DEMO_RATE_LIMITS,
+  RATE_LIMITS_MESSAGES, mergeRateLimitsMessages, rateLimitsMessagesFrom, flattenRateLimitsMessages,
+  DEVICE_LIMIT_FAMILIES, WORKSPACE_LIMIT_KEYS,
+} from './ratelimits';
+export type {
+  DeviceRateLimitsActionProps, DeviceRateLimitsPanelProps, RateLimitsMessages, RateLimitsMessagesInput, RateLimitsAdapter, DeviceRateLimitsView,
+  DeviceLimitRow, DeviceLimitFamily, DeviceLimitMode, WorkspaceLimitKey,
+} from './ratelimits';

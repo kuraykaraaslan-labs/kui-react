@@ -8,6 +8,7 @@
 //   import { ProductCard } from '@/modules/domains/commerce';
 
 export * as AI from './ai';
+export * as Analytics from './analytics';
 export * as ApiDoc from './api-doc';
 export * as Blog from './blog';
 export * as Commerce from './commerce';
@@ -21,6 +22,7 @@ export * as Jobs from './jobs';
 export * as Landing from './landing';
 export * as Media from './media';
 export * as Nft from './nft';
+export * as Partner from './partner';
 export * as RealEstate from './real-estate';
 export * as Reviews from './reviews';
 export * as Social from './social';

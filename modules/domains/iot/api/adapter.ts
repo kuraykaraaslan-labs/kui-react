@@ -7,13 +7,18 @@ import type {
 } from '../types/device';
 import type { RpcCatalogCommand, RpcCommand, RpcCommandInput, RpcCommandTemplate, RpcRequest, RpcSendInput, RpcStatus } from '../types/rpc';
 import type {
+  BindableCommand, BindableKind, CommandBinding, CommandBindingInput, CommandBindingProblem, CommandBindingState, CommandBindingTargetType, ControlSendBody,
+  ControlSendResult, ControlTier, EntityControlsView,
+} from '../types/rpc';
+import type {
   DeviceProfile, DeviceProfileInput, DeviceProfileUsage, IssuedProvisionKey, OnlineRule, ProfileKeyUsage, ProfileTemplate, ProfileTransport, ProfileTransportOption, ProvisionKey, ProvisioningInfo,
-  ProvisionStrategy,
+  ProvisioningSettings, ProvisionStrategy, TemplateUpdate,
 } from '../types/profile';
 import type { AlarmRuleDefinition, AlarmRuleRecord } from '../types/alarm-rule';
 import type {
-  AssetInput, AssetNode, AssetRecord, AssetRow, AssetSummary, AssetRelation, AssetRelationInput, DevicePlacement, PlacedDevice, RelationEntityType,
+  AssetInput, AssetNode, AssetRecord, AssetRow, AssetSummary, AssetRelation, AssetRelationInput, AssetWatchHandlers, DevicePlacement, PlacedDevice, RelationEntityType,
 } from '../types/asset';
+import type { IotAccessGrant, IotAccessGrantInput, IotAccessGrantQuery, IotAccessSubject, IotEffectiveAccess } from '../types/access';
 
 /*
  * The IoT adapter contract (docs/concepts/iot-platform/phases/00-api-adapter-layer.md §0.2): every IoT view reads and writes
@@ -214,6 +219,16 @@ export interface IotProfilesApi {
    * (`null`; refused while the host still uses it as a factory profile). Answers the profile with its `platformTemplate` mark.
    */
   setTemplate?(profileId: string, templateKey: string | null): Promise<DeviceProfile>;
+  /**
+   * NB 00 §0.3 (P0-E25): a copy of a platform template learns that the template changed and takes the changes the viewer picks. `get`
+   * answers null when there is nothing newer (or the profile is no copy). `apply` writes the template's values of `fields` (an empty list
+   * keeps every value of the copy) and records `toVersion` as seen; the host refuses it when the template moved past `toVersion`
+   * meanwhile, and with `expectedVersion` when the profile was saved since it was read (code `stale`). Answers the saved profile.
+   */
+  templateUpdate?: {
+    get(profileId: string, signal?: AbortSignal): Promise<TemplateUpdate | null>;
+    apply(profileId: string, input: { toVersion: number; fields: string[]; expectedVersion?: number }): Promise<DeviceProfile>;
+  };
 }
 
 /**
@@ -224,6 +239,8 @@ export interface IotProvisioningApi {
   get(profileId: string, signal?: AbortSignal): Promise<ProvisioningInfo>;
   /** Sets the strategy (the editor's Save sends it here instead of in the profile patch); answers the stored one. */
   setStrategy?(profileId: string, strategy: ProvisionStrategy): Promise<ProvisionStrategy>;
+  /** Sets the settings beside the strategy (only the changed ones; the editor's Save sends them here); answers the stored settings. */
+  setSettings?(profileId: string, patch: Partial<ProvisioningSettings>): Promise<ProvisioningSettings>;
   /** A new active key; the previous active key is retired with `graceDays` (absent: the host's default). The secret is in the answer only. */
   rotate(profileId: string, input: { graceDays?: number }): Promise<IssuedProvisionKey>;
   /** Immediate and final; `confirmKeyId` is the key id the viewer typed again. */
@@ -510,6 +527,11 @@ export interface IotAssetsApi {
   relationsPage?(entity: { type: RelationEntityType; id: string }, query: { page: number; pageSize: number; search?: string; sort?: IotListSort<'from' | 'type' | 'to' | 'createdAt'>; type?: string }, signal?: AbortSignal): Promise<Page<AssetRelation>>;
   createRelation?(input: AssetRelationInput): Promise<AssetRelation>;
   removeRelation?(relationId: string): Promise<void>;
+  /**
+   * The tree's changes as they happen (a host's live source). While `onLive(true)` the Sites & assets view does not poll; without `watch`,
+   * or while it is not live (a viewer the source refuses, a dropped connection), it reads again every `pollMs`. Returns the unsubscribe.
+   */
+  watch?(handlers: AssetWatchHandlers): () => void;
 }
 
 // ── telemetry (the device page's Telemetry tab) ───────────────────────────────────────────────────────────────────────
@@ -540,6 +562,16 @@ export function seriesPageOf(a: TelemetrySeriesAnswer): TelemetrySeriesPage {
   return { series: a as Record<string, TelemetryPoint[]>, truncated: false };
 }
 
+/** The resolution an export asks (NB `/api/telemetry/series` buckets): the host's choice by window, raw readings, minute, hour or day aggregates. */
+export type TelemetryExportResolution = 'auto' | 'raw' | '1m' | '1h' | '1d';
+/** The aggregate of each bucket of an export (ignored for raw readings). */
+export type TelemetryExportAggregate = 'avg' | 'min' | 'max' | 'last' | 'sum' | 'count';
+export type TelemetryExportQuery = { keys: string[]; from: number; to: number; resolution: TelemetryExportResolution; aggregate: TelemetryExportAggregate };
+/** An exported file: its content, the name the host gives it, and whether the host cut a key at its point cap. */
+export type TelemetryExportFile = { blob: Blob; fileName: string; truncated: boolean };
+/** Whole UTC days `[from, to)`, epoch ms on UTC midnights (NB TQ-2: the host's hour and day aggregates cannot be cut inside a bucket). */
+export type TelemetryDayRange = { from: number; to: number };
+
 /**
  * A device's telemetry (NB `telemetry` + `iot_telemetry`): every key's latest value, and numeric series over a window. A host
  * aggregates a long window into buckets (its choice of resolution); a key that is not numeric answers an empty series.
@@ -551,9 +583,76 @@ export interface IotTelemetryApi {
   series(deviceId: string, query: TelemetrySeriesQuery, signal?: AbortSignal): Promise<TelemetrySeriesAnswer>;
   /**
    * Delete keys of the device with their whole history (latest value, readings, rollups); answers the keys it found. A key the device
-   * sends again starts afresh. Absent: the Telemetry tab offers no delete (and it also needs `canDeleteTelemetry`).
+   * sends again starts afresh. Absent: the Telemetry tab offers no delete (and it also needs `canDeleteTelemetry`). With `range` (NB
+   * iot-telemetry 03 §3.4): only the readings of those whole UTC days go, and a key whose latest value lay in them shows the newest
+   * reading before them (the tab's "Delete data" drawer).
    */
-  deleteKeys?(deviceId: string, keys: string[]): Promise<{ deleted: string[] }>;
+  deleteKeys?(deviceId: string, keys: string[], range?: TelemetryDayRange): Promise<{ deleted: string[] }>;
+  /**
+   * Some keys over a window as one CSV file at a resolution (NB `/api/telemetry/series?format=csv`, the same caps as a chart's read).
+   * Absent: the Telemetry tab offers no export.
+   */
+  exportSeries?(deviceId: string, query: TelemetryExportQuery): Promise<TelemetryExportFile>;
+}
+
+// ── restricted access (NB restricted IoT access) ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Who may see which IoT sites, assets and devices: grants of a site or asset (it and everything below it) or a device to a member
+ * or a group. Members whose role sees every IoT site and device, and members of the Full IoT view group, see everything without a
+ * grant. The host refuses a write from a viewer who may not manage access (`forbidden`) and a grant that already exists (`conflict`);
+ * a view offers the writes only with `canManageAccess`.
+ */
+export interface IotAccessApi {
+  /** One page of grants, narrowed by subject and / or target (the panels ask for one subject's or one target's). */
+  listGrants(query: IotAccessGrantQuery, signal?: AbortSignal): Promise<Page<IotAccessGrant>>;
+  /** Gives the subject the target; answers the stored grant. */
+  createGrant(input: IotAccessGrantInput): Promise<IotAccessGrant>;
+  /** Removes one grant (the subject may still see the target through another grant, their role or the Full IoT view group). */
+  deleteGrant(grantId: string): Promise<void>;
+  /** What one member sees now (the preview of a member's access). */
+  effective(userId: string, signal?: AbortSignal): Promise<IotEffectiveAccess>;
+  /** Members and groups matching the text (empty text: the first ones), merged by the host: the subject pickers. */
+  searchSubjects(text: string, signal?: AbortSignal): Promise<IotAccessSubject[]>;
+}
+
+// ── entity controls and command bindings (NB 42-telemetry/14, iot-rpc 04) ───────────────────────────────────────────────────────────
+
+/** A record's controls: what it declares and what is bound, and the send (one press, one idempotency key). */
+export interface IotEntityControlsApi {
+  describe(kind: string, entityId: string, signal?: AbortSignal): Promise<EntityControlsView>;
+  /** `idempotencyKey`: one per press, the same for a retry of that press. */
+  send(kind: string, entityId: string, control: string, body: ControlSendBody, idempotencyKey: string): Promise<ControlSendResult>;
+}
+
+export const COMMAND_BINDING_SORT_KEYS = ['updatedAt', 'control', 'targetKind', 'position'] as const;
+export type CommandBindingSortKey = (typeof COMMAND_BINDING_SORT_KEYS)[number];
+export type CommandBindingQuery = {
+  page: number;
+  pageSize: number;
+  search?: string;
+  sort?: IotListSort<CommandBindingSortKey>;
+  deviceId?: string;
+  targetKind?: string;
+  targetEntityId?: string;
+  control?: string;
+  targetType?: CommandBindingTargetType;
+  tier?: ControlTier;
+  enabled?: boolean;
+  state?: CommandBindingState;
+};
+
+/** Command bindings: a record's control to a device's catalog command or shared values. The host judges every rule again. */
+export interface IotCommandBindingsApi {
+  list(query: CommandBindingQuery, signal?: AbortSignal): Promise<Page<CommandBinding>>;
+  create(input: CommandBindingInput): Promise<CommandBinding>;
+  update(bindingId: string, patch: Partial<CommandBindingInput>, version: number): Promise<CommandBinding>;
+  remove(bindingId: string, version: number): Promise<void>;
+  /** The problems of a draft in words, without saving (`bindingId` when editing one). */
+  check(input: CommandBindingInput, bindingId?: string): Promise<CommandBindingProblem[]>;
+  kinds(signal?: AbortSignal): Promise<BindableKind[]>;
+  targets(kind: string, o: { search?: string; ids?: readonly string[] }, signal?: AbortSignal): Promise<Array<{ id: string; label: string }>>;
+  commands(deviceId: string, kind: string, control: string, signal?: AbortSignal): Promise<{ commands: BindableCommand[]; attributesAllowed: boolean }>;
 }
 
 // ── capabilities ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -604,6 +703,8 @@ export type IotCapabilities = {
   canDeleteTelemetry: boolean;
   /** Pick a certificate of the host's certificate authority for an X.509 credential (the authority is there and the viewer may read it). */
   canAttachCertificates: boolean;
+  /** Give and remove members' and groups' access to sites, assets and devices (an administrator who sees everything). */
+  canManageAccess: boolean;
 };
 
 /** Fail closed: nothing until the host says so. */
@@ -633,6 +734,7 @@ export const NO_CAPABILITIES: IotCapabilities = {
   canReadTelemetry: false,
   canDeleteTelemetry: false,
   canAttachCertificates: false,
+  canManageAccess: false,
 };
 
 export interface IotAdapter {
@@ -649,6 +751,12 @@ export interface IotAdapter {
   rpcCatalog?: IotRpcCatalogApi;
   assets?: IotAssetsApi;
   telemetry?: IotTelemetryApi;
+  /** Restricted access: grants, a member's effective access, the subject search. Absent: the access panels draw nothing. */
+  access?: IotAccessApi;
+  /** A record's named controls (NB 42-telemetry/14). Absent: the controls drawer draws nothing. */
+  entityControls?: IotEntityControlsApi;
+  /** Command bindings (NB iot-rpc 04). Absent: the record-controls drawer draws nothing. */
+  commandBindings?: IotCommandBindingsApi;
   capabilities?(signal?: AbortSignal): Promise<Partial<IotCapabilities>>;
 }
 

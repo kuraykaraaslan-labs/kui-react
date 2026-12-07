@@ -30,6 +30,11 @@ export function PricingGrid({
     ? plans.filter((p) => p.interval === interval || p.interval === 'ONCE')
     : plans;
 
+  // Five or more plans do not fit one row: a single contact-sales plan leaves the row and becomes a full-width band under it.
+  const contactPlans = visiblePlans.filter((p) => p.contactSales);
+  const bandPlan = visiblePlans.length > 4 && contactPlans.length === 1 ? contactPlans[0] : null;
+  const gridPlans = bandPlan ? visiblePlans.filter((p) => p !== bandPlan) : visiblePlans;
+
   return (
     <section className={cn('py-16 lg:py-24 bg-surface-base', className)}>
       <div className="mx-auto max-w-6xl px-6">
@@ -80,13 +85,14 @@ export function PricingGrid({
 
         <div className={cn(
           'grid gap-6',
-          visiblePlans.length === 2 && 'sm:grid-cols-2 max-w-2xl mx-auto',
-          visiblePlans.length === 3 && 'sm:grid-cols-2 lg:grid-cols-3',
-          visiblePlans.length >= 4 && 'sm:grid-cols-2 lg:grid-cols-4',
+          gridPlans.length === 2 && 'sm:grid-cols-2 max-w-2xl mx-auto',
+          gridPlans.length === 3 && 'sm:grid-cols-2 lg:grid-cols-3',
+          gridPlans.length >= 4 && 'sm:grid-cols-2 lg:grid-cols-4',
         )}>
-          {visiblePlans.map((plan) => (
+          {gridPlans.map((plan) => (
             <PricingPlanCard key={plan.planId} plan={plan} />
           ))}
+          {bandPlan && <PricingPlanCard plan={bandPlan} variant="band" className="sm:col-span-full" />}
         </div>
       </div>
     </section>

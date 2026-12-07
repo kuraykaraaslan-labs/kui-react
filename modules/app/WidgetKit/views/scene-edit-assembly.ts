@@ -4,7 +4,7 @@
 // JSON.parse only, checked field by field, capped, and anything unknown in it is dropped. Nothing in it is ever run.
 
 import { isScadaSymbol } from './scada-logic';
-import { parsePort, type SceneSettings, type SceneShapeSetting } from './scada-scene-logic';
+import { LABEL_SIZE_MAX, LABEL_SIZE_MIN, parsePort, type SceneSettings, type SceneShapeSetting } from './scada-scene-logic';
 import {
   appendCopies, arr, CAPS, finite, isFormKey, isLinkKind, isRec, round, refuse, elementsOf, type EditResult, type Rec, type Selection,
 } from './scene-edit-core';
@@ -37,13 +37,14 @@ const nullable = (c: Check): Check => (v) => (v === null ? null : c(v));
 const bool: Check = (v) => (typeof v === 'boolean' ? v : INVALID);
 const oneOf = (...values: Array<string | number>): Check => (v) => ((typeof v === 'string' || typeof v === 'number') && values.some((x) => String(x) === String(v)) && v !== '' ? v : INVALID);
 
-/** The fields of a symbol an assembly carries (the template's own, plus the per-symbol colours, unit and decimals of version 3). */
+/** The fields of a symbol an assembly carries (the template's own, plus the per-symbol colours, unit and decimals of version 3, and the name and number sizes and click area). */
 const ELEMENT_FIELDS: Record<string, Check> = {
   id: (v) => (isFormKey(v) ? v : INVALID),
   symbol: (v) => (isScadaSymbol(v) ? v : INVALID),
   x: num(-1e5, 1e5), y: num(-1e5, 1e5),
   turn: oneOf(0, 90, 180, 270), mirror: bool, length: oneOf(1, 2, 3), scale: nullable(num(0.2, 4)),
   label: str(60), labelPos: oneOf('b', 't', 'n'), valuePos: oneOf('b', 'r'),
+  labelSize: nullable(num(LABEL_SIZE_MIN, LABEL_SIZE_MAX)), valueSize: nullable(num(LABEL_SIZE_MIN, LABEL_SIZE_MAX)), clickArea: oneOf('element', 'symbol'),
   medium: str(32), mediumColor: str(80), min: nullable(num(-1e9, 1e9)), max: nullable(num(-1e9, 1e9)), showValue: bool,
   fillColor: str(80), idleColor: str(80), runningColor: str(80), warningColor: str(80), criticalColor: str(80),
   unit: str(16), decimals: (v) => (v === '' || v === null ? v : num(0, 10)(v)),

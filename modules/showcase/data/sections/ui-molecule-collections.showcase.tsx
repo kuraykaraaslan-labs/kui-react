@@ -50,6 +50,28 @@ function OrgChartDemo() {
   );
 }
 
+/** Every level open, no zoom controls, Turkish labels: a small chart printed or embedded as it is. */
+function OrgChartOpen() {
+  const roots = buildOrgTree(EMPLOYEES, (e) => e.id, (e) => e.managerId);
+  return (
+    <OrgChart<OrgTreeNode<Employee>>
+      ariaLabel="Organizasyon"
+      roots={roots}
+      getId={(n) => n.node.id}
+      getChildren={(n) => n.children}
+      defaultExpandedDepth={9}
+      zoomable={false}
+      messages={{ expand: 'Aç', collapse: 'Kapat', hiddenChildren: '{count} kişi daha' }}
+      renderNode={(n) => (
+        <div className="w-44 rounded-lg border border-border bg-surface-raised p-2 text-left">
+          <span className="block text-sm font-medium text-text-primary">{n.node.name}</span>
+          <span className="block text-xs text-text-secondary">{n.node.title}</span>
+        </div>
+      )}
+    />
+  );
+}
+
 export function buildCollectionsData(): ShowcaseComponent[] {
   return [
     {
@@ -190,6 +212,12 @@ export function buildCollectionsData(): ShowcaseComponent[] {
           layout: 'stack' as const,
           preview: <OrgChartDemo />,
           code: `<OrgChart roots={roots} getId={…} getChildren={…} highlight={match} renderNode={(n) => <EmployeeCard … />} />`,
+        },
+        {
+          title: 'Every level open, no zoom, Turkish labels',
+          layout: 'stack' as const,
+          preview: <OrgChartOpen />,
+          code: `<OrgChart roots={roots} getId={…} getChildren={…} defaultExpandedDepth={9} zoomable={false} messages={{ expand: 'Aç', collapse: 'Kapat' }} renderNode={…} />`,
         },
       ],
     },

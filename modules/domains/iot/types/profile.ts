@@ -122,7 +122,45 @@ export type ProvisioningInfo = {
   availableStrategies: ProvisionStrategy[];
   /** The grace a rotation may give the previous key, in days; null = none (a factory profile: the old key stays for its own units). */
   rotationGrace: { min: number; max: number; default: number } | null;
+  /** The settings beside the strategy, when the host serves them (the editor's Provisioning tab edits them and Save sends them). */
+  settings?: ProvisioningSettings;
 };
+
+/**
+ * 02 §2.1 (OD-1 mitigations 2 and 3): the provisioning settings a viewer with `canManageProvisioning` edits beside the strategy. NB
+ * stores them on the profile but serves them only on its provisioning route, so they travel apart from the profile and its patch.
+ */
+export type ProvisioningSettings = {
+  /** Successful registrations per key and hour; over it a registration is refused for the rest of the hour and the operator alerted. */
+  provisionRateLimitPerHour: number;
+  /** A device created by `ALLOW_CREATE_NEW_DEVICES` starts active (true) or quarantined until someone activates it (false, the default). */
+  autoActivate: boolean;
+  /** The days a certificate issued to the profile's devices is valid; NB issues them only to a platform template's factory units. */
+  certLifetimeDays: number;
+  /**
+   * A device of the profile may ask for an X.509 certificate over its token or basic login and renew it (NB protocol 06 §8 ENROLL).
+   * Optional: a host that does not send it gets no switch drawn.
+   */
+  allowCsrForProvisioned?: boolean;
+};
+export const PROVISIONING_SETTING_KEYS = ['provisionRateLimitPerHour', 'autoActivate', 'certLifetimeDays', 'allowCsrForProvisioned'] as const satisfies ReadonlyArray<keyof ProvisioningSettings>;
+
+/** The fields of `next` that differ from `base` (a settings save sends only these). */
+export function provisioningSettingsPatch(base: ProvisioningSettings, next: ProvisioningSettings): Partial<ProvisioningSettings> {
+  const out: Partial<ProvisioningSettings> = {};
+  for (const k of PROVISIONING_SETTING_KEYS) if (base[k] !== next[k]) (out as Record<string, unknown>)[k] = next[k];
+  return out;
+}
+
+/** What blocks a settings save: a number out of its range or not whole. */
+export function provisioningSettingsIssues(s: ProvisioningSettings | null | undefined): Partial<Record<keyof ProvisioningSettings, ProfileIssue>> {
+  const out: Partial<Record<keyof ProvisioningSettings, ProfileIssue>> = {};
+  if (!s) return out;
+  for (const k of ['provisionRateLimitPerHour', 'certLifetimeDays'] as const) {
+    if (!inRange(s[k], k) || !Number.isInteger(s[k])) out[k] = 'out_of_range';
+  }
+  return out;
+}
 
 /** A rotation's answer: the new key row and its secret, returned this once and never again. */
 export type IssuedProvisionKey = {
@@ -160,6 +198,10 @@ export const PROFILE_RANGES = {
   expectedIntervalS: { min: 60, max: 604_800 },
   onlineWindowFactor: { min: 1.5, max: 10 },
   maxInflightMessages: { min: 1, max: 1000 },
+  /** 02 §2.1 (OD-1): successful registrations per provisioning key and hour. */
+  provisionRateLimitPerHour: { min: 1, max: 10_000 },
+  /** 02 §2.1: the days a certificate issued under the profile is valid (06 §5). */
+  certLifetimeDays: { min: 30, max: 825 },
 } as const;
 export type ProfileRangeKey = keyof typeof PROFILE_RANGES;
 
@@ -180,6 +222,32 @@ export type ProfileTemplate = {
   plaintextAllCommands: boolean;
   updatedAt: string;
   copyProfileId: string | null;
+  /** The template's own profile, given only to the workspace that publishes it (the platform's "Platform templates" view opens it). */
+  profileId?: string | null;
+};
+
+/**
+ * One setting of a template copy that its platform template now holds differently (NB 00 §0.3, P0-E25: a newer template version is never
+ * applied by itself). `mine` is the copy's value, `theirs` the template's. `edited`: the copy's value is no longer what the template had
+ * when the copy was made or last updated, so the workspace changed it (true), it did not (false), or the host cannot tell (null: a copy
+ * made before the host kept that record). `locked`: this viewer may not apply it (a provisioning setting without `canManageProvisioning`).
+ */
+export type TemplateUpdateField = {
+  field: string;
+  mine: unknown;
+  theirs: unknown;
+  edited: boolean | null;
+  locked?: boolean;
+};
+
+/** A newer version of the platform template a copy was made from, and what it changes (only the settings that differ from the copy's). */
+export type TemplateUpdate = {
+  templateKey: string;
+  /** The template version the copy has. */
+  fromVersion: number;
+  /** The template version now published. */
+  toVersion: number;
+  fields: TemplateUpdateField[];
 };
 
 /** A licensed device profile's key (NB's OD-20 cloud model id): lower-case letters, digits and hyphens, 2 to 32, not starting with a hyphen. */
@@ -209,7 +277,47 @@ export type TelemetryKeySpec = {
   decimals?: number;
   /** OD-114: a reference into the router-owned quantity vocabulary (`{ id, version }`); kept, never edited here. */
   quantity?: { id: string; version: string };
+  /**
+   * The key dictionary (NB iot-dashboard 07): boards show `stored × factor + offset` (offset 0 when left out). Storage stays raw, so
+   * a wrong factor is fixed here without re-sending anything. Numbers only; never with `valueMap`.
+   */
+  scale?: KeyScale;
+  /** The key dictionary (NB iot-dashboard 07): a stored value (as text: `0`, `true`, `OPEN`) → the word boards show. Never with `scale`. */
+  valueMap?: Record<string, string>;
 };
+
+/** `stored × factor + offset`: a factor other than 0, both finite. */
+export type KeyScale = { factor: number; offset?: number };
+
+/** The most words one key's value map holds, and the longest value and word (NB's DTO). */
+export const VALUE_MAP_MAX = 50;
+export const VALUE_MAP_TEXT_MAX = 64;
+
+/**
+ * A value map typed as `0=Closed, 1=Open` (commas, semicolons or new lines between pairs). A pair without `=`, or with an empty value
+ * or word, is kept with an empty word so the form refuses it (`invalid_value_map`) instead of dropping it; two values that differ only
+ * in case or spaces are one value (the later word wins), as boards compare them. Empty text: no map.
+ */
+export function parseValueMap(raw: string): Record<string, string> | undefined {
+  const out: Record<string, string> = {};
+  const seen = new Map<string, string>();
+  for (const part of raw.split(/[,;\n]/).map((p) => p.trim()).filter(Boolean)) {
+    const at = part.indexOf('=');
+    const value = (at < 0 ? part : part.slice(0, at)).trim();
+    const word = at < 0 ? '' : part.slice(at + 1).trim();
+    const norm = value.toLowerCase();
+    const before = seen.get(norm);
+    if (before !== undefined) delete out[before];
+    seen.set(norm, value);
+    out[value] = word;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** A value map as the text the table shows (`0=Closed, 1=Open`). */
+export function valueMapText(map: Record<string, string> | undefined): string {
+  return map ? Object.entries(map).map(([v, w]) => `${v}=${w}`).join(', ') : '';
+}
 
 /** One fallback `cfg.*` key (FZ-27): integer, boolean or string, optionally an enum, ranges or lengths; `secret` is write-only. */
 export type CfgKeySpec = {
@@ -513,7 +621,8 @@ export type ProfileIssue =
   | 'name_required' | 'online_rule_required' | 'online_rule_not_allowed' | 'expected_interval_required' | 'out_of_range'
   | 'auth_mode_required' | 'topic_scheme_required' | 'raw_exceeds_payload' | 'invalid_limit' | 'invalid_network' | 'too_many_networks'
   | 'duplicate_key' | 'invalid_key' | 'invalid_method' | 'too_many_methods' | 'duplicate_method'
-  | 'invalid_value' | 'whole_number' | 'min_exceeds_max' | 'too_long' | 'invalid_enum' | 'too_many_values' | 'too_many_keys';
+  | 'invalid_value' | 'whole_number' | 'min_exceeds_max' | 'too_long' | 'invalid_enum' | 'too_many_values' | 'too_many_keys'
+  | 'invalid_value_map' | 'too_many_words' | 'scale_and_value_map' | 'scale_needs_number';
 
 const TELEMETRY_KEY = /^[A-Za-z0-9_.-]{1,64}$/;
 const RESERVED_TELEMETRY_KEY = /^(_|fw_|current_fw_|cfg\.)/;
@@ -598,6 +707,17 @@ export function telemetryKeyIssues(k: TelemetryKeySpec, at: string, out: Partial
     else if (k.decimals < 0 || k.decimals > 10) out[`${at}decimals`] = 'out_of_range';
   }
   if (finite(k.min) && finite(k.max) && k.min > k.max && !out[`${at}min`]) out[`${at}min`] = 'min_exceeds_max';
+  // the key dictionary (NB iot-dashboard 07): a factor other than 0; numbers only; a map of short, non-empty values and words
+  if (k.scale !== undefined) {
+    if (!finite(k.scale.factor) || k.scale.factor === 0 || (k.scale.offset !== undefined && !finite(k.scale.offset))) out[`${at}scale`] = 'invalid_value';
+    else if (k.type !== undefined && k.type !== 'number' && k.type !== 'integer') out[`${at}scale`] = 'scale_needs_number';
+  }
+  if (k.valueMap !== undefined) {
+    const entries = Object.entries(k.valueMap);
+    if (entries.length > VALUE_MAP_MAX) out[`${at}valueMap`] = 'too_many_words';
+    else if (!entries.length || entries.some(([v, w]) => !v.trim() || !w?.trim() || v.length > VALUE_MAP_TEXT_MAX || w.length > VALUE_MAP_TEXT_MAX)) out[`${at}valueMap`] = 'invalid_value_map';
+    else if (k.scale !== undefined && !out[`${at}scale`]) out[`${at}scale`] = 'scale_and_value_map';
+  }
   return out;
 }
 

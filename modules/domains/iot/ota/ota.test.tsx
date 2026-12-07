@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createDemoOtaAdapter } from './demo-ota';
 import { FirmwareDetailView } from './FirmwareDetailView';
+import { SigningKeysDrawer } from './SigningKeysDrawer';
 import { FirmwareListView } from './FirmwareListView';
 import { compareOtaVersions } from './FirmwareUploadDrawer';
 import { OTA_MESSAGES, flattenOtaMessages, otaMessagesFrom } from './messages';
@@ -64,6 +65,74 @@ describe('OTA views (iot-platform 06)', () => {
     await userEvent.click(within(drawer).getByRole('button', { name: OTA_MESSAGES.assign.submit }));
     const confirm = (await screen.findAllByRole('dialog')).at(-1)!;
     expect(within(confirm).getByText(/Send roltek-rut-fw 24.10.1-r1234 to 1 devices\?/)).toBeTruthy();
+  });
+
+  it('a device list by asset: offered when the host lists assets, sent as the selector (narrowed to the profile chosen), checked first', async () => {
+    const demo = createDemoOtaAdapter({ delayMs: 0 });
+    const sent: unknown[] = [];
+    const adapter = {
+      ...demo,
+      assets: async () => [{ id: 'a-1', name: 'Building A', hint: 'Istanbul HQ' }],
+      assignments: { ...demo.assignments, create: async (pkgId: string, target: unknown, opts?: { dryRun?: boolean }) => { sent.push(target); return demo.assignments.create(pkgId, { targetType: 'DEVICE', targetId: 'd-1' }, opts); } },
+    };
+    render(<FirmwareDetailView adapter={adapter} packageId="pkg-2" can={CAN} />);
+    await userEvent.click(await screen.findByRole('button', { name: OTA_MESSAGES.detail.assign }));
+    const drawer = await screen.findByRole('dialog');
+    await userEvent.selectOptions(within(drawer).getByLabelText(OTA_MESSAGES.assign.to), 'GROUP');
+    await userEvent.click(within(drawer).getByRole('checkbox', { name: new RegExp(OTA_MESSAGES.assign.allUnderAsset) }));
+    expect(within(drawer).getByText(OTA_MESSAGES.assign.pickAssetFirst)).toBeTruthy();
+    expect((within(drawer).getByRole('button', { name: OTA_MESSAGES.assign.check }) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.selectOptions(await within(drawer).findByLabelText(OTA_MESSAGES.assign.asset), 'a-1');
+    await userEvent.click(within(drawer).getByRole('button', { name: OTA_MESSAGES.assign.check }));
+    await waitFor(() => expect(sent.at(-1)).toEqual({ targetType: 'GROUP', selector: { assetId: 'a-1' } }));
+    const profile = within(drawer).getByLabelText(OTA_MESSAGES.assign.profile) as HTMLSelectElement;
+    await userEvent.selectOptions(profile, [...profile.options].find((o) => o.value)!.value);
+    await userEvent.click(within(drawer).getByRole('button', { name: OTA_MESSAGES.assign.check }));
+    await waitFor(() => expect(sent.at(-1)).toEqual({ targetType: 'GROUP', selector: { assetId: 'a-1', profileId: profile.value } }));
+  });
+
+  it('a group made from a selector says what it was frozen from: the asset by its recorded name, the profile by its name, when (OA-2)', async () => {
+    const demo = createDemoOtaAdapter({ delayMs: 0 });
+    const [profile] = await demo.profiles();
+    const groups = [
+      { assignmentId: 'g-1', targetType: 'GROUP' as const, targetId: 'g-1', packageId: 'pkg-2', deviceCount: 12, createdAt: '2026-11-20T09:00:00.000Z',
+        selector: { assetId: 'a-1', assetName: 'Building A', profileId: profile!.id, devices: 12, resolvedAt: '2026-11-20T09:00:00.000Z' } },
+      { assignmentId: 'g-2', targetType: 'GROUP' as const, targetId: 'g-2', packageId: 'pkg-2', deviceCount: 3, createdAt: '2026-11-20T09:00:00.000Z',
+        selector: { assetId: 'a-2', assetName: null, devices: 3, resolvedAt: '2026-11-20T09:00:00.000Z' } },
+      { assignmentId: 'g-3', targetType: 'GROUP' as const, targetId: 'g-3', packageId: 'pkg-2', deviceCount: 2, createdAt: '2026-11-20T09:00:00.000Z', selector: null },
+    ];
+    const adapter = { ...demo, assignments: { ...demo.assignments, list: async () => groups } };
+    render(<FirmwareDetailView adapter={adapter} packageId="pkg-2" can={CAN} />);
+    await waitFor(() => expect(screen.getAllByTestId('ota-assignment-selector')).toHaveLength(2));
+    const [both, unnamed] = screen.getAllByTestId('ota-assignment-selector');
+    await waitFor(() => expect(both!.textContent).toContain(`of profile ${profile!.name}`));
+    expect(both!.textContent).toMatch(/^on Building A and below · of profile .+ · matched /);
+    expect(unnamed!.textContent).toMatch(/^on an asset and below · matched /);
+  });
+
+  it('without assets from the host (or with none) the drawer does not offer a device list by asset', async () => {
+    const adapter = { ...createDemoOtaAdapter({ delayMs: 0 }), assets: async () => [] };
+    render(<FirmwareDetailView adapter={adapter} packageId="pkg-2" can={CAN} />);
+    await userEvent.click(await screen.findByRole('button', { name: OTA_MESSAGES.detail.assign }));
+    const drawer = await screen.findByRole('dialog');
+    await userEvent.selectOptions(within(drawer).getByLabelText(OTA_MESSAGES.assign.to), 'GROUP');
+    expect(within(drawer).queryByRole('checkbox', { name: new RegExp(OTA_MESSAGES.assign.allUnderAsset) })).toBeNull();
+  });
+
+  it('without assignFleet the Assign drawer offers single devices only (a viewer limited to some devices)', async () => {
+    const adapter = createDemoOtaAdapter({ delayMs: 0 });
+    render(<FirmwareDetailView adapter={adapter} packageId="pkg-2" can={{ ...CAN, assignFleet: false }} />);
+    await userEvent.click(await screen.findByRole('button', { name: OTA_MESSAGES.detail.assign }));
+    const drawer = await screen.findByRole('dialog');
+    const to = within(drawer).getByLabelText(OTA_MESSAGES.assign.to) as HTMLSelectElement;
+    expect([...to.options].map((o) => o.value)).toEqual(['DEVICE']);
+  });
+
+  it('without revokeKeys the signing keys can be added but not revoked', async () => {
+    const adapter = createDemoOtaAdapter({ delayMs: 0 });
+    render(<SigningKeysDrawer open onClose={() => {}} adapter={adapter} canManage canRevoke={false} />);
+    expect(await screen.findByRole('region', { name: OTA_MESSAGES.keys.add })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: OTA_MESSAGES.keys.revoke })).toBeNull();
   });
 
   it('keeps an LTE device waiting until updates over LTE are allowed for it, asking first (OD-7)', async () => {
@@ -154,5 +223,25 @@ describe('rollouts in waves (NB iot_ota 03)', () => {
     await userEvent.click(screen.getByRole('button', { name: OTA_MESSAGES.waves.resume }));
     const confirm = (await screen.findAllByRole('dialog')).at(-1)!;
     expect(within(confirm).getByText(/Resuming accepts what happened so far/)).toBeTruthy();
+  });
+});
+
+describe('NB W8P-12: a profile that requires a signature kind', () => {
+  it('offers the required signature, turns unsigned off and sends both on save', async () => {
+    const { OtaProfilePanel } = await import('./OtaProfilePanel');
+    const demo = createDemoOtaAdapter({ delayMs: 0 });
+    const [profile] = await demo.profiles();
+    await demo.settings.put('profile', profile!.id, { otaEnabled: true, allowUnsigned: true });
+    const sent: unknown[] = [];
+    const adapter = { ...demo, settings: { ...demo.settings, put: async (t: 'profile' | 'device', id: string, input: Record<string, unknown>) => { sent.push(input); return demo.settings.put(t, id, input); } } };
+    render(<OtaProfilePanel adapter={adapter as never} profileId={profile!.id} profileName={profile!.name} can={{ assign: true }} />);
+    const select = await screen.findByLabelText(OTA_MESSAGES.profile.requiredSignature);
+    await userEvent.selectOptions(select, 'usign-ed25519');
+    const unsigned = document.getElementById(`ota-unsigned-${profile!.id}`) as HTMLInputElement | HTMLButtonElement;
+    expect(unsigned.getAttribute('aria-checked') ?? String((unsigned as HTMLInputElement).checked)).toBe('false');
+    expect(unsigned.hasAttribute('disabled')).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: OTA_MESSAGES.common.save }));
+    await waitFor(() => expect(sent).toEqual([expect.objectContaining({ requiredSignature: 'usign-ed25519', allowUnsigned: false })]));
+    expect(OTA_MESSAGES.block.signature_required).toBeTruthy();
   });
 });

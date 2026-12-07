@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-11-13T06:50:55.317Z",
+  "generatedAt": "2026-12-06T15:27:45.241Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -160,6 +160,41 @@
       "name": "--info-subtle",
       "light": "#ecfeff",
       "purpose": "Info background"
+    },
+    {
+      "name": "--chart-1",
+      "light": "#2a78d6",
+      "purpose": "Chart series 1 (categorical, fixed order)"
+    },
+    {
+      "name": "--chart-2",
+      "light": "#eb6834",
+      "purpose": "Chart series 2 (categorical, fixed order)"
+    },
+    {
+      "name": "--chart-3",
+      "light": "#1baf7a",
+      "purpose": "Chart series 3 (categorical, fixed order)"
+    },
+    {
+      "name": "--chart-4",
+      "light": "#f2a600",
+      "purpose": "Chart series 4 (categorical, fixed order; adjacent pairs only)"
+    },
+    {
+      "name": "--chart-5",
+      "light": "#ee7fac",
+      "purpose": "Chart series 5 (categorical, fixed order; adjacent pairs only)"
+    },
+    {
+      "name": "--chart-6",
+      "light": "#008a17",
+      "purpose": "Chart series 6 (categorical, fixed order; adjacent pairs only)"
+    },
+    {
+      "name": "--chart-7",
+      "light": "#6a4ce2",
+      "purpose": "Chart series 7 (categorical, fixed order; adjacent pairs only)"
     }
   ],
   "components": [
@@ -251,6 +286,7 @@
         "entity-aliases",
         "form-builder",
         "gantt",
+        "landing-promo-banner",
         "onboarding-wizard",
         "popconfirm",
         "reviews-review-submit-form",
@@ -327,6 +363,7 @@
       ],
       "usedBy": [
         "kanban-board",
+        "landing-promo-banner",
         "maintenance-page",
         "reviews-review-card"
       ]
@@ -713,6 +750,54 @@
       "designTokens": []
     },
     {
+      "id": "countdown",
+      "name": "Countdown",
+      "layer": "ui",
+      "category": "Atom",
+      "filePath": "modules/ui/Countdown/Countdown.tsx",
+      "abbr": "Cd",
+      "description": "Counts down to an end date: compact (\"2d 4h 12m\") or one box per unit, sm/md, seconds optional. Ticks once a minute (once a second with seconds), never announces each tick to screen readers (role=\"timer\", aria-live=\"off\") and reads the end date from a <time datetime>. Renders \"--\" on the server (or the server time when `now` is given) and ticks on the client, so hydration never mismatches. English and Turkish words built in, all overridable.",
+      "source": "'use client';\nimport { Countdown } from '@/modules/ui/Countdown';\n\n<Countdown endsAt=\"2027-01-01T00:00:00Z\" />\n<Countdown endsAt={campaign.endsAt} now={requestTime} variant=\"boxed\" showSeconds locale=\"tr\" onEnd={hideBanner} />",
+      "variants": [
+        {
+          "title": "Compact (sm, md, with seconds)",
+          "code": "<Countdown endsAt=\"2027-01-01T00:00:00Z\" size=\"sm\" />\n<Countdown endsAt=\"2027-01-01T00:00:00Z\" />\n<Countdown endsAt=\"2027-01-01T00:00:00Z\" showSeconds />"
+        },
+        {
+          "title": "Boxed (md, sm, Turkish)",
+          "code": "<Countdown endsAt=\"2027-01-01T00:00:00Z\" variant=\"boxed\" showSeconds />\n<Countdown endsAt=\"2027-01-01T00:00:00Z\" variant=\"boxed\" size=\"sm\" locale=\"tr\" />"
+        },
+        {
+          "title": "Ended",
+          "code": "<Countdown endsAt=\"2026-01-01T00:00:00Z\" />\n<Countdown endsAt=\"2026-01-01T00:00:00Z\" endedLabel=\"This offer has ended\" variant=\"boxed\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "whenToUse": "Time-boxed offers and campaigns (top bar, banner, pricing), event starts, deadlines.",
+      "whenNotToUse": "Elapsed time or durations that do not end (use a plain formatted value or Statistic).",
+      "relatedTo": [
+        "landing-promo-banner",
+        "statistic"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "Timer (aria-live off)"
+        ],
+        "notes": "The ticking numbers sit in role=\"timer\" with aria-live=\"off\"; a visually hidden \"Ends <time datetime>…</time>\" gives the end date. No animation, so reduced motion needs no special case."
+      },
+      "designTokens": [
+        "--border",
+        "--surface-raised",
+        "--text-primary",
+        "--text-secondary"
+      ],
+      "usedBy": [
+        "landing-promo-banner"
+      ]
+    },
+    {
       "id": "input",
       "name": "Input",
       "layer": "ui",
@@ -1066,7 +1151,7 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/Select.tsx",
-      "abbr": "Sl",
+      "abbr": "SO",
       "description": "Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon.",
       "source": "'use client';\nimport { cn } from '@/libs/utils/cn';\n\nexport function Select({ id, label, options, placeholder, hint, error, disabled, required, className, ...props }) {\n  const hintId = hint ? `${id}-hint` : undefined;\n  const errorId = error ? `${id}-error` : undefined;\n  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;\n  return (\n    <div className={cn('space-y-1', className)}>\n      <label htmlFor={id} className=\"block text-sm font-medium text-text-primary\">\n        {label}{required && <span className=\"text-error ml-1\" aria-hidden=\"true\">*</span>}\n      </label>\n      <select id={id} disabled={disabled} required={required} aria-describedby={describedBy} aria-invalid={!!error}\n        className={cn('block w-full rounded-md border px-3 py-2 text-sm transition-colors appearance-none bg-surface-base text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-surface-sunken', error ? 'border-error ring-1 ring-error bg-error-subtle' : 'border-border')} {...props}>\n        {placeholder && <option value=\"\">{placeholder}</option>}\n        {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}\n      </select>\n      {hint && !error && <p id={hintId} className=\"text-xs text-text-secondary\">{hint}</p>}\n      {error && <p id={errorId} className=\"text-xs text-error\" role=\"alert\">{error}</p>}\n    </div>\n  );\n}",
       "variants": [
@@ -1186,7 +1271,7 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/ComboBox/index.tsx",
-      "abbr": "Cb",
+      "abbr": "CO",
       "description": "Searchable autocomplete single-select with keyboard navigation, described options, and a clearable button.",
       "source": "'use client';\nimport { Trigger } from './parts/Trigger';\nimport { Listbox } from './parts/Listbox';\nimport { useFilter } from './hooks/useFilter';\nimport { useAsync } from './hooks/useAsync';\nimport { useLoadMore } from './hooks/useLoadMore';\n\nexport function ComboBox({ id, label, options, value, onChange, onSearch, onLoadMore, debounceMs = 300, virtualize }) {\n  // M1: debounced async + AbortController + 5min cache + IO-backed pagination + manual windowing.\n}",
       "variants": [
@@ -2033,6 +2118,10 @@
           "code": "<LineChart\n  series={[\n    { id: 'active',  name: 'Active users', data: [{ x: 'Mon', y: 1200 }, /* … */] },\n    { id: 'signups', name: 'New signups',  data: [{ x: 'Mon', y: 300 },  /* … */] },\n  ]}\n  height={220}\n/>"
         },
         {
+          "title": "Interval series (forecast band)",
+          "code": "<LineChart\n  xAxis=\"time\"\n  series={[\n    { id: 'actual',   name: 'Temperature', data: [{ x: 1763596800000, y: 20.1 }, /* … */] },\n    // a point with lower and upper draws a shaded range under its line; null leaves a gap\n    { id: 'forecast', name: 'Forecast', lineStyle: 'dashed', data: [{ x: 1763722800000, y: 23.4, lower: 22.8, upper: 24.0 }, /* … */] },\n  ]}\n/>"
+        },
+        {
           "title": "Stacked bars and areas",
           "code": "<BarChart series={series} stacked />\n<AreaChart series={series} stacked />"
         },
@@ -2221,6 +2310,53 @@
       ]
     },
     {
+      "id": "world-map",
+      "name": "WorldMap",
+      "layer": "ui",
+      "category": "Molecule",
+      "filePath": "modules/ui/WorldMap/index.tsx",
+      "abbr": "Wm",
+      "description": "A choropleth of the world as inline SVG (Natural Earth 1:110m, public domain, via world-atlas; Equal Earth projection, no Antarctica; small countries as dots). Countries are filled on a one-hue sequential scale in five classes (square-root by default, so one big country does not flatten the rest), countries without data in a neutral fill. Hover or focus shows the country name (Intl.DisplayNames), value and share of the total; countries with data are focusable (buttons with `onCountryClick`), and a visually hidden table lists them. Scales to its container; light and dark through tokens.",
+      "source": "'use client';\nimport { WorldMap } from '@/modules/ui/WorldMap';\n\n<WorldMap values={{ tr: 4820, de: 1630, us: 1210 }} locale=\"en-US\" label=\"Visitors by country\" valueLabel=\"Visitors\" />",
+      "variants": [
+        {
+          "title": "Visitors by country",
+          "code": "<WorldMap values={visitors} locale=\"en-US\" label=\"Visitors by country\" valueLabel=\"Visitors\" />"
+        },
+        {
+          "title": "Clickable, one country picked",
+          "code": "<WorldMap values={visitors} selected={picked} onCountryClick={setPicked} />"
+        },
+        {
+          "title": "Translated, linear scale, another colour",
+          "code": "<WorldMap values={views} locale=\"de-DE\" scale=\"linear\" color=\"var(--chart-2)\" messages={{ noData: 'Keine Daten', share: 'Anteil' }} />"
+        }
+      ],
+      "status": "beta",
+      "since": "2026-12",
+      "relatedTo": [
+        "heatmap-chart",
+        "chart"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "img",
+          "button",
+          "table"
+        ],
+        "notes": "Each country with data is a focusable role=\"img\" (role=\"button\" with aria-pressed when clickable) named \"Country: value, share\"; the tooltip follows focus; a visually hidden table repeats every value."
+      },
+      "designTokens": [
+        "--chart-1",
+        "--surface-raised",
+        "--border",
+        "--border-focus",
+        "--text-primary",
+        "--text-secondary"
+      ]
+    },
+    {
       "id": "card",
       "name": "Card",
       "layer": "ui",
@@ -2319,7 +2455,7 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/Slider/index.tsx",
-      "abbr": "Sl",
+      "abbr": "Si",
       "description": "Accessible carousel. Includes role=\"region\" + aria-roledescription=\"carousel\" and per-slide aria labels. Supports autoplay, arrow keys, and dot navigation.",
       "source": "'use client';\nimport { useCallback, useState } from 'react';\nimport { cn } from '@/libs/utils/cn';\nimport { Track } from './parts/Track';\nimport { Slide } from './parts/Slide';\nimport { Arrows } from './parts/Arrows';\nimport { Dots } from './parts/Dots';\nimport { useDrag } from './hooks/useDrag';\nimport { useAutoPlay } from './hooks/useAutoPlay';\n\n// M1 — PointerEvent drag (touch+mouse+pen) with dragThreshold (50 px default),\n// velocity momentum (0.5 px/ms = +1 slide), and edge resistance (×0.4) when\n// loop is disabled. See modules/ui/Slider/hooks/useDrag.ts for the math.\nexport function Slider({ slides, autoPlay = false, autoPlayInterval = 4000, showDots = true, showArrows = true, loop = true, dragThreshold = 50, className, slideClassName, ariaLabel = 'Content slider' }) {\n  const [current, setCurrent] = useState(0);\n  const [isTransitioning, setIsTransitioning] = useState(false);\n  const total = slides.length;\n  const goTo = useCallback((index) => {\n    if (isTransitioning) return;\n    const target = loop ? ((index % total) + total) % total : Math.max(0, Math.min(index, total - 1));\n    if (target === current) return;\n    setIsTransitioning(true);\n    setCurrent(target);\n    setTimeout(() => setIsTransitioning(false), 350);\n  }, [current, isTransitioning, loop, total]);\n  const { dragState, handlers } = useDrag({ current, total, loop, dragThreshold, goTo });\n  useAutoPlay({ enabled: autoPlay, interval: autoPlayInterval, total, onTick: useCallback(() => { if (dragState.isDragging) return; setCurrent((c) => (c + 1) % total); }, [dragState.isDragging, total]) });\n  if (total === 0) return null;\n  const canPrev = loop || current > 0;\n  const canNext = loop || current < total - 1;\n  return (\n    <div className={cn('relative overflow-hidden rounded-xl', className)} role=\"region\" aria-label={ariaLabel} aria-roledescription=\"carousel\">\n      <Track current={current} isDragging={dragState.isDragging} offsetPx={dragState.offsetPx} pointerHandlers={handlers}>\n        {slides.map((slide, i) => (<Slide key={i} index={i} total={total} isActive={i === current} className={slideClassName}>{slide}</Slide>))}\n      </Track>\n      {showArrows && total > 1 && <Arrows canPrev={canPrev} canNext={canNext} onPrev={() => goTo(current - 1)} onNext={() => goTo(current + 1)} />}\n      {showDots && total > 1 && <Dots total={total} current={current} onSelect={goTo} />}\n    </div>\n  );\n}",
       "variants": [
@@ -2579,7 +2715,7 @@
       "layer": "ui",
       "category": "Organism",
       "filePath": "modules/ui/TabGroup.tsx",
-      "abbr": "Tg",
+      "abbr": "TO",
       "description": "Accessible tab navigation following the role=\"tablist\" / role=\"tab\" / role=\"tabpanel\" ARIA pattern. Arrow-key navigation; tabIndex=-1 on inactive tabs. Optional per-tab isolation (error boundary + Suspense), `order` and per-tab `lazy` for tabs other modules contribute.",
       "source": "'use client';\nimport { cn } from '@/libs/utils/cn';\nimport { useState } from 'react';\n\nexport function TabGroup({ tabs, defaultTab, label = 'Tabs', className }) {\n  const [active, setActive] = useState(defaultTab ?? tabs[0]?.id ?? '');\n  function handleKeyDown(e, index) {\n    if (e.key === 'ArrowRight') setActive(tabs[(index + 1) % tabs.length].id);\n    else if (e.key === 'ArrowLeft') setActive(tabs[(index - 1 + tabs.length) % tabs.length].id);\n  }\n  return (\n    <div className={cn('w-full', className)}>\n      <div role=\"tablist\" aria-label={label} className=\"flex border-b border-border pb-3\">\n        {tabs.map((tab, i) => (\n          <button key={tab.id} role=\"tab\" id={`tab-btn-${tab.id}`} aria-selected={tab.id === active} aria-controls={`tabpanel-${tab.id}`} tabIndex={tab.id === active ? 0 : -1}\n            onClick={() => setActive(tab.id)} onKeyDown={(e) => handleKeyDown(e, i)}\n            className={cn('px-4 py-2.5 text-sm font-medium border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus', tab.id === active ? 'border-primary text-primary' : 'border-transparent text-text-secondary hover:text-text-primary hover:border-border')}>\n            {tab.label}\n          </button>\n        ))}\n      </div>\n      {tabs.map((tab) => (\n        <div key={tab.id} id={`tabpanel-${tab.id}`} role=\"tabpanel\" aria-labelledby={`tab-btn-${tab.id}`} tabIndex={0} hidden={tab.id !== active} className=\"py-4 focus-visible:outline-none\">\n          {tab.content}\n        </div>\n      ))}\n    </div>\n  );\n}",
       "variants": [
@@ -2667,7 +2803,7 @@
       "layer": "ui",
       "category": "Organism",
       "filePath": "modules/ui/Stepper.tsx",
-      "abbr": "St",
+      "abbr": "Sr",
       "description": "Multi-step progress indicator with complete, active, warning, error, and pending states. Supports horizontal and vertical orientations.",
       "source": "import { cn } from '@/libs/utils/cn';\n\nexport function Stepper({ steps, orientation = 'horizontal' }) {\n  // renders step circles with connectors, supports complete/active/warning/error/pending states\n}",
       "variants": [
@@ -2993,7 +3129,7 @@
       "layer": "ui",
       "category": "Organism",
       "filePath": "modules/ui/Overlays/Drawer/index.tsx",
-      "abbr": "Dr",
+      "abbr": "Da",
       "description": "Side panel sliding in from the screen edge. Left / right placement with focus management and Escape close. Body scroll is locked while open via the shared Overlays useScrollLock hook (iOS rubber-band safe). closeOnRouteChange closes it when the Next.js pathname changes while open, as the AppShell mobile sidebar does.",
       "source": "'use client';\nimport { cn } from '@/libs/utils/cn';\nimport { useEffect, useRef } from 'react';\n\nexport function Drawer({ open, onClose, title, side = 'right', children, footer, className }) {\n  // focus trap + Escape key handler\n  return (\n    <div className={cn('fixed inset-0 z-50 flex', !open && 'pointer-events-none')} aria-modal=\"true\" role=\"dialog\" aria-label={title}>\n      <div className={cn('absolute inset-0 bg-black/50 transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0')} onClick={onClose} aria-hidden=\"true\" />\n      <div className={cn('relative flex flex-col w-80 max-w-full h-full bg-surface-raised shadow-xl transition-transform duration-200 focus-visible:outline-none', side === 'right' ? 'ml-auto border-l border-border' : 'mr-auto border-r border-border', open ? 'translate-x-0' : side === 'right' ? 'translate-x-full' : '-translate-x-full', className)}>\n        <div className=\"flex items-center justify-between gap-3 px-4 py-4 border-b border-border shrink-0\">\n          <h2 className=\"text-base font-semibold text-text-primary\">{title}</h2>\n          <button type=\"button\" onClick={onClose} aria-label=\"Close drawer\" className=\"text-text-disabled hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded\">✕</button>\n        </div>\n        <div className=\"flex-1 overflow-y-auto px-4 py-4\">{children}</div>\n        {footer && <div className=\"px-4 py-4 border-t border-border shrink-0 flex justify-end gap-2\">{footer}</div>}\n      </div>\n    </div>\n  );\n}",
       "variants": [
@@ -3313,7 +3449,7 @@
       "layer": "ui",
       "category": "Organism",
       "filePath": "modules/ui/BulkActionTable.tsx",
-      "abbr": "Bt",
+      "abbr": "BU",
       "description": "Table with **id-keyed** row selection and a bulk-action bar. `DataTable`’s own `selectable` prop keys selection by array index and only works in the deprecated legacy view, so selections there follow the wrong rows once anything sorts or paginates.",
       "source": "'use client';\n// Id-keyed row selection plus a bulk-action bar. Selection survives sort,\n// filter and pagination because it is keyed on the row's own id, never on its\n// position in the array.\nexport function BulkActionTable({ columns, rows, rowId, selected, onSelectedChange, actions = [], isRowSelectable, totalMatching, onSelectAllMatching }) {\n  const selectedSet = new Set(selected);\n  const selectableRows = rows.filter((r) => (isRowSelectable ? isRowSelectable(r) === true : true));\n  const allVisibleSelected = selectableRows.length > 0 && selectableRows.every((r) => selectedSet.has(rowId(r)));\n\n  function toggleAllVisible() {\n    const next = new Set(selectedSet);\n    // Deselect only what is visible: a selection made on page 1 must survive\n    // clearing page 2.\n    for (const row of selectableRows) allVisibleSelected ? next.delete(rowId(row)) : next.add(rowId(row));\n    onSelectedChange([...next]);\n  }\n\n  // `indeterminate` is a DOM property, not an attribute — without the ref a\n  // partial selection looks identical to none.\n  const headerCheckbox = (\n    <input type=\"checkbox\" checked={allVisibleSelected}\n      ref={(el) => { if (el) el.indeterminate = !allVisibleSelected && selectableRows.some((r) => selectedSet.has(rowId(r))); }}\n      onChange={toggleAllVisible} aria-label=\"Select all rows on this page\" />\n  );\n\n  return (\n    <div>\n      {selected.length > 0 && (\n        <div role=\"region\" aria-label=\"Bulk actions\">\n          <span>{selected.length} selected</span>\n          {totalMatching > rows.length && (\n            <button onClick={onSelectAllMatching}>Select all {totalMatching} matching</button>\n          )}\n          {actions.map((a) => <button key={a.key} onClick={() => a.onAction([...selected])}>{a.label}</button>)}\n        </div>\n      )}\n      <Table columns={[{ key: '__selection', header: headerCheckbox, render: rowCheckbox }, ...columns]} rows={rows} />\n    </div>\n  );\n}",
       "variants": [
@@ -3530,6 +3666,10 @@
         {
           "title": "With search",
           "code": "<OrgChart roots={roots} getId={…} getChildren={…} highlight={match} renderNode={(n) => <EmployeeCard … />} />"
+        },
+        {
+          "title": "Every level open, no zoom, Turkish labels",
+          "code": "<OrgChart roots={roots} getId={…} getChildren={…} defaultExpandedDepth={9} zoomable={false} messages={{ expand: 'Aç', collapse: 'Kapat' }} renderNode={…} />"
         }
       ],
       "status": "stable",
@@ -3627,7 +3767,7 @@
       "layer": "app",
       "category": "App",
       "filePath": "modules/app/AppSidebar.tsx",
-      "abbr": "Ab",
+      "abbr": "Ap",
       "description": "Collapsible side navigation. Accepts navGroups or navItems with a built-in collapse toggle. The searchable prop adds an inline filter; a header slot (above the nav groups) and a footer slot can host a workspace switcher, a user block or any content. Item badges take a count or any node. Items nest through children, indented behind a disclosure toggle; the branch holding the active item opens, also when activeId changes after client-side navigation, and search keeps the branch down to a match. renderLink swaps the plain anchors for a router Link; an external item (href + external) stays a plain anchor that opens a new tab, with a trailing outside-link icon and a hidden \"(opens in a new tab)\" note (messages.opensInNewTab), and is never marked active. headerClassName / footerClassName style the slot wrappers, e.g. to hide the whole strip at a breakpoint. The active item, link or button, is marked aria-current=\"page\"; collapsed, the nav shows top-level items only and reserves no scrollbar gutter, so the icons stay centered.",
       "source": "'use client';\nimport { cn } from '@/libs/utils/cn';\nimport { useState } from 'react';\nimport { Badge } from '@/modules/ui/Badge';\n\nexport function AppSidebar({ navGroups, navItems, activeId, onSelect, collapsed, defaultCollapsed = false, onCollapsedChange, footer, className, ...rest }) {\n  const [internalCollapsed, setInternalCollapsed] = useState(defaultCollapsed);\n  const isCollapsed = collapsed ?? internalCollapsed;\n  const groups = navGroups ?? (navItems ? [{ items: navItems }] : []);\n  const footerContent = typeof footer === 'function' ? footer({ collapsed: isCollapsed }) : footer;\n\n  const setCollapsed = (next) => {\n    if (collapsed === undefined) setInternalCollapsed(next);\n    onCollapsedChange?.(next);\n  };\n\n  return (\n    <div data-collapsed={isCollapsed ? 'true' : 'false'} className={cn('flex flex-col flex-1 min-h-0 transition-all duration-200', isCollapsed ? 'w-14' : 'w-56', className)} {...rest}>\n      <div className={cn('flex items-center px-2 py-2 border-b border-border', isCollapsed ? 'justify-center' : 'justify-end')}>\n        <button type=\"button\" onClick={() => setCollapsed(!isCollapsed)}\n          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}\n          className=\"p-1.5 rounded text-text-secondary hover:bg-surface-overlay transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus\">\n          <span aria-hidden=\"true\" className={cn('block text-lg transition-transform', isCollapsed ? 'rotate-180' : '')}>‹</span>\n        </button>\n      </div>\n      <nav className=\"flex-1 overflow-y-auto px-2 py-3 space-y-4 sidebar-scrollbar-hover\" aria-label=\"Sidebar navigation\">\n        {groups.map((group, gi) => (\n          <div key={group.label ?? gi}>\n            {group.label && !isCollapsed && (\n              <p className=\"text-[10px] font-semibold uppercase tracking-widest text-text-disabled px-3 mb-1\">{group.label}</p>\n            )}\n            <div className=\"space-y-0.5\">\n              {group.items.map((item) => (\n                <button key={item.id} type=\"button\"\n                  aria-current={item.id === activeId ? 'page' : undefined}\n                  title={isCollapsed ? item.label : undefined}\n                  onClick={() => onSelect?.(item.id)}\n                  className={cn('w-full flex items-center gap-2.5 rounded-lg text-sm transition-colors',\n                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus',\n                    isCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2 text-left',\n                    item.id === activeId ? 'bg-primary-subtle text-primary font-medium' : 'text-text-secondary hover:text-text-primary hover:bg-surface-overlay')}>\n                  {item.icon && <span aria-hidden=\"true\" className=\"shrink-0 w-5 text-center text-[15px] leading-none\">{item.icon}</span>}\n                  {!isCollapsed && <span className=\"flex-1 truncate\">{item.label}</span>}\n                  {!isCollapsed && item.badge > 0 && <Badge variant=\"primary\" size=\"sm\">{item.badge}</Badge>}\n                </button>\n              ))}\n            </div>\n          </div>\n        ))}\n      </nav>\n      {footerContent != null && (\n        <div className={cn('border-t border-border shrink-0', isCollapsed ? 'flex justify-center px-2 py-3' : '')}>{footerContent}</div>\n      )}\n    </div>\n  );\n}",
       "variants": [
@@ -4747,7 +4887,7 @@
       "category": "App",
       "filePath": "modules/app/Calendar/index.tsx",
       "abbr": "Cl",
-      "description": "Month / week / day / agenda / resource calendar with view switcher, full keyboard nav (PageUp/Down + T + arrow keys for day-step), per-event color and icon, all-day bars + timed pills, TR/EN locales, full interactions (anchored popover, drag-move, edge-resize, drag-create), in-house RRULE expansion (FREQ/INTERVAL/COUNT/UNTIL/BYDAY + exceptions), multi-calendar overlay with per-calendar visibility legend, ResourceView lanes with O(n²) conflict highlighting, agenda list (search + date grouping) and a composable MiniCalendar sidebar. WAI-ARIA grid pattern with live-region nav announcements (\"Showing May 2026\") and event-count cell labels (\"Tuesday May 12, 3 events\"). Optional Intl.DateTimeFormat-based time formatting for locale-aware clocks.",
+      "description": "Month / week / day / agenda / resource calendar with view switcher, full keyboard nav (PageUp/Down + T + arrow keys for day-step), per-event color and icon, all-day bars + timed pills, opt-in continuous multi-day bars in the month view (monthBars) with day-range drag-create, drag-move and edge-resize plus keyboard equivalents (monthDrag), TR/EN locales, full interactions (anchored popover, drag-move, edge-resize, drag-create), in-house RRULE expansion (FREQ/INTERVAL/COUNT/UNTIL/BYDAY + exceptions), multi-calendar overlay with per-calendar visibility legend, ResourceView lanes with O(n²) conflict highlighting, agenda list (search + date grouping) and a composable MiniCalendar sidebar. WAI-ARIA grid pattern with live-region nav announcements (\"Showing May 2026\") and event-count cell labels (\"Tuesday May 12, 3 events\"). Optional Intl.DateTimeFormat-based time formatting for locale-aware clocks.",
       "source": "'use client';\nimport { Calendar } from '@/modules/app/Calendar';\nimport type { Event, View } from '@/modules/app/Calendar';\nimport { faVideo } from '@fortawesome/free-solid-svg-icons';\n\nconst events: Event[] = [\n  {\n    id: '1',\n    title: 'Design sync',\n    start: new Date(2026, 4, 13, 10, 0),\n    end:   new Date(2026, 4, 13, 11, 0),\n    color: 'primary',\n    icon: faVideo,\n  },\n  {\n    id: '2',\n    title: 'Birthday — Grace',\n    start: new Date(2026, 4, 14, 0, 0),\n    end:   new Date(2026, 4, 14, 23, 59),\n    allDay: true,\n    color: 'warning',\n  },\n];\n\n<Calendar\n  events={events}\n  view={view}                    // 'month' | 'week' | 'day' | 'agenda' | 'resource'\n  defaultDate={new Date(2026, 4, 13)}\n  onViewChange={setView}\n  onEventClick={(e) => console.log(e)}\n  onEventCreate={({ start, end }) => api.create({ start, end })}\n  onEventUpdate={(event) => api.update(event)}\n  onEventDelete={(id) => api.remove(id)}\n  locale=\"tr\"                    // 'tr' (default) | 'en'\n  workingHours={{ start: 9, end: 18, days: [1,2,3,4,5] }}\n  slotMinutes={30}\n/>",
       "variants": [
         {
@@ -4785,6 +4925,10 @@
         {
           "title": "MiniCalendar sidebar — jumps the main view to picked date",
           "code": "import { Calendar, MiniCalendar } from '@/modules/app/Calendar';\n\nconst [date, setDate] = useState(new Date(2026, 4, 13));\nconst [view, setView] = useState<View>('week');\n\n<div className=\"grid grid-cols-[15rem_1fr] gap-3\">\n  <MiniCalendar\n    value={date}\n    onChange={(d) => { setDate(d); setView('day'); }}\n    locale=\"en\"\n  />\n  <Calendar\n    events={events}\n    view={view}\n    defaultDate={date}\n    onViewChange={setView}\n    onDateChange={setDate}\n  />\n</div>"
+        },
+        {
+          "title": "Month view — drag to plan ranges",
+          "code": "<Calendar\n  events={events}\n  view=\"month\"\n  defaultDate={new Date(2026, 4, 13)}\n  locale=\"en\"\n  monthDrag                       // implies monthBars: continuous multi-day bars\n  onEventCreate={({ start, end, allDay }) =>\n    // start = first day 00:00, end = the day after the last day 00:00, allDay = true\n    setEvents((prev) => [...prev, { id: crypto.randomUUID(), title: 'New campaign', start, end, allDay }])\n  }\n  onEventUpdate={(updated) =>\n    // moved / resized by whole days; times of day kept\n    setEvents((prev) => prev.map((e) => (e.id === updated.id ? updated : e)))\n  }\n/>"
         }
       ],
       "status": "beta",
@@ -4830,14 +4974,34 @@
           },
           {
             "keys": "Escape",
-            "action": "Close popover / cancel drag in progress"
+            "action": "Close popover / cancel drag in progress / drop a month day selection"
+          },
+          {
+            "keys": "Shift + Arrow keys",
+            "action": "Month view with monthDrag, on a day: select days from the focused day"
+          },
+          {
+            "keys": "Enter",
+            "action": "Month view with monthDrag, on a day: create an all-day event for the selection (or the day)"
+          },
+          {
+            "keys": "Alt + Arrow keys",
+            "action": "Month view with monthDrag, on a bar: move it by a day (Left / Right) or a week (Up / Down)"
+          },
+          {
+            "keys": "Shift + Arrow Left / Right",
+            "action": "Month view with monthDrag, on a bar: change its end by a day"
+          },
+          {
+            "keys": "Alt + Shift + Arrow Left / Right",
+            "action": "Month view with monthDrag, on a bar: change its start by a day"
           },
           {
             "keys": "Tab",
             "action": "Focus the next interactive element (events, nav buttons, legend chips)"
           }
         ],
-        "notes": "Month view uses role=\"grid\" with role=\"gridcell\" per day. Cells announce \"Tuesday May 12, 3 events\" via aria-label. View switcher uses role=\"tablist\". Legend chips use role=\"switch\". Nav changes push a polite live-region message (\"Showing May 2026\"). Drag is direct manipulation (no animated motion), so prefers-reduced-motion is a no-op for the calendar."
+        "notes": "Month view uses role=\"grid\" with role=\"gridcell\" per day. Cells announce \"Tuesday May 12, 3 events\" via aria-label. View switcher uses role=\"tablist\". Legend chips use role=\"switch\". Nav changes push a polite live-region message (\"Showing May 2026\"); month range drags announce the selection (\"13 May – 15 May selected\") and keyboard moves (\"Spring sale now runs 14 May – 20 May\"), and day cells and bars carry a keyboard hint via aria-describedby. Month drags work with mouse, pen and touch (a touch drag starts after a 300 ms press, so swipes still scroll). Drag is direct manipulation (no animated motion), so prefers-reduced-motion is a no-op for the calendar."
       },
       "designTokens": [
         "--primary",
@@ -4962,7 +5126,7 @@
       "layer": "app",
       "category": "App",
       "filePath": "modules/app/FormBuilder/index.tsx",
-      "abbr": "FB",
+      "abbr": "FR",
       "description": "Typeform / JotForm-style drag-to-build form designer. M1 ships the field palette (text / email / number / textarea / select / radio / checkbox / date / file — multiselect / signature / rating are palette stubs), a draggable canvas with reorder + duplicate + delete, a right-hand settings panel (label, name, placeholder, helper text, required, default value, options), JSON schema export / import, and a paired FormRenderer with required + email-format validation. Future milestones: full validation engine + custom validators (M2), conditional logic editor + runtime AST eval (M3), multi-page + save & resume (M4), schema I/O + webhooks + signature / rating (M5), full WAI-ARIA / keyboard parity + i18n + theming (M6). Pixel-identical EJS sibling at modules/app/FormBuilder/FormBuilder.ejs.",
       "source": "import { useState } from 'react';\nimport { FormBuilder, FormRenderer, type FormSchema } from '@/modules/app/FormBuilder';\n\nconst seed: FormSchema = {\n  id: 'contact',\n  title: 'Contact form',\n  fields: [\n    { id: 'f1', type: 'text',  name: 'name',  label: 'Your name', required: true },\n    { id: 'f2', type: 'email', name: 'email', label: 'Email',     required: true },\n  ],\n};\n\nfunction ContactBuilder() {\n  const [schema, setSchema] = useState<FormSchema>(seed);\n  return (\n    <>\n      <FormBuilder schema={schema} onChange={setSchema} />\n      <FormRenderer schema={schema} onSubmit={async (values) => console.log(values)} />\n    </>\n  );\n}",
       "variants": [
@@ -5860,7 +6024,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/common/payment/PaymentSummaryCard.tsx",
-      "abbr": "SC",
+      "abbr": "CN",
       "description": "Read-only payment summary card: amount, method, provider, provider reference, and status badge.",
       "source": "'use client';\nimport { PaymentSummaryCard } from '@/modules/domains/common/payment/PaymentSummaryCard';\n\n<PaymentSummaryCard payment={order.payment} />",
       "variants": [
@@ -5975,7 +6139,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/common/address/AddressSelector.tsx",
-      "abbr": "AS",
+      "abbr": "Cm",
       "description": "Selectable list of saved addresses built on AddressCard. Supports add, edit, and delete callbacks.",
       "source": "<AddressSelector\n  addresses={savedAddresses}\n  selectedIndex={selectedIdx}\n  onSelect={(i, addr) => setSelected(i)}\n  onAdd={() => setShowAddForm(true)}\n  onEdit={(i, addr) => openEditModal(addr)}\n  onDelete={(i) => deleteAddress(i)}\n/>",
       "variants": [
@@ -6151,10 +6315,83 @@
         {
           "title": "Flipped (CVV)",
           "code": "<CreditCardVisual brand=\"AMEX\" cardNumber=\"378282246310005\" cardholderName=\"JANE DOE\" expiryMonth=\"03\" expiryYear=\"26\" cvv=\"1234\" flipped />"
+        },
+        {
+          "title": "19 digits and translated labels",
+          "code": "<CreditCardVisual brand=\"UNIONPAY\" cardNumber=\"6200000000000000005\" cardholderName=\"LI WEI\" expiryMonth=\"05\" expiryYear=\"30\" />\n<CreditCardVisual brand=\"TROY\" cardNumber=\"9792\" messages={{ cardHolder: 'Kart sahibi', expires: 'Son kullanma' }} />"
         }
       ],
       "status": "beta",
       "since": "2025-05",
+      "designTokens": []
+    },
+    {
+      "id": "common-card-brand-badge",
+      "name": "CardBrandBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/common/payment/CardBrandBadge.tsx",
+      "abbr": "Bd",
+      "description": "The small scheme chip of a saved card (VISA, MC, AMEX, TROY, MIR, UnionPay …) in the scheme colour, named for screen readers (\"Visa\"). Shared by SavedCardSelector and PaymentMethodList; an unknown brand is the grey •• chip.",
+      "source": "<CardBrandBadge brand=\"VISA\" />",
+      "variants": [
+        {
+          "title": "Every brand",
+          "code": "{brands.map((b) => <CardBrandBadge key={b} brand={b} />)}"
+        },
+        {
+          "title": "Inline with a card number",
+          "code": "<CardBrandBadge brand=\"TROY\" /> <span className=\"font-mono\">•••• 9792</span>"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "common-payment-method-list",
+      "name": "PaymentMethodList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/common/payment/PaymentMethodList.tsx",
+      "abbr": "Pw",
+      "description": "A subscriber's saved payment methods in a DataTable: cards (with the CardBrandBadge), direct-debit mandates, billing agreements, SEPA mandates and bank tokens with last four digits, expiry, status (active, expiring, needs re-authorisation, revoked) and the default marker. Sort, search and filter by status and type. Row actions \"Make default\" and \"Remove\" (ConfirmDialog; `inUse` keeps the default until another one is chosen and warns that removing the last method turns renewals into payment requests); \"Add payment method\" in the header; empty, loading and read-only states. Never shows or takes card numbers: the host's provider page adds a method.",
+      "source": "<PaymentMethodList\n  methods={methods}\n  inUse\n  onAdd={() => startSetupSession()}\n  onMakeDefault={(pm) => api.makeDefault(pm.methodId)}\n  onRemove={(pm) => api.remove(pm.methodId)}\n/>",
+      "variants": [
+        {
+          "title": "Methods of every kind",
+          "code": "<PaymentMethodList methods={methods} inUse onAdd={add} onMakeDefault={makeDefault} onRemove={remove} />"
+        },
+        {
+          "title": "Empty, loading and read-only",
+          "code": "<PaymentMethodList methods={[]} onAdd={add} />\n<PaymentMethodList methods={[]} loading />\n<PaymentMethodList methods={methods} readOnly />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "common-consent-checkbox",
+      "name": "ConsentCheckbox",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/common/consent/ConsentCheckbox.tsx",
+      "abbr": "Ck",
+      "description": "An explicit consent, unticked by default (automatic renewal, terms, distance-selling pre-information): the box, the statement as its label and a \"Read the text\" link that opens the full versioned text in a Drawer without ticking the box. Required and invalid states with aria-required, aria-invalid and the error tied by aria-describedby; every string from `messages`.",
+      "source": "<ConsentCheckbox\n  checked={consent}\n  onChange={setConsent}\n  required\n  invalid={submitted && !consent}\n  label=\"I agree that my subscription renews automatically …\"\n  textTitle=\"Automatic renewal terms\"\n  version={text.version}\n  text={text.body}\n/>",
+      "variants": [
+        {
+          "title": "Required, with the text",
+          "code": "<ConsentCheckbox checked={consent} onChange={setConsent} required label=\"I agree …\" textTitle=\"Automatic renewal terms\" version=\"v3\" text={body} />"
+        },
+        {
+          "title": "Invalid after submit",
+          "code": "<ConsentCheckbox checked={false} onChange={setConsent} required invalid label=\"I have read the pre-information.\" text={body} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
       "designTokens": []
     },
     {
@@ -6186,8 +6423,8 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/common/payment/SavedCardSelector.tsx",
-      "abbr": "SC",
-      "description": "Radio-group list of saved payment cards. Shows brand badge, masked number, expiry, and default indicator. Supports remove and add-new callbacks.",
+      "abbr": "Cv",
+      "description": "Radio-group list of saved payment cards. Shows the CardBrandBadge, masked number, expiry, and default indicator. Remove asks through the ConfirmDialog first; add-new callback; every string from `messages`.",
       "source": "<SavedCardSelector\n  cards={savedCards}\n  selectedCardId={selected}\n  onSelect={(id, card) => setSelected(id)}\n  onRemove={(id) => deleteCard(id)}\n  onAddNew={() => setShowForm(true)}\n/>",
       "variants": [
         {
@@ -6232,7 +6469,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/common/chat/ChatBox.tsx",
-      "abbr": "CB",
+      "abbr": "CH",
       "description": "Floating chat widget that anchors to the bottom-right of the screen. Includes a FAB toggle, collapsible panel, scrollable message list with typing indicator, and an auto-growing textarea input.",
       "source": "'use client';\nimport { ChatBox } from '@/modules/domains/common/chat/ChatBox';\n\n// Renders fixed at bottom-right of the page\n<ChatBox\n  title=\"Support Chat\"\n  subtitle=\"We typically reply in a few minutes\"\n  placeholder=\"Type a message…\"\n  onSend={async (text) => {\n    // return agent reply string\n    return 'Thanks for reaching out!';\n  }}\n/>",
       "variants": [
@@ -6282,8 +6519,8 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/common/subscription/SubscriptionPlanCard.tsx",
-      "abbr": "SP",
-      "description": "Subscription plan card displaying name, price with currency formatting, billing interval, and feature list with checkmarks. Highlights the popular and current plans. Accepts onSelect callback for plan switching.",
+      "abbr": "CU",
+      "description": "Subscription plan card: name, locale-aware price (\"Free\" at zero, a struck list price beside a discount), an optional interval switch, a price note, the renewal line (\"Renews on <date> for <amount>\" / \"Ends on <date>\"), the trial line (\"Trial ends on <date>; then <amount>\"), the \"Assigned by the operator\" badge, features and one action (none without onSelect or on the current plan; \"Selected\" with aria-pressed; actionNote in its place). \"Cancel renewal\" confirms in a ConfirmDialog with the no-refund sentence; \"Resume renewal\" on a plan that ends.",
       "source": "'use client';\nimport { SubscriptionPlanCard } from '@/modules/domains/common/subscription/SubscriptionPlanCard';\n\n<SubscriptionPlanCard\n  plan={{\n    planId: 'pro',\n    name: 'Pro',\n    price: 1900,\n    currency: 'USD',\n    interval: 'MONTHLY',\n    features: ['Unlimited projects', '10 team members', 'Priority support'],\n    isPopular: true,\n  }}\n  onSelect={(planId) => handleUpgrade(planId)}\n/>",
       "variants": [
         {
@@ -6293,6 +6530,14 @@
         {
           "title": "Single card states",
           "code": "<SubscriptionPlanCard plan={plan} isCurrent />\n<SubscriptionPlanCard plan={{ ...plan, isPopular: true }} onSelect={handleSelect} />"
+        },
+        {
+          "title": "Renewal, trial and operator assignment",
+          "code": "<SubscriptionPlanCard plan={pro} isCurrent renewal={{ date: periodEnd, amount: pro.price, ends: cancelAtPeriodEnd }}\n  onCancelRenewal={cancelRenewal} onResumeRenewal={resumeRenewal} />\n<SubscriptionPlanCard plan={team} isCurrent trial={{ endsOn: trialEnd, thenAmount: team.price }} />\n<SubscriptionPlanCard plan={pro} isCurrent assignedByOperator renewal={{ date: termEnd, ends: true }} />"
+        },
+        {
+          "title": "Interval switch, discount and a free plan",
+          "code": "<SubscriptionPlanCard plan={plan} intervalOptions={[{ value: 'MONTHLY', label: 'Monthly' }, { value: 'YEARLY', label: 'Yearly', badge: '-17%' }]}\n  onIntervalChange={setTerm} discount={{ amount: 24000, note: 'LAUNCH: first year' }} actionLabel=\"Upgrade to Pro\" onSelect={choose} />\n<SubscriptionPlanCard plan={free} onSelect={choose} actionNote=\"Assigned by your workspace plan\" />"
         }
       ],
       "status": "stable",
@@ -6305,7 +6550,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/common/charts/Charts.tsx",
-      "abbr": "Ch",
+      "abbr": "Cr",
       "description": "react-chartjs-2 chart components wrapped in Cards: Bar, Line, Doughnut, Radar, and Polar Area.",
       "source": "import {\n  RevenueBarChart,\n  UserActivityLineChart,\n  SalesByCategoryDoughnut,\n  ProductComparisonRadar,\n  RegionalSalesPolar,\n} from '@/modules/domains/common/charts/Charts';\n\n<RevenueBarChart />\n<UserActivityLineChart />\n<SalesByCategoryDoughnut />\n<ProductComparisonRadar />\n<RegionalSalesPolar />",
       "variants": [
@@ -6359,7 +6604,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/post/PostStatusBadge.tsx",
-      "abbr": "PS",
+      "abbr": "BO",
       "description": "Color-coded dot-badge for blog post status. PUBLISHED (green), DRAFT (amber), SCHEDULED (blue), ARCHIVED (neutral). Extends common/PublishStatusBadge by adding the SCHEDULED value.",
       "source": "'use client';\nimport { PostStatusBadge } from '@/modules/domains/blog/post/PostStatusBadge';\n\n<PostStatusBadge status=\"PUBLISHED\" />\n<PostStatusBadge status=\"DRAFT\" size=\"sm\" />\n<PostStatusBadge status=\"SCHEDULED\" size=\"lg\" />\n<PostStatusBadge status=\"ARCHIVED\" />",
       "variants": [
@@ -6382,7 +6627,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/category/CategoryBadge.tsx",
-      "abbr": "CB",
+      "abbr": "BC",
       "description": "Renders a category name as a small primary-colored pill. Accepts Pick<Category, \"title\" | \"slug\"> — the full Category object is not required.",
       "source": "'use client';\nimport { CategoryBadge } from '@/modules/domains/blog/category/CategoryBadge';\n\n<CategoryBadge category={post.category} />\n<CategoryBadge category={{ title: 'Technology', slug: 'technology' }} size=\"sm\" />",
       "variants": [
@@ -6405,7 +6650,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/post/PostMeta.tsx",
-      "abbr": "PM",
+      "abbr": "BP",
       "description": "Inline row showing author avatar, name, publish date, estimated read time, and view count. Read time is calculated by stripping HTML tags and dividing word count by 200.",
       "source": "'use client';\nimport { PostMeta } from '@/modules/domains/blog/post/PostMeta';\n\n// With avatar\n<PostMeta post={post} showAvatar />\n\n// Text only\n<PostMeta post={post} showAvatar={false} />",
       "variants": [
@@ -6428,7 +6673,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/post/PostContent.tsx",
-      "abbr": "PC",
+      "abbr": "BT",
       "description": "Renders HTML blog content with token-based typography styles. Separate styles are defined for h1–h3, p, a, ul/ol, blockquote, code, pre, img, hr, and table.",
       "source": "'use client';\nimport { PostContent } from '@/modules/domains/blog/post/PostContent';\n\n<PostContent content={post.content} />",
       "variants": [
@@ -6451,7 +6696,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/post/PostCard.tsx",
-      "abbr": "Pc",
+      "abbr": "BD",
       "description": "Listing card consuming PostWithData. Composed of cover image, category badge, title, description, and a PostMeta row. href renders an <a>, onClick a <button>, neither a plain <div>.",
       "source": "'use client';\nimport { PostCard } from '@/modules/domains/blog/post/PostCard';\n\n// As a link\n<PostCard post={post} href={`/blog/${post.slug}`} />\n\n// With status badge (admin panel)\n<PostCard post={post} showStatus href={`/blog/${post.slug}`} />",
       "variants": [
@@ -6474,7 +6719,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/comment/CommentForm.tsx",
-      "abbr": "CF",
+      "abbr": "BE",
       "description": "Name, email, and content comment form with inline validation. Providing parentId switches it to reply mode; onCancel shows a Cancel button.",
       "source": "'use client';\nimport { CommentForm } from '@/modules/domains/blog/comment/CommentForm';\n\n// New comment\n<CommentForm postId={post.postId} onSubmit={handleSubmit} />\n\n// Reply mode\n<CommentForm\n  postId={post.postId}\n  parentId={comment.commentId}\n  onSubmit={handleSubmit}\n  onCancel={() => setReplying(false)}\n/>",
       "variants": [
@@ -6497,7 +6742,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/comment/CommentItem.tsx",
-      "abbr": "CI",
+      "abbr": "BN",
       "description": "Single comment with initials-fallback avatar, name, date, content, and a Reply button. At depth < 1, clicking Reply opens an inline CommentForm; nested replies are indented with a left border.",
       "source": "'use client';\nimport { CommentItem } from '@/modules/domains/blog/comment/CommentItem';\n\n// Without replies\n<CommentItem comment={comment} />\n\n// With replies\n<CommentItem\n  comment={comment}\n  replies={replies}\n  onSubmitReply={handleReply}\n/>",
       "variants": [
@@ -6589,7 +6834,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/blog/author/AuthorStatsRow.tsx",
-      "abbr": "AS",
+      "abbr": "BW",
       "description": "Horizontal stat strip for an author profile — posts, views, comments, likes, followers.",
       "source": "import { AuthorStatsRow } from '@/modules/domains/blog/author/AuthorStatsRow';\n<AuthorStatsRow stats={{ posts: 42, views: 18400 }} />",
       "variants": [
@@ -6719,7 +6964,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/event/SectionPricingCard.tsx",
-      "abbr": "SP",
+      "abbr": "So",
       "description": "Bilet kategorisi seçim kartı; −/+ adet kontrolü, kapasite uyarısı ve seçili durumu içerir.",
       "source": "import { SectionPricingCard } from '@/modules/domains/event/SectionPricingCard';\n<SectionPricingCard\n  pricing={pricing}\n  quantity={2}\n  onQuantityChange={(qty) => setQty(qty)}\n  selected\n/>",
       "variants": [
@@ -6742,7 +6987,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/event/TicketCard.tsx",
-      "abbr": "TC",
+      "abbr": "TI",
       "description": "Kesik çizgili ayırıcı ve SVG QR koduyla tam bilet görseli.",
       "source": "import { TicketCard } from '@/modules/domains/event/TicketCard';\n<TicketCard\n  ticket={ticket}\n  event={{ title, startAt, venueName, venueCity }}\n  section={{ sectionName: 'Genel Giriş' }}\n/>",
       "variants": [
@@ -6792,7 +7037,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/event/TicketSidebarBox.tsx",
-      "abbr": "TB",
+      "abbr": "TE",
       "description": "Etkinlik detay sayfasının yapışkan sağ kenar çubuğu: fiyat başlığı, fiyatlandırma listesi, satın al butonu ve harita.",
       "source": "import { TicketSidebarBox } from '@/modules/domains/event/TicketSidebarBox';\n<TicketSidebarBox\n  priceLabel=\"₺1.500 – ₺8.500\"\n  pricings={pricings}\n  canBuy={true}\n  isSoldOut={false}\n  isCancelled={false}\n  eventSlug=\"coldplay-istanbul-2026\"\n  remainingCapacity={3200}\n  venue={{ name: 'Atatürk Olimpiyat Stadyumu', address: 'Başakşehir', city: 'İstanbul' }}\n/>",
       "variants": [
@@ -6834,7 +7079,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/event/CheckoutSuccess.tsx",
-      "abbr": "CS",
+      "abbr": "Ce",
       "description": "Başarılı ödeme sonrası gösterilen onay ekranı: QR bilet, sipariş özeti, yazdır/geri dön butonları.",
       "source": "import { CheckoutSuccess } from '@/modules/domains/event/CheckoutSuccess';\n<CheckoutSuccess\n  orderId=\"ORD-XY9Z12\"\n  ticketId=\"TKT-A1B2C3\"\n  buyerName=\"Ahmet Yılmaz\"\n  buyerEmail=\"ahmet@example.com\"\n  event={{ eventId, title, startAt, slug }}\n  venue={{ name, city }}\n  cartItems={[{ pricing, quantity: 2 }]}\n  total={3000}\n/>",
       "variants": [
@@ -7025,7 +7270,7 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/MapView/index.tsx",
-      "abbr": "Mp",
+      "abbr": "MA",
       "description": "Leaflet-based interactive map. Tooltip-enabled markers, predefined zones (polygon), route lines (polyline), and click-to-add marker mode.",
       "source": "'use client';\nimport { MapView } from '@/modules/ui/MapView';\n\n<MapView\n  center={[39.9, 32.8]}\n  zoom={6}\n  markers={[\n    {\n      id: 'ankara',\n      position: [39.925, 32.836],\n      variant: 'primary',\n      tooltip: {\n        title: 'Ankara',\n        description: 'Türkiye başkenti',\n        fields: [{ label: 'Nüfus', value: '5.6 M' }],\n      },\n    },\n  ]}\n  zones={[\n    {\n      id: 'zone-1',\n      label: 'İç Anadolu',\n      variant: 'success',\n      positions: [[40,30],[40,34],[38,34],[38,30]],\n    },\n  ]}\n  routes={[\n    {\n      id: 'r1',\n      label: 'Ankara → İstanbul',\n      positions: [[39.9,32.8],[41.0,28.9]],\n      color: '#3b82f6',\n      weight: 3,\n    },\n  ]}\n  onMarkerAdd={(pos) => console.log(pos)}\n  onMarkerClick={(id) => console.log(id)}\n  height={480}\n/>",
       "variants": [
@@ -7092,7 +7337,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/api-doc/StatusCodeBadge.tsx",
-      "abbr": "SC",
+      "abbr": "As",
       "description": "Displays an HTTP status code with a semantic color and an optional human-readable label.",
       "source": "import { StatusCodeBadge } from '@/modules/domains/api-doc/StatusCodeBadge';\n\n<StatusCodeBadge code={200} />\n<StatusCodeBadge code={201} />\n<StatusCodeBadge code={404} />\n<StatusCodeBadge code={500} showLabel={false} />",
       "variants": [
@@ -7138,7 +7383,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/api-doc/SecurityBadge.tsx",
-      "abbr": "SB",
+      "abbr": "Au",
       "description": "Inline badge representing an API security scheme type with a matching icon and color.",
       "source": "import { SecurityBadge } from '@/modules/domains/api-doc/SecurityBadge';\n\n<SecurityBadge type=\"apiKey\" />\n<SecurityBadge type=\"oauth2\" name=\"OAuth 2.0 (custom)\" />",
       "variants": [
@@ -7161,7 +7406,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/api-doc/SecuritySchemeBadge.tsx",
-      "abbr": "SS",
+      "abbr": "Ar",
       "description": "Badge variant of SecurityBadge that uses the design-system Badge component for consistent styling.",
       "source": "import { SecuritySchemeBadge } from '@/modules/domains/api-doc/SecuritySchemeBadge';\n\n<SecuritySchemeBadge type=\"oauth2\" />\n<SecuritySchemeBadge type=\"apiKey\" name=\"X-API-Key\" size=\"sm\" />",
       "variants": [
@@ -7253,7 +7498,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/api-doc/CodeSamplePanel.tsx",
-      "abbr": "CP",
+      "abbr": "Aa",
       "description": "Dark-themed panel showing code samples in multiple languages with tab switching and a one-click copy button.",
       "source": "import { CodeSamplePanel } from '@/modules/domains/api-doc/CodeSamplePanel';\n\n<CodeSamplePanel samples={[\n  { lang: 'curl', label: 'cURL', source: '...' },\n  { lang: 'javascript', label: 'JS', source: '...' },\n]} />",
       "variants": [
@@ -7299,7 +7544,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/api-doc/ServerSelector.tsx",
-      "abbr": "SE",
+      "abbr": "Al",
       "description": "Dropdown for selecting the active API server, with environment badges (production, staging, development, sandbox).",
       "source": "import { ServerSelector } from '@/modules/domains/api-doc/ServerSelector';\n\n<ServerSelector servers={servers} />",
       "variants": [
@@ -7322,7 +7567,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/api-doc/ApiTagSection.tsx",
-      "abbr": "TS",
+      "abbr": "Ag",
       "description": "Collapsible section grouping endpoints under a named tag — the primary navigation unit in API documentation.",
       "source": "import { ApiTagSection } from '@/modules/domains/api-doc/ApiTagSection';\n\n<ApiTagSection tag={tag} paths={paths} defaultOpen />",
       "variants": [
@@ -7414,7 +7659,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/api-doc/ApiKeyTokenCard.tsx",
-      "abbr": "AT",
+      "abbr": "Ak",
       "description": "Card for a single API key — reveal/hide, copy-to-clipboard, env badge, last-used metadata.",
       "source": "import { ApiKeyTokenCard } from '@/modules/domains/api-doc/ApiKeyTokenCard';\n<ApiKeyTokenCard name=\"Production key\" token=\"sk_live_…\" environment=\"production\" />",
       "variants": [
@@ -7437,7 +7682,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/landing/hero/HeroSection.tsx",
-      "abbr": "HS",
+      "abbr": "LA",
       "description": "Full-width landing hero with eyebrow label, headline, subheadline, dual CTAs, and an optional right-column image. Gradient blobs are applied in-component.",
       "source": "'use client';\nimport { HeroSection } from '@/modules/domains/landing/hero/HeroSection';\n\nconst hero = {\n  eyebrow: 'Now in public beta',\n  headline: 'Ship better products, faster.',\n  subheadline: 'One workspace for planning, building, and shipping.',\n  primaryCta:   { label: 'Start for free', href: '/signup' },\n  secondaryCta: { label: 'Watch demo',     href: '#demo'   },\n  image: '/hero.png',\n};\n\n<HeroSection hero={hero} />",
       "variants": [
@@ -7530,7 +7775,7 @@
       "category": "Domain",
       "filePath": "modules/domains/landing/pricing/PricingGrid.tsx",
       "abbr": "PG",
-      "description": "Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval.",
+      "description": "Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval. With more than four plans, a single contactSales plan leaves the row and becomes a full-width band under it.",
       "source": "'use client';\nimport { PricingGrid } from '@/modules/domains/landing/pricing/PricingGrid';\n\n// With interval toggle — provide monthly AND yearly plan variants\n<PricingGrid\n  title=\"Start free, scale when ready\"\n  plans={[...monthlyPlans, ...yearlyPlans]}\n  showIntervalToggle\n/>",
       "variants": [
         {
@@ -7540,6 +7785,10 @@
         {
           "title": "With interval toggle",
           "code": "<PricingGrid title=\"Pricing\" plans={[...monthlyPlans, ...yearlyPlans]} showIntervalToggle />"
+        },
+        {
+          "title": "Five plans, contact-sales band",
+          "code": "<PricingGrid title=\"Pricing\" plans={[free, basic, pro, scale, { ...enterprise, contactSales: true }]} showIntervalToggle={false} />"
         }
       ],
       "status": "stable",
@@ -7552,7 +7801,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/landing/testimonial/TestimonialCard.tsx",
-      "abbr": "TC",
+      "abbr": "LN",
       "description": "Customer quote card with optional star rating, author initials fallback avatar, name, title, company, and company logo. All fields except quote and authorName are optional.",
       "source": "'use client';\nimport { TestimonialCard } from '@/modules/domains/landing/testimonial/TestimonialCard';\n\n<TestimonialCard testimonial={{\n  testimonialId: 't1',\n  quote: 'Velox cut our deploy time from 20 min to 60 s.',\n  authorName: 'Sarah Chen',\n  authorTitle: 'CTO',\n  companyName: 'Luminary Labs',\n  rating: 5,\n}} />",
       "variants": [
@@ -7617,7 +7866,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/landing/stat/StatsBar.tsx",
-      "abbr": "SB",
+      "abbr": "LD",
       "description": "Social proof stats display in two variants. band renders a full-width <dl> grid with dividers; cards renders a grid of bordered stat cards.",
       "source": "'use client';\nimport { StatsBar } from '@/modules/domains/landing/stat/StatsBar';\n\n// Full-width band (default)\n<StatsBar stats={stats} />\n\n// Card grid\n<StatsBar stats={stats} variant=\"cards\" />",
       "variants": [
@@ -7640,7 +7889,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/landing/team/TeamMemberCard.tsx",
-      "abbr": "TM",
+      "abbr": "LI",
       "description": "Centered team card showing avatar (or initials fallback), name, role, optional bio, and social link icons for LinkedIn, X (Twitter), and GitHub.",
       "source": "'use client';\nimport { TeamMemberCard } from '@/modules/domains/landing/team/TeamMemberCard';\n\n<TeamMemberCard member={{\n  memberId: 'm1',\n  name: 'Elena Markov',\n  role: 'CEO & Co-founder',\n  bio: 'Ex-Vercel, ex-Stripe.',\n  socialLinks: [\n    { platform: 'twitter',  url: 'https://x.com/elena' },\n    { platform: 'linkedin', url: 'https://linkedin.com/in/elena' },\n  ],\n}} />",
       "variants": [
@@ -7709,7 +7958,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/landing/nav/AnnouncementBar.tsx",
-      "abbr": "AB",
+      "abbr": "LG",
       "description": "Dismissible top-of-page banner for promotions and announcements. Supports an optional icon, rich message content, a CTA link, and a dismiss button. Renders null once dismissed.",
       "source": "'use client';\nimport { AnnouncementBar } from '@/modules/domains/landing/nav/AnnouncementBar';\nimport { faBullhorn } from '@fortawesome/free-solid-svg-icons';\n\n<AnnouncementBar\n  icon={faBullhorn}\n  message={<><span className=\"font-semibold\">Velox 2.0 is here</span> — faster builds, smarter branch previews.</>}\n  cta={{ label: 'Read the announcement', href: '#' }}\n/>\n\n// Non-dismissible promotional bar\n<AnnouncementBar\n  message=\"Black Friday — 40% off all plans this week only.\"\n  cta={{ label: 'Claim offer', href: '#' }}\n  dismissible={false}\n/>",
       "variants": [
@@ -7843,6 +8092,10 @@
         {
           "title": "On a screenshot, large and medium",
           "code": "<ImageMarks marks={['2D', '3D']} />\n<ImageMarks marks={['Map', 'Live']} size=\"md\" position=\"top-left\" />"
+        },
+        {
+          "title": "One mark, bottom right",
+          "code": "<ImageMarks marks={['Live']} size=\"md\" position=\"bottom-right\" />"
         }
       ],
       "status": "stable",
@@ -7908,6 +8161,10 @@
         {
           "title": "A mover",
           "code": "<QuoteCalculator currency=\"€\" baseFee={150} roundTo={10} inputs={[…]} extras={[…]} ctaHref=\"/contact\" />"
+        },
+        {
+          "title": "A cleaning service, Turkish lira, no extras",
+          "code": "<QuoteCalculator currency=\"₺\" locale=\"tr-TR\" baseFee={500} roundTo={50} inputs={[…]} labels={{ estimate: 'Tahmini tutar', cta: 'Teklif iste' }} />"
         }
       ],
       "status": "stable",
@@ -7927,6 +8184,10 @@
         {
           "title": "Tour dates",
           "code": "<EventDates title=\"Tour dates\" dates={[{ date: '2030-10-02', time: '20:00', title: 'Live at the Arena', venue: 'Arena', city: 'Lisbon', href: '/tickets' }]} />"
+        },
+        {
+          "title": "Nothing coming up (past dates hidden)",
+          "code": "<EventDates title=\"Upcoming events\" dates={pastDates} labels={{ none: 'No dates announced yet.' }} />"
         }
       ],
       "status": "stable",
@@ -7939,13 +8200,17 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/landing/careers/CareersSection.tsx",
-      "abbr": "CS",
+      "abbr": "LE",
       "description": "Open positions with team, place, contract and an apply link, a team filter and an open application.",
       "source": "import { CareersSection } from '@/modules/domains/landing/careers/CareersSection';\n<CareersSection title=\"Work with us\" roles={roles} generalHref=\"/contact\" />",
       "variants": [
         {
           "title": "Two teams",
           "code": "<CareersSection title=\"Work with us\" roles={roles} generalHref=\"/contact\" />"
+        },
+        {
+          "title": "No open roles, general application",
+          "code": "<CareersSection title=\"Careers\" roles={[]} generalHref=\"/contact\" />"
         }
       ],
       "status": "stable",
@@ -7959,12 +8224,24 @@
       "category": "Domain",
       "filePath": "modules/domains/landing/downloads/Downloads.tsx",
       "abbr": "DL",
-      "description": "Files to download with an icon for their kind, their size and a named download link.",
+      "description": "Files to download with an icon for their kind, their size and a named download link; link items, thumbnails, restricted badges, groups, a cards layout and a signed-out DownloadsSignIn box.",
       "source": "import { Downloads } from '@/modules/domains/landing/downloads/Downloads';\n<Downloads files={[{ title: 'Catalogue 2026', href: '/catalogue.pdf', size: '2.4 MB' }]} />",
       "variants": [
         {
           "title": "Brochures and forms",
           "code": "<Downloads title=\"Downloads\" files={files} />"
+        },
+        {
+          "title": "Cards with covers, a restricted badge and a link",
+          "code": "<Downloads layout=\"cards\" files={[\n  { title: 'Product catalogue 2026', href: '/files/catalogue.pdf', size: '2.4 MB', thumbnail: '/img/catalogue.jpg' },\n  { title: 'Installation guide', href: '/files/install.pdf', badge: 'Employees' },\n  { title: 'Online documentation', href: 'https://example.com/docs', kind: 'link' },\n]} />"
+        },
+        {
+          "title": "Grouped list",
+          "code": "<Downloads files={[\n  { title: 'Brochure', href: '/files/brochure.pdf', group: 'Sales' },\n  { title: 'Handbook', href: '/files/handbook.pdf', group: 'HR', badge: 'Employees' },\n]} />"
+        },
+        {
+          "title": "Signed out (DownloadsSignIn)",
+          "code": "import { DownloadsSignIn } from '@/modules/domains/landing/downloads/DownloadsSignIn';\n<DownloadsSignIn heading=\"These files are for employees\" text=\"Sign in with your work account to see and download them.\" signInLabel=\"Sign in\" signInHref=\"/login\" />"
         }
       ],
       "status": "stable",
@@ -7977,13 +8254,17 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/landing/trust/Certificates.tsx",
-      "abbr": "CE",
+      "abbr": "La",
       "description": "Certificates, memberships and awards as badges with issuer, year, number and a verify link.",
       "source": "import { Certificates } from '@/modules/domains/landing/trust/Certificates';\n<Certificates items={[{ title: 'ISO 9001', issuer: 'Bureau', year: '2025', verifyHref: 'https://…' }]} />",
       "variants": [
         {
           "title": "Licences and awards",
           "code": "<Certificates title=\"Licences and awards\" items={items} />"
+        },
+        {
+          "title": "Two items, no section title",
+          "code": "<Certificates items={[{ title: 'ISO 27001', issuer: '…', year: '2026', verifyHref: '…' }, …]} />"
         }
       ],
       "status": "stable",
@@ -8003,6 +8284,10 @@
         {
           "title": "A spa voucher",
           "code": "<GiftVoucher businessName=\"Serene Spa\" currency=\"€\" amounts={[50, 100, 150]} buyHref=\"/shop/voucher\" terms=\"Valid for 12 months.\" />"
+        },
+        {
+          "title": "A restaurant, Turkish lira and labels",
+          "code": "<GiftVoucher businessName=\"Meyhane Ada\" currency=\"₺\" locale=\"tr-TR\" amounts={[500, 1000, 2000]} labels={{ card: 'Hediye çeki', buy: 'Satın al' }} />"
         }
       ],
       "status": "stable",
@@ -8045,6 +8330,10 @@
         {
           "title": "Sign-up",
           "code": "<NewsletterSignup title=\"Stay in the loop\" privacyHref=\"/privacy\" onSubscribe={async (email) => subscribe(email)} />"
+        },
+        {
+          "title": "The service refuses (shows the error)",
+          "code": "<NewsletterSignup onSubscribe={async (email) => subscribe(email)} labels={{ failed: 'That did not work.' }} />"
         }
       ],
       "status": "stable",
@@ -8064,11 +8353,76 @@
         {
           "title": "Google reviews",
           "code": "<ReviewsStrip title=\"What guests say\" score={4.8} count={128} source=\"google\" reviews={reviews} />"
+        },
+        {
+          "title": "Tripadvisor, without a score",
+          "code": "<ReviewsStrip title=\"Reviews\" source=\"tripadvisor\" reviews={reviews} />"
         }
       ],
       "status": "stable",
       "since": "2026-11",
       "designTokens": []
+    },
+    {
+      "id": "landing-promo-banner",
+      "name": "PromoBanner",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/landing/promo/PromoBanner.tsx",
+      "abbr": "Pm",
+      "description": "A time-boxed campaign in three layouts: `banner` (image beside the text, stacks on phones, image box keeps its aspect ratio so a late banner does not shift the page), `strip` (a one-line top bar, closable through `onDismiss`) and `ribbon` (a badge for pricing cards). Eyebrow, headline, body, a button, a Countdown to `endsAt` and a coupon code with a copy button, in the primary, success, warning, info or neutral tone.",
+      "source": "import { PromoBanner } from '@/modules/domains/landing';\n\n<PromoBanner promo={campaign} />\n<PromoBanner promo={campaign} layout=\"strip\" onDismiss={() => remember(campaign.id)} />\n<PromoBanner promo={{ headline: 'Summer: −20% first year' }} layout=\"ribbon\" tone=\"warning\" />",
+      "variants": [
+        {
+          "title": "Banner (image, countdown, coupon)",
+          "code": "<PromoBanner promo={{\n  eyebrow: 'Summer sale',\n  headline: '20% off your first year',\n  body: 'Every yearly plan, for new workspaces.',\n  cta: { label: 'See plans', href: '/pricing' },\n  image: { src: '/promo.jpg', mobileSrc: '/promo-phone.jpg' },\n  endsAt: '2027-01-01T00:00:00Z',\n  couponCode: 'SUMMER20',\n}} />"
+        },
+        {
+          "title": "Banner tones (no image)",
+          "code": "<PromoBanner promo={promo} tone=\"warning\" />\n<PromoBanner promo={promo} tone=\"info\" headingLevel={3} />\n<PromoBanner promo={promo} tone=\"neutral\" locale=\"tr\" />"
+        },
+        {
+          "title": "Strip (top bar, closable)",
+          "code": "<PromoBanner promo={campaign} layout=\"strip\" onDismiss={() => localStorage.setItem('promo:' + campaign.id, '1')} />"
+        },
+        {
+          "title": "Ribbon (pricing cards)",
+          "code": "<PromoBanner promo={{ headline: 'Summer: −20% first year' }} layout=\"ribbon\" tone=\"warning\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "whenToUse": "Marketing campaigns and limited offers on a public site: above the header, between sections, on a pricing plan.",
+      "whenNotToUse": "Product or system notices (use AlertBanner or AnnouncementBar), cookie or consent notices.",
+      "composes": [
+        "button",
+        "badge",
+        "countdown"
+      ],
+      "relatedTo": [
+        "landing-announcement-bar",
+        "landing-pricing-plan-card",
+        "landing-hero-section"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "Region (banner, strip)",
+          "Timer (aria-live off)",
+          "Status (copied)"
+        ],
+        "notes": "The banner is a section named by its heading; the strip a region named by its headline. The close and copy buttons have names; a copy is announced through a polite status line."
+      },
+      "designTokens": [
+        "--primary-subtle",
+        "--success-subtle",
+        "--warning-subtle",
+        "--info-subtle",
+        "--surface-raised",
+        "--border-strong",
+        "--text-primary",
+        "--text-secondary"
+      ]
     },
     {
       "id": "jobs-status-badge",
@@ -8156,7 +8510,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/jobs/application/ApplicationStatusBadge.tsx",
-      "abbr": "AS",
+      "abbr": "JO",
       "description": "Tracks an application's lifecycle from Pending through Offered or Rejected.",
       "source": "import { ApplicationStatusBadge } from '@/modules/domains/jobs/application/ApplicationStatusBadge';\n<ApplicationStatusBadge status=\"SHORTLISTED\" />",
       "variants": [
@@ -8209,10 +8563,36 @@
         {
           "title": "No badges",
           "code": "<JobCard job={job} showBadges={false} />"
+        },
+        {
+          "title": "Opens a job board (new tab)",
+          "code": "<JobCard job={job} href={job.applyLinks[0].url} external />"
         }
       ],
       "status": "stable",
       "since": "2026-05",
+      "designTokens": []
+    },
+    {
+      "id": "jobs-apply-actions",
+      "name": "JobApplyActions",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/jobs/job/JobApplyActions.tsx",
+      "abbr": "JA",
+      "description": "A job's apply buttons: \"Apply on <platform>\" for each job board or ATS the job is posted on (new tab, named from the address) and/or \"Apply now\" to the host's form. The first button is primary.",
+      "source": "import { JobApplyActions } from '@/modules/domains/jobs/job/JobApplyActions';\n<JobApplyActions job={job} />",
+      "variants": [
+        {
+          "title": "Applications elsewhere only",
+          "code": "<JobApplyActions job={{ applyLinks: [{ url: 'https://www.linkedin.com/jobs/view/…' }, { url: 'https://boards.greenhouse.io/…' }] }} />"
+        },
+        {
+          "title": "Form and a platform, in a row",
+          "code": "<JobApplyActions job={{ applyMode: 'BOTH', applyLinks: [{ url: 'https://www.indeed.com/…' }] }} applyHref=\"#apply\" layout=\"row\" />"
+        }
+      ],
+      "status": "stable",
       "designTokens": []
     },
     {
@@ -8236,6 +8616,732 @@
       ],
       "status": "stable",
       "since": "2026-05",
+      "designTokens": []
+    },
+    {
+      "id": "partner-status-badge",
+      "name": "PartnerStatusBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/PartnerStatusBadge.tsx",
+      "abbr": "PSb",
+      "description": "The application / membership status (draft … ended) as a coloured badge; labels translatable.",
+      "source": "import { PartnerStatusBadge } from '@/modules/domains/partner';\n<PartnerStatusBadge status=\"information_requested\" />",
+      "variants": [
+        {
+          "title": "Every status",
+          "code": "{PartnerMembershipStatusEnum.options.map((s) => <PartnerStatusBadge key={s} status={s} />)}"
+        },
+        {
+          "title": "Translated labels, small",
+          "code": "<PartnerStatusBadge status=\"active\" size=\"sm\" labels={{ active: 'Aktiv' }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-levels",
+      "name": "PartnerLevels",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/PartnerLevels.tsx",
+      "abbr": "PLv",
+      "description": "The programme levels side by side: name, discount, requirements and benefits; current level highlighted, accepted level marked.",
+      "source": "import { PartnerLevels, PartnerSteps, ApplicationTracker } from '@/modules/domains/partner';\n<PartnerLevels levels={levels} current=\"certified\" accepted=\"registered\" />",
+      "variants": [
+        {
+          "title": "The programme (public)",
+          "code": "<PartnerLevels\n  levels={levels}\n  renderAction={(l) => <Button variant=\"outline\" size=\"sm\" fullWidth>Apply</Button>}\n/>"
+        },
+        {
+          "title": "A partner: current and accepted level, requirement checks",
+          "code": "<PartnerLevels levels={levels} current=\"certified\" accepted=\"registered\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-steps",
+      "name": "PartnerSteps",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/steps/PartnerSteps.tsx",
+      "abbr": "PSt",
+      "description": "The steps of becoming a partner (Sign → Train → Register → Grow), each done, current or upcoming. Built on Stepper.",
+      "source": "import { PartnerLevels, PartnerSteps, ApplicationTracker } from '@/modules/domains/partner';\n<PartnerSteps steps={steps} />",
+      "variants": [
+        {
+          "title": "Horizontal, just accepted",
+          "code": "<PartnerSteps steps={[\n  { key: 'sign', label: 'Sign', state: 'done' },\n  { key: 'train', label: 'Train', state: 'current' },\n  { key: 'register', label: 'Register' },\n  { key: 'grow', label: 'Grow' },\n]} />"
+        },
+        {
+          "title": "Vertical, growing",
+          "code": "<PartnerSteps steps={steps} orientation=\"vertical\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-application-tracker",
+      "name": "ApplicationTracker",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationTracker.tsx",
+      "abbr": "PAt",
+      "description": "The company’s application: submitted → under review → decision with dates, a polite live headline, the team’s question with an answer box, the accepted level, the agreement to sign, or the decline reason and the apply-again date.",
+      "source": "import { PartnerLevels, PartnerSteps, ApplicationTracker } from '@/modules/domains/partner';\n<ApplicationTracker application={application} onAnswer={sendAnswer} onShowHistory={openHistory} />",
+      "variants": [
+        {
+          "title": "Information requested (answer it)",
+          "code": "<ApplicationTracker\n  application={{ status: 'information_requested', infoRequest: { question: '…' }, … }}\n  onAnswer={async (answer) => api.answer(answer)}\n/>"
+        },
+        {
+          "title": "Accepted, agreement pending",
+          "code": "<ApplicationTracker\n  application={{ status: 'agreement_pending', acceptedLevel: { name: 'Registered integrator', discount: 30 }, … }}\n  onSignAgreement={openAgreement}\n  footer={<PartnerSteps steps={steps} />}\n/>"
+        },
+        {
+          "title": "Declined with a visible reason",
+          "code": "<ApplicationTracker\n  application={{ status: 'declined', declineReason: '…', reapplyAfter: '2027-04-20', … }}\n  onApplyAgain={startNewApplication}\n/>"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-application-form",
+      "name": "ApplicationForm",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationForm.tsx",
+      "abbr": "PAf",
+      "description": "The partner application: apply as integrator or distributor, then the programme’s questions (text, textarea, select, checkbox, file) with validation, save draft and submit.",
+      "source": "import { ApplicationForm } from '@/modules/domains/partner';\n<ApplicationForm questions={questions} onSubmit={send} onSaveDraft={saveDraft} />",
+      "variants": [
+        {
+          "title": "Empty (press Send to see the messages)",
+          "code": "<ApplicationForm questions={questions} onSubmit={send} onSaveDraft={saveDraft} />"
+        },
+        {
+          "title": "Distributor, prefilled, submitting",
+          "code": "<ApplicationForm questions={questions} initialApplyingAs=\"distributor\" initialAnswers={draft} submitting />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-membership-history",
+      "name": "MembershipHistory",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/MembershipHistory.tsx",
+      "abbr": "PMh",
+      "description": "Append-only status and level changes (from → to, who, when, note), newest first. Built on Timeline.",
+      "source": "import { MembershipHistory } from '@/modules/domains/partner';\n<MembershipHistory entries={history} />",
+      "variants": [
+        {
+          "title": "From application to a level up",
+          "code": "<MembershipHistory entries={history} locale=\"en-US\" />"
+        },
+        {
+          "title": "Grouped by day, empty state",
+          "code": "<MembershipHistory entries={history} groupByDay />\n<MembershipHistory entries={[]} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-membership-card",
+      "name": "PartnerMembershipCard",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/membership/PartnerMembershipCard.tsx",
+      "abbr": "PMc",
+      "description": "Level and discount, status, accepted-at level and date, member since, next review (countdown when near) and the account manager.",
+      "source": "import { PartnerMembershipCard } from '@/modules/domains/partner';\n<PartnerMembershipCard membership={membership} />",
+      "variants": [
+        {
+          "title": "Active, review near",
+          "code": "<PartnerMembershipCard membership={membership} now={serverNow} />"
+        },
+        {
+          "title": "Suspended (discount paused)",
+          "code": "<PartnerMembershipCard membership={{ status: 'suspended', suspensionReason: '…', … }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-level-progress",
+      "name": "LevelProgress",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/LevelProgress.tsx",
+      "abbr": "PLp",
+      "description": "Progress to the next level: purchases per currency against the threshold, certified people against the requirement, the activity checks; a top-level state.",
+      "source": "import { LevelProgress } from '@/modules/domains/partner';\n<LevelProgress progress={progress} />",
+      "variants": [
+        {
+          "title": "Towards Certified integrator",
+          "code": "<LevelProgress progress={{ currentLevel, nextLevel, purchases: [{ currency: 'USD', total: 5200, threshold: 7500 }, …], certified: { count: 1, required: 2 }, activity }} />"
+        },
+        {
+          "title": "Top level reached",
+          "code": "<LevelProgress progress={{ currentLevel: distributor, nextLevel: null, purchases, certified: { count: 6 } }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-team-list",
+      "name": "TeamList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/team/TeamList.tsx",
+      "abbr": "PTl",
+      "description": "The company’s people: name, e-mail, portal role (partner admin / member) and certification, with add / remove requests.",
+      "source": "import { TeamList } from '@/modules/domains/partner';\n<TeamList people={people} onRequestAdd={add} onRequestRemove={remove} />",
+      "variants": [
+        {
+          "title": "Partner admin (with requests)",
+          "code": "<TeamList people={people} currentPersonId={me.id} onRequestAdd={requestAdd} onRequestRemove={requestRemove} />"
+        },
+        {
+          "title": "Member (read only)",
+          "code": "<TeamList people={people} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-integrator-list",
+      "name": "IntegratorList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/team/IntegratorList.tsx",
+      "abbr": "PIl",
+      "description": "A distributor’s integrators: level, status, open registrations, the discount passed on, and an invite.",
+      "source": "import { IntegratorList } from '@/modules/domains/partner';\n<IntegratorList integrators={integrators} onInvite={invite} />",
+      "variants": [
+        {
+          "title": "With invite and passed-on discount",
+          "code": "<IntegratorList integrators={integrators} showPassedOn onInvite={invite} onOpen={openIntegrator} />"
+        },
+        {
+          "title": "Empty",
+          "code": "<IntegratorList integrators={[]} onInvite={invite} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-application-review",
+      "name": "ApplicationReview",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/application/ApplicationReview.tsx",
+      "abbr": "PAr",
+      "description": "Admin: the application’s answers and the decision: accept at a level, decline with a reason (shown or not) and an apply-again date, or ask for information.",
+      "source": "import { ApplicationReview } from '@/modules/domains/partner';\n<ApplicationReview application={application} questions={questions} levels={levels} onDecide={decide} />",
+      "variants": [
+        {
+          "title": "Distributor applicant (try each decision)",
+          "code": "<ApplicationReview application={application} questions={questions} levels={levels} suggestedLevelKey=\"distributor\" onDecide={decide} />"
+        },
+        {
+          "title": "Read only",
+          "code": "<ApplicationReview application={application} questions={questions} levels={levels} readOnly />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-level-review",
+      "name": "LevelReview",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/levels/LevelReview.tsx",
+      "abbr": "PLr",
+      "description": "Admin: a partner’s twelve-month figures, current and suggested level, and the decision (keep, up, down) with a note.",
+      "source": "import { LevelReview } from '@/modules/domains/partner';\n<LevelReview review={review} levels={levels} onDecide={decide} />",
+      "variants": [
+        {
+          "title": "Suggested up",
+          "code": "<LevelReview review={{ currentLevelKey: 'registered', suggestedLevelKey: 'certified', purchases, certified, activity }} levels={levels} onDecide={decide} />"
+        },
+        {
+          "title": "Keep (no suggestion)",
+          "code": "<LevelReview review={{ currentLevelKey: 'registered', suggestedLevelKey: 'registered', … }} levels={levels} onDecide={decide} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-site-insights-view",
+      "name": "SiteInsightsView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/insights/SiteInsightsView.tsx",
+      "abbr": "IV",
+      "description": "A site's analytics and search data in one place: an Overview combining every connected search engine (Google, Bing, Yandex) beside Google Analytics, and a tab per source. KPIs against the previous period, one measure per chart axis, every number also in a table; sources that are not connected or failing say so. The Core Web Vitals tab shows real-user data from the Chrome UX Report per device: a tile per metric (p75, rating, distribution), the weekly p75 history with the good and poor thresholds, and the top pages.",
+      "source": "import { SiteInsightsView } from '@/modules/domains/analytics';\n<SiteInsightsView snapshot={snapshot} locale=\"en-US\" siteUrl=\"https://example.com\" onRefresh={refresh} />",
+      "variants": [
+        {
+          "title": "Overview (Google Analytics, Google Search and Bing connected; Yandex not)",
+          "code": "<SiteInsightsView snapshot={snapshot} locale=\"en-US\" siteUrl=\"https://example.com\" onRefresh={refresh} />"
+        },
+        {
+          "title": "One engine failing (its last data kept), all four connected",
+          "code": "<SiteInsightsView snapshot={snapshot} defaultTab=\"bing\" />"
+        },
+        {
+          "title": "With the site's own visitor analytics (the Site tab opens first)",
+          "code": "<SiteInsightsView snapshot={snapshot} traffic={trafficReport} locale=\"en-US\" siteUrl=\"https://example.com\" onTrafficLiveRefresh={pollLive} />"
+        },
+        {
+          "title": "Core Web Vitals tab (Chrome UX Report: phones fail on LCP, desktops pass)",
+          "code": "<SiteInsightsView snapshot={snapshot} locale=\"en-US\" defaultTab=\"crux\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-vital-tile",
+      "name": "InsightsVitalTile",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/insights/InsightsVitalTile.tsx",
+      "abbr": "WV",
+      "description": "One Web Vital of real users (Chrome UX Report): the 75th percentile, its rating as a status pill (icon + words) and the share of page loads rated good, needs improvement and poor as a thin status-coloured segmented bar, each share printed beside its rating icon.",
+      "source": "<InsightsVitalTile abbr=\"LCP\" name=\"Largest Contentful Paint\" value=\"2.9 s\" rating=\"needs-improvement\"\n  shares={{ good: 0.68, needsImprovement: 0.21, poor: 0.11 }} labels={labels} formatShare={pct} caption=\"75th percentile\" coreLabel=\"Core Web Vital\" />",
+      "variants": [
+        {
+          "title": "Good, needs improvement, poor",
+          "code": "<InsightsVitalTile abbr=\"TTFB\" name=\"Time to First Byte\" value=\"2.1 s\" rating=\"poor\" shares={{ good: 0.31, needsImprovement: 0.3, poor: 0.39 }} labels={labels} formatShare={pct} />"
+        },
+        {
+          "title": "Not enough data; a unitless metric with no poor loads",
+          "code": "<InsightsVitalTile abbr=\"INP\" name=\"Interaction to Next Paint\" labels={labels} formatShare={pct} notEnoughData=\"Not enough data\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-kpi-tile",
+      "name": "InsightsKpiTile",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/insights/InsightsKpiTile.tsx",
+      "abbr": "IK",
+      "description": "A headline number with its change against the previous period: arrow for direction, colour for good or bad (flipped for lower-is-better metrics such as average position).",
+      "source": "<InsightsKpiTile label=\"Clicks\" value=\"1,912\" delta={{ change: 0.18, good: true }} deltaText=\"+18%\" caption=\"vs previous period\" />",
+      "variants": [
+        {
+          "title": "Up, down, lower is better, nothing to compare",
+          "code": "<InsightsKpiTile label=\"Avg. position\" value=\"12.4\" delta={{ change: -0.06, good: true }} deltaText=\"-6%\" caption=\"vs previous period\" hint=\"lower is better\" />"
+        },
+        {
+          "title": "Unchanged",
+          "code": "<InsightsKpiTile label=\"Sessions\" value=\"5,120\" delta={{ change: 0, good: null }} deltaText=\"0%\" caption=\"vs previous period\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-source-badge",
+      "name": "InsightsSourceBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/insights/InsightsSourceBadge.tsx",
+      "abbr": "IB",
+      "description": "A data source and its state (connected, not connected, last fetch failed) with an icon and words, never colour alone.",
+      "source": "<InsightsSourceBadge label=\"Bing\" state=\"error\" stateLabel=\"Last fetch failed\" detail=\"The API answered 401\" />",
+      "variants": [
+        {
+          "title": "States",
+          "code": "<InsightsSourceBadge label=\"Google Search\" state=\"ok\" stateLabel=\"Connected\" />\n<InsightsSourceBadge label=\"Yandex\" state=\"off\" stateLabel=\"Not connected\" />\n<InsightsSourceBadge label=\"Bing\" state=\"error\" stateLabel=\"Last fetch failed\" detail=\"The API answered 401\" />"
+        },
+        {
+          "title": "Translated state words",
+          "code": "<InsightsSourceBadge label=\"Google Analytics\" state=\"ok\" stateLabel=\"Verbunden\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-summary-view",
+      "name": "SecuritySummaryView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecuritySummaryView.tsx",
+      "abbr": "YS",
+      "description": "What a site's protections refused, blocked and noticed over a range of days: a status line (open file-integrity and health alerts, icon and words), headline counts against the previous period, and tabs for geo-IP refusals (by action, reason, country), sign-in security, spam the forms caught, the server (fail2ban bans per jail, alerts) and the short recent-refusals list, the only part that holds IP addresses. One measure per chart axis, every number also in a table.",
+      "source": "import { SecuritySummaryView } from '@/modules/domains/analytics';\n<SecuritySummaryView snapshot={snapshot} locale=\"en-US\" rangeOptions={[7, 30, 90, 365]} onRangeChange={load} />",
+      "variants": [
+        {
+          "title": "Overview with a health alert open, range buttons",
+          "code": "<SecuritySummaryView snapshot={snapshot} locale=\"en-US\" rangeOptions={[7, 30, 90]} onRangeChange={setDays} />"
+        },
+        {
+          "title": "Integrity alert open, Server tab",
+          "code": "<SecuritySummaryView snapshot={snapshot} defaultTab=\"server\" />"
+        },
+        {
+          "title": "Server not reporting yet, quiet site, recent refusals (holds IP addresses)",
+          "code": "<SecuritySummaryView snapshot={snapshot} defaultTab=\"recent\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-activity-view",
+      "name": "SecurityActivityView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityActivityView.tsx",
+      "abbr": "YA",
+      "description": "The activity log beside the security summary: who changed what that matters for security (staff sign-ins, locked accounts, accounts and roles, two-step sign-in, plugins, themes, updates, key settings), newest first, filtered by group and searchable by person, object or address. The lines hold IP addresses; the note says how long they are kept.",
+      "source": "import { SecurityActivityView } from '@/modules/domains/analytics';\n<SecurityActivityView activity={activity} locale=\"en-US\" />",
+      "variants": [
+        {
+          "title": "A week of changes",
+          "code": "<SecurityActivityView activity={activity} locale=\"en-US\" />"
+        },
+        {
+          "title": "Nothing logged yet",
+          "code": "<SecurityActivityView activity={{ keepDays: 90, items: [] }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-scans-view",
+      "name": "SecurityScansView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityScansView.tsx",
+      "abbr": "YN",
+      "description": "The daily scans: a card per scan (files against web-shell signatures and the official releases, the database for injected scripts and spam, updates, vulnerabilities and weak settings) with its state in words and an icon, when it ran and how much it checked; every finding in one searchable table with its rule in words. \"Scan now\" when the host can run them on demand.",
+      "source": "import { SecurityScansView } from '@/modules/domains/analytics';\n<SecurityScansView scans={scans} locale=\"en-US\" onScan={runScans} scanning={busy} />",
+      "variants": [
+        {
+          "title": "Findings, Scan now (the demo comes back clean)",
+          "code": "<SecurityScansView scans={scans} onScan={runScans} scanning={busy} />"
+        },
+        {
+          "title": "Clean, one scan not run yet, read-only",
+          "code": "<SecurityScansView scans={scans} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-blocking-view",
+      "name": "SecurityBlockingView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityBlockingView.tsx",
+      "abbr": "YK",
+      "description": "Manual blocking: blocked addresses and ranges (checked as typed; a list with the viewer's own address cannot be saved), user-agent patterns cleaned the way the host stores them, and the fake search engine crawler check, with what each refused today.",
+      "source": "import { SecurityBlockingView } from '@/modules/domains/analytics';\n<SecurityBlockingView blocking={blocking} locale=\"en-US\" onSave={save} saving={busy} />",
+      "variants": [
+        {
+          "title": "Editable (try adding 203.0.113.0/24: your own address in the demo)",
+          "code": "<SecurityBlockingView blocking={blocking} onSave={save} />"
+        },
+        {
+          "title": "Read-only (no onSave)",
+          "code": "<SecurityBlockingView blocking={blocking} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-fleet-view",
+      "name": "SecurityFleetView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityFleetView.tsx",
+      "abbr": "YF",
+      "description": "Every site one person looks after on one screen: its state in words and an icon (not answering, integrity alert, needs a look, server not reporting, no alerts), open alerts, the last 7 days' refusals, failed sign-ins, bans and blocked requests, each scan's findings and the version; the sites that need attention first, a count per state on top, each line opening that site's own security screens. No IP addresses.",
+      "source": "import { SecurityFleetView } from '@/modules/domains/analytics';\n<SecurityFleetView fleet={fleet} locale=\"en-US\" />",
+      "variants": [
+        {
+          "title": "Five sites, one in each state",
+          "code": "<SecurityFleetView fleet={fleet} locale=\"en-US\" />"
+        },
+        {
+          "title": "No sites added yet",
+          "code": "<SecurityFleetView fleet={{ generatedAt: null, sites: [] }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-firewall-view",
+      "name": "SecurityFirewallView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityFirewallView.tsx",
+      "abbr": "YW",
+      "description": "The PHP firewall's screen: its mode in words and an icon (off, learning with the day it starts blocking, blocking), early protection and today's counts; rate limits and the sign-in challenge, with a note when the site cannot count requests cheaply; what it noticed (outcome, rules, request, field, excerpt, address, the reference a refused visitor can quote) with Allow; the exceptions. Read-only without its callbacks.",
+      "source": "import { SecurityFirewallView } from '@/modules/domains/analytics';\n<SecurityFirewallView firewall={firewall} locale=\"en-US\" onModeChange={setMode} onRateSave={saveRate} onAllow={allow} onRemoveAllow={unallow} />",
+      "variants": [
+        {
+          "title": "Learning: what it would have refused, with Allow",
+          "code": "<SecurityFirewallView firewall={firewall} onModeChange={setMode} onAllow={allow} />"
+        },
+        {
+          "title": "Blocking with an exception; read-only",
+          "code": "<SecurityFirewallView firewall={firewall} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-backups-view",
+      "name": "SecurityBackupsView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityBackupsView.tsx",
+      "abbr": "YU",
+      "description": "Off-site backups: the state (not set up, storage error, off, on with the next run, last backup failed); the storage form for any S3-compatible bucket, with a secret that is never shown back; the current run or Back up now; the recovery key behind a disclosure, and a field to use another site's key; the snapshots (restore files, download or restore the database, the last only once the snapshot's date is typed); the last runs. Read-only without its callbacks.",
+      "source": "import { SecurityBackupsView } from '@/modules/domains/analytics';\n<SecurityBackupsView backups={backups} locale=\"en-US\" onSave={save} onBackupNow={start} onRestoreFiles={restoreFiles} onRestoreDatabase={restoreDb} onDownloadDatabase={download} onUseRecoveryKey={useKey} />",
+      "variants": [
+        {
+          "title": "On: snapshots with their restore actions, the last runs",
+          "code": "<SecurityBackupsView backups={backups} onSave={save} onRestoreFiles={restoreFiles} onRestoreDatabase={restoreDb} />"
+        },
+        {
+          "title": "A backup in progress",
+          "code": "<SecurityBackupsView backups={backups} />"
+        },
+        {
+          "title": "Not set up yet",
+          "code": "<SecurityBackupsView backups={backups} onSave={save} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-search-report-view",
+      "name": "SearchReportView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/search/SearchReportView.tsx",
+      "abbr": "SQ",
+      "description": "What visitors search for on the site itself: searches, searchers, the share that found nothing and the click-through against the previous period, searches per day (all and those that found nothing, one axis), the top searches, the searches that found nothing (content gaps), the results opened most and the search languages. Every number is also in a table; queries arrive masked.",
+      "source": "import { SearchReportView } from '@/modules/domains/analytics';\n<SearchReportView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" onRangeChange={(days) => load(days)} />",
+      "variants": [
+        {
+          "title": "28 days with the period picker (English, German, Turkish and French searches)",
+          "code": "<SearchReportView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" onRangeChange={(days) => load(days)} />"
+        },
+        {
+          "title": "Nobody searched yet",
+          "code": "<SearchReportView report={emptyReport} />"
+        },
+        {
+          "title": "Translated (German words and formats), 7 days",
+          "code": "<SearchReportView report={report} locale=\"de-DE\" messages={{ title: 'Website-Suche', searches: 'Suchen' }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-status-line",
+      "name": "SecurityStatusLine",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityStatusLine.tsx",
+      "abbr": "YL",
+      "description": "The one-line verdict of the security summary: an icon and words for the state (no alerts, a health alert, an integrity alert, the server not reporting), never colour alone; a live region.",
+      "source": "<SecurityStatusLine tone=\"critical\" text=\"1 integrity alert open\" label=\"Status\" />",
+      "variants": [
+        {
+          "title": "Tones",
+          "code": "<SecurityStatusLine tone=\"warning\" text=\"1 health alert open\" label=\"Status\" />"
+        },
+        {
+          "title": "Translated words",
+          "code": "<SecurityStatusLine tone=\"ok\" text=\"Keine offenen Warnungen\" label=\"Status\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-security-breakdown",
+      "name": "SecurityBreakdown",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/security/SecurityBreakdown.tsx",
+      "abbr": "YB",
+      "description": "Counts of one period split by a key (action, reason, spam kind, jail, country): words, count, share and the previous period's count, with a bar to scale. Every number printed, so the list is its own table.",
+      "source": "<SecurityBreakdown rows={shareRows(snapshot.refusals.byReason)} label={reasonLabel} fmt={fmt} previousLabel=\"Previous period\" emptyText=\"Nothing recorded.\" ariaLabel=\"By reason\" />",
+      "variants": [
+        {
+          "title": "Refusals by reason",
+          "code": "<SecurityBreakdown rows={shareRows(byReason, REFUSAL_REASONS)} label={reasonLabel} fmt={insightsFormat('en-US')} previousLabel=\"Previous period\" emptyText=\"Nothing recorded in this period.\" ariaLabel=\"By reason\" />"
+        },
+        {
+          "title": "Empty",
+          "code": "<SecurityBreakdown rows={[]} label={(k) => k} fmt={fmt} previousLabel=\"Previous period\" emptyText=\"Nothing recorded in this period.\" ariaLabel=\"By kind\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-search-query-table",
+      "name": "SearchQueryTable",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/search/SearchQueryTable.tsx",
+      "abbr": "QT",
+      "description": "Site search queries in a sortable, searchable table: searches, how often each found nothing, clicks, CTR, language and when last searched. A query that never found anything carries a \"nothing found\" tag (icon and words); the zero-result list keeps only searches, language and date.",
+      "source": "<SearchQueryTable kind=\"top\" rows={report.topQueries} locale=\"en-US\" />",
+      "variants": [
+        {
+          "title": "Top searches",
+          "code": "<SearchQueryTable kind=\"top\" rows={report.topQueries} locale=\"en-US\" />"
+        },
+        {
+          "title": "Searches that found nothing",
+          "code": "<SearchQueryTable kind=\"zero\" rows={report.zeroResultQueries} locale=\"en-US\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-site-traffic-view",
+      "name": "SiteTrafficView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/traffic/SiteTrafficView.tsx",
+      "abbr": "ST",
+      "description": "The site's own visitor analytics, counted on the site with no third party (a self-hosted, GA-like screen). Live: who is on the site right now, their pages, countries and sources (polled while shown). Overview: visitors, sessions, page views, views per session, bounce rate (lower is better), active time and returning visitors against the previous period, a daily chart, a weekday × hour heat map and alerts. Sources: channels in fixed colours, AI assistants on their own, every source with sessions against the previous period whose row opens to its landing and referring pages, the top-five trend and campaigns. Pages: reading signals, page flow, missing pages, content groups and decaying pages. Audience: a world map and country table, languages and the languages asked for with no version, devices, browsers and systems. Goals & forms, crawlers (AI, search, other) and real-user Web Vitals with script errors. Every chart has its numbers in a table.",
+      "source": "import { SiteTrafficView } from '@/modules/domains/analytics';\n<SiteTrafficView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" onRefresh={refresh} onLiveRefresh={pollLive} />",
+      "variants": [
+        {
+          "title": "Overview (28 days, live polling wired)",
+          "code": "<SiteTrafficView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" onRefresh={refresh} onLiveRefresh={pollLive} liveIntervalMs={30000} />"
+        },
+        {
+          "title": "Sources: channels, AI assistants and every referring site (open a row for its pages)",
+          "code": "<SiteTrafficView report={report} defaultTab=\"sources\" />"
+        },
+        {
+          "title": "Audience: the world map, languages asked for and devices",
+          "code": "<SiteTrafficView report={report} defaultTab=\"audience\" />"
+        },
+        {
+          "title": "No analytics cookie (returning visitors explained), 7 days, German formats",
+          "code": "<SiteTrafficView report={report} locale=\"de-DE\" messages={{ title: 'Website-Besuche', visitors: 'Besucher' }} />"
+        },
+        {
+          "title": "Nobody visited yet",
+          "code": "<SiteTrafficView report={emptyReport} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-traffic-heatmap",
+      "name": "TrafficHeatmap",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/traffic/TrafficHeatmap.tsx",
+      "abbr": "TH",
+      "description": "Page views by weekday (Monday first) and hour as a plain, server-renderable table: five classes of the busiest hour on the one-hue ramp of the world map, an hour without views neutral, every value in the cell title and for screen readers, weekday and hour names from Intl.",
+      "source": "<TrafficHeatmap hours={report.hours} fmt={trafficFormat('en-US')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />",
+      "variants": [
+        {
+          "title": "Office hours with an evening hump",
+          "code": "<TrafficHeatmap hours={report.hours} fmt={trafficFormat('en-US')} m={DEFAULT_SITE_TRAFFIC_MESSAGES} />"
+        },
+        {
+          "title": "German weekday and hour names",
+          "code": "<TrafficHeatmap hours={report.hours} fmt={trafficFormat('de-DE')} m={messages} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "analytics-traffic-channel-badge",
+      "name": "TrafficChannelBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/analytics/traffic/parts.tsx",
+      "abbr": "An",
+      "description": "A traffic channel as its fixed colour swatch and its name (direct grey, then --chart-1..7 for search, AI assistants, social, e-mail, paid, campaign and other sites), so identity is never colour alone.",
+      "source": "<TrafficChannelBadge channel=\"ai\" m={DEFAULT_SITE_TRAFFIC_MESSAGES} />",
+      "variants": [
+        {
+          "title": "Every channel",
+          "code": "{TRAFFIC_CHANNELS.map((c) => <TrafficChannelBadge key={c} channel={c} m={messages} />)}"
+        },
+        {
+          "title": "Translated",
+          "code": "<TrafficChannelBadge channel=\"ai\" m={{ ...messages, channel_ai: 'KI-Assistenten' }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
       "designTokens": []
     },
     {
@@ -8267,7 +9373,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/fintech/wallet/CurrencyBadge.tsx",
-      "abbr": "CB",
+      "abbr": "FI",
       "description": "Currency code badge with distinct colour per currency: TRY, USD, EUR, GBP, BTC, ETH.",
       "source": "import { CurrencyBadge } from '@/modules/domains/fintech/wallet/CurrencyBadge';\n<CurrencyBadge currency=\"USD\" />",
       "variants": [
@@ -8290,7 +9396,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/fintech/transaction/TransactionTypeBadge.tsx",
-      "abbr": "TT",
+      "abbr": "FN",
       "description": "Colour-coded badge for transaction type: DEPOSIT, WITHDRAW, TRANSFER, PAYMENT, REFUND, FX, FEE.",
       "source": "import { TransactionTypeBadge } from '@/modules/domains/fintech/transaction/TransactionTypeBadge';\n<TransactionTypeBadge type=\"DEPOSIT\" />",
       "variants": [
@@ -8313,7 +9419,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/fintech/transaction/TransactionStatusBadge.tsx",
-      "abbr": "TS",
+      "abbr": "FT",
       "description": "Status badge tracking a transaction lifecycle: PENDING, COMPLETED, FAILED, CANCELLED.",
       "source": "import { TransactionStatusBadge } from '@/modules/domains/fintech/transaction/TransactionStatusBadge';\n<TransactionStatusBadge status=\"COMPLETED\" />",
       "variants": [
@@ -8432,7 +9538,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/fintech/portfolio/PerformanceSparkline.tsx",
-      "abbr": "PS",
+      "abbr": "FE",
       "description": "Inline sparkline + percent change label. Auto-colors green / red based on net change.",
       "source": "import { PerformanceSparkline } from '@/modules/domains/fintech/portfolio/PerformanceSparkline';\n<PerformanceSparkline series={[10840, 10980, 11100, ...]} />",
       "variants": [
@@ -8455,7 +9561,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/fintech/card/PaymentCardTile.tsx",
-      "abbr": "PT",
+      "abbr": "FH",
       "description": "Skeuomorphic payment card tile with scheme brand, kind icon (virtual / physical), and status badge.",
       "source": "import { PaymentCardTile } from '@/modules/domains/fintech/card/PaymentCardTile';\n<PaymentCardTile nickname=\"Daily spend\" scheme=\"visa\" kind=\"physical\" status=\"active\" last4=\"4291\" expiry=\"11/28\" cardholderName=\"Alex Carter\" />",
       "variants": [
@@ -8520,7 +9626,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/commerce/product/ProductStatusBadge.tsx",
-      "abbr": "PS",
+      "abbr": "CG",
       "description": "Displays product lifecycle status with semantic colour coding.",
       "source": "import { ProductStatusBadge } from '@/modules/domains/commerce/product/ProductStatusBadge';\n<ProductStatusBadge status=\"PUBLISHED\" />",
       "variants": [
@@ -8543,7 +9649,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/commerce/product/ProductTypeBadge.tsx",
-      "abbr": "PT",
+      "abbr": "CY",
       "description": "Colour-coded badge for product type: Physical, Digital, or Service.",
       "source": "import { ProductTypeBadge } from '@/modules/domains/commerce/product/ProductTypeBadge';\n<ProductTypeBadge type=\"DIGITAL\" />",
       "variants": [
@@ -8566,7 +9672,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/commerce/product/StockStatusBadge.tsx",
-      "abbr": "SS",
+      "abbr": "Cu",
       "description": "Inventory status badge mapping stock levels to semantic colours.",
       "source": "import { StockStatusBadge } from '@/modules/domains/commerce/product/StockStatusBadge';\n<StockStatusBadge status=\"IN_STOCK\" />",
       "variants": [
@@ -8612,7 +9718,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/commerce/product/ProductCard.tsx",
-      "abbr": "PC",
+      "abbr": "CJ",
       "description": "Product card with image, price, type and stock badges, and tags.",
       "source": "import { ProductCard } from '@/modules/domains/commerce/product/ProductCard';\n<ProductCard product={product} href=\"/products/slug\" />",
       "variants": [
@@ -8635,7 +9741,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/commerce/order/OrderCard.tsx",
-      "abbr": "OC",
+      "abbr": "CX",
       "description": "Compact order row showing order number, status badge, item count, and total.",
       "source": "import { OrderCard } from '@/modules/domains/commerce/order/OrderCard';\n<OrderCard order={order} href=\"/orders/id\" />",
       "variants": [
@@ -8658,7 +9764,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/commerce/cart/CartItem.tsx",
-      "abbr": "CI",
+      "abbr": "Ci",
       "description": "Cart line item row with product image, name, quantity, unit price, and remove action.",
       "source": "import { CartItem } from '@/modules/domains/commerce/cart/CartItem';\n<CartItem item={item} onRemove={() => removeItem(item.productId)} />",
       "variants": [
@@ -8725,7 +9831,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/commerce/product/ProductImageGallery.tsx",
-      "abbr": "PG",
+      "abbr": "Cy",
       "description": "Product image viewer: large main image with a thumbnail strip below. Hovering a thumbnail instantly swaps the main image via crossfade. When the image count exceeds thumbsVisible (default 5), the strip grows left/right arrows and becomes a slider.",
       "source": "import { ProductImageGallery } from '@/modules/domains/commerce/product/ProductImageGallery';\n\n<ProductImageGallery\n  images={[\n    { src: '/product-front.jpg',  alt: 'Product front view' },\n    { src: '/product-back.jpg',   alt: 'Product back view' },\n    { src: '/product-detail.jpg', alt: 'Product detail' },\n  ]}\n  thumbsVisible={5}\n/>",
       "variants": [
@@ -8744,6 +9850,167 @@
       ],
       "status": "stable",
       "since": "2026-05",
+      "designTokens": []
+    },
+    {
+      "id": "commerce-product-key-facts",
+      "name": "ProductKeyFacts",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/commerce/product/ProductKeyFacts.tsx",
+      "abbr": "KF",
+      "description": "The four to six numbers a B2B buyer checks first (network, interfaces, temperature range, protection) as a strip of tiles under a product title. Value large, label small; two tiles per row on a phone.",
+      "source": "import { ProductKeyFacts } from '@/modules/domains/commerce';\n\n<ProductKeyFacts\n  facts={[\n    { label: 'Cellular', value: '4G LTE Cat-1' },\n    { label: 'Serial', value: 'RS485 + RS232' },\n  ]}\n  columns={2}\n/>",
+      "variants": [
+        {
+          "title": "Two columns (beside a gallery)",
+          "code": "<ProductKeyFacts facts={facts} columns={2} />"
+        },
+        {
+          "title": "Four columns (full width)",
+          "code": "<ProductKeyFacts facts={facts} columns={4} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "commerce-product-lifecycle-badge",
+      "name": "ProductLifecycleBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/commerce/product/ProductLifecycleBadge.tsx",
+      "abbr": "LB",
+      "description": "Where a hardware product is in its life: new, active, not recommended for new designs (NRND) or end of life (EOL). NRND and EOL name the replacement and the last-order and end-of-support dates.",
+      "source": "import { ProductLifecycleBadge } from '@/modules/domains/commerce';\n\n<ProductLifecycleBadge\n  status=\"EOL\"\n  replacement={{ label: 'EG-4210', href: '/products/eg-4210' }}\n  lastOrder=\"2026-12-31\"\n/>",
+      "variants": [
+        {
+          "title": "Every status (compact)",
+          "code": "<ProductLifecycleBadge status=\"ACTIVE\" compact />"
+        },
+        {
+          "title": "End of life with replacement and dates",
+          "code": "<ProductLifecycleBadge\n  status=\"EOL\"\n  replacement={{ label: 'EG-4210', href: '/products/eg-4210' }}\n  lastOrder=\"2026-12-31\"\n  supportUntil=\"2029-12-31\"\n/>"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "commerce-product-spec-table",
+      "name": "ProductSpecTable",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/commerce/product/ProductSpecTable.tsx",
+      "abbr": "CZ",
+      "description": "A hardware product's full specification: groups (Cellular, Interfaces, Power…) of label/value rows, one real table per group so screen readers, print and search engines read it as data. Two groups side by side on wide screens.",
+      "source": "import { ProductSpecTable } from '@/modules/domains/commerce';\n\n<ProductSpecTable\n  groups={[\n    { title: 'Cellular', rows: [{ label: 'Technology', value: 'LTE Cat-1' }] },\n    { title: 'Power', rows: [{ label: 'Input', value: '9–36 V DC' }] },\n  ]}\n  columns={2}\n/>",
+      "variants": [
+        {
+          "title": "Two columns",
+          "code": "<ProductSpecTable groups={groups} columns={2} />"
+        },
+        {
+          "title": "One column, dense",
+          "code": "<ProductSpecTable groups={groups} dense />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "commerce-product-download-list",
+      "name": "ProductDownloadList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/commerce/product/ProductDownloadList.tsx",
+      "abbr": "DW",
+      "description": "A product's documents in one list (datasheet, quick start, manual, firmware, software, drawings, certificates). Each row names its kind, format, size, version, language and date before the click; the whole row is the link.",
+      "source": "import { ProductDownloadList } from '@/modules/domains/commerce';\n\n<ProductDownloadList\n  documents={[\n    { id: 'ds', kind: 'DATASHEET', title: 'Datasheet', href: '/ds.pdf', format: 'PDF', size: '1.2 MB' },\n  ]}\n  grouped\n/>",
+      "variants": [
+        {
+          "title": "Grouped by kind",
+          "code": "<ProductDownloadList documents={documents} grouped />"
+        },
+        {
+          "title": "One list",
+          "code": "<ProductDownloadList documents={documents} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "commerce-product-ordering-table",
+      "name": "ProductOrderingTable",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/commerce/product/ProductOrderingTable.tsx",
+      "abbr": "PO",
+      "description": "The order codes of a product family and what differs between them. Each code has a copy button for quotes and purchase orders; the page's own variant is marked and older variants show their lifecycle.",
+      "source": "import { ProductOrderingTable } from '@/modules/domains/commerce';\n\n<ProductOrderingTable\n  variants={[{ code: 'EG-4210-L1-R', description: 'Standard', attributes: { wifi: '—' } }]}\n  columns={[{ id: 'wifi', label: 'Wi-Fi' }]}\n  current=\"EG-4210-L1-R\"\n/>",
+      "variants": [
+        {
+          "title": "With attribute columns and a note",
+          "code": "<ProductOrderingTable variants={variants} columns={columns} current=\"EG-4210-L1-R\" note=\"…\" />"
+        },
+        {
+          "title": "Codes only",
+          "code": "<ProductOrderingTable variants={variants} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "commerce-product-certification-list",
+      "name": "ProductCertificationList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/commerce/product/ProductCertificationList.tsx",
+      "abbr": "PX",
+      "description": "The marks and approvals a product carries (CE, RoHS, FCC…), each with its scope, issuer, date and a link to the certificate. Badges for the top of the page, cards for the full section.",
+      "source": "import { ProductCertificationList } from '@/modules/domains/commerce';\n\n<ProductCertificationList certifications={certs} variant=\"badges\" />\n<ProductCertificationList certifications={certs} />",
+      "variants": [
+        {
+          "title": "Badges",
+          "code": "<ProductCertificationList certifications={certs} variant=\"badges\" />"
+        },
+        {
+          "title": "Cards",
+          "code": "<ProductCertificationList certifications={certs} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "commerce-product-section-nav",
+      "name": "ProductSectionNav",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/commerce/product/ProductSectionNav.tsx",
+      "abbr": "SN",
+      "description": "The sticky in-page menu of a long product page. Plain anchor links to sections that are all on the page (nothing hidden behind tabs, so it reads, prints and indexes as one document); the section in view is marked as it scrolls.",
+      "source": "import { ProductSectionNav } from '@/modules/domains/commerce';\n\n<ProductSectionNav\n  sections={[{ id: 'overview', label: 'Overview' }, { id: 'specifications', label: 'Specifications' }]}\n  top={64}\n/>",
+      "variants": [
+        {
+          "title": "Six sections",
+          "code": "<ProductSectionNav sections={sections} top={64} />"
+        },
+        {
+          "title": "Two sections",
+          "code": "<ProductSectionNav sections={sections.slice(0, 2)} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
       "designTokens": []
     },
     {
@@ -8798,7 +10065,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/media/channel/ChannelCard.tsx",
-      "abbr": "CC",
+      "abbr": "ME",
       "description": "Channel profile card: avatar, name, verified badge, subscriber count, and subscribe button.",
       "source": "import { ChannelCard } from '@/modules/domains/media/channel/ChannelCard';\n<ChannelCard channel={channel} href=\"/channels\" />",
       "variants": [
@@ -8844,7 +10111,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/media/channel/ChannelStatsCard.tsx",
-      "abbr": "CS",
+      "abbr": "MD",
       "description": "Creator dashboard tile: 4 KPI metrics with deltas (subscribers, views, watch time, videos).",
       "source": "import { ChannelStatsCard } from '@/modules/domains/media/channel/ChannelStatsCard';\n<ChannelStatsCard channelName=\"...\" stats={[{ metric: 'views', value: 1_242_000, deltaPct: 12.8 }]} />",
       "variants": [
@@ -8936,7 +10203,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/media/playlist/PlaylistVideoRow.tsx",
-      "abbr": "PR",
+      "abbr": "MY",
       "description": "Numbered playlist row: position, thumbnail with duration, title, channel, now-playing state.",
       "source": "import { PlaylistVideoRow } from '@/modules/domains/media/playlist/PlaylistVideoRow';\n<PlaylistVideoRow position={1} title=\"...\" channelName=\"...\" duration={3842} isPlaying />",
       "variants": [
@@ -8959,7 +10226,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/topic/TopicStatusBadge.tsx",
-      "abbr": "TS",
+      "abbr": "FM",
       "description": "Displays forum topic status with semantic colour coding — open, locked, pinned, archived, or deleted.",
       "source": "import { TopicStatusBadge } from '@/modules/domains/forum/topic/TopicStatusBadge';\n<TopicStatusBadge status=\"OPEN\" />",
       "variants": [
@@ -8982,7 +10249,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/post/PostStatusBadge.tsx",
-      "abbr": "PS",
+      "abbr": "Fo",
       "description": "Indicates the moderation state of a forum post: published, pending review, hidden, deleted, or spam.",
       "source": "import { PostStatusBadge } from '@/modules/domains/forum/post/PostStatusBadge';\n<PostStatusBadge status=\"PUBLISHED\" />",
       "variants": [
@@ -9005,7 +10272,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/reaction/ReactionTypeBadge.tsx",
-      "abbr": "RT",
+      "abbr": "FY",
       "description": "Pill badge with icon and optional count for each forum reaction type: like, dislike, thanks, laugh, and confused.",
       "source": "import { ReactionTypeBadge } from '@/modules/domains/forum/reaction/ReactionTypeBadge';\n<ReactionTypeBadge type=\"LIKE\" count={42} />",
       "variants": [
@@ -9028,7 +10295,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/category/ForumCategoryCard.tsx",
-      "abbr": "FC",
+      "abbr": "Fr",
       "description": "Hoverable card displaying a forum category with icon, description, topic/post stats, and last activity timestamp.",
       "source": "import { ForumCategoryCard } from '@/modules/domains/forum/category/ForumCategoryCard';\n<ForumCategoryCard category={category} href=\"/forum/tech-help\" />",
       "variants": [
@@ -9051,7 +10318,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/topic/TopicRow.tsx",
-      "abbr": "TR",
+      "abbr": "FW",
       "description": "Horizontal list row for a forum topic showing title, status badges, pin/lock indicators, author, and reply/view counts.",
       "source": "import { TopicRow } from '@/modules/domains/forum/topic/TopicRow';\n<TopicRow topic={topic} href=\"/forum/topics/slug\" />",
       "variants": [
@@ -9074,7 +10341,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/user/ForumUserCard.tsx",
-      "abbr": "FU",
+      "abbr": "Fu",
       "description": "Profile card for a forum user: avatar with online dot, role badge, joined / posts / reputation.",
       "source": "import { ForumUserCard } from '@/modules/domains/forum/user/ForumUserCard';\n<ForumUserCard user={user} onFollow={...} onMessage={...} />",
       "variants": [
@@ -9097,7 +10364,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/user/ReputationBar.tsx",
-      "abbr": "RB",
+      "abbr": "Fe",
       "description": "Progress bar with tiered milestones showing the user's reputation and distance to the next tier.",
       "source": "import { ReputationBar } from '@/modules/domains/forum/user/ReputationBar';\n<ReputationBar reputation={4280} />",
       "variants": [
@@ -9143,7 +10410,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/user/UserActivityRow.tsx",
-      "abbr": "UA",
+      "abbr": "FV",
       "description": "Single activity entry in a user feed: kind icon, action verb, topic link, excerpt, time-ago.",
       "source": "import { UserActivityRow } from '@/modules/domains/forum/user/UserActivityRow';\n<UserActivityRow kind=\"reply\" topicTitle=\"…\" excerpt=\"…\" createdAt={date} />",
       "variants": [
@@ -9162,9 +10429,9 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/forum/post/PostComposer.tsx",
-      "abbr": "PC",
+      "abbr": "Fp",
       "description": "Topic creation form: title + category + write/preview tabs + tag input. Composes UI primitives.",
-      "source": "import { PostComposer } from '@/modules/domains/forum/post/PostComposer';\nimport { AcceptedSolutionBadge, MarkSolutionButton, acceptedSolutionClasses } from '@/modules/domains/forum/post/AcceptedSolution';\nimport { TranslatedContent } from '@/modules/domains/forum/post/TranslatedContent';\nimport { TopicSolvedBadge } from '@/modules/domains/forum/topic/TopicStatusBadge';\nimport { SimilarTopics, SuggestedCategoryHint } from '@/modules/domains/forum/topic/SimilarTopics';\nimport { StaffBadge } from '@/modules/domains/forum/user/StaffBadge';\nimport { cn } from '@/libs/utils/cn';\n<PostComposer categories={[{ value, label }]} onSubmit={(data) => ...} />",
+      "source": "import { PostComposer } from '@/modules/domains/forum/post/PostComposer';\nimport { AcceptedSolutionBadge, MarkSolutionButton, acceptedSolutionClasses } from '@/modules/domains/forum/post/AcceptedSolution';\nimport { TranslatedContent } from '@/modules/domains/forum/post/TranslatedContent';\nimport { TopicSolvedBadge } from '@/modules/domains/forum/topic/TopicStatusBadge';\nimport { SimilarTopics, SuggestedCategoryHint } from '@/modules/domains/forum/topic/SimilarTopics';\nimport { StaffBadge } from '@/modules/domains/forum/user/StaffBadge';\nimport { ModerationQueueView } from '@/modules/domains/forum/moderation/ModerationQueueView';\nimport { ReportPostButton } from '@/modules/domains/forum/moderation/ReportPostDialog';\nimport { applyModerationAction } from '@/modules/domains/forum/moderation/queue';\nimport { demoModerationQueue, MODERATION_DEMO_NOW } from '@/modules/domains/forum/moderation/demo';\nimport type { ModerationTab } from '@/modules/domains/forum/types';\nimport { useState } from 'react';\nimport { cn } from '@/libs/utils/cn';\n<PostComposer categories={[{ value, label }]} onSubmit={(data) => ...} />",
       "variants": [
         {
           "title": "Default composer",
@@ -9274,12 +10541,66 @@
       "designTokens": []
     },
     {
+      "id": "forum-moderation-queue",
+      "name": "ModerationQueueView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/forum/moderation/ModerationQueueView.tsx",
+      "abbr": "Mo",
+      "description": "The forum moderation screen: Reported (each report with reason, note, reporter for moderators and time), Held (posts the spam rules held back, the reason in words) and Spam, a count per tab; per post the excerpt, topic and forum, author level, title and post count, age; Approve / Not spam, Mark as spam, Trash, Dismiss reports and Open in forum, one at a time or on a selection; spam and trash confirmed in a ConfirmDialog. Container queries: the author moves beside the post from @3xl.",
+      "source": "import { ModerationQueueView } from '@/modules/domains/forum/moderation/ModerationQueueView';\n<ModerationQueueView queue={queue} onAction={(action, ids) => moderate(action, ids)} />",
+      "variants": [
+        {
+          "title": "Reports, held posts and spam (actions work)",
+          "code": "<ModerationQueueView\n  queue={queue}                       // wp kui-community moderation --json\n  onAction={(action, ids) => api.moderate(action, ids).then(reload)}\n/>"
+        },
+        {
+          "title": "Held tab in a narrow column, reporters hidden",
+          "code": "<ModerationQueueView queue={queue} defaultTab=\"held\" showReporters={false} onAction={run} />"
+        },
+        {
+          "title": "Nothing to moderate",
+          "code": "<ModerationQueueView queue={{ generatedAt, items: [] }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "forum-report-post",
+      "name": "ReportPostDialog",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/forum/moderation/ReportPostDialog.tsx",
+      "abbr": "Rr",
+      "description": "A member reports a post: the Report button under someone else's post opens a dialog with the reason (spam, abuse or harassment, off-topic, personal data, something else) and an optional note (500 characters); after sending it says \"Reported, thank you\" and the button reads \"Reported\".",
+      "source": "import { ReportPostButton } from '@/modules/domains/forum/moderation/ReportPostDialog';\n<ReportPostButton reported={alreadyReported} onReport={({ reason, note }) => report(postId, reason, note)} />",
+      "variants": [
+        {
+          "title": "Report button under a post",
+          "code": "<ReportPostButton onReport={({ reason, note }) => api.report(postId, reason, note)} />"
+        },
+        {
+          "title": "Already reported",
+          "code": "<ReportPostButton reported onReport={send} />"
+        },
+        {
+          "title": "Sending fails (the dialog stays open with an error)",
+          "code": "<ReportPostButton onReport={() => Promise.reject(new Error('offline'))} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
       "id": "real-estate-property-status-badge",
       "name": "PropertyStatusBadge",
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/real-estate/property/PropertyStatusBadge.tsx",
-      "abbr": "RS",
+      "abbr": "RR",
       "description": "Displays property listing status with semantic colour coding.",
       "source": "import { PropertyStatusBadge } from '@/modules/domains/real-estate/property/PropertyStatusBadge';\n<PropertyStatusBadge status=\"PUBLISHED\" />",
       "variants": [
@@ -9302,7 +10623,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/real-estate/property/PropertyTypeBadge.tsx",
-      "abbr": "RT",
+      "abbr": "RO",
       "description": "Colour-coded badge for property type (Apartment, House, Villa, etc.).",
       "source": "import { PropertyTypeBadge } from '@/modules/domains/real-estate/property/PropertyTypeBadge';\n<PropertyTypeBadge type=\"APARTMENT\" />",
       "variants": [
@@ -9348,7 +10669,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/real-estate/property/PropertyCard.tsx",
-      "abbr": "PC",
+      "abbr": "RY",
       "description": "Summarises a property listing with image, price, type badges, specs, and location.",
       "source": "import { PropertyCard } from '@/modules/domains/real-estate/property/PropertyCard';\n<PropertyCard property={property} href=\"/properties/slug\" />",
       "variants": [
@@ -9375,7 +10696,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/real-estate/agent/AgentCard.tsx",
-      "abbr": "AC",
+      "abbr": "RN",
       "description": "Real estate agent profile card with avatar, contact info, bio, and listing count.",
       "source": "import { AgentCard } from '@/modules/domains/real-estate/agent/AgentCard';\n<AgentCard agent={agent} />",
       "variants": [
@@ -9398,7 +10719,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/food/restaurant/RestaurantStatusBadge.tsx",
-      "abbr": "RS",
+      "abbr": "Fd",
       "description": "Displays restaurant operational status with semantic colour coding.",
       "source": "import { RestaurantStatusBadge } from '@/modules/domains/food/restaurant/RestaurantStatusBadge';\n<RestaurantStatusBadge status=\"ACTIVE\" />",
       "variants": [
@@ -9467,7 +10788,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/food/restaurant/RestaurantCard.tsx",
-      "abbr": "RC",
+      "abbr": "Fs",
       "description": "Hoverable restaurant summary card with gradient image placeholder, cuisine tags, star rating, and delivery estimate.",
       "source": "import { RestaurantCard } from '@/modules/domains/food/restaurant/RestaurantCard';\n<RestaurantCard restaurant={restaurant} href=\"/theme/food/restaurants/bella-napoli\" />",
       "variants": [
@@ -9517,7 +10838,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/food/order/OrderTrackingTimeline.tsx",
-      "abbr": "OT",
+      "abbr": "Ft",
       "description": "Vertical timeline of order milestones (placed → preparing → on the way → delivered) with timestamps.",
       "source": "import { OrderTrackingTimeline } from '@/modules/domains/food/order/OrderTrackingTimeline';\n<OrderTrackingTimeline steps={[{ key: 'PLACED', label: 'Order placed', occurredAt: date }]} />",
       "variants": [
@@ -9563,7 +10884,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/food/order/EtaCountdownCard.tsx",
-      "abbr": "EC",
+      "abbr": "Fa",
       "description": "Live ETA tile: shows minutes remaining and arrival clock time. Auto-refreshes every 30s.",
       "source": "import { EtaCountdownCard } from '@/modules/domains/food/order/EtaCountdownCard';\n<EtaCountdownCard estimatedArrival={date} destinationLabel=\"...\" />",
       "variants": [
@@ -9586,7 +10907,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/food/cuisine/CuisineHeroBanner.tsx",
-      "abbr": "CB",
+      "abbr": "Fc",
       "description": "Hero banner for a cuisine landing page: icon, headline, description, key stats over a tinted image.",
       "source": "import { CuisineHeroBanner } from '@/modules/domains/food/cuisine/CuisineHeroBanner';\n<CuisineHeroBanner cuisine=\"Italian\" description=\"…\" icon=\"pizza\" restaurantCount={5} averageRating={4.7} averageDeliveryMin={32} />",
       "variants": [
@@ -9609,7 +10930,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/food/cuisine/CuisineTagChip.tsx",
-      "abbr": "TC",
+      "abbr": "Fn",
       "description": "Pill button for cuisine filtering. Supports selected state and an optional result count badge.",
       "source": "import { CuisineTagChip } from '@/modules/domains/food/cuisine/CuisineTagChip';\n<CuisineTagChip label=\"Italian\" selected count={12} />",
       "variants": [
@@ -9682,7 +11003,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/travel/booking/BookingStatusBadge.tsx",
-      "abbr": "BS",
+      "abbr": "TV",
       "description": "Displays travel booking lifecycle status with semantic colour coding.",
       "source": "import { BookingStatusBadge } from '@/modules/domains/travel/booking/BookingStatusBadge';\n<BookingStatusBadge status=\"PAID\" />",
       "variants": [
@@ -9705,7 +11026,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/travel/flight/FlightCabinBadge.tsx",
-      "abbr": "FC",
+      "abbr": "TL",
       "description": "Colour-coded badge for flight cabin class (Economy through First).",
       "source": "import { FlightCabinBadge } from '@/modules/domains/travel/flight/FlightCabinBadge';\n<FlightCabinBadge cabin=\"BUSINESS\" />",
       "variants": [
@@ -9797,7 +11118,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/ai/model/ModelProviderBadge.tsx",
-      "abbr": "MP",
+      "abbr": "Am",
       "description": "Colour-coded badge that maps an AI provider name to a semantic variant.",
       "source": "import { ModelProviderBadge } from '@/modules/domains/ai/model/ModelProviderBadge';\n<ModelProviderBadge provider=\"ANTHROPIC\" />",
       "variants": [
@@ -9889,7 +11210,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/ai/chat/ChatMessage.tsx",
-      "abbr": "CM",
+      "abbr": "Ah",
       "description": "Chat bubble for AI conversations — USER bubbles are right-aligned (primary bg), ASSISTANT bubbles are left-aligned (surface-raised).",
       "source": "import { ChatMessage } from '@/modules/domains/ai/chat/ChatMessage';\n<ChatMessage message={message} />",
       "variants": [
@@ -9935,7 +11256,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/ai/compare/ModelScoreSparkline.tsx",
-      "abbr": "SS",
+      "abbr": "AQ",
       "description": "Compact inline sparkline for AI model benchmark scores over time.",
       "source": "import { ModelScoreSparkline } from '@/modules/domains/ai/compare/ModelScoreSparkline';\n<ModelScoreSparkline scores={[62, 68, 71, 78, 81, 84, 86, 88]} />",
       "variants": [
@@ -9999,12 +11320,108 @@
       "designTokens": []
     },
     {
+      "id": "ai-chatbot-report-view",
+      "name": "ChatbotReportView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/ai/report/ChatbotReportView.tsx",
+      "abbr": "CQ",
+      "description": "How a site's AI chat assistant is used and what it could and could not answer: KPIs against the previous period (conversations, questions, answered from pages, handed on, could not answer, declined or held back, errors, estimated cost), how questions ended, questions per day in three groups, languages, the pages chats start on, what the assistant searched for, the questions it could not answer, every stored question (kept 30 days) and the forum help bot.",
+      "source": "import { ChatbotReportView } from '@/modules/domains/ai';\n<ChatbotReportView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" rangeOptions={[7, 30, 90]} onRangeChange={setDays} />",
+      "variants": [
+        {
+          "title": "30 days with the period picker, the questions and the forum help bot",
+          "code": "<ChatbotReportView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" rangeOptions={[7, 30, 90]} onRangeChange={setDays} />"
+        },
+        {
+          "title": "90 days (lists cover the 30 days questions are kept), forum bot off, translated words",
+          "code": "<ChatbotReportView report={report} locale=\"de-DE\" messages={{ title: 'KI-Chat-Bericht' }} />"
+        },
+        {
+          "title": "Nobody has asked yet",
+          "code": "<ChatbotReportView report={emptyReport} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "ai-chatbot-outcome-badge",
+      "name": "ChatbotOutcomeBadge",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/ai/report/ChatbotOutcomeBadge.tsx",
+      "abbr": "QO",
+      "description": "What one AI chat question ended in (answered with or without sources, sent to the forum, offered a quote, pointed to the team, could not answer, declined, held back, error), as an icon and words; status colours only where the outcome is a status.",
+      "source": "<ChatbotOutcomeBadge outcome=\"forum\" />",
+      "variants": [
+        {
+          "title": "Every outcome",
+          "code": "{CHATBOT_OUTCOMES.map((o) => <ChatbotOutcomeBadge key={o} outcome={o} />)}"
+        },
+        {
+          "title": "Small, translated",
+          "code": "<ChatbotOutcomeBadge outcome=\"unanswered\" size=\"sm\" label=\"Keine Antwort gefunden\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "ai-chatbot-questions-table",
+      "name": "ChatbotQuestionsTable",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/ai/report/ChatbotQuestionsTable.tsx",
+      "abbr": "QL",
+      "description": "The visitors' questions to the AI chat, newest first: searchable, filtered by outcome or \"could not answer\", 10 a page; a row opens to the sources shown, what the assistant searched for, the page, conversation, model, tokens and cost.",
+      "source": "<ChatbotQuestionsTable questions={report.questions} locale=\"en-US\" siteUrl=\"https://example.com\" />",
+      "variants": [
+        {
+          "title": "All questions",
+          "code": "<ChatbotQuestionsTable questions={questions} locale=\"en-US\" siteUrl=\"https://example.com\" />"
+        },
+        {
+          "title": "Filtered to the questions it could not answer, 5 a page",
+          "code": "<ChatbotQuestionsTable questions={questions} defaultOutcome={COULD_NOT_ANSWER_FILTER} pageSize={5} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "ai-forum-help-bot-card",
+      "name": "ForumHelpBotCard",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/ai/report/ForumHelpBotCard.tsx",
+      "abbr": "HB",
+      "description": "The forum help bot in a period: topics it looked at and what it did with each (answered, no sources, not answerable, stopped, errors, skipped, waiting) against the previous period, replies accepted as the solution, and the latest topics with their status.",
+      "source": "<ForumHelpBotCard report={report.forumBot} locale=\"en-US\" />",
+      "variants": [
+        {
+          "title": "On",
+          "code": "<ForumHelpBotCard report={forumBot} locale=\"en-US\" />"
+        },
+        {
+          "title": "Switched off (earlier topics still counted), 7 days",
+          "code": "<ForumHelpBotCard report={forumBot} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
       "id": "social-post-status-badge",
       "name": "PostStatusBadge",
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/social/post/PostStatusBadge.tsx",
-      "abbr": "PS",
+      "abbr": "SU",
       "description": "Displays the publication status of a social post — published, draft, archived, or deleted.",
       "source": "import { PostStatusBadge } from '@/modules/domains/social/post/PostStatusBadge';\n<PostStatusBadge status=\"PUBLISHED\" />",
       "variants": [
@@ -10027,7 +11444,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/social/post/PostPrivacyBadge.tsx",
-      "abbr": "PP",
+      "abbr": "SY",
       "description": "Compact icon (+ optional label) showing post visibility — public, friends only, or private.",
       "source": "import { PostPrivacyBadge } from '@/modules/domains/social/post/PostPrivacyBadge';\n<PostPrivacyBadge privacy=\"PUBLIC\" showLabel />",
       "variants": [
@@ -10050,7 +11467,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/social/post/PostCard.tsx",
-      "abbr": "PC",
+      "abbr": "Sa",
       "description": "Social media post card with author info, text content, optional media grid, and like / comment / share / bookmark actions.",
       "source": "import { PostCard } from '@/modules/domains/social/post/PostCard';\n<PostCard post={post} />",
       "variants": [
@@ -10073,7 +11490,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/social/profile/SocialProfileCard.tsx",
-      "abbr": "SC",
+      "abbr": "Sd",
       "description": "User profile card with cover image, avatar, bio, location, website, follower / following stats, and follow / message actions.",
       "source": "import { SocialProfileCard } from '@/modules/domains/social/profile/SocialProfileCard';\n<SocialProfileCard user={user} />",
       "variants": [
@@ -10142,7 +11559,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/device/DeviceStatusBadge.tsx",
-      "abbr": "DS",
+      "abbr": "IO",
       "description": "Displays device connectivity state — Online, Offline, Error, or Maintenance.",
       "source": "'use client';\nimport { Badge } from '@/modules/ui/Badge';\nimport type { DeviceStatus } from '../types';\n\nexport function DeviceStatusBadge({ status, size = 'md', className }) {\n  // ...\n}",
       "variants": [
@@ -10234,7 +11651,7 @@
       "layer": "app",
       "category": "Domain",
       "filePath": "modules/app/RulesetEditor/RulesetEditor/index.tsx",
-      "abbr": "RE",
+      "abbr": "IT",
       "description": "Drag-and-drop visual rule chain editor. The blocks come from a catalog (typed blocks with params), each block has a form built from its schema, and the editor has undo, multi-select, groups, flows that run each other and validation.",
       "source": "'use client';\n// Drag blocks from the palette onto the canvas, or right-click for \"Add a block here…\".\n// Click an output port (filled) and then an input port (hollow) to wire them.\n// Click a connection to select it; Delete removes it. Shift or Ctrl click selects several nodes.\n// Ctrl+Z undoes, Ctrl+Y redoes. Right-click a node to group, skip, copy or duplicate it.\n\nexport function RulesetEditor({\n  initialNodes, initialEdges, initialGroups,\n  catalog, choices, active, onChange, readOnly, className,\n}) {\n  // ...\n}",
       "variants": [
@@ -10269,7 +11686,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/telemetry/MetricSparklineCard.tsx",
-      "abbr": "MS",
+      "abbr": "IE",
       "description": "KPI tile with current value, unit, delta-vs-prev, and an inline SVG sparkline. No deps.",
       "source": "import { MetricSparklineCard } from '@/modules/domains/iot/telemetry/MetricSparklineCard';\n<MetricSparklineCard label=\"CPU\" value={36} unit=\"%\" series={[28,30,33,...]} deltaPct={5.2} goodWhen=\"down\" />",
       "variants": [
@@ -10292,7 +11709,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/telemetry/TelemetryTimeSeriesChart.tsx",
-      "abbr": "TS",
+      "abbr": "IL",
       "description": "Multi-line time-series chart built on chart.js. Supports any number of series with custom colors.",
       "source": "import { TelemetryTimeSeriesChart } from '@/modules/domains/iot/telemetry/TelemetryTimeSeriesChart';\n<TelemetryTimeSeriesChart title=\"...\" labels={['12:00', ...]} series={[{ label, color, data }]} />",
       "variants": [
@@ -10311,7 +11728,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/telemetry/LogStreamRow.tsx",
-      "abbr": "LS",
+      "abbr": "IS",
       "description": "Monospace log entry: timestamp, level tag (DBG/INF/WRN/ERR/FTL), source, and message body.",
       "source": "import { LogStreamRow } from '@/modules/domains/iot/telemetry/LogStreamRow';\n<LogStreamRow timestamp={date} level=\"info\" source=\"mqtt.client\" message=\"...\" />",
       "variants": [
@@ -10330,7 +11747,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/alarm/AlarmSeverityBadge.tsx",
-      "abbr": "AS",
+      "abbr": "IR",
       "description": "The five alarm severities of OD-9 (Critical, Major, Minor, Warning, Info), each with its own icon and tone from alarm-severity.ts. Renamed from AlertSeverityBadge (OD-9).",
       "source": "import { AlarmSeverityBadge } from '@/modules/domains/iot';\n<AlarmSeverityBadge severity=\"CRITICAL\" />",
       "variants": [
@@ -10445,7 +11862,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/alarm/AlarmListView.tsx",
-      "abbr": "AL",
+      "abbr": "II",
       "description": "The alarm list through the IoT adapter: count chips, status / severity filters and search, server paging, selection with bulk acknowledge / clear sharing one note, live arrivals (\"N new alarms\") and a 30 s re-read without a live source.",
       "source": "<IotAdapterProvider adapter={adapter} live={live}><AlarmListView hrefs={{ alarm, device }} onQueryChange={toUrl} /></IotAdapterProvider>",
       "variants": [
@@ -11174,7 +12591,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/profile/CfgSchemaTable.tsx",
-      "abbr": "QC",
+      "abbr": "IC",
       "description": "A profile’s fallback cfg.* allowlist: integer, boolean or string keys with ranges, lengths, allowed values and the write-only secret flag; read-only when the firmware describes them.",
       "source": "<CfgSchemaTable value={draft.cfgSchema} onChange={(v) => set({ cfgSchema: v })} />",
       "variants": [
@@ -11297,7 +12714,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/rpc/RpcCommandCatalogEditor.tsx",
-      "abbr": "QR",
+      "abbr": "IN",
       "description": "The command catalog of a device profile through the IoT adapter: tier, high impact with a typed phrase, one-way, long-running, parameters; add, edit, remove, export and import (replaces the catalog after typing REPLACE). Never a factory reset (OD-8).",
       "source": "<IotAdapterProvider adapter={adapter}><RpcCommandCatalogEditor profileId={id} /></IotAdapterProvider>",
       "variants": [
@@ -11591,6 +13008,87 @@
       "designTokens": []
     },
     {
+      "id": "iot-target-access-panel",
+      "name": "TargetAccessPanel",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/iot/access/TargetAccessPanel.tsx",
+      "abbr": "TA",
+      "description": "Who can see this (restricted IoT access): the members and groups given one site, asset or device, each with a Member / Group badge and when; a note on who sees it anyway (a role that sees everything, the Full IoT view group) and, for an asset, that access includes everything below it; Give access (a member or group picker) and Remove (asks first) for a viewer who manages access, a read-only list otherwise.",
+      "source": "<IotAdapterProvider adapter={adapter}><TargetAccessPanel targetType=\"ASSET\" targetId={asset.assetId} targetName={asset.name} /></IotAdapterProvider>",
+      "variants": [
+        {
+          "title": "A building, managed",
+          "code": "<TargetAccessPanel targetType=\"ASSET\" targetId=\"bldg-a\" targetName=\"Building A\" />"
+        },
+        {
+          "title": "A device, read-only",
+          "code": "<TargetAccessPanel targetType=\"DEVICE\" targetId=\"d2\" targetName=\"Edge gateway 1\" />"
+        },
+        {
+          "title": "Nobody yet",
+          "code": "<TargetAccessPanel targetType=\"ASSET\" targetId=\"server-room\" targetName=\"Server room\" />"
+        }
+      ],
+      "status": "beta",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "iot-subject-access-panel",
+      "name": "SubjectAccessPanel",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/iot/access/SubjectAccessPanel.tsx",
+      "abbr": "IU",
+      "description": "What a member or group can see (restricted IoT access): for a member, a preview of what they see now (every site and device through their role or the Full IoT view group, or how many through their grants); their grants with a Site or asset / Device badge (\"Removed\" when the target is gone); Add a site or asset (the asset tree), Add a device (a device search) and Remove, each refreshing the preview.",
+      "source": "<IotAdapterProvider adapter={adapter}><SubjectAccessPanel subject={{ type: 'USER', id, label: name }} /></IotAdapterProvider>",
+      "variants": [
+        {
+          "title": "A member with grants",
+          "code": "<SubjectAccessPanel subject={{ type: 'USER', id: 'u-ayse', label: 'Ayşe Kaya' }} />"
+        },
+        {
+          "title": "A member whose role sees everything",
+          "code": "<SubjectAccessPanel subject={{ type: 'USER', id: 'u-ada', label: 'Ada Lovelace' }} />"
+        },
+        {
+          "title": "A group, read-only",
+          "code": "<SubjectAccessPanel subject={{ type: 'GROUP', id: 'g-hall', label: 'Hall 2 operators' }} />"
+        },
+        {
+          "title": "Failing adapter",
+          "code": "<SubjectAccessPanel subject={subject} />"
+        }
+      ],
+      "status": "beta",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
+      "id": "iot-access-view",
+      "name": "IotAccessView",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/iot/access/IotAccessView.tsx",
+      "abbr": "IX",
+      "description": "The IoT access page: pick a member or a group (members and groups searched together), then see and change which sites, assets and devices they can see; an empty state explains the page until a pick.",
+      "source": "<IotAdapterProvider adapter={adapter}><IotAccessView subject={fromUrl} onSubjectChange={toUrl} /></IotAdapterProvider>",
+      "variants": [
+        {
+          "title": "Nothing picked yet",
+          "code": "<IotAccessView />"
+        },
+        {
+          "title": "A member picked",
+          "code": "<IotAccessView defaultSubject={subject} />"
+        }
+      ],
+      "status": "beta",
+      "since": "2026-11",
+      "designTokens": []
+    },
+    {
       "id": "iot-device-settings-view",
       "name": "DeviceSettingsView",
       "layer": "domain",
@@ -11784,7 +13282,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/asset/RarityBadge.tsx",
-      "abbr": "RB",
+      "abbr": "NT",
       "description": "Tier-coloured badge — Common, Uncommon, Rare, Epic, Legendary, Mythic.",
       "source": "'use client';\nimport { Badge } from '@/modules/ui/Badge';\nimport type { RarityTier } from '../types';\n\nexport function RarityBadge({ tier, rank, size = 'md' }) {\n  // tier-coloured pill, optional #rank suffix\n}",
       "variants": [
@@ -11830,7 +13328,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/asset/PriceTag.tsx",
-      "abbr": "PT",
+      "abbr": "NP",
       "description": "Dual ETH / USD price display with optional last-sale delta arrow.",
       "source": "'use client';\n\nexport function PriceTag({ label, priceEth, priceUsd, lastSalePriceEth, size = 'md' }) {\n  // ETH icon + value, optional USD line, optional delta arrow\n}",
       "variants": [
@@ -11853,7 +13351,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/asset/TraitTag.tsx",
-      "abbr": "TT",
+      "abbr": "NR",
       "description": "Single trait chip — type, value, and rarity percentage.",
       "source": "'use client';\nimport type { NftTrait } from '../types';\n\nexport function TraitTag({ trait, size = 'md' }) {\n  // small panel with type / value / \"X% have this\"\n}",
       "variants": [
@@ -11899,7 +13397,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/asset/NftDetailHeader.tsx",
-      "abbr": "DH",
+      "abbr": "NA",
       "description": "Asset page header — collection link, name, token id, owner, share / like actions.",
       "source": "'use client';\nimport type { NftAsset } from '../types';\n\nexport function NftDetailHeader({ asset, collectionName, collectionSlug }) {\n  // crumb, h1, owner, rarity, chain\n}",
       "variants": [
@@ -11918,7 +13416,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/collection/CollectionCard.tsx",
-      "abbr": "CC",
+      "abbr": "NO",
       "description": "Collection tile — banner + avatar, floor, 24h volume, chain badge.",
       "source": "'use client';\nimport type { NftCollection } from '../types';\n\nexport function CollectionCard({ collection, href }) {\n  // banner, avatar, floor, 24h vol, verified\n}",
       "variants": [
@@ -11941,7 +13439,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/collection/CollectionStatsBar.tsx",
-      "abbr": "SB",
+      "abbr": "NN",
       "description": "Horizontal stat strip — floor, volume, items, owners, listed %.",
       "source": "'use client';\n\nexport function CollectionStatsBar({ collection }) {\n  // 5-up stat strip\n}",
       "variants": [
@@ -11960,7 +13458,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/collection/FloorPriceChart.tsx",
-      "abbr": "FC",
+      "abbr": "NH",
       "description": "Time-series chart of collection floor price over a configurable window.",
       "source": "'use client';\n\nexport function FloorPriceChart({ points, height = 220 }) {\n  // SVG line + area chart with auto grid\n}",
       "variants": [
@@ -11979,7 +13477,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/creator/CreatorProfileCard.tsx",
-      "abbr": "CP",
+      "abbr": "Nf",
       "description": "Creator block — avatar, handle, verified, wallet, follower count, social links.",
       "source": "'use client';\nimport type { NftCreator } from '../types';\n\nexport function CreatorProfileCard({ creator, following, onFollowToggle }) {\n  // banner, avatar, bio, wallet, stats, socials\n}",
       "variants": [
@@ -12021,7 +13519,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/activity/ActivityFeedRow.tsx",
-      "abbr": "AF",
+      "abbr": "NV",
       "description": "Single activity event — kind icon, asset thumb, parties, price, chain, time.",
       "source": "'use client';\nimport type { NftActivity } from '../types';\n\nexport function ActivityFeedRow({ event }) {\n  // kind pill + asset image + parties + price + chain + time\n}",
       "variants": [
@@ -12044,7 +13542,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/auction/AuctionCountdown.tsx",
-      "abbr": "AC",
+      "abbr": "NU",
       "description": "Live ticking countdown to an auction end — days, hours, minutes, seconds.",
       "source": "'use client';\n\nexport function AuctionCountdown({ endsAt, label, size = 'md' }) {\n  // setInterval-driven d/h/m/s display\n}",
       "variants": [
@@ -12086,7 +13584,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/wallet/WalletConnectButton.tsx",
-      "abbr": "WC",
+      "abbr": "NW",
       "description": "Two-state wallet connector — disconnected (provider picker) or connected (address + balance menu).",
       "source": "'use client';\nimport type { ConnectedWallet, WalletProvider } from '../types';\n\nexport function WalletConnectButton({ wallet, onConnect, onDisconnect }) {\n  // disconnected → provider list; connected → balance + menu\n}",
       "variants": [
@@ -12109,7 +13607,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/nft/mint/MintProgressBar.tsx",
-      "abbr": "MP",
+      "abbr": "NG",
       "description": "Mint progress strip — \"X / Y minted\" with percentage, mint price, and hot/sold-out state colour.",
       "source": "'use client';\n\nexport function MintProgressBar({ mintedCount, totalSupply, mintPriceEth, label }) {\n  // bar + count + price + state colour\n}",
       "variants": [
@@ -12167,7 +13665,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/reviews/ReviewCard.tsx",
-      "abbr": "RC",
+      "abbr": "RI",
       "description": "Single user review with avatar, star rating, optional verified badge, body, and an optimistic helpful counter.",
       "source": "import { ReviewCard } from '@/modules/domains/reviews';\n\n<ReviewCard review={review} onHelpful={(id) => markHelpful(id)} />",
       "variants": [
@@ -12195,7 +13693,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/reviews/ReviewSummaryCard.tsx",
-      "abbr": "RS",
+      "abbr": "RU",
       "description": "Aggregated rating summary. Combines the average score, a big star strip, and the per-bucket distribution into a single card.",
       "source": "import { ReviewSummaryCard } from '@/modules/domains/reviews';\n\n<ReviewSummaryCard\n  summary={{ subjectId, average: 4.3, total: 248, distribution }}\n/>",
       "variants": [
@@ -12222,7 +13720,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/reviews/ReviewSubmitForm.tsx",
-      "abbr": "RF",
+      "abbr": "RM",
       "description": "Composable submit form: interactive StarRating, optional title input, textarea with min-length validation, submit button.",
       "source": "import { ReviewSubmitForm } from '@/modules/domains/reviews';\n\n<ReviewSubmitForm onSubmit={(draft) => api.createReview(draft)} />",
       "variants": [
@@ -13098,6 +14596,14 @@
       "route": "/theme/scada",
       "consumesDomain": "scada",
       "since": "2026-10",
+      "status": "stable"
+    },
+    {
+      "id": "partner",
+      "title": "Partner Theme",
+      "route": "/theme/partner",
+      "consumesDomain": "partner",
+      "since": "2026-12",
       "status": "stable"
     }
   ]

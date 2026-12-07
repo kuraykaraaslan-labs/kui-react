@@ -118,7 +118,7 @@ export function buildIoTDomainData(): ShowcaseComponent[] {
       id: 'iot-device-status-badge',
       title: 'DeviceStatusBadge',
       category: 'Domain',
-      abbr: 'DS',
+      abbr: 'IO',
       description: 'Displays device connectivity state — Online, Offline, Error, or Maintenance.',
       filePath: 'modules/domains/iot/device/DeviceStatusBadge.tsx',
       sourceCode: `'use client';
@@ -285,7 +285,7 @@ export function CloudWorkspaceCard({ workspace, className, onClick }) {
       id: 'iot-ruleset-editor',
       title: 'RulesetEditor',
       category: 'Domain',
-      abbr: 'RE',
+      abbr: 'IT',
       description: 'Drag-and-drop visual rule chain editor. The blocks come from a catalog (typed blocks with params), each block has a form built from its schema, and the editor has undo, multi-select, groups, flows that run each other and validation.',
       filePath: 'modules/app/RulesetEditor/RulesetEditor/index.tsx',
       sourceCode: `'use client';
@@ -400,7 +400,7 @@ ref.current?.arrange(); ref.current?.select(['n1']); ref.current?.reveal('n4');`
       id: 'iot-metric-sparkline-card',
       title: 'MetricSparklineCard',
       category: 'Domain',
-      abbr: 'MS',
+      abbr: 'IE',
       description: 'KPI tile with current value, unit, delta-vs-prev, and an inline SVG sparkline. No deps.',
       filePath: 'modules/domains/iot/telemetry/MetricSparklineCard.tsx',
       sourceCode: `import { MetricSparklineCard } from '@/modules/domains/iot/telemetry/MetricSparklineCard';
@@ -435,7 +435,7 @@ ref.current?.arrange(); ref.current?.select(['n1']); ref.current?.reveal('n4');`
       id: 'iot-telemetry-time-series-chart',
       title: 'TelemetryTimeSeriesChart',
       category: 'Domain',
-      abbr: 'TS',
+      abbr: 'IL',
       description: 'Multi-line time-series chart built on chart.js. Supports any number of series with custom colors.',
       filePath: 'modules/domains/iot/telemetry/TelemetryTimeSeriesChart.tsx',
       sourceCode: `import { TelemetryTimeSeriesChart } from '@/modules/domains/iot/telemetry/TelemetryTimeSeriesChart';
@@ -464,7 +464,7 @@ ref.current?.arrange(); ref.current?.select(['n1']); ref.current?.reveal('n4');`
       id: 'iot-log-stream-row',
       title: 'LogStreamRow',
       category: 'Domain',
-      abbr: 'LS',
+      abbr: 'IS',
       description: 'Monospace log entry: timestamp, level tag (DBG/INF/WRN/ERR/FTL), source, and message body.',
       filePath: 'modules/domains/iot/telemetry/LogStreamRow.tsx',
       sourceCode: `import { LogStreamRow } from '@/modules/domains/iot/telemetry/LogStreamRow';

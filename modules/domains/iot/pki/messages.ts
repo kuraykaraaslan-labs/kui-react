@@ -111,7 +111,7 @@ export const PKI_MESSAGES = {
     within7: '7 days',
     within30: '30 days',
     within90: '90 days',
-    empty: 'No device certificates yet. A Roltek device gets its certificate when it is provisioned.',
+    empty: 'No device certificates yet. A device gets its certificate when it is provisioned.',
   },
   recoveries: {
     caption: 'Certificate recovery requests',

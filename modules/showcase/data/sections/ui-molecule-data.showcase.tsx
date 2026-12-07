@@ -1148,7 +1148,7 @@ export function ContentScoreBar({ value, rules, label, className }) {
       id: 'bulk-action-table',
       title: 'BulkActionTable',
       category: 'Organism',
-      abbr: 'Bt',
+      abbr: 'BU',
       description:
         'Table with **id-keyed** row selection and a bulk-action bar. `DataTable`’s own `selectable` prop keys selection by array index and only works in the deprecated legacy view, so selections there follow the wrong rows once anything sorts or paginates.',
       filePath: 'modules/ui/BulkActionTable.tsx',

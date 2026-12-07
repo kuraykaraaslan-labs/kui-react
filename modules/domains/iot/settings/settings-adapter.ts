@@ -1,7 +1,8 @@
 import type {
+  NewSettingsAssignment, SettingsAssignment,
   DeviceSettings, DeviceSettingsSchema, NewSettingsJob, SettingsBaseline, SettingsBaselineInput, SettingsDryRun, SettingsHistoryEntry, SettingsJob,
   SettingsJobPlan, SettingsJobState, SettingsJobTarget, SettingsJobView, SettingsModel, SettingsPage, SettingsTargetState, SettingsWriteInput,
-  SettingsWriteResult,
+  SettingsWriteResult, SettingsModelOutcome,
 } from '../types/settings';
 
 /**
@@ -44,6 +45,20 @@ export interface SettingsFleetAdapter {
     pause(jobId: string): Promise<SettingsJob>;
     resume(jobId: string): Promise<SettingsJob>;
     cancel(jobId: string): Promise<SettingsJob>;
+  };
+  /**
+   * The platform's support view: settings outcomes per model and firmware over every workspace for the last `days` days (optional: only the
+   * platform workspace's host passes it, and only then the Support button shows).
+   */
+  supportModels?(days: 1 | 7 | 30 | 90, signal?: AbortSignal): Promise<{ days: number; data: SettingsModelOutcome[] }>;
+  /** Baselines kept on a profile or on every device (optional: a host without them shows no Assignments button). */
+  assignments?: {
+    list(signal?: AbortSignal): Promise<{ data: SettingsAssignment[]; canManage?: boolean }>;
+    /** `dryRun`: the plan of the first job (null while no device is in the target), nothing stored. */
+    create(input: NewSettingsAssignment, opts: { dryRun?: boolean }): Promise<{ assignment: SettingsAssignment | { assignmentId: string }; job: SettingsJob | null } | { dryRun: true; plan: SettingsJobPlan | null }>;
+    remove(assignmentId: string): Promise<void>;
+    /** A job over the devices a person changed since, so the baseline keeps them again. */
+    reattach(assignmentId: string, opts?: { confirm?: boolean }): Promise<SettingsJob>;
   };
 }
 

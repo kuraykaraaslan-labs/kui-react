@@ -17,6 +17,12 @@ Open positions with team, place, contract and an apply link, a team filter and a
 <CareersSection title="Work with us" roles={roles} generalHref="/contact" />
 ```
 
+### No open roles, general application
+
+```tsx
+<CareersSection title="Careers" roles={[]} generalHref="/contact" />
+```
+
 ## Full source
 
 ```tsx

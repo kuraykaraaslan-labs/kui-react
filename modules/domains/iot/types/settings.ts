@@ -91,6 +91,11 @@ export interface SettingsSection {
   drift: boolean;
   pendingSince: string | null;
   expiresAt: string | null;
+  /**
+   * The baseline assignment governing this section and whether it is detached: someone changed the section after the assignment applied
+   * it, so nothing re-applies it until a person re-attaches it (Assignments). Absent or null: not governed by a baseline.
+   */
+  governedBy?: { assignmentId: string; baselineId: string; baselineName: string; detached: boolean } | null;
 }
 
 export type DeviceSettingsUnsupported = 'settings_unsupported' | 'manifest_unknown';
@@ -105,8 +110,11 @@ export interface DeviceSettings {
   /** `false` once the firmware is past its support window: everything stays readable. */
   writable: boolean;
   sections: SettingsSection[];
-  /** The classes the viewer may change (none: read only). */
-  viewer?: { classes: SettingClass[] };
+  /**
+   * The classes the viewer may change (none: read only), and the sections a workspace access policy keeps the viewer off (the per-section
+   * allow-list: such a section opens read only; the server judges every write again).
+   */
+  viewer?: { classes: SettingClass[]; deniedSections?: string[] };
 }
 
 export interface SettingsHistoryEntry {
@@ -177,9 +185,16 @@ export interface SettingsBaseline {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
+  /** The passwords and keys the baseline holds sealed: their paths only, never a value. */
+  secrets?: Array<{ section: string; path: string; updatedAt: string }>;
+  /** After a save: the sealed values the edit dropped because their list item changed or went (enter them again). */
+  secretsDropped?: Array<{ section: string; path: string }>;
 }
 
-export type SettingsBaselineInput = Pick<SettingsBaseline, 'name' | 'description' | 'models' | 'sections' | 'driftPolicy' | 'offlineExpiryDays'>;
+export type SettingsBaselineInput = Pick<SettingsBaseline, 'name' | 'description' | 'models' | 'sections' | 'driftPolicy' | 'offlineExpiryDays'> & {
+  /** Sealed values for passwords and keys: a string sets one, null removes it; absent: they stay as they are. Write only. */
+  secrets?: Array<{ section: string; path: string; value: string | null }>;
+};
 
 export type SettingsJobState = 'running' | 'paused' | 'cancelled' | 'completed';
 export const SETTINGS_JOB_STATES: readonly SettingsJobState[] = ['running', 'paused', 'cancelled', 'completed'];
@@ -188,7 +203,8 @@ export const SETTINGS_TARGET_STATES: readonly SettingsTargetState[] = ['queued',
 
 export type SettingsWaveCounters = Record<SettingsTargetState, number> & { total: number };
 
-export interface SettingsJobSelector { deviceIds?: string[]; profileId?: string; models?: string[] }
+/** `all`: every device (the host asks for the count from a dry run to be typed back). */
+export interface SettingsJobSelector { deviceIds?: string[]; profileId?: string; models?: string[]; all?: true }
 
 export interface SettingsJob {
   jobId: string;
@@ -205,7 +221,8 @@ export interface SettingsJob {
   state: SettingsJobState;
   /** Cancelled or completed, with devices still answering. */
   settling: boolean;
-  pauseReason: 'manual' | 'gate_failed' | 'no_data' | null;
+  /** `creator_left`: the person who started the job is no longer a member of the workspace. `creator_rights_changed`: their role changed and they may no longer run it. */
+  pauseReason: 'manual' | 'gate_failed' | 'no_data' | 'creator_left' | 'creator_rights_changed' | null;
   currentWave: number;
   waveStartedAt: number | null;
   createdBy: string | null;
@@ -270,6 +287,64 @@ export interface NewSettingsJob {
   onConflict?: 'queue' | 'skip';
   offlineExpiryDays?: number;
   confirm?: boolean;
+  /** With `selector.all`: the number of devices the dry run counted, typed back. */
+  confirmCount?: number;
+}
+
+/** What a baseline assignment has done so far. */
+export interface SettingsAssignmentCounts {
+  /** Devices its jobs have taken. */
+  members: number;
+  /** Device settings it keeps. */
+  governed: number;
+  /** Changed by a person since: no longer kept until re-attached. */
+  detached: number;
+  /** Differ from the baseline on the device now. */
+  drifting: number;
+  /** Drifted and not sent again automatically (it could cut the device off, or is not allowed): a person looks at it. */
+  blocked: number;
+  /** Times a drifted setting was sent again. */
+  enforcements: number;
+}
+
+/** A baseline kept on a device profile or on every device: new devices get it too; under ENFORCE drift is sent again. */
+export interface SettingsAssignment {
+  assignmentId: string;
+  baselineId: string;
+  baselineName: string | null;
+  driftPolicy: 'REPORT' | 'ENFORCE' | null;
+  targetType: 'PROFILE' | 'ALL';
+  profileId: string | null;
+  profileName: string | null;
+  createdAt: number;
+  createdBy: string | null;
+  /** Why the last job for new devices could not start (a reason code). */
+  lastError: string | null;
+  jobRunning: boolean;
+  counts: SettingsAssignmentCounts;
+}
+
+export interface NewSettingsAssignment {
+  baselineId: string;
+  target: { type: 'PROFILE'; profileId: string } | { type: 'ALL' };
+  confirm?: boolean;
+  /** With `ALL`: the number of devices the dry run counted, typed back. */
+  confirmCount?: number;
 }
 
 export interface SettingsPage<T> { data: T[]; total: number }
+
+/** Settings outcomes of one model and firmware over every workspace (the platform's support view; counts only, never which workspace). */
+export interface SettingsModelOutcome {
+  model: string;
+  fw: string;
+  applied: number;
+  reverted: number;
+  rejected: number;
+  expired: number;
+  needsReview: number;
+  /** In how many workspaces devices of this model and firmware had outcomes. */
+  workspaces: number;
+  /** reverted / (applied + reverted); 0 with none. */
+  revertShare: number;
+}

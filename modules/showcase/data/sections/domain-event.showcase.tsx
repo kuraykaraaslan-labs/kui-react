@@ -443,7 +443,7 @@ export function buildEventDomainData(): ShowcaseComponent[] {
       id: 'section-pricing-card',
       title: 'SectionPricingCard',
       category: 'Domain',
-      abbr: 'SP',
+      abbr: 'So',
       description: 'Bilet kategorisi seçim kartı; −/+ adet kontrolü, kapasite uyarısı ve seçili durumu içerir.',
       filePath: 'modules/domains/event/SectionPricingCard.tsx',
       sourceCode: `import { SectionPricingCard } from '@/modules/domains/event/SectionPricingCard';
@@ -482,7 +482,7 @@ export function buildEventDomainData(): ShowcaseComponent[] {
       id: 'ticket-card',
       title: 'TicketCard',
       category: 'Domain',
-      abbr: 'TC',
+      abbr: 'TI',
       description: 'Kesik çizgili ayırıcı ve SVG QR koduyla tam bilet görseli.',
       filePath: 'modules/domains/event/TicketCard.tsx',
       sourceCode: `import { TicketCard } from '@/modules/domains/event/TicketCard';
@@ -611,7 +611,7 @@ export function buildEventDomainData(): ShowcaseComponent[] {
       id: 'ticket-sidebar-box',
       title: 'TicketSidebarBox',
       category: 'Domain',
-      abbr: 'TB',
+      abbr: 'TE',
       description: 'Etkinlik detay sayfasının yapışkan sağ kenar çubuğu: fiyat başlığı, fiyatlandırma listesi, satın al butonu ve harita.',
       filePath: 'modules/domains/event/TicketSidebarBox.tsx',
       sourceCode: `import { TicketSidebarBox } from '@/modules/domains/event/TicketSidebarBox';
@@ -711,7 +711,7 @@ export function buildEventDomainData(): ShowcaseComponent[] {
       id: 'checkout-success',
       title: 'CheckoutSuccess',
       category: 'Domain',
-      abbr: 'CS',
+      abbr: 'Ce',
       description: 'Başarılı ödeme sonrası gösterilen onay ekranı: QR bilet, sipariş özeti, yazdır/geri dön butonları.',
       filePath: 'modules/domains/event/CheckoutSuccess.tsx',
       sourceCode: `import { CheckoutSuccess } from '@/modules/domains/event/CheckoutSuccess';

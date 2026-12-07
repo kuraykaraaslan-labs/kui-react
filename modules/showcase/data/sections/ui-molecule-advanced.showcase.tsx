@@ -275,7 +275,7 @@ export function TagInput({ id, label, hint, error, value, onChange, placeholder 
       id: 'combo-box',
       title: 'ComboBox',
       category: 'Molecule',
-      abbr: 'Cb',
+      abbr: 'CO',
       description: 'Searchable autocomplete single-select with keyboard navigation, described options, and a clearable button.',
       filePath: 'modules/ui/ComboBox/index.tsx',
       sourceCode: `'use client';\nimport { Trigger } from './parts/Trigger';\nimport { Listbox } from './parts/Listbox';\nimport { useFilter } from './hooks/useFilter';\nimport { useAsync } from './hooks/useAsync';\nimport { useLoadMore } from './hooks/useLoadMore';\n\nexport function ComboBox({ id, label, options, value, onChange, onSearch, onLoadMore, debounceMs = 300, virtualize }) {\n  // M1: debounced async + AbortController + 5min cache + IO-backed pagination + manual windowing.\n}`,

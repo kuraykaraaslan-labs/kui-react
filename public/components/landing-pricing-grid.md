@@ -7,7 +7,7 @@
 - **status:** stable
 - **since:** 2026-05
 
-Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval.
+Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalToggle renders a Monthly/Yearly switch and filters plans by the selected interval. With more than four plans, a single contactSales plan leaves the row and becomes a full-width band under it.
 
 ## Variants
 
@@ -21,6 +21,12 @@ Pricing section that wraps PricingPlanCard in a responsive grid. showIntervalTog
 
 ```tsx
 <PricingGrid title="Pricing" plans={[...monthlyPlans, ...yearlyPlans]} showIntervalToggle />
+```
+
+### Five plans, contact-sales band
+
+```tsx
+<PricingGrid title="Pricing" plans={[free, basic, pro, scale, { ...enterprise, contactSales: true }]} showIntervalToggle={false} />
 ```
 
 ## Full source

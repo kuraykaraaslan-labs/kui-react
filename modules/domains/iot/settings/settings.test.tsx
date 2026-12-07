@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import type { DeviceSettings, DeviceSettingsSchema, SettingsSchemaNode, SettingsSection } from '../types/settings';
 import { DeviceSettingsView } from './DeviceSettingsView';
 import { BaselineEditorDrawer } from './BaselineEditorDrawer';
+import { AssignmentsDrawer } from './AssignmentsDrawer';
+import { JobsView } from './JobsView';
 import { JobDetailView } from './JobDetailView';
 import type { SettingsFleetAdapter } from './settings-adapter';
 import type { SettingsBaseline, SettingsJobView } from '../types/settings';
@@ -177,6 +179,16 @@ describe('DeviceSettingsView', () => {
     expect(screen.getByText('Changed on the device')).toBeTruthy();
   });
 
+  it('marks a section a baseline governs, and a detached one with the way back (W8bS-4)', async () => {
+    const s = settings();
+    s.sections[2] = section('wifi', { governedBy: { assignmentId: 'a1', baselineId: 'b1', baselineName: 'Shop Wi-Fi', detached: false } });
+    s.sections[3] = section('lte', { governedBy: { assignmentId: 'a2', baselineId: 'b2', baselineName: 'Field LTE', detached: true } });
+    render(<DeviceSettingsView adapter={adapterOf(s)} deviceId="d1" pollMs={0} />);
+    expect(await screen.findByText('Baseline: Shop Wi-Fi')).toBeTruthy();
+    const detached = screen.getByText('Detached from Field LTE');
+    expect(detached.getAttribute('title')).toMatch(/Re-attach it from the profile's Assignments/);
+  });
+
   it('changes an SSID: the row drawer, a dry run, the confirmation, then the write with If-Match and the kept password', async () => {
     const a = adapterOf(settings());
     render(<DeviceSettingsView adapter={a} deviceId="d1" pollMs={0} />);
@@ -200,6 +212,15 @@ describe('DeviceSettingsView', () => {
     expect(input).toMatchObject({ ifMatch: 3 });
     expect(input.values.ssids[0]).toEqual({ ssid: 'Shop', band: '2g', security: 'wpa2-psk', key: { $keep: true } });
     expect(input.values.country).toBe('TR');
+  });
+
+  it('opens a section a workspace policy keeps the viewer off read only, with the notice; the others stay editable', async () => {
+    const a = adapterOf(settings({ viewer: { classes: ['operate', 'admin', 'dangerous'], deniedSections: ['lte'] } }));
+    render(<DeviceSettingsView adapter={a} deviceId="d1" pollMs={0} />);
+    await userEvent.click(await screen.findByText('LTE'));
+    const drawer = await screen.findByRole('dialog', { name: 'LTE settings' });
+    expect(within(drawer).getByText(/Your access lets you see this section but not change it/)).toBeTruthy();
+    expect(within(drawer).queryByRole('button', { name: 'Save' })).toBeNull();
   });
 
   it('asks for the section name typed before a change that can cut the device off', async () => {
@@ -280,15 +301,129 @@ describe('BaselineEditorDrawer', () => {
     render(<BaselineEditorDrawer open adapter={fleet} baseline={b} canManage onClose={() => undefined} onSaved={() => undefined} />);
     const drawer = await screen.findByRole('dialog', { name: 'Shop Wi-Fi' });
     await screen.findAllByText('Wi-Fi networks');
-    expect(within(drawer).queryByText('Password')).toBeNull();
-    expect(within(drawer).getByText(/Passwords and keys are not part of a baseline/)).toBeTruthy();
+    expect(within(drawer).getByText(/Passwords and keys you set here are stored sealed/)).toBeTruthy();
     await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalled());
     expect((fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1]).toMatchObject({ sections: { wifi: { ssids: [{ ssid: 'Shop', band: '2g', security: 'open' }] } }, models: ['roltek-420'] });
+    expect((fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1].secrets).toBeUndefined();
     await userEvent.click(within(drawer).getByLabelText(/Include: Wi-Fi networks/));
     await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalledTimes(2));
     expect((fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[1][1].sections).toEqual({});
+  });
+});
+
+describe('BaselineEditorDrawer sealed passwords (W8bS-6)', () => {
+  const b: SettingsBaseline = {
+    baselineId: 'b1', name: 'Office Wi-Fi', description: null, models: ['roltek-420'], sections: { wifi: { ssids: [{ ssid: 'Office', band: '2g', security: 'wpa2-psk' }] } },
+    driftPolicy: 'REPORT', offlineExpiryDays: 7, createdBy: null, createdAt: '', updatedAt: '', secrets: [{ section: 'wifi', path: 'ssids.0.key', updatedAt: '2026-11-22T00:00:00Z' }],
+  };
+
+  it('a sealed password stays as it is: never in the patch, nothing sent for it; a save that dropped one says which before closing', async () => {
+    const fleet = fleetOf();
+    const onSaved = vi.fn();
+    (fleet.baselines.update as ReturnType<typeof vi.fn>).mockImplementation(async () => ({ ...b, secrets: [], secretsDropped: [{ section: 'wifi', path: 'ssids.0.key' }] }));
+    render(<BaselineEditorDrawer open adapter={fleet} baseline={b} canManage onClose={() => undefined} onSaved={onSaved} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Office Wi-Fi' });
+    await screen.findAllByText('Wi-Fi networks');
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalled());
+    const sent = (fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    expect(sent.sections).toEqual({ wifi: { ssids: [{ ssid: 'Office', band: '2g', security: 'wpa2-psk' }] } });
+    expect(sent.secrets).toBeUndefined();
+    expect(await within(drawer).findByText(/Enter these passwords again: .*wifi\.ssids\.0\.key/)).toBeTruthy();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+});
+
+describe('BaselineEditorDrawer drift policy', () => {
+  it('offers Only show it / Send the baseline again and saves the choice', async () => {
+    const b: SettingsBaseline = {
+      baselineId: 'b1', name: 'Shop Wi-Fi', description: null, models: ['roltek-420'], sections: { wifi: { ssids: [{ ssid: 'Shop', band: '2g', security: 'open' }] } },
+      driftPolicy: 'REPORT', offlineExpiryDays: 7, createdBy: null, createdAt: '', updatedAt: '',
+    };
+    const fleet = fleetOf();
+    render(<BaselineEditorDrawer open adapter={fleet} baseline={b} canManage onClose={() => undefined} onSaved={() => undefined} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Shop Wi-Fi' });
+    await screen.findAllByText('Wi-Fi networks');
+    await userEvent.click(within(drawer).getByLabelText('Send the baseline again'));
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalled());
+    expect((fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1]).toMatchObject({ driftPolicy: 'ENFORCE' });
+  });
+});
+
+describe('AssignmentsDrawer', () => {
+  const row = {
+    assignmentId: 'a1', baselineId: 'b1', baselineName: 'Shop Wi-Fi', driftPolicy: 'ENFORCE' as const, targetType: 'PROFILE' as const, profileId: 'p1', profileName: 'Shops',
+    createdAt: 0, createdBy: null, lastError: null, jobRunning: false, counts: { members: 12, governed: 12, detached: 2, drifting: 3, blocked: 1, enforcements: 4 },
+  };
+  const assignments = () => ({
+    list: vi.fn(async () => ({ data: [structuredClone(row)], canManage: true })),
+    create: vi.fn(async (_i: unknown, o: { dryRun?: boolean }) => (o.dryRun
+      ? { dryRun: true as const, plan: { devices: 25, excludedByModel: 0, skipped: 0, waveSizes: [1, 3, 21], coverage: [], needsConfirm: false } }
+      : { assignment: { assignmentId: 'a2' }, job: null })),
+    remove: vi.fn(async () => undefined),
+    reattach: vi.fn(async () => ({}) as never),
+  });
+  const baselines = { data: [{ baselineId: 'b1', name: 'Shop Wi-Fi' }], total: 1 };
+
+  it('lists the assignments with their counts; Remove and Re-attach go through the ConfirmDialog', async () => {
+    const api = assignments();
+    const fleet = fleetOf({ assignments: api });
+    (fleet.baselines.list as ReturnType<typeof vi.fn>).mockResolvedValue(baselines);
+    render(<AssignmentsDrawer open adapter={fleet} onClose={() => undefined} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Baseline assignments' });
+    await within(drawer).findByText('Shops');
+    expect(within(drawer).getAllByText('Send again').length).toBeGreaterThan(0);
+    await userEvent.click(within(drawer).getAllByRole('button', { name: /Row actions/ })[0]);
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Remove this assignment?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => expect(api.remove).toHaveBeenCalledWith('a1'));
+  });
+
+  it('every device: Check first, then the number of devices typed back before anything is stored', async () => {
+    const api = assignments();
+    const fleet = fleetOf({ assignments: api });
+    (fleet.baselines.list as ReturnType<typeof vi.fn>).mockResolvedValue(baselines);
+    render(<AssignmentsDrawer open adapter={fleet} onClose={() => undefined} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Baseline assignments' });
+    await within(drawer).findByRole('option', { name: 'Shop Wi-Fi' });
+    await userEvent.selectOptions(within(drawer).getByLabelText('Baseline'), 'b1');
+    await userEvent.click(within(drawer).getByLabelText('Every device'));
+    expect((within(drawer).getByRole('button', { name: 'Assign' }) as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Check' }));
+    expect(await within(drawer).findByText(/25 devices get this baseline now/)).toBeTruthy();
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Assign' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Assign this baseline?' });
+    const go = within(confirm).getByRole('button', { name: 'Assign' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    await userEvent.type(within(confirm).getByRole('textbox'), '25');
+    await userEvent.click(go);
+    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
+    expect(api.create.mock.calls[1][0]).toEqual({ baselineId: 'b1', target: { type: 'ALL' }, confirmCount: 25 });
+    expect(await within(drawer).findByText(/Devices that join later get the baseline/)).toBeTruthy();
+  });
+});
+
+describe('Support by model', () => {
+  const outcomes = [{ model: 'roltek-420', fw: '1.4.2', applied: 80, reverted: 20, rejected: 2, expired: 1, needsReview: 3, workspaces: 2, revertShare: 0.2 }];
+  it('shows the button only to a host that passes supportModels and showSupport; the drawer lists the outcomes and changes the window', async () => {
+    const fleet = fleetOf();
+    fleet.jobs.list = vi.fn(async () => ({ data: [], total: 0, canManage: false }));
+    const { unmount } = render(<JobsView adapter={fleet} jobHref={(id) => `/j/${id}`} showSupport />);
+    expect(screen.queryByRole('button', { name: 'Support by model' })).toBeNull();
+    unmount();
+    const supportModels = vi.fn(async (days: number) => ({ days, data: outcomes }));
+    render(<JobsView adapter={{ ...fleet, supportModels }} jobHref={(id) => `/j/${id}`} showSupport />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Support by model' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Settings outcomes by model' });
+    expect(await within(drawer).findByText('roltek-420')).toBeTruthy();
+    expect(within(drawer).getByText('20 %')).toBeTruthy();
+    expect(supportModels).toHaveBeenCalledWith(7, expect.anything());
+    await userEvent.selectOptions(within(drawer).getByLabelText('Period'), '30');
+    await waitFor(() => expect(supportModels).toHaveBeenLastCalledWith(30, expect.anything()));
   });
 });
 
@@ -301,6 +436,26 @@ describe('JobDetailView', () => {
     const ask = await screen.findByRole('dialog', { name: 'Go on past a failed wave?' });
     expect(within(ask).getByText(/This is recorded/)).toBeTruthy();
     await userEvent.click(within(ask).getByRole('button', { name: 'Go on anyway' }));
+    await waitFor(() => expect(fleet.jobs.resume).toHaveBeenCalledWith('j1'));
+  });
+
+  it('says a job paused because the person who started it left, and resumes it without the gate dialog', async () => {
+    const fleet = fleetOf();
+    const base = await fleetOf().jobs.get('j1');
+    (fleet.jobs.get as ReturnType<typeof vi.fn>).mockImplementation(async () => ({ ...base, job: { ...base.job, pauseReason: 'creator_left' as const } }));
+    render(<JobDetailView adapter={fleet} jobId="j1" pollMs={0} />);
+    expect(await screen.findByText(/no longer a member of this workspace/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    await waitFor(() => expect(fleet.jobs.resume).toHaveBeenCalledWith('j1'));
+  });
+
+  it('says a job paused because its creator\'s role changed, and resumes it without the gate dialog (W8bS-5)', async () => {
+    const fleet = fleetOf();
+    const base = await fleetOf().jobs.get('j1');
+    (fleet.jobs.get as ReturnType<typeof vi.fn>).mockImplementation(async () => ({ ...base, job: { ...base.job, pauseReason: 'creator_rights_changed' as const } }));
+    render(<JobDetailView adapter={fleet} jobId="j1" pollMs={0} />);
+    expect(await screen.findByText(/role of the person who started this job changed/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
     await waitFor(() => expect(fleet.jobs.resume).toHaveBeenCalledWith('j1'));
   });
 });

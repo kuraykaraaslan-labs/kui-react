@@ -5,6 +5,7 @@ import { Button } from '@/modules/ui/Button';
 import { Callout } from '@/modules/ui/Callout';
 import { ConfirmDialog } from '@/modules/ui/ConfirmDialog';
 import { Input } from '@/modules/ui/Input';
+import { Select } from '@/modules/ui/Select';
 import { Spinner } from '@/modules/ui/Spinner';
 import { Toggle } from '@/modules/ui/Toggle';
 import type { OtaMessagesInput } from './messages';
@@ -12,9 +13,9 @@ import type { OtaAdapter } from './ota-adapter';
 import { OtaAssignDrawer } from './OtaAssignDrawer';
 import { OtaPackageStatusBadge } from './OtaStateBadge';
 import { otaErrorText, useOtaText } from './OtaText';
-import type { OtaAbilities, OtaAssignment, OtaPackage, OtaProfileSettings } from './types';
+import { OTA_REQUIRED_SIGNATURES, type OtaAbilities, type OtaAssignment, type OtaPackage, type OtaProfileSettings } from './types';
 
-const DEFAULTS: OtaProfileSettings = { otaEnabled: false, allowMetered: false, allowUnsigned: false, downloadTimeoutMin: 60, updateTimeoutMin: 20, maxAttempts: 3 };
+const DEFAULTS: OtaProfileSettings = { otaEnabled: false, allowMetered: false, allowUnsigned: false, requiredSignature: null, downloadTimeoutMin: 60, updateTimeoutMin: 20, maxAttempts: 3 };
 const LIMITS = { downloadTimeoutMin: [5, 1440], updateTimeoutMin: [2, 240], maxAttempts: [1, 10] } as const;
 
 export interface OtaProfilePanelProps {
@@ -65,7 +66,9 @@ export function OtaProfilePanel({ adapter, profileId, profileName, can = {}, pac
       : <div className={cn('flex justify-center p-6', className)} role="status" aria-label={m.common.loading}><Spinner label={null} /></div>;
   }
 
-  const ro = !can.assign || busy;
+  // a profile's settings and assignments reach all its devices: the fleet flag (absent: `assign`)
+  const fleet = can.assignFleet ?? can.assign;
+  const ro = !fleet || busy;
   const set = <K extends keyof OtaProfileSettings>(k: K, v: OtaProfileSettings[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const numError = (k: keyof typeof LIMITS) => {
     const [lo, hi] = LIMITS[k];
@@ -108,7 +111,10 @@ export function OtaProfilePanel({ adapter, profileId, profileName, can = {}, pac
         </div>
         <Toggle id={`ota-enabled-${profileId}`} label={m.profile.enabled} checked={form.otaEnabled} onChange={(v) => set('otaEnabled', v)} disabled={ro} />
         <Toggle id={`ota-metered-${profileId}`} label={m.profile.metered} description={m.profile.meteredHint} checked={form.allowMetered} onChange={(v) => set('allowMetered', v)} disabled={ro || !form.otaEnabled} />
-        <Toggle id={`ota-unsigned-${profileId}`} label={m.profile.unsigned} description={m.profile.unsignedHint} checked={form.allowUnsigned} onChange={(v) => set('allowUnsigned', v)} disabled={ro || !form.otaEnabled} />
+        <Select id={`ota-signature-${profileId}`} label={m.profile.requiredSignature} hint={m.profile.requiredSignatureHint} value={form.requiredSignature ?? ''}
+          options={[{ value: '', label: m.profile.requiredSignature_any }, ...OTA_REQUIRED_SIGNATURES.map((v) => ({ value: v, label: m.profile[`requiredSignature_${v === 'usign-ed25519' ? 'usign' : 'esp32'}`] }))]}
+          onChange={(e) => { const v = e.target.value || null; setForm((f) => (f ? { ...f, requiredSignature: v, ...(v ? { allowUnsigned: false } : {}) } : f)); }} disabled={ro || !form.otaEnabled} />
+        <Toggle id={`ota-unsigned-${profileId}`} label={m.profile.unsigned} description={form.requiredSignature ? m.profile.unsignedRequired : m.profile.unsignedHint} checked={form.allowUnsigned} onChange={(v) => set('allowUnsigned', v)} disabled={ro || !form.otaEnabled || !!form.requiredSignature} />
         <div className="grid gap-4 sm:grid-cols-3">
           {num('downloadTimeoutMin', m.profile.downloadTimeout)}
           {num('updateTimeoutMin', m.profile.updateTimeout)}
@@ -116,7 +122,7 @@ export function OtaProfilePanel({ adapter, profileId, profileName, can = {}, pac
         </div>
         {notice && <Callout variant="tip">{notice}</Callout>}
         {error && <Callout variant="danger" role="alert">{error}</Callout>}
-        {can.assign ? (
+        {fleet ? (
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setForm(saved)} disabled={busy || !changed.length}>{m.common.cancel}</Button>
             <Button variant="primary" loading={busy} disabled={busy || !changed.length || invalid} onClick={() => (form.allowMetered && !saved.allowMetered ? setAskMetered(true) : void save())}>{m.common.save}</Button>
@@ -126,7 +132,7 @@ export function OtaProfilePanel({ adapter, profileId, profileName, can = {}, pac
       <section className="space-y-2 rounded-lg border border-border p-4" aria-label={m.profile.current}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-text-primary">{m.profile.current}</h3>
-          {can.assign && saved.otaEnabled && <Button variant="primary" onClick={() => setAssigning(true)}>{m.profile.assign}</Button>}
+          {fleet && saved.otaEnabled && <Button variant="primary" onClick={() => setAssigning(true)}>{m.profile.assign}</Button>}
         </div>
         {current ? (
           <p className="flex flex-wrap items-center gap-2 text-sm">

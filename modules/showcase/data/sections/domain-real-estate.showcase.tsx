@@ -78,7 +78,7 @@ export function buildRealEstateDomainData(): ShowcaseComponent[] {
       id: 'real-estate-property-status-badge',
       title: 'PropertyStatusBadge',
       category: 'Domain',
-      abbr: 'RS',
+      abbr: 'RR',
       description: 'Displays property listing status with semantic colour coding.',
       filePath: 'modules/domains/real-estate/property/PropertyStatusBadge.tsx',
       sourceCode: `import { PropertyStatusBadge } from '@/modules/domains/real-estate/property/PropertyStatusBadge';
@@ -116,7 +116,7 @@ export function buildRealEstateDomainData(): ShowcaseComponent[] {
       id: 'real-estate-property-type-badge',
       title: 'PropertyTypeBadge',
       category: 'Domain',
-      abbr: 'RT',
+      abbr: 'RO',
       description: 'Colour-coded badge for property type (Apartment, House, Villa, etc.).',
       filePath: 'modules/domains/real-estate/property/PropertyTypeBadge.tsx',
       sourceCode: `import { PropertyTypeBadge } from '@/modules/domains/real-estate/property/PropertyTypeBadge';
@@ -192,7 +192,7 @@ export function buildRealEstateDomainData(): ShowcaseComponent[] {
       id: 'real-estate-property-card',
       title: 'PropertyCard',
       category: 'Domain',
-      abbr: 'PC',
+      abbr: 'RY',
       description: 'Summarises a property listing with image, price, type badges, specs, and location.',
       filePath: 'modules/domains/real-estate/property/PropertyCard.tsx',
       sourceCode: `import { PropertyCard } from '@/modules/domains/real-estate/property/PropertyCard';
@@ -231,7 +231,7 @@ export function buildRealEstateDomainData(): ShowcaseComponent[] {
       id: 'real-estate-agent-card',
       title: 'AgentCard',
       category: 'Domain',
-      abbr: 'AC',
+      abbr: 'RN',
       description: 'Real estate agent profile card with avatar, contact info, bio, and listing count.',
       filePath: 'modules/domains/real-estate/agent/AgentCard.tsx',
       sourceCode: `import { AgentCard } from '@/modules/domains/real-estate/agent/AgentCard';
