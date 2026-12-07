@@ -104,6 +104,18 @@ function MenuItem({ icon, label, onClick, disabled }: { icon?: IconDefinition; l
 
 const Divider = () => <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-border sm:inline-block" />;
 
+/**
+ * The name an unnamed piece is saved under: "Piece n" from the library's size up, the first that no saved piece holds. The
+ * size alone named a piece after one was removed as one still there, and the save replaced it (phase 57, part 2).
+ */
+export function freeDefaultName(template: string, library: ReadonlyArray<{ name: string }>): string {
+  const taken = new Set(library.map((i) => i.name));
+  for (let n = library.length + 1; ; n += 1) {
+    const name = fill(template, { n });
+    if (!taken.has(name) || n > library.length + 1000) return name;
+  }
+}
+
 export function SceneEditorToolbar(p: SceneEditorToolbarProps) {
   const { m } = p;
   const some = p.selected > 0;
@@ -134,7 +146,8 @@ export function SceneEditorToolbar(p: SceneEditorToolbarProps) {
       <IconButton icon={faLink} label={m.connectSelected} hint="K" onClick={p.onConnectSelected} disabled={p.selectedElements !== 2} testId="connect-selected" />
       <Divider />
       <IconButton icon={faMagnifyingGlassMinus} label={m.zoomOut} hint="-" onClick={p.onZoomOut} testId="zoom-out" />
-      <button type="button" onClick={p.onFit} aria-label={m.zoomFit} title={`${m.zoomFit} (0)`} data-testid="zoom-level" className="h-8 min-w-12 rounded-md px-1 text-xs tabular-nums text-text-secondary hover:bg-surface-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+      {/* the name starts with what it shows (the zoom level), so it is read out and a voice command naming it finds it (phase 57, part 2) */}
+      <button type="button" onClick={p.onFit} aria-label={`${fill(m.zoomLevel, { percent: p.zoomPercent })}, ${m.zoomFit}`} title={`${m.zoomFit} (0)`} data-testid="zoom-level" className="h-8 min-w-12 rounded-md px-1 text-xs tabular-nums text-text-secondary hover:bg-surface-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
         {fill(m.zoomLevel, { percent: p.zoomPercent })}
       </button>
       <IconButton icon={faMagnifyingGlassPlus} label={m.zoomIn} hint="+" onClick={p.onZoomIn} testId="zoom-in" />
@@ -181,7 +194,7 @@ export function SceneEditorToolbar(p: SceneEditorToolbarProps) {
         {(close) => (
           <form
             className="flex items-end gap-2 p-1"
-            onSubmit={(e) => { e.preventDefault(); p.onSaveAssembly(name.trim() || fill(m.assemblyDefault, { n: p.library.length + 1 })); setName(''); close(); }}
+            onSubmit={(e) => { e.preventDefault(); p.onSaveAssembly(name.trim() || freeDefaultName(m.assemblyDefault, p.library)); setName(''); close(); }}
           >
             <label htmlFor={nameId} className="flex-1 text-xs font-medium text-text-secondary">
               {m.assemblyName}

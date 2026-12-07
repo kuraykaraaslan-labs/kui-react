@@ -82,6 +82,11 @@ export interface ElementActions {
   has(gesture: ElementGesture, id: string): boolean;
   /** Run the symbol's actions for this gesture. */
   run(gesture: ElementGesture, id: string): void;
+  /**
+   * Told the symbols that are locked out on the drawing now (mode `lockout`), whenever that set changes. Optional. A host that
+   * asks before it runs (a confirmation) checks it again on the answer: a symbol locked while its question was open runs nothing.
+   */
+  locked?(ids: ReadonlySet<string>): void;
 }
 
 export interface WidgetViewProps {
@@ -96,7 +101,10 @@ export interface WidgetViewProps {
   stale?: boolean;
   /** The board is being edited (`PlacementCard`'s `isEditor`): a view may add a hint meant for the person setting it up. */
   editing?: boolean;
-  /** Controls only: perform the request (resolves when the host is done; rejects on failure). */
+  /**
+   * Controls only: perform the request (resolves when the host is done; rejects on failure). A rejection named `AbortError`
+   * means the person cancelled it in the host's own step (its confirmation): the control rolls back and shows no failure.
+   */
   onControl?: (request: ControlRequest) => Promise<unknown>;
   /** Controls only: the host cannot act (no command bound, no permission). */
   controlDisabledReason?: string;

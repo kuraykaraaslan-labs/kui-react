@@ -123,10 +123,14 @@ export function ControlSetpoint({
   const [text, setText] = useState(bound !== null ? String(bound) : '');
   const [prevBound, setPrevBound] = useState(bound);
   const [fieldError, setFieldError] = useState<string | null>(null);
-  // A new bound value replaces the typed text (adjusting state during render, not in an effect).
+  // What is being typed is never replaced: before, a data refresh put the live value into the field between two keys, and Enter
+  // sent "42.35" for a typed "45" (next-boilerplate phase 57, part 2). The "Current:" line shows the live value meanwhile;
+  // Escape takes it back into the field, and an Apply hands the field back to the data.
+  const [editing, setEditing] = useState(false);
+  // A new bound value replaces the text that is not being typed (adjusting state during render, not in an effect).
   if (bound !== prevBound) {
     setPrevBound(bound);
-    if (bound !== null) setText(String(bound));
+    if (bound !== null && !editing) setText(String(bound));
   }
   const fmt = format ?? ((n: number) => `${formatValue(n, decimals)}${unit ? ` ${unit}` : ''}`);
   const errId = `${id}-error`;
@@ -146,6 +150,7 @@ export function ControlSetpoint({
       return;
     }
     setFieldError(null);
+    setEditing(false);
     write(ask.request(checked.value));
   };
 
@@ -238,7 +243,12 @@ export function ControlSetpoint({
               aria-describedby={fieldError ? errId : undefined}
               value={text}
               disabled={locked}
-              onChange={(e) => { setText(e.target.value); setFieldError(null); }}
+              onChange={(e) => { setText(e.target.value); setEditing(true); setFieldError(null); }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Escape' || !editing) return;
+                e.preventDefault(); e.stopPropagation();
+                setText(bound !== null ? String(bound) : ''); setEditing(false); setFieldError(null);
+              }}
               style={{ ...boxStyle, ...valueStyle }}
               className={cn(
                 'h-9 w-28 min-w-0 flex-1 rounded-md border border-border bg-surface-base px-2 text-sm tabular-nums text-text-primary',

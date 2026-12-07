@@ -1,6 +1,6 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -41,6 +41,9 @@ export type ModalProps = {
   ref?: React.Ref<HTMLDivElement>;
 };
 
+/** How long after it opens a dialog ignores a press on its backdrop (about a system's double-click time). */
+export const OPEN_GRACE_MS = 500;
+
 const sizeMap = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-xl', full: 'max-w-none' } as const;
 
 export function Modal({
@@ -68,6 +71,12 @@ export function Modal({
   const titleId = `${uid}-title`;
   const descId = description ? `${uid}-desc` : undefined;
   const { mounted, state } = usePresence(open);
+  // A press on the backdrop just after the dialog opened is the second press of the double click (or slow double click) that
+  // opened it, not a wish to close it: it closed the question at once (next-boilerplate phase 57, part 2). Escape and the
+  // dialog's own buttons work at once.
+  const openedAt = useRef(0);
+  useEffect(() => { if (open) openedAt.current = Date.now(); }, [open]);
+  const onBackdrop = () => { if (Date.now() - openedAt.current >= OPEN_GRACE_MS) onClose(); };
 
   useFocusTrap(panelRef, { active: open, onEscape: onClose });
   useScrollLock(open);
@@ -97,7 +106,7 @@ export function Modal({
     >
       <div
         className="absolute inset-0 bg-black/50"
-        onClick={closeOnBackdropClick ? onClose : undefined}
+        onClick={closeOnBackdropClick ? onBackdrop : undefined}
         aria-hidden="true"
       />
       <div

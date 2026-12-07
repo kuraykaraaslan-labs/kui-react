@@ -33,22 +33,41 @@ export function ScadaSceneView({ settings, format, data, locale, title, elementA
   // What the patch itself lists and what its parser dropped: counted on the diagram and read out with it.
   const problemLines = [...g.patchProblems, ...parsed.problems];
   const problemCount = g.problems + parsed.problems.length;
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (pending.current) clearTimeout(pending.current); }, []);
+  // the click waiting for a possible second one, with the symbol it is for
+  const pending = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  useEffect(() => () => { if (pending.current) clearTimeout(pending.current.timer); }, []);
 
-  // A locked-out symbol (mode `lockout`) is still named and focusable, but nothing runs from it.
+  // A locked-out symbol (mode `lockout`) is still named and focusable, but nothing runs from it. Read when the gesture RUNS (a
+  // ref of the latest drawing), not when it was made: a click waiting for its second one ran on a symbol locked meanwhile.
   const lockedIds = new Set(g.hits.filter((h) => h.locked).map((h) => h.id));
-  const act = (gesture: ElementGesture, id: string) => { if (!lockedIds.has(id)) elementActions?.run(gesture, id); };
+  const lockedNow = useRef(lockedIds);
+  useEffect(() => { lockedNow.current = lockedIds; });
+  // the host is told the locked set whenever it changes, so a question it opened runs nothing on a symbol locked meanwhile
+  const lockedKey = [...lockedIds].sort().join('\n');
+  const reportLocked = elementActions?.locked;
+  useEffect(() => { reportLocked?.(new Set(lockedKey ? lockedKey.split('\n') : [])); }, [lockedKey, reportLocked]);
+  const act = (gesture: ElementGesture, id: string) => { if (!lockedNow.current.has(id)) elementActions?.run(gesture, id); };
+  // A waiting click runs at once when another symbol is clicked: it was dropped without a word (phase 57, part 2).
+  const flushPending = (keep?: string) => {
+    const p = pending.current;
+    if (!p) return;
+    clearTimeout(p.timer); pending.current = null;
+    if (p.id !== keep) act('click', p.id);
+  };
   // A symbol with both a click and a double click runs the click only after the second click did not come.
   const click = (id: string) => {
-    if (pending.current) clearTimeout(pending.current);
-    if (elementActions?.has('doubleClick', id)) pending.current = setTimeout(() => { pending.current = null; act('click', id); }, DOUBLE_CLICK_MS);
+    flushPending(id);
+    if (elementActions?.has('doubleClick', id)) pending.current = { id, timer: setTimeout(() => { pending.current = null; act('click', id); }, DOUBLE_CLICK_MS) };
     else act('click', id);
   };
   const doubleClick = (id: string) => {
-    if (pending.current) { clearTimeout(pending.current); pending.current = null; }
+    flushPending(id);
     act('doubleClick', id);
   };
+  // Enter and Space act on their release, and only on the symbol they went down on: acted on the press, a held key's repeats and
+  // its release landed on what the action opened (its dialog's first button) and closed it again; a key that went down elsewhere
+  // runs nothing.
+  const pressed = useRef<{ id: string; key: string } | null>(null);
   const live = elementActions ? g.hits.filter((h) => (['click', 'doubleClick', 'contextMenu'] as const).some((k) => elementActions.has(k, h.id))) : [];
   // The pointer gestures of a symbol: its own box and its name and number (`h.labels`) answer them alike.
   const pointer = (h: SceneHit) => ({
@@ -84,9 +103,19 @@ export function ScadaSceneView({ settings, format, data, locale, title, elementA
           strokeWidth={2}
           {...pointer(h)}
           onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && elementActions!.has('click', h.id)) { e.preventDefault(); act('click', h.id); }
+            if ((e.key === 'Enter' || e.key === ' ') && elementActions!.has('click', h.id)) {
+              e.preventDefault();
+              if (!e.repeat) pressed.current = { id: h.id, key: e.key };
+            }
             else if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && elementActions!.has('contextMenu', h.id)) { e.preventDefault(); act('contextMenu', h.id); }
           }}
+          onKeyUp={(e) => {
+            const p = pressed.current;
+            if (!p || p.id !== h.id || p.key !== e.key) return;
+            pressed.current = null;
+            if (elementActions!.has('click', h.id)) { e.preventDefault(); act('click', h.id); }
+          }}
+          onBlur={() => { if (pressed.current?.id === h.id) pressed.current = null; }}
         />
       ))}
     </svg>

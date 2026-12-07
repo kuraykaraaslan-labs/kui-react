@@ -3,7 +3,7 @@
 // drag moves the view; the arrow keys do the same from the keyboard.
 
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { cn } from '@/libs/utils/cn';
 import type { SceneModel, SceneSettings, SceneShapeSetting } from './scada-scene-logic';
 import { shapeBounds, shapesOf, unionBox, type Pt } from './scene-edit-geometry';
@@ -25,11 +25,14 @@ export interface SceneMinimapProps {
 
 export function SceneMinimap({ settings, geo, base, view, onCenter, label, className }: SceneMinimapProps) {
   const svg = useRef<SVGSVGElement>(null);
-  const dragging = useRef(false);
+  // The frame (the canvas and the view together) is held still while a drag runs: it grows as the view goes past the
+  // canvas, and a frame that grew under the pointer mapped the same spot further out on every move, so the view ran away
+  // (phase 57, part 2). It catches up on release.
+  const [frozen, setFrozen] = useState<ViewBox | null>(null);
   const region = unionBox([base, view]) as ViewBox;
   const pad = Math.max(region.w, region.h) * 0.04;
   const full: ViewBox = { x: region.x - pad, y: region.y - pad, w: region.w + 2 * pad, h: region.h + 2 * pad };
-  const vb = viewBoxFor({ cx: full.x + full.w / 2, cy: full.y + full.h / 2, zoom: 1 }, full, MINIMAP_SIZE);
+  const vb = frozen ?? viewBoxFor({ cx: full.x + full.w / 2, cy: full.y + full.h / 2, zoom: 1 }, full, MINIMAP_SIZE);
   const unit = vb.w / MINIMAP_SIZE.w;
 
   const at = (e: { clientX: number; clientY: number }): Pt => {
@@ -38,12 +41,12 @@ export function SceneMinimap({ settings, geo, base, view, onCenter, label, class
     return clientToScene({ x: e.clientX, y: e.clientY }, rect, vb);
   };
   const down = (e: ReactPointerEvent<SVGSVGElement>) => {
-    dragging.current = true;
+    setFrozen(vb);
     try { if (typeof svg.current?.setPointerCapture === 'function') svg.current.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
     onCenter(at(e));
   };
-  const move = (e: ReactPointerEvent<SVGSVGElement>) => { if (dragging.current) onCenter(at(e)); };
-  const up = () => { dragging.current = false; };
+  const move = (e: ReactPointerEvent<SVGSVGElement>) => { if (frozen) onCenter(at(e)); };
+  const up = () => setFrozen(null);
   const key = (e: KeyboardEvent) => {
     const step = Math.max(view.w, view.h) * 0.1;
     const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
@@ -68,6 +71,7 @@ export function SceneMinimap({ settings, geo, base, view, onCenter, label, class
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
+      onLostPointerCapture={up}
       onKeyDown={key}
     >
       <rect x={base.x} y={base.y} width={base.w} height={base.h} className="fill-surface-base stroke-border" strokeWidth={unit} />

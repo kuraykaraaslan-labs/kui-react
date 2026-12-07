@@ -128,9 +128,10 @@ export function ControlSlider({
   const ask = useControlConfirm<number>(confirm);
   const ctl = useAsyncControl<number>({ value: bound, reported: rep, commit: (v) => (ask.confirmation.current ? onCommit(v, ask.confirmation.current) : onCommit(v)), timeoutMs });
   const write = (r: { value: number } | undefined) => { if (r) { setDraft(null); ctl.set(r.value); } };
-  // The local drag value; it is dropped once the bound value changes underneath it.
-  const [dragged, setDraft] = useState<{ v: number; base: number | null } | null>(null);
-  const draft = dragged && dragged.base === bound ? dragged.v : null;
+  // The local drag value, held until its gesture is written (release, a pause of the keys, blur) or its confirmation cancelled.
+  // A refresh of the bound value under a gesture no longer drops it: the thumb jumped back under the held pointer while the
+  // gesture still wrote the person's value on release, so the slider showed one value and sent another (next-boilerplate 57, part 2).
+  const [draft, setDraft] = useState<number | null>(null);
   const shown = draft ?? ctl.displayValue ?? range.min;
   const fmt = format ?? ((n: number) => `${formatValue(n, decimals)}${unit ? ` ${unit}` : ''}`);
   // No value yet reads "—": the thumb has to sit somewhere (the minimum), the text must not claim it.
@@ -172,7 +173,7 @@ export function ControlSlider({
       disabled={locked || pending || !!ask.asking}
       onChange={(e) => {
         const v = snapToStep(Number(e.target.value), range);
-        setDraft({ v, base: bound });
+        setDraft(v);
         gesture.track(v);
         if (commitMode === 'debounced') gesture.later(Math.max(100, debounceMs));
       }}

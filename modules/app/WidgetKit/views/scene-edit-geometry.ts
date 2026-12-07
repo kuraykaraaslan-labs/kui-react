@@ -234,6 +234,8 @@ export interface PickOptions {
   zoneFill?: boolean;
   /** Boxes connections may end on that are never picked themselves (the things from data, see `linkLegs`). */
   anchors?: ReadonlyArray<HitModel['hits'][number]>;
+  /** Symbols the point goes through, as if they were not there (hidden on the canvas: what is under one is picked). */
+  through?: ReadonlySet<string>;
 }
 
 const NONE: PickResult = { kind: 'none', id: '' };
@@ -255,6 +257,7 @@ export function pick(model: HitModel, settings: SceneSettings, point: Pt, o: Pic
   }
   for (let i = model.hits.length - 1; i >= 0; i -= 1) {
     const h = model.hits[i];
+    if (o.through?.has(h.id)) continue;
     if (within(h, point)) return { kind: 'element', id: h.id };
   }
   const legs = linkLegs(settings, model, o.anchors);

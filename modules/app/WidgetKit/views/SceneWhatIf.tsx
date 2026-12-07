@@ -3,7 +3,7 @@
 // parameters to preview every rule, without touching the data or the saved diagram. The values go to `onChange` as a
 // `WhatIfState` the shell lays over the drawn model; nothing is stored. It lists the rules that hold with these values,
 // the ids the things table brings (the Data list of the things layer) and sample things to preview them.
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type InputHTMLAttributes } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { SCADA_SYMBOL_DEFS, SCADA_SYMBOLS, isScadaSymbol, type SymbolDef } from './scada-logic';
 import { rowsById } from './scada-scene-logic';
@@ -37,6 +37,31 @@ const ALL = '*';
 const STATUSES = ['none', 'warning', 'critical'] as const;
 
 const shown = (v: unknown, none: string): string => (v === undefined || v === null || v === '' ? none : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v));
+
+/**
+ * A number field that can be emptied to type a new number: emptied, it stays empty while it has the focus (the override is
+ * kept), and only when it is left empty does it give `undefined` (back to the real value). Before, emptying it dropped the
+ * override at once and the real value came straight back under the cursor (phase 57, part 2).
+ */
+function DraftNumber({ value, onCommit, onBlur, ...rest }: { value: number | undefined; onCommit: (v: number | undefined) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'>) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      {...rest} type="number" value={draft ?? value ?? ''}
+      onChange={(e) => {
+        const text = e.target.value;
+        if (text === '' || !Number.isFinite(Number(text))) { setDraft(text); return; }
+        setDraft(null);
+        onCommit(Number(text));
+      }}
+      onBlur={(e) => {
+        if (draft === '') onCommit(undefined);
+        setDraft(null);
+        onBlur?.(e);
+      }}
+    />
+  );
+}
 
 export function SceneWhatIf({ ctx, value, onChange, messages, ruleWords = DEFAULT_RULE_WORDS, className }: SceneWhatIfProps) {
   const m = useMemo(() => mergeMessages<WhatIfMessages>(DEFAULT_WHATIF_MESSAGES, messages), [messages]);
@@ -83,9 +108,9 @@ export function SceneWhatIf({ ctx, value, onChange, messages, ruleWords = DEFAUL
             type="range" aria-label={`${label} (slider)`} min={r.min} max={r.max} step={(r.max - r.min) / 100} value={num ?? r.min} disabled={ids.length === 0}
             onChange={(e) => put(column, Number(e.target.value))} className="min-w-0 flex-1 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           />
-          <input
-            id={id} type="number" className={cn(CONTROL, 'w-24')} value={num ?? ''} placeholder={o.kind === 'mixed' ? m.mixed : undefined} disabled={ids.length === 0}
-            onChange={(e) => put(column, e.target.value === '' ? undefined : Number(e.target.value))}
+          <DraftNumber
+            id={id} className={cn(CONTROL, 'w-24')} value={num} placeholder={o.kind === 'mixed' ? m.mixed : undefined} disabled={ids.length === 0}
+            onCommit={(v) => put(column, v)}
           />
           {over && (
             <button type="button" className={SMALL_BUTTON} aria-label={m.useReal(label)} title={m.useReal(label)} onClick={() => put(column, undefined)}>×</button>

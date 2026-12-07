@@ -294,7 +294,8 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
     if (handle) { startHandleDrag(handle, pt, client); return; }
 
     const ports = [...new Set([...(hover ? [hover] : []), ...(selection.elements ?? [])])].filter((id) => !skip(id));
-    const hit = pick(geo, settings, pt, { ports: ports.length ? ports : 'none', portRadius: reach, anchors: p.anchors });
+    // a hidden symbol is not drawn, so it does not take the click from what is under it
+    const hit = pick(geo, settings, pt, { ports: ports.length ? ports : 'none', portRadius: reach, anchors: p.anchors, through: p.hidden });
     if (hit.kind === 'port') {
       const port = portHandles(geo, hit.id).find((h) => h.side === hit.side);
       if (port) { startConnect(port, pt); return; }

@@ -6,7 +6,7 @@
 //
 // Controlled: the drawer holds the rules and passes every change on. A saved row this kind does not read is listed as it is and kept
 // until the author deletes it (never dropped on its own); a rule that names a key the document does not have is flagged and kept.
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { Badge, CONTROL, PanelField, SMALL_BUTTON } from './scene-panel-ui';
 import { ColorField, Condition, type ConditionEnv } from './scene-rules-form';
@@ -59,6 +59,23 @@ export function SceneSetupRules({ rules, onChange, keys, keysLoading, columns = 
     }
     return out;
   }, [rules, dialect, m]);
+  // The rows are keyed by place, so after ↑ or ↓ the focus would stay at the old place, on the rule that took it, and a
+  // second press would move that one. The focus follows the moved rule: its same button, or the other one at an end.
+  const listRef = useRef<HTMLUListElement>(null);
+  const [follow, setFollow] = useState<{ index: number; dir: 'up' | 'down'; n: number } | null>(null);
+  useEffect(() => {
+    if (!follow) return;
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-rule="${follow.index}"]`);
+    const same = row?.querySelector<HTMLButtonElement>(`[data-move="${follow.dir}"]`);
+    const other = row?.querySelector<HTMLButtonElement>(`[data-move="${follow.dir === 'up' ? 'down' : 'up'}"]`);
+    (same && !same.disabled ? same : other)?.focus();
+  }, [follow]);
+  const moveRule = (index: number, dir: 'up' | 'down') => {
+    const r = run(moveDesignRule(rules, index, dir));
+    if (r.index === undefined || r.refused) return;
+    if (open === index) setOpen(r.index);
+    setFollow((f) => ({ index: r.index as number, dir, n: (f?.n ?? 0) + 1 }));
+  };
   const stale = useMemo(() => (keysLoading || keys.length === 0 ? [] : staleReferences(rules, keyNames)), [rules, keyNames, keys.length, keysLoading]);
   const staleOf = (index: number) => stale.filter((s) => s.index === index);
 
@@ -104,7 +121,7 @@ export function SceneSetupRules({ rules, onChange, keys, keysLoading, columns = 
       {error && <p role="alert" className="rounded-md bg-error-subtle px-3 py-2 text-xs text-error-fg">{error}</p>}
       {rules.length === 0 && canAdd && <p className="text-xs text-text-secondary">{m.empty}</p>}
       {rules.length > 0 && (
-        <ul className="space-y-2">
+        <ul ref={listRef} className="space-y-2">
           {rules.map((rule, index) => {
             const name = m.ruleN(index + 1);
             if (!isDesignRule(rule, dialect)) {
@@ -139,8 +156,8 @@ export function SceneSetupRules({ rules, onChange, keys, keysLoading, columns = 
                   {problems > 0 && <Badge tone="error">{m.problems(problems)}</Badge>}
                   {stales.length > 0 && <Badge tone="warning" title={stales.map((s) => (s.field === 'target' ? m.staleTarget(s.name) : m.staleOf(s.name))).join(' ')}>{m.staleBadge}</Badge>}
                   <span className="ml-auto flex items-center gap-0.5">
-                    <button type="button" className={SMALL_BUTTON} disabled={index === 0} aria-label={`${m.moveUp}: ${name}`} onClick={() => { const r = run(moveDesignRule(rules, index, 'up')); if (r.index !== undefined && open === index) setOpen(r.index); }}>↑</button>
-                    <button type="button" className={SMALL_BUTTON} disabled={index >= rules.length - 1} aria-label={`${m.moveDown}: ${name}`} onClick={() => { const r = run(moveDesignRule(rules, index, 'down')); if (r.index !== undefined && open === index) setOpen(r.index); }}>↓</button>
+                    <button type="button" className={SMALL_BUTTON} data-move="up" disabled={index === 0} aria-label={`${m.moveUp}: ${name}`} onClick={() => moveRule(index, 'up')}>↑</button>
+                    <button type="button" className={SMALL_BUTTON} data-move="down" disabled={index >= rules.length - 1} aria-label={`${m.moveDown}: ${name}`} onClick={() => moveRule(index, 'down')}>↓</button>
                     <button type="button" className={SMALL_BUTTON} aria-label={`${m.duplicate}: ${name}`} onClick={() => { const r = run(duplicateDesignRule(rules, index)); if (r.index !== undefined && !r.refused) setOpen(r.index); }}>{m.duplicate}</button>
                     <button
                       type="button" className={cn(SMALL_BUTTON, 'hover:text-error')} aria-label={`${m.delete}: ${name}`}

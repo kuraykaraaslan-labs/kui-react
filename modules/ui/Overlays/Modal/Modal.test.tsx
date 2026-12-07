@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Modal } from './index';
+import { Modal, OPEN_GRACE_MS } from './index';
 
 // Modal renders through a portal into document.body and its initial-focus
 // effect in useFocusTrap is deferred via setTimeout(0), so assertions that
@@ -67,7 +67,22 @@ describe('Modal', () => {
     // The Modal renders through a portal straight onto document.body, not
     // into RTL's `container` — query from `document` instead.
     const backdrop = document.querySelector('[aria-hidden="true"]') as HTMLElement;
+    // a click once the dialog has been open a moment (the first half second is the opening double click's)
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + OPEN_GRACE_MS + 1);
     await user.click(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it('ignores a backdrop click in the first half second: the second press of the double click that opened it (next-boilerplate 57)', async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<Modal open onClose={onClose} title="Dialog">content</Modal>);
+    await user.click(document.querySelector('[aria-hidden="true"]') as HTMLElement);
+    expect(onClose).not.toHaveBeenCalled();
+    // Escape still closes at once
+    await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
