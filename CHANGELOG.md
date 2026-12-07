@@ -287,6 +287,10 @@ All notable changes to this project will be documented here. Format follows [Kee
   the minimap holds its frame during a drag (the view ran away past the canvas edge); the "what if" number fields can be
   emptied to type a new number; moving a rule up or down keeps the focus on the moved rule; the zoom level button's name
   starts with the level it shows.
+- WidgetKit `scada.scene`: a click waiting for its second one runs at once when another symbol is clicked (it was dropped); Enter
+  and Space act on their release and only on the symbol they went down on (a held key's repeats closed the question they opened); a locked-out symbol is checked when its gesture
+  runs, not when it was made. `ElementActions.locked(ids)` (optional) tells the host the locked set whenever it changes, so a
+  question it opened runs nothing on a symbol locked meanwhile.
 - `useAsyncControl`: a rejection named `AbortError` (`isCancelled`) means the person cancelled the write in the host's own
   step: the control rolls back and shows no failure (`WidgetViewProps.onControl` documents it). `ControlTile` gives the focus
   back to its control when it fell to the page by the control's own doing (disabled while sending, or swapped for its

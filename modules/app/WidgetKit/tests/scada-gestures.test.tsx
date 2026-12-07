@@ -87,12 +87,43 @@ describe('symbols with actions', () => {
     const { actions, runs } = host({ router: ['click', 'contextMenu'] });
     const { container } = view(actions);
     const el = hit(container, 'router');
+    // Enter and Space act on their release, on the symbol they went down on (next-boilerplate phase 57, part 2)
     fireEvent.keyDown(el, { key: 'Enter' });
+    expect(runs).toEqual([]);
+    fireEvent.keyUp(el, { key: 'Enter' });
     fireEvent.keyDown(el, { key: ' ' });
+    fireEvent.keyUp(el, { key: ' ' });
     fireEvent.keyDown(el, { key: 'ContextMenu' });
     fireEvent.keyDown(el, { key: 'F10', shiftKey: true });
     fireEvent.keyDown(el, { key: 'a' });
     expect(runs).toEqual(['click:router', 'click:router', 'contextMenu:router', 'contextMenu:router']);
+  });
+
+  it('runs nothing again for a held key (its repeats)', () => {
+    const { actions, runs } = host({ router: ['click'] });
+    const { container } = view(actions);
+    const el = hit(container, 'router');
+    fireEvent.keyDown(el, { key: 'Enter' });
+    fireEvent.keyDown(el, { key: 'Enter', repeat: true });
+    fireEvent.keyDown(el, { key: 'Enter', repeat: true });
+    fireEvent.keyUp(el, { key: 'Enter' });
+    expect(runs).toEqual(['click:router']);
+    // a release whose press went down elsewhere (the Enter that answered a dialog) runs nothing
+    fireEvent.keyUp(el, { key: 'Enter' });
+    expect(runs).toEqual(['click:router']);
+  });
+
+  it('runs a waiting click at once when another symbol is clicked, instead of dropping it', () => {
+    vi.useFakeTimers();
+    try {
+      const { actions, runs } = host({ router: ['click', 'doubleClick'], tv: ['click'] });
+      const { container } = view(actions);
+      fireEvent.click(hit(container, 'router'));
+      fireEvent.click(hit(container, 'tv'));
+      expect(runs).toEqual(['click:router', 'click:tv']);
+      vi.advanceTimersByTime(1000);
+      expect(runs).toEqual(['click:router', 'click:tv']);
+    } finally { vi.useRealTimers(); }
   });
 
   it('does not run a click for a symbol that only has a right-click action', () => {

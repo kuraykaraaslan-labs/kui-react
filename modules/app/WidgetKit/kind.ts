@@ -82,6 +82,11 @@ export interface ElementActions {
   has(gesture: ElementGesture, id: string): boolean;
   /** Run the symbol's actions for this gesture. */
   run(gesture: ElementGesture, id: string): void;
+  /**
+   * Told the symbols that are locked out on the drawing now (mode `lockout`), whenever that set changes. Optional. A host that
+   * asks before it runs (a confirmation) checks it again on the answer: a symbol locked while its question was open runs nothing.
+   */
+  locked?(ids: ReadonlySet<string>): void;
 }
 
 export interface WidgetViewProps {
