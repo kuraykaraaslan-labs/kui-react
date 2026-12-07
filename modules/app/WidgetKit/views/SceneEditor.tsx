@@ -75,9 +75,16 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
   const dirty = settings !== baseline || host.dirty === true;
 
   const commit = useCallback((next: typeof history) => { historyRef.current = next; setHistory(next); }, []);
+  // The history as it stood before the gesture of the current group (a drag) began: a cancelled gesture goes back to it, redo steps
+  // included, so Escape leaves nothing behind (not even a redo of the cancelled drag)
+  const groupStart = useRef<{ group: string; history: typeof history } | null>(null);
   const apply = useCallback<EditorCtx['apply']>((op, group) => {
-    const r = historyApply(historyRef.current, op, group);
-    if (r.history !== historyRef.current) commit(r.history);
+    const was = historyRef.current;
+    const r = historyApply(was, op, group);
+    if (r.history !== was) {
+      if (group !== undefined && was.group !== group) groupStart.current = { group, history: was };
+      commit(r.history);
+    }
     return r.result;
   }, [commit]);
 
@@ -284,7 +291,12 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
   const doUndo = () => { const before = historyRef.current.present; commit(historyUndo(historyRef.current)); tellRenameAcross(before, historyRef.current.present); say(m.undone); };
   const doRedo = () => { const before = historyRef.current.present; commit(historyRedo(historyRef.current)); tellRenameAcross(before, historyRef.current.present); say(m.redone); };
   /** Takes back the drag with this group key (Escape while dragging), if it is still the last step. */
-  const cancelGroup = (group: string) => { if (historyRef.current.group === group) commit(historyUndo(historyRef.current)); };
+  const cancelGroup = (group: string) => {
+    if (historyRef.current.group !== group) return;
+    const start = groupStart.current;
+    commit(start && start.group === group ? start.history : historyUndo(historyRef.current));
+    groupStart.current = null;
+  };
 
   const doAlign = (mode: AlignMode) => {
     const sel: Selection = { elements: selectedElements.filter((id) => !locked.has(id)), shapes: selection.shapes };
@@ -425,6 +437,9 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
     const inCanvas = !!canvasHost.current?.contains(e.target as Node);
     const cmd = keyCommand(e, { canvas: inCanvas });
     if (!cmd) return;
+    // While a pointer gesture runs, only Escape (which cancels it) is heard: a Delete, an undo or a paste under a drag would be
+    // rebuilt away by the drag's next move, or would move what the drag holds by its index
+    if (cmd.type !== 'escape' && canvasRef.current?.isDragging()) { e.preventDefault(); return; }
     if (cmd.type !== 'paste') e.preventDefault();
     run(cmd);
   };

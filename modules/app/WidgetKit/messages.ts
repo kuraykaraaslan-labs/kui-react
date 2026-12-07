@@ -232,6 +232,12 @@ export interface ScadaMessages {
   critical: string;
   /** The scene's accessible name when the card has no title. */
   scene: string;
+  /** A locked-out symbol's tooltip and spoken word (no command runs from it). */
+  locked?: string;
+  /** While symbols are connected on the drawing: how a symbol stands, read out with its name (not only by its outline). */
+  connected?: string;
+  automatic?: string;
+  notConnected?: string;
 }
 
 export interface ViewerModelMessages {
@@ -523,7 +529,7 @@ export const DEFAULT_WIDGET_KIT_MESSAGES: WidgetKitMessages = {
     end: 'End',
     position: 'Position on the route',
   },
-  scada: { idle: 'Idle', running: 'Running', warning: 'Warning', critical: 'Critical', scene: 'Process diagram' },
+  scada: { idle: 'Idle', running: 'Running', warning: 'Warning', critical: 'Critical', scene: 'Process diagram', locked: 'Locked: no command runs from here', connected: 'connected', automatic: 'filled automatically', notConnected: 'not connected yet' },
   viewer: {
     loading: 'Loading 3D viewer…',
     legend: 'Legend',
