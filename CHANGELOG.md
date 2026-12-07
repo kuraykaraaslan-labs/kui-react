@@ -6,6 +6,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- WidgetKit `ScadaMessages`: optional `locked`, `connected`, `automatic` and `notConnected`, the words the SCADA scene shows and reads
+  out for a locked-out symbol and for a symbol's connection state (English defaults). Brings next-boilerplate's hand edit of the
+  vendored copy (NB 1e4d8e0971) into the source. A host that passes none sees the defaults.
+
 - WidgetKit `SceneSetupPreview2D`: an optional `nonce` prop, put on the scoped `<style>` that outlines the picked symbol, so a host
   with a strict Content Security Policy (a nonce in `style-src`) keeps the outline. Without it the output is unchanged.
 
