@@ -5,6 +5,8 @@
 //   idle -> pending -> confirmed            (commit resolved, and `reported` matches if given)
 //   idle -> pending -> mismatch             (commit resolved but `reported` never matched in time)
 //   idle -> pending -> failed               (commit rejected; the display rolls back to `value`)
+//   idle -> pending -> idle                 (commit rejected with an `AbortError`: the host's own step, such as its
+//                                            confirmation, was cancelled; the display rolls back, nothing failed)
 // No transport knowledge: the caller supplies `commit` and, optionally, the value the
 // other side `reported`.
 
@@ -17,7 +19,10 @@ export type UseAsyncControlOptions<T> = {
   value: T | null | undefined;
   /** What the other side reports. While given, "pending" lasts until it equals the requested value. */
   reported?: T | null;
-  /** The write. A rejection means failure and rolls the display back. */
+  /**
+   * The write. A rejection means failure and rolls the display back. A rejection named `AbortError` (`isCancelled`) means
+   * the person cancelled it on the way (the host asked, they said no): the display rolls back and no failure shows.
+   */
   commit: (next: T) => Promise<void>;
   /** How long to wait for `reported` to match after the commit resolved. Default = 10000. */
   timeoutMs?: number;
@@ -43,6 +48,13 @@ export type UseAsyncControlResult<T> = {
   accept: () => void;
   dismiss: () => void;
 };
+
+/**
+ * True for a rejection that means "cancelled", not "failed": an error named `AbortError` (what `AbortController` and
+ * `new DOMException(msg, 'AbortError')` give). A host rejects with one when the person closes its own prompt.
+ */
+export const isCancelled = (err: unknown): boolean =>
+  typeof err === 'object' && err !== null && (err as { name?: unknown }).name === 'AbortError';
 
 export function useAsyncControl<T>(opts: UseAsyncControlOptions<T>): UseAsyncControlResult<T> {
   const { value, reported, timeoutMs = 10_000, confirmedMs = 2000, confirm = false } = opts;
@@ -112,6 +124,8 @@ export function useAsyncControl<T>(opts: UseAsyncControlOptions<T>): UseAsyncCon
         if (!alive.current || id !== seq.current) return;
         clearTimers();
         setDesired(null); // roll the display back to the bound value
+        // cancelled on the way (a closed prompt) is not a failure: no red line, no retry (next-boilerplate 57, part 2)
+        if (isCancelled(err)) { setError(null); setState('idle'); return; }
         setError(err instanceof Error ? err.message : typeof err === 'string' ? err : null);
         setState('failed');
       },

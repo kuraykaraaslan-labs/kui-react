@@ -96,7 +96,10 @@ export interface WidgetViewProps {
   stale?: boolean;
   /** The board is being edited (`PlacementCard`'s `isEditor`): a view may add a hint meant for the person setting it up. */
   editing?: boolean;
-  /** Controls only: perform the request (resolves when the host is done; rejects on failure). */
+  /**
+   * Controls only: perform the request (resolves when the host is done; rejects on failure). A rejection named `AbortError`
+   * means the person cancelled it in the host's own step (its confirmation): the control rolls back and shows no failure.
+   */
   onControl?: (request: ControlRequest) => Promise<unknown>;
   /** Controls only: the host cannot act (no command bound, no permission). */
   controlDisabledReason?: string;

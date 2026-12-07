@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { Tooltip } from '../Tooltip';
 import type { AsyncControlState } from '@/libs/hooks/useAsyncControl';
@@ -58,6 +58,48 @@ export type ControlTileProps = {
   className?: string;
 };
 
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const inDialog = (t: EventTarget | null) => t instanceof Element && !!t.closest('[role="dialog"],[role="alertdialog"]');
+
+/**
+ * Gives the focus back to a control that lost it to the page by its own doing: a button or field disabled while its write is
+ * sent, or a button swapped for its confirmation and back. Without it a keyboard user who pressed Enter or Space found the
+ * focus on the page, at its start (next-boilerplate phase 57, part 2). It acts only while the focus was last in the tile (or
+ * in a dialog opened from it) and is now on nothing: a click elsewhere or a Tab out forgets the tile, so it never takes the
+ * focus from anywhere.
+ */
+function useFocusReturn(ref: RefObject<HTMLElement | null>) {
+  const keep = useRef<{ inside: boolean; last: HTMLElement | null }>({ inside: false, last: null });
+  useEffect(() => {
+    const onIn = (e: FocusEvent) => {
+      const root = ref.current;
+      if (root?.contains(e.target as Node)) keep.current = { inside: true, last: e.target as HTMLElement };
+      else if (!inDialog(e.target)) keep.current = { inside: false, last: null };
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node) && !inDialog(e.target)) keep.current = { inside: false, last: null };
+    };
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('pointerdown', onDown, true);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('pointerdown', onDown, true); };
+  }, [ref]);
+  // after every render (the state or the confirmation changed): two frames, so the browser has dropped a disabled element's focus
+  // and a closing dialog has handed its focus back first
+  useEffect(() => {
+    if (!keep.current.inside) return undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const root = ref.current; const k = keep.current; const at = document.activeElement;
+        if (!root || !k.inside || (at && at !== document.body)) return;
+        const last = k.last as (HTMLElement & { disabled?: boolean }) | null;
+        const back = last && last.isConnected && root.contains(last) && last.disabled !== true ? last : root.querySelector<HTMLElement>(FOCUSABLE);
+        back?.focus({ preventScroll: true });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  });
+}
+
 /**
  * ControlTile — the frame every async control shares: title, the control slot, and one
  * live status line (pending / confirmed / mismatch / failed / read-only). One place, so
@@ -73,8 +115,11 @@ export function ControlTile({
   const failText = messages?.failed ? (error ? `${messages.failed} (${error})` : messages.failed) : error || m.failed;
   const hasStatus = reserveStatus || state !== 'idle' || !!readOnly;
   const fills = fill && !framed;
+  const root = useRef<HTMLDivElement>(null);
+  useFocusReturn(root);
   return (
     <div
+      ref={root}
       className={cn(framed ? 'rounded-lg border border-border bg-surface-raised p-3' : 'flex h-full min-h-0 flex-col', className)}
       data-disabled-reason={disabledReason || undefined}
     >

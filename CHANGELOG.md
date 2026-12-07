@@ -279,6 +279,20 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Fixed
 
+- WidgetKit `SceneEditor` under an imperfect hand, part 2 (next-boilerplate phase 57): arrow-key nudges, Alt+arrow resizes and
+  `[` / `]` on different selections are separate undo steps even within the burst; Ctrl+Z and Ctrl+Y in a list box (`<select>`)
+  undo and redo the drawing; a session-hidden symbol no longer takes a click from what is under it (`pick` option `through`);
+  a zone or divider dragged past its own corner shrinks to its least size; "unsaved" is told by content (`sameData`), so a
+  change taken back by hand is not unsaved; an unnamed saved piece takes the first free default name (`freeDefaultName`);
+  the minimap holds its frame during a drag (the view ran away past the canvas edge); the "what if" number fields can be
+  emptied to type a new number; moving a rule up or down keeps the focus on the moved rule; the zoom level button's name
+  starts with the level it shows.
+- `useAsyncControl`: a rejection named `AbortError` (`isCancelled`) means the person cancelled the write in the host's own
+  step: the control rolls back and shows no failure (`WidgetViewProps.onControl` documents it). `ControlTile` gives the focus
+  back to its control when it fell to the page by the control's own doing (disabled while sending, or swapped for its
+  confirmation). `ControlSetpoint` keeps the typed text when the live value changes (Escape takes the live value back);
+  `ControlSlider` keeps its dragged value when the live value changes under the gesture.
+
 - WidgetKit `SceneEditor` under an imperfect hand (next-boilerplate phase 57): a gesture that is interrupted leaves the drawing
   as it was and one gesture stays one undo step. Escape, a right click, the window losing focus or a lost pointer capture cancel
   a drag (a marquee gives back the selection it replaced), and a cancelled drag is no longer offered by Redo, while a redo that

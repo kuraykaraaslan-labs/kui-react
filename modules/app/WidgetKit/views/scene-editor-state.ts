@@ -56,6 +56,23 @@ export function fromMarquee(sel: Selection, m: MarqueeResult, additive: boolean)
   };
 }
 
+/**
+ * Whether two drawings hold the same data (plain JSON values; key order aside). "Unsaved" asks this, not the object's
+ * identity: a symbol nudged right and back left by hand is the saved drawing again (phase 57, part 2). Pure.
+ */
+export function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) {
+    const bb = b as unknown[];
+    return a.length === bb.length && a.every((v, i) => sameData(v, bb[i]));
+  }
+  const ra = a as Record<string, unknown>; const rb = b as Record<string, unknown>;
+  // a key holding undefined is the same as no key (JSON drops both)
+  const ka = Object.keys(ra).filter((k) => ra[k] !== undefined); const kb = Object.keys(rb).filter((k) => rb[k] !== undefined);
+  return ka.length === kb.length && ka.every((k) => Object.hasOwn(rb, k) && sameData(ra[k], rb[k]));
+}
 export const sameSelection = (a: Selection, b: Selection): boolean => {
   const eq = <T,>(x: readonly T[] | undefined, y: readonly T[] | undefined) => (x?.length ?? 0) === (y?.length ?? 0) && (x ?? []).every((v, i) => v === (y ?? [])[i]);
   return eq(a.elements, b.elements) && eq(a.shapes, b.shapes) && eq(a.links, b.links);
@@ -286,7 +303,9 @@ export function shapeHandles(shape: SceneShapeSetting): ShapeHandlePoint[] {
 /** The size a drag of `handle` to `point` asks for (`resizeShape` clamps it); `grid` snaps it. */
 export function sizeFromHandle(shape: SceneShapeSetting, handle: ShapeHandle, point: Pt, grid: number | false = false): { w?: number; h?: number } {
   const x = finite(shape.x, 0); const y = finite(shape.y, 0);
-  const snap = (v: number) => (grid ? Math.round(v / grid) * grid : round2(v));
+  // never below 0: dragged past its own corner the shape shrinks to its least size and stays (a negative size was refused,
+  // which left it at whatever size the last move before had given, far from the pointer; phase 57, part 2)
+  const snap = (v: number) => Math.max(0, grid ? Math.round(v / grid) * grid : round2(v));
   if (shape.kind === 'divider') {
     const vertical = finite(shape.w, 0) <= 0 && finite(shape.h, 0) > 0;
     const len = snap(vertical ? point.y - y : point.x - x);

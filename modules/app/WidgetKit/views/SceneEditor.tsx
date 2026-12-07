@@ -23,7 +23,7 @@ import {
 import { elementBoxes, shapeBounds, shapesOf, type Pt } from './scene-edit-geometry';
 import { fill, mergeEditorMessages, type SceneEditorMessages } from './scene-editor-messages-canvas';
 import {
-  addToLibrary, baseBox, browserStorage, centerOn, clientToScene, connectFacing, contentBox, fitContentViewport, fitViewport, isEmptySelection, isTextTarget, keyCommand, loadLibrary, loadRecent, only, overlayData,
+  addToLibrary, baseBox, browserStorage, centerOn, clientToScene, connectFacing, contentBox, sameData, fitContentViewport, fitViewport, isEmptySelection, isTextTarget, keyCommand, loadLibrary, loadRecent, only, overlayData,
   overlayParams, pruneSelection, pushRecent, removeFromLibrary, saveLibrary, saveRecent, selectAll, selectionCount, thingHits, viewBoxFor, withoutThings, withSessionHidden, zoomAt,
   DEFAULT_SIZE, type KeyCommand, type SavedAssembly, type Size, type Tool, type ViewBox, type Viewport,
 } from './scene-editor-state';
@@ -50,14 +50,18 @@ const BURST_MS = 800;
 type TabId = 'properties' | 'rules' | 'actions' | 'problems' | 'whatif';
 
 /** A burst is a run of presses less than `BURST_MS` apart: they share one key, so they are one undo step (a fixed clock bucket would split a burst that straddles its edge). */
-const lastPress = new Map<string, { at: number; n: number }>();
-const bucket = (kind: string) => {
+// A press on another subject (another selection) starts a new step though it comes within the burst: nudging A, picking B and
+// nudging B are two undo steps, not one that takes both back (phase 57, part 2).
+const lastPress = new Map<string, { at: number; n: number; subject: string }>();
+const bucket = (kind: string, subject = '') => {
   const now = Date.now();
   const last = lastPress.get(kind);
-  const n = last && now - last.at < BURST_MS ? last.n : (last?.n ?? 0) + 1;
-  lastPress.set(kind, { at: now, n });
+  const n = last && now - last.at < BURST_MS && last.subject === subject ? last.n : (last?.n ?? 0) + 1;
+  lastPress.set(kind, { at: now, n, subject });
   return `${kind}:${n}`;
 };
+/** What a nudge, resize or scale acts on, as a `bucket` subject. */
+const subjectOf = (elements: readonly string[] = [], shapes: readonly number[] = []) => `${[...elements].sort().join(',')}|${[...shapes].sort((a, b) => a - b).join(',')}`;
 const round2 = (v: number) => Math.round(v * 100) / 100;
 const TOOL_LABEL = { select: 'toolSelect', connect: 'toolConnect', pan: 'toolPan', text: 'toolText', zone: 'toolZone', divider: 'toolDivider' } as const;
 
@@ -72,7 +76,9 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
   const [baseline, setBaseline] = useState(props.settings);
   const settings = history.present;
   // The host's own edits (the actions it keeps beside the diagram) count as unapplied changes too.
-  const dirty = settings !== baseline || host.dirty === true;
+  // by content, once per change (a change made and taken back by hand is not unsaved)
+  const changed = useMemo(() => settings !== baseline && !sameData(settings, baseline), [settings, baseline]);
+  const dirty = changed || host.dirty === true;
 
   const commit = useCallback((next: typeof history) => { historyRef.current = next; setHistory(next); }, []);
   // The history as it stood before the gesture of the current group (a drag) began: a cancelled gesture goes back to it, redo steps
@@ -233,7 +239,7 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
   const doNudge = (dx: number, dy: number) => {
     const sel: Selection = { elements: selectedElements.filter((id) => !locked.has(id)), shapes: selection.shapes, links: [] };
     if (isEmptySelection(sel)) return;
-    const r = apply((s) => moveSelection(s, sel, dx, dy), bucket('nudge'));
+    const r = apply((s) => moveSelection(s, sel, dx, dy), bucket('nudge', subjectOf(sel.elements, sel.shapes)));
     if (refusal(r)) return;
     const firstId = sel.elements?.[0];
     const first = firstId ? (Array.isArray(r.settings.elements) ? r.settings.elements : []).find((e) => (e as { id?: string })?.id === firstId) as { x?: number; y?: number } | undefined : undefined;
@@ -250,7 +256,7 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
     const w = shape.w ?? 0; const h = shape.h ?? 0;
     const patch = shape.kind === 'zone' ? { w: (w || 200) + dx, h: (h || 120) + dy } : shape.kind === 'divider' ? (w <= 0 && h > 0 ? { h: h + dx + dy } : { w: w + dx + dy }) : null;
     if (!patch) return;
-    const r = apply((s) => resizeShape(s, index, patch), bucket('resize'));
+    const r = apply((s) => resizeShape(s, index, patch), bucket('resize', subjectOf([], [index])));
     if (!refusal(r)) say(fill(m.resized, { name: shape.kind === 'zone' ? m.toolZone : m.toolDivider }));
   };
 
@@ -265,7 +271,7 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
         cur = setOwnSize(cur, id, Math.min(4, Math.max(0.2, round2(was * factor)))).settings;
       }
       return { settings: cur };
-    }, bucket('scale'));
+    }, bucket('scale', subjectOf(ids)));
     if (!refusal(r)) say(fill(m.resized, { name: ids.length === 1 ? ids[0] : String(ids.length) }));
   };
 
@@ -433,10 +439,14 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
   };
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
-    if (e.defaultPrevented || isTextTarget(e.target as HTMLElement) || confirming || pasteBox) return;
+    // A list box (a link's kind, a symbol's type) has no undo of its own: Ctrl+Z and Ctrl+Y there are the drawing's (they did
+    // nothing), its other keys (letters, arrows) stay the list's (phase 57, part 2)
+    const inList = (e.target as HTMLElement | null)?.tagName === 'SELECT';
+    if (e.defaultPrevented || (isTextTarget(e.target as HTMLElement) && !inList) || confirming || pasteBox) return;
     const inCanvas = !!canvasHost.current?.contains(e.target as Node);
     const cmd = keyCommand(e, { canvas: inCanvas });
     if (!cmd) return;
+    if (inList && cmd.type !== 'undo' && cmd.type !== 'redo') return;
     // While a pointer gesture runs, only Escape (which cancels it) is heard: a Delete, an undo or a paste under a drag would be
     // rebuilt away by the drag's next move, or would move what the drag holds by its index
     if (cmd.type !== 'escape' && canvasRef.current?.isDragging()) { e.preventDefault(); return; }
