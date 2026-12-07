@@ -7,6 +7,7 @@ import { metaFormat, valueMapList } from '../settings/source-meta';
 import { cssColor, fontStyle, formatValue, rangeFor, tint, type RangeEdges, type ValueFormat } from '../settings/style';
 import type { StyleRecord } from '../card-logic';
 import type { Sparse } from '../settings/types';
+import { runValueFunction } from '../settings/value-function';
 import type { SlotData } from '../kind';
 import type { CommonMessages, TableMessages } from '../messages';
 import { isInternalPath } from '../templates/map';
@@ -226,6 +227,8 @@ export interface ColumnSetting {
   unit?: string; decimals?: number; color?: string; headerColor?: string; barMax?: number; ranges?: unknown[];
   dateFormat?: 'inherit' | DateDisplay; datePattern?: string; valueMap?: ValueColor[]; badgeStyle?: 'soft' | 'dot' | 'solid';
   icon?: string; font?: FontValue; wrap?: Wrap;
+  /** The body of `function (value, prevValue, ts, prevTs) { … }` whose result the column shows (`settings/value-function.ts`). */
+  transform?: string;
 }
 
 /** A row colour rule: the first matching rule colours the row. */
@@ -372,6 +375,47 @@ export function tableColumns(slot: SlotData | undefined, settings: Sparse): Tabl
     if (at > 0) out.unshift(...out.splice(at, 1));
   }
   return out;
+}
+
+/**
+ * The rows with each configured column's value function (`transform`) applied: the column's value becomes the function's
+ * result (`null` where it cannot run), so search, sort, colours, bars and export all see what the cell shows.
+ *
+ * `ts` is the row's time: its first date column (the declared ones, else the configured ones). `prevValue` / `prevTs`
+ * are the same column's value and time in the row just before it IN TIME among the loaded rows, whatever order they came
+ * in; `null` for the earliest row and for every row of a table without a time column (one row per device, say: another
+ * device's value is not a previous reading). Every function reads the rows AS LOADED, so the order of the columns never
+ * changes a result. Without a function the same array comes back.
+ */
+export function applyColumnTransforms(slot: SlotData | undefined, settings: Sparse, now: number): Row[] {
+  const rows = slot?.rows ?? [];
+  const columns = Array.isArray((settings as TableSettings).columns) ? (settings as TableSettings).columns! : [];
+  const seen = new Set<string>();
+  const fns = columns
+    .filter((c) => c && typeof c.key === 'string' && c.key && c.visible !== 'hidden' && typeof c.transform === 'string' && c.transform.trim())
+    .filter((c) => !seen.has(c.key!) && seen.add(c.key!))
+    .map((c) => ({ key: c.key!, src: c.transform!.trim() }));
+  if (!fns.length || !rows.length) return rows;
+  const tsKey = declaredColumns(slot).find((c) => c.type === 'date')?.key
+    ?? columns.find((c) => c && c.cell === 'date' && typeof c.key === 'string')?.key;
+  const tsOf = (r: Row) => (tsKey ? toEpoch(r[tsKey]) : null);
+  // The row before each one in time: the loaded rows ordered by their time (rows without one take no part).
+  const prevOf = new Map<number, number>();
+  if (tsKey) {
+    const timed = rows.map((r, i) => ({ i, at: tsOf(r) })).filter((x): x is { i: number; at: number } => x.at !== null);
+    timed.sort((x, y) => x.at - y.at || y.i - x.i);
+    for (let k = 1; k < timed.length; k++) prevOf.set(timed[k].i, timed[k - 1].i);
+  }
+  return rows.map((row, i) => {
+    const out: Row = { ...row };
+    const prev = prevOf.has(i) ? rows[prevOf.get(i)!] : undefined;
+    for (const f of fns) {
+      out[f.key] = runValueFunction(f.src, {
+        value: row[f.key], prevValue: prev ? prev[f.key] : null, ts: tsOf(row), prevTs: prev ? tsOf(prev) : null, row, now,
+      });
+    }
+    return out;
+  });
 }
 
 /** A row equal to the one before it on every column but the dates is dropped (history-shaped rows). */
@@ -583,7 +627,8 @@ export function tableModel(i: TableModelInput) {
     relativeStyle: 'narrow',
   }, i.messages.common);
 
-  const allRows = s.onlyChanges && !paged ? dropRepeats(result?.rows ?? [], allColumns) : result?.rows ?? [];
+  const loaded = applyColumnTransforms(result, i.settings, now);
+  const allRows = s.onlyChanges && !paged ? dropRepeats(loaded, allColumns) : loaded;
   const pageSize = Math.max(1, Math.min(100, Number(s.maxRows) || 10));
   const mode = s.paging ?? 'none';
 

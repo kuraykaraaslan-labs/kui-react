@@ -3,6 +3,7 @@ import type { FieldSchema } from '../../SchemaForm/types';
 import type { SettingsTemplate, Sparse } from '../settings/types';
 import type { BuiltinKindSpec } from '../kind';
 import { isInternalPath } from './map';
+import { MAX_VALUE_FUNCTION_CHARS, valueFunctionProblem } from '../settings/value-function';
 
 const RANGE_ITEM: Record<string, FieldSchema> = {
   from: { label: 'From', type: 'number', nullable: true, display: 'input', placeholder: 'open' },
@@ -33,6 +34,13 @@ const columnLinksAreInternal = (v: Sparse) =>
       : [];
   });
 
+/** Every column value function reads (`settings/value-function.ts`): one that cannot run is refused on save, not shown as empty cells. */
+const columnTransformsRead = (v: Sparse) =>
+  (Array.isArray(v.columns) ? v.columns : []).flatMap((c, i) => {
+    const problem = c && typeof c === 'object' ? valueFunctionProblem((c as Sparse).transform) : undefined;
+    return problem ? [{ path: `columns.${i}.transform`, message: `The value function cannot run: ${problem}` }] : [];
+  });
+
 /** `data.table`: a bound table with per-column display, viewer sort/search/paging and full styling. */
 export const DATA_TABLE: SettingsTemplate = {
   id: 'builtin:data.table',
@@ -60,6 +68,10 @@ export const DATA_TABLE: SettingsTemplate = {
       fields: {
         key: { label: 'Column', type: 'data-key', slot: 'rows', required: true },
         label: { label: 'Header', type: 'text', maxLength: 60, placeholder: 'As declared' },
+        transform: {
+          label: 'Value function', type: 'textarea', maxLength: MAX_VALUE_FUNCTION_CHARS, placeholder: 'return value / 1000;',
+          description: 'Optional: the body of function (value, prevValue, ts, prevTs) whose result the column shows. value is this cell; prevValue and prevTs the reading before it in time (empty for the first one, or when the table has no time column); ts this row\'s time in ms; row.other_column another column of the row. const, let, if/else and return; no loops. A single line such as value / 1000 is returned as it is. Sorting, search, colours and export use the result.',
+        },
         visible: {
           label: 'Show', type: 'select', value: 'always', required: true,
           options: [opt('always', 'Always'), opt('desktop', 'Not on phones'), opt('mobile', 'Only on phones'), opt('hidden', 'Hidden')],
@@ -209,7 +221,7 @@ export const DATA_TABLE: SettingsTemplate = {
     cellColor: colorField('Cell text colour', 'cells', 'var(--text-primary)', { advanced: true }),
     ...rangesFields('Colours for Bar and Progress cells (on the raw value) when the column has no ranges of its own.', 'colour'),
   }),
-  rules: [columnLinksAreInternal],
+  rules: [columnLinksAreInternal, columnTransformsRead],
   migrations: [],
 };
 

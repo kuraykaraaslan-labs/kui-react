@@ -10,6 +10,16 @@ All notable changes to this project will be documented here. Format follows [Kee
   out for a locked-out symbol and for a symbol's connection state (English defaults). Brings next-boilerplate's hand edit of the
   vendored copy (NB 1e4d8e0971) into the source. A host that passes none sees the defaults.
 
+- WidgetKit `data.table`: a value function per column (`columns[].transform`, "Value function"): the body of
+  `function (value, prevValue, ts, prevTs) { … }` whose result the column shows. `value` is the cell, `prevValue` / `prevTs` the same
+  column in the row just before it in time (the table's first date column; `null` for the first row and for a table without a time
+  column), `ts` the row's time in ms, `row` the other columns, `now` the clock. Statements: `const` / `let`, assignment, `if` / `else`,
+  `return`, comments; no loops. A single expression (`value / 1000`) is returned as it is; a body without `return` gives `value`.
+  Search, sort, colour rules, bars and CSV use the result (`applyColumnTransforms`). Run by kui's own interpreter
+  (`settings/value-function.ts`: `compileValueFunction`, `runValueFunction`, `valueFunctionProblem`), never by `eval` or `Function`:
+  only the listed names, own data properties of a row and a closed set of Math / text helpers are reachable. A body that does not
+  parse is refused on save on `columns.<i>.transform`. A table without it draws exactly as before.
+
 - WidgetKit `SceneSetupPreview2D`: an optional `nonce` prop, put on the scoped `<style>` that outlines the picked symbol, so a host
   with a strict Content Security Policy (a nonce in `style-src`) keeps the outline. Without it the output is unchanged.
 

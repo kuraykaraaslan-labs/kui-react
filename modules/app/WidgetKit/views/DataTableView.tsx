@@ -10,7 +10,7 @@ import { useNow } from '../useNow';
 import { Meta, Pill } from './ui';
 import {
   FOCUS, ICON_COLUMNS, ICON_NEXT, ICON_PREV, ICON_SEARCH, LINK_CLASS, PAGE_BUTTON, ROW_BUTTON, TOOL_BUTTON,
-  csvCell, csvHeader, tableColumns, tableModel,
+  applyColumnTransforms, csvCell, csvHeader, tableColumns, tableModel,
   type CellContent, type Row, type TableColumn, type TableRowModel, type TableSettings as S,
 } from './table-logic';
 
@@ -400,7 +400,8 @@ export const DATA_TABLE_VIEW: WidgetKindView = {
   toCsv: (data, settings) => {
     const cols = tableColumns(data.rows, settings);
     if (!cols.length || !data.rows) return [];
-    return [cols.map(csvHeader), ...(data.rows?.rows ?? []).map((row) => cols.map((c) => csvCell(c, row[c.key])))];
+    const rows = applyColumnTransforms(data.rows, settings, Date.now());
+    return [cols.map(csvHeader), ...rows.map((row) => cols.map((c) => csvCell(c, row[c.key])))];
   },
   emptyShape: true,
 };
