@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { fill } from '../format';
+import { fill, textFor } from '../format';
 import { isOtaApiError } from './ota-adapter';
 import { mergeOtaMessages, type OtaMessages, type OtaMessagesInput } from './messages';
 
@@ -21,6 +21,6 @@ export function useOtaText(own?: OtaMessagesInput, ownLocale?: string): { m: Ota
 
 /** A refusal in plain words: the server's `reason` when the texts know it, else its message. */
 export function otaErrorText(m: OtaMessages, e: unknown): string {
-  if (isOtaApiError(e)) return (e.reason && (m.errors as Record<string, string>)[e.reason]) || fill(m.common.unknownError, { message: e.message });
+  if (isOtaApiError(e)) return (e.reason && textFor(m.errors, e.reason)) || fill(m.common.unknownError, { message: e.message });
   return fill(m.common.unknownError, { message: e instanceof Error ? e.message : String(e) });
 }

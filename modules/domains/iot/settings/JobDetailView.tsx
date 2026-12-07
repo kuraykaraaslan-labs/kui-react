@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/modules/ui/ConfirmDialog';
 import { Spinner } from '@/modules/ui/Spinner';
 import { DataTable } from '@/modules/ui/Table/DataTable';
 import type { Column, DataTableFetchArgs, DataTableFetchResult, DataTableFilterField } from '@/modules/ui/Table/types';
-import { fill } from '../format';
+import { fill, textFor } from '../format';
 import { SETTINGS_TARGET_STATES, type SettingsJobTarget, type SettingsJobView, type SettingsJobWave, type SettingsTargetState } from '../types/settings';
 import type { SettingsMessages, SettingsMessagesInput } from './messages';
 import type { SettingsFleetAdapter } from './settings-adapter';
@@ -25,7 +25,7 @@ const pct = (n: number) => Math.round(n * 1000) / 10;
 export function targetOutcome(m: SettingsMessages, t: Pick<SettingsJobTarget, 'detail' | 'state'>): string {
   const parts = Object.entries(t.detail ?? {}).map(([section, s]) => {
     const what = s.outcome === 'waiting' ? m.fleet.waiting : (m.fleet.targetState as Record<string, string>)[s.outcome] ?? s.outcome;
-    const why = s.reason ? ` (${m.fleet.skipReason[s.reason] ?? (m.errors as Record<string, string>)[s.reason] ?? s.reason})` : '';
+    const why = s.reason ? ` (${textFor(m.fleet.skipReason, s.reason) ?? textFor(m.errors, s.reason) ?? s.reason})` : '';
     return `${m.sections[section] ?? titleCase(section)}: ${what}${why}`;
   });
   return parts.join(' · ') || m.fleet.targetState[t.state];

@@ -77,3 +77,13 @@ export function formatNumber(n: number, locale?: string, digits = 1): string {
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 }
+
+/**
+ * The text a message map holds for `key`, or undefined. Own keys only: a server reason such as `constructor` or `toString`
+ * must not pick up an Object.prototype member (NB 41-ui-fixes/50 FA-L2).
+ */
+export function textFor(map: object, key: string): string | undefined {
+  if (!Object.hasOwn(map, key)) return undefined;
+  const v = (map as Record<string, unknown>)[key];
+  return typeof v === 'string' ? v : undefined;
+}

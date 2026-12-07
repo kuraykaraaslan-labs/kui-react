@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { formatDateTime, formatNumber, plural } from './format';
+import { formatDateTime, formatNumber, plural, textFor } from './format';
 import { formatSeconds } from './profile/OnlineRuleField';
 import { IotAdapterProvider, useIotCapabilities, useIotText } from './api/IotAdapterProvider';
 import type { IotAdapter } from './api/adapter';
@@ -74,5 +74,16 @@ describe('capabilities that could not be read (1.12)', () => {
     render(<IotAdapterProvider adapter={{ capabilities: vi.fn() }} capabilities={{ canManageProfiles: true }}><Probe /></IotAdapterProvider>);
     expect(screen.getByText('ready')).toBeInTheDocument();
     expect(screen.getByText('answered')).toBeInTheDocument();
+  });
+});
+
+describe('textFor (NB 41-ui-fixes/50 FA-L2)', () => {
+  it('answers own string keys only, never an Object.prototype member', () => {
+    const errors = { grant_exists: 'Already granted', count: 3 };
+    expect(textFor(errors, 'grant_exists')).toBe('Already granted');
+    expect(textFor(errors, 'constructor')).toBeUndefined();
+    expect(textFor(errors, 'toString')).toBeUndefined();
+    expect(textFor(errors, 'count')).toBeUndefined();
+    expect(textFor(errors, 'missing')).toBeUndefined();
   });
 });

@@ -4,7 +4,7 @@ import { Button } from '@/modules/ui/Button';
 import { Callout } from '@/modules/ui/Callout';
 import { ConfirmDialog } from '@/modules/ui/ConfirmDialog';
 import { Drawer } from '@/modules/ui/Drawer';
-import { fill } from '../format';
+import { fill, textFor } from '../format';
 import type { DeviceSettings, SettingClass, SettingsDryRun, SettingsHistoryEntry, SettingsManifestSection, SettingsSection } from '../types/settings';
 import type { SettingsMessages, SettingsMessagesInput } from './messages';
 import { isSettingsApiError, type DeviceSettingsAdapter } from './settings-adapter';
@@ -18,7 +18,7 @@ import { useSettingsText } from './SettingsText';
 
 /** A refused request in words: the server's reason, else its message. */
 export function errorText(m: SettingsMessages, e: unknown): string {
-  if (isSettingsApiError(e)) return (e.reason && (m.errors as Record<string, string>)[e.reason]) || fill(m.common.unknownError, { message: e.message });
+  if (isSettingsApiError(e)) return (e.reason && textFor(m.errors, e.reason)) || fill(m.common.unknownError, { message: e.message });
   return fill(m.common.unknownError, { message: e instanceof Error ? e.message : String(e) });
 }
 
@@ -188,7 +188,7 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
     }
   }
 
-  const reason = section.error?.code ? ((m.errors as Record<string, string>)[section.error.code] ?? section.error.code) : m.common.none;
+  const reason = section.error?.code ? (textFor(m.errors, section.error.code) ?? section.error.code) : m.common.none;
   const impact = impactLines(m, manifest);
   const needsReview = section.state === 'needs_review';
   const reviewIssues = needsReview && Array.isArray(review?.detail?.issues) ? (review!.detail.issues as Array<{ path: string; code: string }>) : [];
@@ -223,7 +223,7 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
       <div className="space-y-4" data-section={section.section}>
         <div className="flex flex-wrap items-center gap-2"><SettingsStateBadge state={section.state} drift={section.drift} messages={m} /></div>
         {view === 'history' ? (
-          <SettingsHistoryTable adapter={adapter} deviceId={deviceId} section={section.section} reasonText={(c) => (m.errors as Record<string, string>)[c] ?? c} messages={m} locale={lang} />
+          <SettingsHistoryTable adapter={adapter} deviceId={deviceId} section={section.section} reasonText={(c) => textFor(m.errors, c) ?? c} messages={m} locale={lang} />
         ) : (
           <>
             {!settings.writable && <Callout variant="warning" title={m.tab.readOnly}>{m.tab.readOnlyHint}</Callout>}
