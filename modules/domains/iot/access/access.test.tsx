@@ -183,6 +183,20 @@ describe('TargetAccessPanel', () => {
     expect(await screen.findByText('Hall 2 operators')).toBeInTheDocument();
   });
 
+  it('a target with more grants than one panel reads says it lists only the first ones (NB 41-ui-fixes/50 RV5)', async () => {
+    const many = Array.from({ length: 1205 }, (_, i) => g({ grantId: `gr${i}`, subjectId: `u${i}`, subjectLabel: `Member ${i}` }));
+    const api = accessApi({}, many);
+    wrap(<TargetAccessPanel targetType="ASSET" targetId="bldg-a" targetName="Building A" />, { access: api });
+    expect(await screen.findByRole('status')).toHaveTextContent('Only the first 1000 of 1205 grants are listed here');
+    expect(api.listGrants).toHaveBeenCalledTimes(5);
+  });
+
+  it('no such line while every grant was read', async () => {
+    wrap(<TargetAccessPanel targetType="ASSET" targetId="bldg-a" targetName="Building A" />, { access: accessApi() });
+    await screen.findByRole('table');
+    expect(screen.queryByTestId('iot-access-grants-cut')).toBeNull();
+  });
+
   it('draws nothing without the access API', () => {
     const { container } = wrap(<TargetAccessPanel targetType="ASSET" targetId="bldg-a" targetName="Building A" />, {});
     expect(container).toBeEmptyDOMElement();
@@ -306,6 +320,12 @@ describe('SubjectAccessPanel', () => {
     expect(await within(card).findByText('No preview now.')).toBeInTheDocument();
     await user.click(within(card).getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('iot-access-assets')).toHaveTextContent('4 sites and assets');
+  });
+
+  it('a subject with more grants than one panel reads says so too (NB 41-ui-fixes/50 RV5)', async () => {
+    const many = Array.from({ length: 1001 }, (_, i) => g({ grantId: `gr${i}`, targetType: 'DEVICE', targetId: `d${i}`, targetName: `Device ${i}` }));
+    wrap(<SubjectAccessPanel subject={HALL} />, { access: accessApi({}, many) });
+    expect(await screen.findByTestId('iot-access-grants-cut')).toHaveTextContent('Only the first 1000 of 1001 grants');
   });
 
   it('says so when the subject has no grants', async () => {

@@ -92,6 +92,7 @@ export function TargetAccessPanel({ targetType, targetId, targetName, onChanged,
       <AccessGrantTable
         by="target"
         rows={grants.rows}
+        total={grants.total}
         error={grants.error}
         onRetry={() => void grants.load()}
         canManage={canManage}

@@ -17,12 +17,16 @@ import type { IotAccessGrant, IotAccessSubjectType, IotAccessTargetType } from '
 /**
  * AccessGrantTable — the grants of one target (`by="target"`: who, a Member / Group badge, granted) or of one subject (`by="subject"`:
  * what, a Site or asset / Device badge, "Removed" for a target that no longer exists, granted): every grant the panel's `useAccessGrants`
- * read, searched, sorted, filtered (Member / Group, or Site or asset / Device) and paged in the browser (`mode="paginated"`). With `canManage` each row has Remove, which asks first (ConfirmDialog) and deletes through `access.deleteGrant`;
+ * read, searched, sorted, filtered (Member / Group, or Site or asset / Device) and paged in the browser (`mode="paginated"`). When the
+ * host holds more than were read (`total` past `ACCESS_ROWS_MAX`), a line above the table says it shows only the first ones (NB
+ * 41-ui-fixes/50 RV5). With `canManage` each row has Remove, which asks first (ConfirmDialog) and deletes through `access.deleteGrant`;
  * a grant someone removed meanwhile is said and the page read again. Internal to `TargetAccessPanel` and `SubjectAccessPanel`.
  */
 export type AccessGrantTableProps = {
   by: 'target' | 'subject';
   rows: IotAccessGrant[] | null;
+  /** How many grants the host holds (`useAccessGrants().total`); more than `rows` means the list was cut. */
+  total?: number | null;
   error: string | null;
   onRetry: () => void;
   canManage: boolean;
@@ -69,7 +73,7 @@ export function AccessTargetBadge({ type, messages }: { type: IotAccessTargetTyp
 }
 
 export function AccessGrantTable({
-  by, rows, error, onRetry, canManage, onRemoved, caption, emptyMessage, names, messages, className,
+  by, rows, total, error, onRetry, canManage, onRemoved, caption, emptyMessage, names, messages, className,
 }: AccessGrantTableProps) {
   const api = useIotAdapter().access;
   const notify = useIotNotify();
@@ -168,8 +172,15 @@ export function AccessGrantTable({
     ? [{ id: 'subjectType', label: a.who, type: 'select', options: [{ value: 'USER', label: a.member }, { value: 'GROUP', label: a.group }] }]
     : [{ id: 'targetType', label: a.what, type: 'select', options: [{ value: 'ASSET', label: a.siteOrAsset }, { value: 'DEVICE', label: a.device }] }];
 
+  const cut = rows !== null && !error && typeof total === 'number' && total > rows.length;
+
   return (
     <>
+      {cut && (
+        <p role="status" className="text-xs text-warning-fg" data-testid="iot-access-grants-cut">
+          {fill(a.grantsCut, { shown: rows.length, total })}
+        </p>
+      )}
       <DataTable<Row>
         className={className}
         mode="paginated"

@@ -1959,6 +1959,7 @@ export const IOT_MESSAGES = {
     granted: 'Granted',
     actions: 'Actions',
     searchGrants: 'Search',
+    grantsCut: 'Only the first {shown} of {total} grants are listed here: the rest cannot be seen or removed on this screen.',
     loadError: 'Could not load the access list.',
     remove: 'Remove',
     removeNamed: 'Remove access of {subject} to {target}',

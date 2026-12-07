@@ -95,6 +95,7 @@ export function SubjectAccessPanel({ subject, onChanged, messages, className }: 
       <AccessGrantTable
         by="subject"
         rows={grants.rows}
+        total={grants.total}
         error={grants.error}
         onRetry={() => void grants.load()}
         canManage={canManage}

@@ -10,26 +10,31 @@ export type AccessGrantFilter = Omit<IotAccessGrantQuery, 'page' | 'pageSize'>;
 export const ACCESS_READ_PAGE = 200;
 export const ACCESS_ROWS_MAX = 1000;
 
-/** Every grant of the filter, page by page, at most `ACCESS_ROWS_MAX`. */
-async function readAll(api: IotAccessApi, base: AccessGrantFilter, signal?: AbortSignal): Promise<IotAccessGrant[]> {
+/** Every grant of the filter, page by page, at most `ACCESS_ROWS_MAX`, with how many the host holds (its last page's `total`). */
+async function readAll(api: IotAccessApi, base: AccessGrantFilter, signal?: AbortSignal): Promise<{ rows: IotAccessGrant[]; total: number }> {
   const all: IotAccessGrant[] = [];
+  let total = 0;
   for (let page = 1; all.length < ACCESS_ROWS_MAX; page++) {
     const p = await api.listGrants({ ...base, page, pageSize: ACCESS_READ_PAGE }, signal);
     all.push(...p.items);
+    total = p.total;
     if (!p.items.length || all.length >= p.total) break;
   }
-  return all.slice(0, ACCESS_ROWS_MAX);
+  const rows = all.slice(0, ACCESS_ROWS_MAX);
+  return { rows, total: Math.max(total, rows.length) };
 }
 
 /**
  * Every grant of one subject or one target through `access.listGrants` (read page by page, at most `ACCESS_ROWS_MAX`), for the access
  * panels' tables: one subject's or one target's grants are a short list, so the table searches, sorts, filters and pages them in the
  * browser (`mode="paginated"`). Another filter reads again from scratch (nothing of the previous one on screen); `reloadKey` and `load`
- * read again (after a write).
+ * read again (after a write). `total` is how many grants the host holds: past `ACCESS_ROWS_MAX` the table says it shows only the first
+ * ones (NB 41-ui-fixes/50 RV5), never a cut list as if it were complete.
  */
 export function useAccessGrants(api: IotAccessApi | undefined, filter: AccessGrantFilter, loadErrorText: string, reloadKey = 0) {
   const filterKey = JSON.stringify(filter);
   const [rows, setRows] = useState<IotAccessGrant[] | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [readFor, setReadFor] = useState(filterKey);
   const seq = useRef(0);
@@ -37,6 +42,7 @@ export function useAccessGrants(api: IotAccessApi | undefined, filter: AccessGra
   if (readFor !== filterKey) {
     setReadFor(filterKey);
     setRows(null);
+    setTotal(null);
     setError(null);
   }
 
@@ -44,7 +50,7 @@ export function useAccessGrants(api: IotAccessApi | undefined, filter: AccessGra
     if (!api) return Promise.resolve();
     const mine = ++seq.current;
     return readAll(api, JSON.parse(filterKey) as AccessGrantFilter, signal).then(
-      (all) => { if (!signal?.aborted && mine === seq.current) { setRows(all); setError(null); } },
+      (read) => { if (!signal?.aborted && mine === seq.current) { setRows(read.rows); setTotal(read.total); setError(null); } },
       (e) => { if (!signal?.aborted && mine === seq.current) setError(errorMessage(e, loadErrorText)); },
     );
   }, [api, filterKey, loadErrorText]);
@@ -55,5 +61,5 @@ export function useAccessGrants(api: IotAccessApi | undefined, filter: AccessGra
     return () => ctrl.abort();
   }, [load, reloadKey]);
 
-  return { rows, error, load };
+  return { rows, total, error, load };
 }
