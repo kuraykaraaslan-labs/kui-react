@@ -1,5 +1,6 @@
 'use client';
-// Listbox — renders the option list with M1 fixed-height windowing.
+// Listbox — renders the option list with M1 fixed-height windowing. It floats (absolute, in the ComboBox's relative root,
+// right under the trigger) so an open list never pushes its container open, as MultiSelect's list does.
 // TODO M1+: swap manual windowing for TanStack Virtual (lazy-import) once the
 // dep budget is approved. Today: simple visibleStart/visibleEnd slice.
 
@@ -88,7 +89,7 @@ export function Listbox({
       role="listbox"
       data-combobox-list
       onScroll={windowed ? (e) => setScrollTop((e.target as HTMLUListElement).scrollTop) : undefined}
-      className="z-20 max-h-60 w-full overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
+      className="absolute left-0 z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-border bg-surface-raised py-1 shadow-lg"
     >
       {loading ? (
         // Skeleton rows while async search is pending.

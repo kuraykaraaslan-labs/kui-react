@@ -16,6 +16,14 @@ function optionNames() {
 }
 
 describe('ComboBox', () => {
+  it('an open list floats under the field and never pushes its container open', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ComboBox id="fruit" label="Fruit" options={FRUITS} value="banana" onChange={() => {}} />);
+    await user.click(screen.getByRole('searchbox', { name: 'Fruit' }));
+    expect(screen.getByRole('listbox').className).toMatch(/\babsolute\b/);
+    expect((container.firstElementChild as HTMLElement).className).toMatch(/\brelative\b/);
+  });
+
   it('an opened ComboBox with a selection lists every option, not only the current one', async () => {
     const user = userEvent.setup();
     render(<ComboBox id="fruit" label="Fruit" options={FRUITS} value="banana" onChange={() => {}} />);

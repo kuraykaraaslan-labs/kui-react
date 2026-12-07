@@ -4,6 +4,14 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- `Chart` tooltip: placed by its measured width (right of the point when it fits, else left of it) and never past the chart's
+  edges; values stay on one line. It used to flip only within 160px of the right edge, so a wide tooltip (a long value) spilled
+  out of its card and gave the card a scrollbar that came and went with the pointer.
+- `ComboBox`: the open list floats under the field (absolute, in the now `relative` root), as MultiSelect's does, instead of
+  pushing its container open.
+
 ### Added
 
 - WidgetKit `ScadaMessages`: optional `locked`, `connected`, `automatic` and `notConnected`, the words the SCADA scene shows and reads
