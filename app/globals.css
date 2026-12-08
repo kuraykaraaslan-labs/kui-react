@@ -258,6 +258,18 @@
 .kui-rte-content img,
 .ql-editor img { max-width: 100%; height: auto; border-radius: 0.375rem; margin: 0.5em 0; }
 
+/* CodeBlock (modules/ui/CodeBlock): token colours on its dark panel, the same in both themes. kui-wordpress-saas
+   (kui-docs) uses the same values: change both together. */
+.kui-tok-comment { color: #8b93a7; font-style: italic; }
+.kui-tok-keyword { color: #c4a7f5; }
+.kui-tok-string { color: #a6e3a1; }
+.kui-tok-number, .kui-tok-literal { color: #fab387; }
+.kui-tok-type, .kui-tok-attr { color: #f9e2af; }
+.kui-tok-function { color: #89b4fa; }
+.kui-tok-property { color: #89dceb; }
+.kui-tok-variable, .kui-tok-tag { color: #f38ba8; }
+.kui-tok-meta { color: #94e2d5; }
+
 /* Native checkboxes and radios: their border and fill cannot take `border-*` /
    `text-*` classes, so they follow the theme through accent-color and
    color-scheme, and an invalid one gets an error outline. */
