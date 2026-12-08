@@ -2,6 +2,7 @@
 import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faComments, faFileLines, faClock } from '@fortawesome/free-solid-svg-icons';
+import { RestrictedMark } from '@/modules/ui/RestrictedMark';
 
 type ForumCategoryCardProps = {
   category: {
@@ -14,6 +15,8 @@ type ForumCategoryCardProps = {
     lastActivityAt?: Date | string | null;
   };
   href?: string;
+  /** Only some people may see this forum: a lock after the title, with this text for screen readers and as the tooltip (e.g. "Only for partners"). */
+  restricted?: string;
   className?: string;
 };
 
@@ -30,7 +33,7 @@ function formatRelativeTime(date: Date | string): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function ForumCategoryCard({ category, href, className }: ForumCategoryCardProps) {
+export function ForumCategoryCard({ category, href, restricted, className }: ForumCategoryCardProps) {
   const body = (
     <div className="p-5 flex flex-col gap-3">
       {/* Icon + title */}
@@ -39,8 +42,9 @@ export function ForumCategoryCard({ category, href, className }: ForumCategoryCa
           <FontAwesomeIcon icon={faComments} className="w-5 h-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-semibold text-text-primary truncate leading-snug">
-            {category.title}
+          <h3 className="flex items-center gap-1.5 text-base font-semibold text-text-primary leading-snug">
+            <span className="truncate">{category.title}</span>
+            {restricted && <RestrictedMark label={restricted} />}
           </h3>
           {category.description && (
             <p className="text-sm text-text-secondary mt-0.5 line-clamp-2 leading-relaxed">

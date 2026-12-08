@@ -272,10 +272,11 @@ export function buildForumDomainData(): ShowcaseComponent[] {
       title: 'ForumCategoryCard',
       category: 'Domain',
       abbr: 'Fr',
-      description: 'Hoverable card displaying a forum category with icon, description, topic/post stats, and last activity timestamp.',
+      description: 'Hoverable card displaying a forum category with icon, description, topic/post stats, and last activity timestamp; `restricted` adds a lock after the title for a forum only some people may see.',
       filePath: 'modules/domains/forum/category/ForumCategoryCard.tsx',
       sourceCode: `import { ForumCategoryCard } from '@/modules/domains/forum/category/ForumCategoryCard';
-<ForumCategoryCard category={category} href="/forum/tech-help" />`,
+<ForumCategoryCard category={category} href="/forum/tech-help" />
+<ForumCategoryCard category={category} href="/forum/partners" restricted="Only for partners" />`,
       variants: [
         {
           title: 'With stats and activity',
@@ -294,6 +295,15 @@ export function buildForumDomainData(): ShowcaseComponent[] {
             </div>
           ),
           code: `<ForumCategoryCard category={{ categoryId, title, slug }} />`,
+        },
+        {
+          title: 'Restricted (only some people see it)',
+          preview: (
+            <div className="max-w-sm">
+              <ForumCategoryCard category={DEMO_CATEGORY} href="#" restricted="Only for partners" />
+            </div>
+          ),
+          code: `<ForumCategoryCard category={category} href="/forum/partners" restricted="Only for partners" />`,
         },
       ],
     },

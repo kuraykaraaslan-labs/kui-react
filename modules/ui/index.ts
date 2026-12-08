@@ -80,6 +80,7 @@ export { DateRangePicker, TimePicker } from './DateRangePicker';
 export type { DateRange } from './DateRangePicker';
 export { DocPager } from './DocPager';
 export type { DocPagerLink } from './DocPager';
+export { RestrictedMark } from './RestrictedMark';
 export { ShareBar } from './ShareBar';
 export { CookieConsent } from './CookieConsent';
 export type { CookieConsentProps, CookieConsentLabels } from './CookieConsent';
