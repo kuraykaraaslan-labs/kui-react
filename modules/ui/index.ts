@@ -81,7 +81,7 @@ export type { DateRange } from './DateRangePicker';
 export { DocPager } from './DocPager';
 export type { DocPagerLink } from './DocPager';
 export { RestrictedMark } from './RestrictedMark';
-export { CodeBlock } from './CodeBlock';
+export { CodeBlock, CodeTabs } from './CodeBlock';
 export { ShareBar } from './ShareBar';
 export { CookieConsent } from './CookieConsent';
 export type { CookieConsentProps, CookieConsentLabels } from './CookieConsent';

@@ -4,6 +4,8 @@
 // of rules (a regex tried at the current position; the first that matches wins); words are matched as one `ident`
 // token and then classified (keyword, literal, type, function, property). What no rule matches stays plain text.
 //
+// Languages: ts/js, json, c, go, bash, python, php, yaml, sql, css, html/xml.
+//
 // The rules are written in the common subset of JavaScript and PCRE regex syntax on purpose: kui-wordpress-saas
 // (kui-saas-core CodeHighlight.php) runs the same table and must produce the same tokens. Change both together.
 
@@ -59,6 +61,40 @@ const LANGS: Record<string, LangDef> = {
       'typeof', 'var', 'void', 'while', 'yield',
     ],
     literals: ['true', 'false', 'null', 'undefined', 'NaN', 'Infinity'],
+    types: true,
+    member: ['.'],
+  },
+  c: {
+    rules: [
+      ['comment', C_COMMENT],
+      ['meta', '#[ \\t]*include[ \\t]*<[^>\\n]*>|#[ \\t]*[A-Za-z_]\\w*'],
+      ['string', DQ + '|' + SQ],
+      ['number', NUM],
+      ['ident', '[A-Za-z_]\\w*'],
+    ],
+    keywords: [
+      'auto', 'break', 'case', 'const', 'continue', 'default', 'do', 'else', 'enum', 'extern', 'for', 'goto', 'if',
+      'inline', 'register', 'restrict', 'return', 'sizeof', 'static', 'struct', 'switch', 'typedef', 'union', 'volatile',
+      'while', 'char', 'int', 'long', 'short', 'signed', 'unsigned', 'void', 'float', 'double', 'bool', 'size_t',
+      'ssize_t', 'uint8_t', 'uint16_t', 'uint32_t', 'uint64_t', 'int8_t', 'int16_t', 'int32_t', 'int64_t',
+    ],
+    literals: ['NULL', 'true', 'false'],
+    member: ['.', '->'],
+  },
+  go: {
+    rules: [
+      ['comment', C_COMMENT],
+      ['string', DQ + '|`[^`]*`|' + SQ],
+      ['number', NUM],
+      ['ident', '[A-Za-z_]\\w*'],
+    ],
+    keywords: [
+      'break', 'case', 'chan', 'const', 'continue', 'default', 'defer', 'else', 'fallthrough', 'for', 'func', 'go',
+      'goto', 'if', 'import', 'interface', 'map', 'package', 'range', 'return', 'select', 'struct', 'switch', 'type',
+      'var', 'bool', 'byte', 'error', 'int', 'int8', 'int16', 'int32', 'int64', 'rune', 'string', 'uint', 'uint8',
+      'uint16', 'uint32', 'uint64', 'uintptr', 'float32', 'float64', 'any',
+    ],
+    literals: ['true', 'false', 'nil', 'iota'],
     types: true,
     member: ['.'],
   },
@@ -174,6 +210,8 @@ const LANGS: Record<string, LangDef> = {
 const ALIASES: Record<string, string> = {
   ts: 'ts', tsx: 'ts', typescript: 'ts', js: 'ts', jsx: 'ts', mjs: 'ts', cjs: 'ts', javascript: 'ts',
   json: 'json', jsonc: 'json',
+  c: 'c', h: 'c', cpp: 'c', cc: 'c',
+  go: 'go', golang: 'go',
   bash: 'bash', sh: 'bash', shell: 'bash', zsh: 'bash', console: 'bash',
   python: 'python', py: 'python',
   php: 'php',
