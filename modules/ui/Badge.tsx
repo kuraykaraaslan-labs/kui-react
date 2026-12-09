@@ -58,7 +58,7 @@ export function Badge<C extends React.ElementType = 'span'>({
   return (
     <Tag
       className={cn(
-        'inline-flex items-center gap-1 rounded-full font-medium',
+        'inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap',
         variantMap[variant],
         sizeMap[size],
         className

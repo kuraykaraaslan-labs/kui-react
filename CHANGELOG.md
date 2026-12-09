@@ -6,6 +6,8 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Fixed
 
+- `Badge`: one line by default (`whitespace-nowrap`). A multi-word pill ("Ready, waiting for the router") wrapped inside narrow
+  table cells into a tall, broken pill. Same change in kui-ejs `Badge.ejs`, KUInative `Badge` (`numberOfLines={1}`) and next-boilerplate.
 - `Chart` tooltip: placed by its measured width (right of the point when it fits, else left of it) and never past the chart's
   edges; values stay on one line. It used to flip only within 160px of the right edge, so a wide tooltip (a long value) spilled
   out of its card and gave the card a scrollbar that came and went with the pointer.
