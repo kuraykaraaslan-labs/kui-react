@@ -304,6 +304,8 @@ export function AlarmRuleSetEditor({ profileId, className }: AlarmRuleSetEditorP
 
   const words = { and: m.alarmRules.and, or: m.alarmRules.or, attribute: m.alarmRules.attribute, topic: m.alarmRules.onTopic };
   const pending = pendingRuleChanges(base, rules);
+  /** The types the host generated from the devices' own declarations (a rule the user adds or renames is never one). */
+  const generatedTypes = new Set(records.filter((x) => x.generated).map((x) => x.definition.type));
   const columns: Column<RuleRow>[] = [
     {
       key: 'type',
@@ -318,6 +320,12 @@ export function AlarmRuleSetEditor({ profileId, className }: AlarmRuleSetEditorP
             <Badge variant="neutral" size="sm">{isInactivityRule(r) ? m.alarmRules.offlineKind : m.alarmRules.thresholdKind}</Badge>
             <code className="font-mono text-xs text-text-secondary">{r.type}</code>
             {!r.enabled && <Badge variant="warning" size="sm">{m.alarmRules.disabledRule}</Badge>}
+            {generatedTypes.has(r.type) && (
+              <span title={m.alarmRules.generatedTitle}>
+                <Badge variant="info" size="sm">{m.alarmRules.generated}</Badge>
+                <span className="sr-only">{m.alarmRules.generatedTitle}</span>
+              </span>
+            )}
             {unknown.length > 0 && (
               <span title={fill(m.alarmRules.undeclaredTitle, { keys: unknown.join(', ') })}>
                 <Badge variant="warning" size="sm">{m.alarmRules.undeclared}</Badge>

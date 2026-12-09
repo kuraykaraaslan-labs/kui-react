@@ -102,6 +102,11 @@ export type AlarmRuleRecord = {
   ruleId?: string;
   version?: number;
   updatedAt?: Date | string;
+  /**
+   * The host made this rule from the alarms the profile's devices declare themselves (e.g. a Roltek ESP32 unit's own alarms): it keeps
+   * the rule's title and severities in step with the devices; the rest (notifications, severity mode, debounce, the switch) is the user's.
+   */
+  generated?: boolean;
   definition: AlarmRuleDefinition;
 };
 

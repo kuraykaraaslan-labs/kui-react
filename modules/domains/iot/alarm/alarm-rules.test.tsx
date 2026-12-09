@@ -352,6 +352,21 @@ describe('AlarmRuleSetEditor', () => {
     expect(await screen.findByText('1,200 alarms of the removed or switched-off rules are still open: the daily clean-up resolves them.')).toBeInTheDocument();
   });
 
+  it('marks a rule the host generated from the devices\' own alarms, and only that one; the mark never reaches a save', async () => {
+    const user = userEvent.setup();
+    const declared: AlarmRuleDefinition = { ...THRESHOLD, type: 'rt.net.link_down', title: 'Network link down' };
+    const replace = vi.fn(async (_p: string, next: AlarmRuleDefinition[]) => next.map((definition, i) => ({ ruleId: `r${i}`, version: 2, definition })));
+    render(<IotAdapterProvider adapter={{ alarmRules: { list: async () => [{ ruleId: 'r1', version: 1, definition: THRESHOLD }, { ruleId: 'r2', version: 1, generated: true, definition: declared }], replace } }}
+      capabilities={{ canManageAlarmRules: true }} locale="en"><AlarmRuleSetEditor profileId="p1" /></IotAdapterProvider>);
+    await screen.findByText('rt.net.link_down');
+    expect(screen.getAllByText('From the device')).toHaveLength(1);
+    expect(screen.getByText('rt.net.link_down').closest('span')).toHaveTextContent('From the device');
+    await user.click(screen.getAllByLabelText('Enabled')[0]);
+    await user.click(screen.getByRole('button', { name: 'Save rules' }));
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(JSON.stringify(replace.mock.calls[0]![1])).not.toContain('generated');
+  });
+
   it('names the rule the host refused instead of its position', async () => {
     const user = userEvent.setup();
     setup([THRESHOLD, COMPOUND], { canManageAlarmRules: true }, undefined,

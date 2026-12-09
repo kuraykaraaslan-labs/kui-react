@@ -1413,6 +1413,8 @@ export const IOT_MESSAGES = {
     key: 'Key',
     keyHint: 'A telemetry key of this profile: pick one or type it.',
     keyUndeclared: '{key} is not a telemetry key of this profile.',
+    generated: 'From the device',
+    generatedTitle: 'Made from the alarms the devices of this profile declare themselves. Its title and severity follow the devices; notifications, severity mode, debounce and the switch are yours. Switch it off to keep it quiet: a removed rule comes back with the next change on the devices.',
     undeclared: 'Unknown key',
     ruleRefused: 'The rule {type} was refused: {detail}',
     undeclaredTitle: 'Not a telemetry key of this profile: {keys}',

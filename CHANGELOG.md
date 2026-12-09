@@ -16,6 +16,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- IoT alarm rules: `AlarmRuleRecord.generated` (optional) marks a rule the host made from the alarms the profile's devices declare
+  themselves (next-boilerplate phase 84 R12, a Roltek ESP32 unit's own alarms); `AlarmRuleSetEditor` shows it with a "From the device"
+  badge (`alarmRules.generated`, `alarmRules.generatedTitle`). The mark stays on the record: a save sends the definitions only.
+
 - WidgetKit `ScadaMessages`: optional `locked`, `connected`, `automatic` and `notConnected`, the words the SCADA scene shows and reads
   out for a locked-out symbol and for a symbol's connection state (English defaults). Brings next-boilerplate's hand edit of the
   vendored copy (NB 1e4d8e0971) into the source. A host that passes none sees the defaults.
