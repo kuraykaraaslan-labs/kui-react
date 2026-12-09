@@ -20,6 +20,13 @@ All notable changes to this project will be documented here. Format follows [Kee
   themselves (next-boilerplate phase 84 R12, a Roltek ESP32 unit's own alarms); `AlarmRuleSetEditor` shows it with a "From the device"
   badge (`alarmRules.generated`, `alarmRules.generatedTitle`). The mark stays on the record: a save sends the definitions only.
 
+- Site traffic (`modules/domains/analytics/traffic`): three alert kinds in `TrafficAlertRowSchema`. `stopped` means no page view
+  for `value` hours on a site that usually has `expected` sessions a day, and `recovered` means page views came back after
+  `value` hours. `goal` means the goal named in the new `subject` (default '') had no conversion in 14 days, after `value` in the
+  four weeks before. Each kind has its own words (`alert_*` and the new `alertLine_<kind>` messages; `alertLine` stays the general
+  one) and icon in the Overview's alert list, exported as `alertLine()`. Spike and drop alerts are now described against the median
+  of the same weekday. The demo report has a quiet-goal alert. Ported to kui-insights 0.4.0 (PHP view and weekly e-mail).
+
 - WidgetKit `ScadaMessages`: optional `locked`, `connected`, `automatic` and `notConnected`, the words the SCADA scene shows and reads
   out for a locked-out symbol and for a symbol's connection state (English defaults). Brings next-boilerplate's hand edit of the
   vendored copy (NB 1e4d8e0971) into the source. A host that passes none sees the defaults.

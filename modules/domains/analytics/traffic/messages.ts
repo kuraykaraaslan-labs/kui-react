@@ -83,7 +83,13 @@ export const DEFAULT_SITE_TRAFFIC_MESSAGES = {
   alert_spike: 'Sessions spiked',
   alert_drop: 'Sessions dropped',
   alert_notfound: 'Missing pages rose',
+  alert_stopped: 'Counting stopped',
+  alert_recovered: 'Counting resumed',
+  alert_goal: 'Goal went quiet',
   alertLine: '{value} against {expected} expected',
+  alertLine_stopped: 'No page view for {value} hours; usually about {expected} sessions a day',
+  alertLine_recovered: 'Page views again after {value} hours',
+  alertLine_goal: '{goal}: none in the last 14 days, {value} in the four weeks before',
   alertNotified: 'E-mail sent',
   alertNotNotified: 'No e-mail',
   // Sources

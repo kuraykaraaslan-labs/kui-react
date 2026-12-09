@@ -168,14 +168,20 @@ export const TrafficVitalsSchema = z.object({
 })
 
 /**
- * A change worth a look, found by the daily check: `spike`/`drop` of sessions against the same weekday's average of
- * the four weeks before, `notfound` a rise of missing pages. `notified` whether the e-mail went out.
+ * A change worth a look, found by the checks. `notified` whether the e-mail went out.
+ * - `spike`/`drop`: sessions (`value`) against the median of the same weekday in the four weeks before (`expected`),
+ *   twice or half of it and at least three standard deviations away.
+ * - `notfound`: missing-page views (`value`) against their four-week daily average (`expected`).
+ * - `stopped`: no page view for `value` hours on a site that usually has `expected` sessions a day (counting broke:
+ *   a cache, a blocker, an update); `recovered`: page views came back after `value` hours.
+ * - `goal`: the goal `subject` had no conversion in the last 14 days after `value` in the four weeks before.
  */
 export const TrafficAlertRowSchema = z.object({
   date: z.string(),
-  kind: z.enum(['spike', 'drop', 'notfound']),
+  kind: z.enum(['spike', 'drop', 'notfound', 'stopped', 'recovered', 'goal']),
   value: n,
   expected: n,
+  subject: z.string().default(''),
   notified: z.boolean().default(false),
 })
 

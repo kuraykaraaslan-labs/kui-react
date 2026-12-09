@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowTrendDown, faArrowTrendUp, faArrowsRotate, faCircleCheck, faEnvelope, faLinkSlash, faSatelliteDish } from '@fortawesome/free-solid-svg-icons';
+import { faArrowTrendDown, faArrowTrendUp, faArrowsRotate, faBullseye, faCircleCheck, faEnvelope, faLinkSlash, faSatelliteDish, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { Button } from '@/modules/ui/Button';
 import { ButtonGroup } from '@/modules/ui/ButtonGroup';
@@ -71,7 +71,15 @@ export function TrafficLiveTab({ r, fmt, m, siteUrl, onLiveRefresh, refreshing }
   );
 }
 
-const ALERT_ICON = { spike: faArrowTrendUp, drop: faArrowTrendDown, notfound: faLinkSlash } as const;
+const ALERT_ICON = { spike: faArrowTrendUp, drop: faArrowTrendDown, notfound: faLinkSlash, stopped: faTriangleExclamation, recovered: faCircleCheck, goal: faBullseye } as const;
+const ALERT_TONE = { spike: 'text-info', drop: 'text-warning', notfound: 'text-warning', stopped: 'text-warning', recovered: 'text-success', goal: 'text-warning' } as const;
+
+/** An alert's line: its kind's own words (`alertLine_<kind>`) or the general "value against expected". */
+export function alertLine(m: TrafficCtx['m'], a: TrafficAlertRow, fmt: TrafficCtx['fmt']): string {
+  const own = (m as Record<string, string>)[`alertLine_${a.kind}`]
+  const vars = { value: fmt.int(a.value), expected: fmt.int(a.expected), goal: trafficLabel(m, 'goal', a.subject) }
+  return fillInsights(typeof own === 'string' && own !== '' ? own : m.alertLine, vars)
+}
 
 function AlertList({ alerts, fmt, m }: { alerts: TrafficAlertRow[]; fmt: TrafficCtx['fmt']; m: TrafficCtx['m'] }) {
   if (!alerts.length) {
@@ -85,13 +93,13 @@ function AlertList({ alerts, fmt, m }: { alerts: TrafficAlertRow[]; fmt: Traffic
   return (
     <ul className="flex flex-col divide-y divide-border">
       {[...alerts].sort((a, b) => b.date.localeCompare(a.date)).map((a) => (
-        <li key={`${a.date}-${a.kind}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0 text-sm">
+        <li key={`${a.date}-${a.kind}-${a.subject}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0 text-sm">
           <span className="inline-flex items-center gap-2 font-medium text-text-primary">
-            <FontAwesomeIcon icon={ALERT_ICON[a.kind]} className={cn('h-3.5 w-3.5', a.kind === 'spike' ? 'text-info' : 'text-warning')} aria-hidden="true" />
+            <FontAwesomeIcon icon={ALERT_ICON[a.kind]} className={cn('h-3.5 w-3.5', ALERT_TONE[a.kind])} aria-hidden="true" />
             {trafficLabel(m, 'alert', a.kind)}
           </span>
           <span className="tabular-nums text-text-secondary">{fmt.date(a.date)}</span>
-          <span className="tabular-nums text-text-primary">{fillInsights(m.alertLine, { value: fmt.int(a.value), expected: fmt.int(a.expected) })}</span>
+          <span className="tabular-nums text-text-primary">{alertLine(m, a, fmt)}</span>
           <span className="ml-auto inline-flex items-center gap-1 text-xs text-text-secondary">
             <FontAwesomeIcon icon={faEnvelope} className="h-3 w-3" aria-hidden="true" />
             {a.notified ? m.alertNotified : m.alertNotNotified}

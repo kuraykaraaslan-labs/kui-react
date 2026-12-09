@@ -23,6 +23,8 @@ describe('SiteTrafficView', () => {
     expect(screen.getByText('Visitors per day')).toBeTruthy();
     expect(screen.getByRole('table', { name: 'Page views by weekday and hour' })).toBeTruthy();
     expect(screen.getByText('Sessions spiked')).toBeTruthy();
+    expect(screen.getByText('Goal went quiet')).toBeTruthy();
+    expect(screen.getByText(/none in the last 14 days, 9 in the four weeks before/)).toBeTruthy();
     expect(screen.getByText(/kept 36 months/)).toBeTruthy();
   });
 

@@ -58,7 +58,7 @@ const COUNTRIES: ReadonlyArray<readonly [string, number]> = [
  * vendor's site — Turkey first, then Germany, the US, the UK and the Netherlands; search, AI assistants (ChatGPT,
  * Perplexity, Gemini, Copilot, Claude), LinkedIn and a few referring sites with their landing and referring pages;
  * crawlers (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot) with the content gaps they show, real-user Web Vitals
- * and two alerts.
+ * and three alerts (a spike, missing pages, a goal that went quiet).
  * `empty`: a site nobody visited yet. `cookieConsent`: returning visitors recognised (default true). `live`: false drops
  * the live block.
  */
@@ -242,8 +242,9 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     { key: 'ResizeObserver loop completed with undelivered notifications.', count: r(12 * days / 28), pages: [{ key: '/docs/api/', count: r(12 * days / 28) }] },
   ]
   const alerts = [
-    { date: dates[Math.max(0, days - 3)], kind: 'spike' as const, value: r(dayRows[Math.max(0, days - 3)].sessions * 1.6), expected: dayRows[Math.max(0, days - 3)].sessions, notified: true },
-    { date: dates[Math.max(0, days - 11)], kind: 'notfound' as const, value: 46, expected: 12, notified: true },
+    { date: dates[Math.max(0, days - 3)], kind: 'spike' as const, value: r(dayRows[Math.max(0, days - 3)].sessions * 1.6), expected: dayRows[Math.max(0, days - 3)].sessions, subject: '', notified: true },
+    { date: dates[Math.max(0, days - 11)], kind: 'notfound' as const, value: 46, expected: 12, subject: '', notified: true },
+    { date: dates[Math.max(0, days - 6)], kind: 'goal' as const, value: 9, expected: 0, subject: 'download', notified: true },
   ]
   const live = opts.live === false ? undefined : {
     at: '2026-11-30T17:44:30Z', windowMinutes: 5, visitors: 14,
