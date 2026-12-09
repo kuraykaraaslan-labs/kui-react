@@ -71,7 +71,8 @@ export function keyNameOptions(
   for (const k of keys) {
     if (!keyFitsSelection(k, type, scope) || byName.has(k.name)) continue;
     byName.set(k.name, k);
-    const parts = [k.label && k.label !== k.name ? k.label : null, m.valueTypes[k.valueType], k.scope ? m.attributeScopes[k.scope] : null];
+    // the name the entity's page shows and its unit first (next-boilerplate phase 87, KP-2), then what the filter compares
+    const parts = [k.label && k.label !== k.name ? k.label : null, k.unit ?? null, m.valueTypes[k.valueType], k.scope ? m.attributeScopes[k.scope] : null];
     options.push({ value: k.name, label: k.name, description: parts.filter(Boolean).join(' · ') });
   }
   const typed = query.trim();

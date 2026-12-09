@@ -67,7 +67,14 @@ export interface KeyFilter {
   predicates: KeyFilterPredicate[]
 }
 export interface BoardFilter { key: string; name: string; operation?: 'and' | 'or'; keyFilters: KeyFilter[] }
-export interface EntityKeyInfo { type: KeyFilterKeyType; name: string; label: string; valueType: KeyFilterValueType; scope?: AttributeScope }
+/**
+ * A key an entity type offers. next-boilerplate phase 87 (KP-2) adds what tells two keys apart: `unit`, `declared` (the entity's own
+ * schema names it) and `lastAt` (when the named entities last sent it, epoch ms; null = declared, never sent).
+ */
+export interface EntityKeyInfo {
+  type: KeyFilterKeyType; name: string; label: string; valueType: KeyFilterValueType; scope?: AttributeScope
+  unit?: string; declared?: boolean; lastAt?: number | null
+}
 // ---- end of key filter contract ----
 
 // ---- entity parameter contract (verbatim, next-boilerplate phase 41: `modules/dashboard/server/board-params.ts`) ----

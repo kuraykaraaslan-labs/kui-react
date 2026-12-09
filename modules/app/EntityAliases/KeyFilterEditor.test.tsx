@@ -198,5 +198,8 @@ describe('keyNameOptions', () => {
     expect(typed[0]).toEqual({ value: 'rpm', label: 'rpm', description: 'Use this name' });
     expect(keyNameOptions(DEMO_KEYS.iot_device, 'status', 'telemetry', undefined, m).options.filter((o) => o.value === 'status')).toHaveLength(1);
     expect(keyNameOptions(DEMO_KEYS.iot_device, '', 'telemetry', undefined, m).options[0].description).toBe('Temperature · Number');
+    // next-boilerplate phase 87 (KP-2): the unit follows the name the entity's page shows
+    expect(keyNameOptions([{ type: 'telemetry', name: 'e_usage', label: 'Energy (total)', unit: 'Wh', valueType: 'number' }], '', 'telemetry', undefined, m)
+      .options[0]).toEqual({ value: 'e_usage', label: 'e_usage', description: 'Energy (total) · Wh · Number' });
   });
 });
