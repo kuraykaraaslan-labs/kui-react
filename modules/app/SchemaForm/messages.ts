@@ -14,6 +14,14 @@ export interface SchemaFormMessages {
   searchPlaceholder: string;
   /** A list field typed as text. */
   commaSeparated: string;
+  /** The key picker of a `data-key` field (its keys supplied): the empty choice, the free entry, its add button, the two option groups. */
+  dataKeyChoose: string;
+  dataKeyOther: string;
+  dataKeyAdd: string;
+  dataKeyColumns: string;
+  dataKeyParams: string;
+  /** A picked key the bound data does not carry (a renamed column, a typo). */
+  dataKeyMissing: (key: string) => string;
   /** A checkbox without its own caption. */
   enabled: string;
   /** The two choices of an on / off value (`display: 'segmented'` on a boolean, a switch a command sets). */
@@ -72,6 +80,12 @@ export const DEFAULT_SCHEMA_FORM_MESSAGES: SchemaFormMessages = {
   searchLabel: 'Search settings',
   searchPlaceholder: 'Search settings...',
   commaSeparated: 'Comma separated',
+  dataKeyChoose: 'Choose…',
+  dataKeyOther: 'Another value…',
+  dataKeyAdd: 'Add',
+  dataKeyColumns: 'Values of the data',
+  dataKeyParams: 'Board parameters',
+  dataKeyMissing: (key) => `"${key}" is not in the data now. Check the name, or pick one it carries.`,
   enabled: 'Enabled',
   on: 'On',
   off: 'Off',

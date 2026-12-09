@@ -58,3 +58,29 @@ export const OptionPreviewProvider = OptionPreviewContext.Provider;
 export function useOptionPreview(): OptionPreviewRenderer | undefined {
   return useContext(OptionPreviewContext);
 }
+
+/** One key a `data-key` field may pick: the key itself, the name it is shown with, its unit. */
+export interface DataKeyChoice {
+  key: string;
+  label?: string;
+  unit?: string;
+}
+
+/**
+ * The keys a `data-key` field picks from (WidgetSettingsEditor's `slotKeys` / `paramKeys`): by slot, the keys of the data bound to
+ * it (a table's columns, a record's fields, a series' names), and the board's parameters for a field with `params`. A slot absent
+ * here keeps the text input; an empty list is a slot known to carry nothing yet.
+ */
+export interface DataKeyChoices {
+  slots: Record<string, DataKeyChoice[]>;
+  params?: DataKeyChoice[];
+}
+
+const DataKeyChoicesContext = createContext<DataKeyChoices | undefined>(undefined);
+
+/** Supplies the keys every `data-key` field below picks from. */
+export const DataKeyChoicesProvider = DataKeyChoicesContext.Provider;
+
+export function useDataKeyChoices(): DataKeyChoices | undefined {
+  return useContext(DataKeyChoicesContext);
+}

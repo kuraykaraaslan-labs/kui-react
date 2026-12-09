@@ -12,7 +12,7 @@ const rows = (v: Sparse): FormFieldSetting[] => (Array.isArray(v.fields) ? (v.fi
  */
 export const CONTROL_FORM: SettingsTemplate = {
   id: 'builtin:control.form',
-  version: 2,
+  version: 3,
   namespace: '',
   label: 'Form',
   format: false,
@@ -34,7 +34,8 @@ export const CONTROL_FORM: SettingsTemplate = {
       label: 'Fields', type: 'repeater', group: 'fields', max: 40,
       description: 'Each key is a name the command reads from the saved values (`{"$field":"key"}` in the command\'s parameters). A field takes its word, unit and step from the source when left empty. A field the viewer leaves empty, or that its gate switches off, is not sent at all: the command sees `{"$field":"key"}` as absent.',
       fields: {
-        key: { label: 'Key', type: 'text', maxLength: 64, required: true, placeholder: 'lowThreshold' },
+        // phase 87 KP-5: picked from the bound record's fields (or typed: a key the command reads that the record does not carry)
+        key: { label: 'Key', type: 'data-key', slot: 'record', required: true, placeholder: 'lowThreshold' },
         label: { label: 'Label', type: 'text', maxLength: 60, placeholder: 'From the source, else the key' },
         type: {
           label: 'Kind', type: 'select', value: 'number', required: true,
@@ -45,7 +46,7 @@ export const CONTROL_FORM: SettingsTemplate = {
         step: { label: 'Step', type: 'number', nullable: true, display: 'input', min: 0, placeholder: 'any' },
         options: { label: 'List', type: 'text', maxLength: 400, placeholder: 'low, medium, high  or  1=Low, 2=High' },
         unit: { label: 'Unit', type: 'text', maxLength: 16 },
-        gate: { label: 'Only when on', type: 'text', maxLength: 64, placeholder: 'Key of an on / off field', description: 'The field is editable only while that on / off field is on; off, it is not sent.' },
+        gate: { label: 'Only when on', type: 'data-key', slot: 'record', placeholder: 'Key of an on / off field', description: 'The field is editable only while that on / off field is on; off, it is not sent.' },
         required: { label: 'Required', type: 'boolean', value: false },
         readOnly: { label: 'Show only', type: 'boolean', value: false },
         placeholder: { label: 'Hint', type: 'text', maxLength: 60 },
@@ -88,6 +89,7 @@ export const CONTROL_FORM: SettingsTemplate = {
   ],
   migrations: [
     { from: 1, to: 2, note: 'An empty field and a switched-off gated field are left out of a save instead of sent as empty; "Send only the fields that changed" is new (off).' },
+    { from: 2, to: 3, note: 'A field\'s key and its gate are picked from the bound record\'s fields (a `data-key`); any other key is still typed. Stored keys are unchanged.' },
   ],
 };
 

@@ -1,9 +1,10 @@
 'use client';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { TabGroup, type Tab } from '@/modules/ui/TabGroup';
 import { SchemaForm } from '../SchemaForm/SchemaForm';
+import { DataKeyChoicesProvider, type DataKeyChoice, type DataKeyChoices } from '../SchemaForm/schema-form.context';
 import type { FieldSchema } from '../SchemaForm/types';
 import { effective, prune, readSettings, templateDefaults, visibleGroups, writeNamespace } from './settings/engine';
 import type { EditorTab, Issue, SettingsTemplate, Sparse, TemplateId, WidgetCaps } from './settings/types';
@@ -31,6 +32,13 @@ export interface WidgetSettingsEditorProps {
   caps: WidgetCaps;
   /** Data slots that are bound (some groups only apply then, e.g. Comparison). */
   boundSlots?: string[];
+  /**
+   * The keys the data bound to each slot carries (its columns, fields or series, by name and unit), so every `data-key` field of the
+   * slot is a picker instead of a text box (next-boilerplate phase 87, KP-5). A slot left out keeps the text box.
+   */
+  slotKeys?: Record<string, DataKeyChoice[]>;
+  /** The board's parameters, offered by a `data-key` field with `params` (a rule that reads a value or a parameter). */
+  paramKeys?: DataKeyChoice[];
   /** The placement title, edited above the tabs. Omit to hide the field. */
   title?: string;
   onTitleChange?: (title: string) => void;
@@ -64,15 +72,22 @@ function fieldLabelAt(t: SettingsTemplate, parts: string[]): string | undefined 
  */
 export function WidgetSettingsEditor({
   templates, settings, onChange, layers = {}, caps, boundSlots = [], title, onTitleChange,
-  extraTabs = {}, issues = [], className,
+  extraTabs = {}, issues = [], className, slotKeys, paramKeys,
 }: WidgetSettingsEditorProps) {
+  const keyChoices = useMemo<DataKeyChoices | undefined>(
+    () => (slotKeys || paramKeys ? { slots: slotKeys ?? {}, ...(paramKeys ? { params: paramKeys } : {}) } : undefined),
+    [slotKeys, paramKeys],
+  );
   const { fieldOverrides, templateText, renderPreview } = useWidgetKit();
   // A template form writes after its debounce, or when it loses focus or goes away: onto the settings as they are then, never the ones of the
   // render the edit was typed in, so two templates edited within one window do not overwrite each other.
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  // after each commit, before any debounced write runs (those run from effects and events, never during a render)
+  useLayoutEffect(() => {
+    settingsRef.current = settings;
+    onChangeRef.current = onChange;
+  });
   // Layout thumbnails: the host's drawing for an id it knows, else WidgetKit's.
   const preview = useCallback((id: string) => renderPreview?.(id) ?? renderWidgetPreview(id), [renderPreview]);
   const msgs = useKitMessages();
@@ -179,21 +194,23 @@ export function WidgetSettingsEditor({
     }));
 
   return (
-    <div className={cn('space-y-3', className)}>
-      {onTitleChange && (
-        <div>
-          <label htmlFor="wk-title" className="mb-1.5 block text-xs font-medium text-text-secondary">{m.title}</label>
-          <input id="wk-title" type="text" value={title ?? ''} maxLength={120} onChange={(e) => onTitleChange(e.target.value)}
-            className="w-full rounded-md border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+    <DataKeyChoicesProvider value={keyChoices}>
+      <div className={cn('space-y-3', className)}>
+        {onTitleChange && (
+          <div>
+            <label htmlFor="wk-title" className="mb-1.5 block text-xs font-medium text-text-secondary">{m.title}</label>
+            <input id="wk-title" type="text" value={title ?? ''} maxLength={120} onChange={(e) => onTitleChange(e.target.value)}
+              className="w-full rounded-md border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus" />
+          </div>
+        )}
+        <div className="flex justify-end">
+          <button type="button" onClick={toggleMode} aria-pressed={advanced}
+            className="rounded-md px-2 py-1 text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            {advanced ? m.advancedOn : m.advancedOff}
+          </button>
         </div>
-      )}
-      <div className="flex justify-end">
-        <button type="button" onClick={toggleMode} aria-pressed={advanced}
-          className="rounded-md px-2 py-1 text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
-          {advanced ? m.advancedOn : m.advancedOff}
-        </button>
+        {tabs.length > 0 ? <TabGroup tabs={tabs} label={m.tabsLabel} /> : <p className="text-xs text-text-secondary">{m.noSettings}</p>}
       </div>
-      {tabs.length > 0 ? <TabGroup tabs={tabs} label={m.tabsLabel} /> : <p className="text-xs text-text-secondary">{m.noSettings}</p>}
-    </div>
+    </DataKeyChoicesProvider>
   );
 }

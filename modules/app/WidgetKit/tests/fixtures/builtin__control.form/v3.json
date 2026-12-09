@@ -1,0 +1,20 @@
+{
+  "input": {
+    "labelColor": "var(--text-secondary)",
+    "fromSource": true,
+    "showReset": true,
+    "disableWhen": [
+      "stale"
+    ],
+    "saveChangedOnly": false
+  },
+  "expected": {
+    "labelColor": "var(--text-secondary)",
+    "fromSource": true,
+    "showReset": true,
+    "disableWhen": [
+      "stale"
+    ],
+    "saveChangedOnly": false
+  }
+}

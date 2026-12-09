@@ -39,8 +39,10 @@ export type FieldType =
   // sibling `color` field, as in ThingsBoard, so a font and its colour can be reset independently.
   | 'font'
   // A key of bound data (a declared column of a table/record slot, or a series name), named by
-  // `slot`. kui-react renders a text input (comma separated when `multiple`); a host that knows the
-  // bound result plugs a picker in through `fieldOverrides`.
+  // `slot`. With the keys of that slot supplied (`DataKeyChoicesProvider`, WidgetSettingsEditor's
+  // `slotKeys`) kui-react draws a picker by name, unit and key, with "Another value…" for a key the
+  // data does not carry yet; without them a text input (comma separated when `multiple`). A host may
+  // still plug its own in through `fieldOverrides`.
   | 'data-key'
 
 export type FieldOption = string | {
@@ -136,6 +138,8 @@ export interface FieldSchema {
   slot?: string
   /** 'data-key': store several keys (string[]); `max` caps the count. */
   multiple?: boolean
+  /** 'data-key': offer the board's parameters too (`DataKeyChoices.params`), e.g. a rule that reads a value or a parameter. */
+  params?: boolean
   /**
    * The field's schema follows the value of the sibling field `by` (a device command's value typed by the control it sets):
    * `cases[<that value>]` is the field for it (a switch's on / off, a set-point's number in its range), `null` when that choice takes no

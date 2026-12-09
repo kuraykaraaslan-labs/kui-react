@@ -56,10 +56,15 @@ describe('formPayload', () => {
 });
 
 describe('the control.form template at v2', () => {
-  it('is v2 with one note-only step from v1, valid defaults and the new option off', () => {
-    expect(CONTROL_FORM.version).toBe(2);
-    expect(CONTROL_FORM.migrations).toHaveLength(1);
+  it('is v3 with two note-only steps (v2: empty fields left out; v3: keys picked from the record), valid defaults and the new option off', () => {
+    expect(CONTROL_FORM.version).toBe(3);
+    expect(CONTROL_FORM.migrations).toHaveLength(2);
     expect(CONTROL_FORM.migrations[0]).toMatchObject({ from: 1, to: 2 });
+    expect(CONTROL_FORM.migrations[1]).toMatchObject({ from: 2, to: 3 });
+    // phase 87 KP-5: a field's key and gate are the record's keys, picked (a data-key of the `record` slot)
+    const sub = (CONTROL_FORM.fields.fields as { fields: Record<string, { type: string; slot?: string }> }).fields;
+    expect(sub.key).toMatchObject({ type: 'data-key', slot: 'record' });
+    expect(sub.gate).toMatchObject({ type: 'data-key', slot: 'record' });
     expect(CONTROL_FORM.fields.saveChangedOnly).toMatchObject({ type: 'boolean', value: false, since: 2, group: 'buttons' });
     expect(validate(CONTROL_FORM, templateDefaults(CONTROL_FORM)).issues).toEqual([]);
     for (const [key, f] of Object.entries(CONTROL_FORM.fields)) expect(f.since, key).toBe(key === 'saveChangedOnly' ? 2 : 1);
@@ -69,7 +74,7 @@ describe('the control.form template at v2', () => {
     const stored = { label: 'Pump', fields: [{ key: 'a', type: 'text' }], showReset: false };
     const r = migrate(CONTROL_FORM, stored, 1);
     expect(r.values).toEqual(stored);
-    expect(r.applied.map((a) => [a.from, a.to])).toEqual([[1, 2]]);
+    expect(r.applied.map((a) => [a.from, a.to])).toEqual([[1, 2], [2, 3]]);
     expect(effective(CONTROL_FORM, stored).saveChangedOnly).toBe(false);
   });
   it('the model carries saveChangedOnly for the view', () => {

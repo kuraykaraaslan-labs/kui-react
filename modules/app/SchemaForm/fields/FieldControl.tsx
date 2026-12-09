@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { shouldShow, type FieldOption, type FieldSchema, type FontValue } from '../types';
 import { useOptionPreview, useSchemaFormMessages, type FieldOverrides } from '../schema-form.context';
+import { DataKeyControl, useDataKeyList } from './DataKeyControl';
 import { THEME_COLOR_MESSAGE } from '../messages';
 
 export const controlCls =
@@ -53,14 +54,7 @@ export function FieldControl(props: FieldControlProps) {
           onChange={(e) => onChange(e.target.value)} className={controlCls} {...aria} />
       );
     case 'data-key':
-      return field.multiple ? (
-        <input id={id} type="text" value={Array.isArray(value) ? (value as string[]).join(', ') : ''}
-          placeholder={field.placeholder || m.commaSeparated}
-          onChange={(e) => onChange(e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} className={controlCls} {...aria} />
-      ) : (
-        <input id={id} type="text" value={str} placeholder={field.placeholder} maxLength={128}
-          onChange={(e) => onChange(e.target.value)} className={controlCls} {...aria} />
-      );
+      return <DataKeyField {...props} />;
     case 'font':
       return <FontControl {...props} />;
     case 'date':
@@ -425,5 +419,22 @@ function RepeaterControl({ id, field, value, onChange, overrides, depth = 0 }: F
         {m.addItem}
       </button>
     </div>
+  );
+}
+
+/** A `data-key` field: the key picker when the keys of its slot are known (`DataKeyChoicesProvider`), else the text input. */
+function DataKeyField({ id, field, value, onChange, invalid, describedBy }: FieldControlProps) {
+  const m = useSchemaFormMessages();
+  const list = useDataKeyList(field);
+  const aria = { 'aria-invalid': invalid || undefined, 'aria-describedby': describedBy } as const;
+  if (list) return <DataKeyControl id={id} field={field} value={value} onChange={onChange} list={list} aria={aria} />;
+  const str = (value ?? field.value ?? '') as string;
+  return field.multiple ? (
+    <input id={id} type="text" value={Array.isArray(value) ? (value as string[]).join(', ') : ''}
+      placeholder={field.placeholder || m.commaSeparated}
+      onChange={(e) => onChange(e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} className={controlCls} {...aria} />
+  ) : (
+    <input id={id} type="text" value={str} placeholder={field.placeholder} maxLength={128}
+      onChange={(e) => onChange(e.target.value)} className={controlCls} {...aria} />
   );
 }

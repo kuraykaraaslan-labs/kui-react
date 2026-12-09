@@ -3,8 +3,9 @@
 // `zod-from-schema.ts` back into modules/common/ui/kui/schema-form/.
 export { SchemaForm } from './SchemaForm';
 export type { SchemaFormProps } from './SchemaForm';
-export { SchemaFormProvider, useFieldOverrides, useSchemaFormMessages, OptionPreviewProvider, useOptionPreview } from './schema-form.context';
-export type { SchemaFieldOverrideProps, FieldOverrides, OptionPreviewRenderer } from './schema-form.context';
+export { SchemaFormProvider, useFieldOverrides, useSchemaFormMessages, OptionPreviewProvider, useOptionPreview, DataKeyChoicesProvider, useDataKeyChoices } from './schema-form.context';
+export type { SchemaFieldOverrideProps, FieldOverrides, OptionPreviewRenderer, DataKeyChoice, DataKeyChoices } from './schema-form.context';
+export { DataKeyControl, dataKeyListOf, dataKeyText } from './fields/DataKeyControl';
 export { FieldControl, THEME_COLOR_TOKENS } from './fields/FieldControl';
 export { shouldShow, variantOf, resolveVariants } from './types';
 export type { FieldSchema, FieldType, FieldOption, FontValue, ResponsiveValue, LinkValue } from './types';
