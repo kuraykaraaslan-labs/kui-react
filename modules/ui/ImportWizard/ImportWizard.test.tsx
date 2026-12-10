@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ImportWizard } from './ImportWizard';
-import { createDemoImportAdapter } from './demo-import';
+import { createDemoImportAdapter, DEMO_IMPORT_TARGETS } from './demo-import';
+import { ImportApiError, type ImportAdapter, type ImportJob } from './types';
 import { detectDelimiter, guessMapping, parseCsvPreview, templateCsv } from './csv';
 import { IMPORT_WIZARD_MESSAGES as M, flattenImportWizardMessages, importWizardMessagesFrom } from './messages';
 
@@ -73,5 +74,71 @@ describe('ImportWizard', () => {
     await userEvent.click(within(confirm).getByRole('button', { name: 'Import 1 rows' }));
     expect(await screen.findByText(M.result.done)).toBeTruthy();
     expect(screen.queryByRole('button', { name: M.result.undo })).toBeNull();
+  });
+});
+
+describe('ImportWizard: what the viewer may do', () => {
+  const job = (over: Partial<ImportJob>): ImportJob => ({
+    importJobId: 'job-9', name: 'devices.csv', targetKey: 'iot_devices', status: 'AWAITING_REVIEW', mode: 'DRY_RUN',
+    totalRows: 3, createdRows: 0, updatedRows: 0, skippedRows: 0, failedRows: 1, createdAt: new Date().toISOString(), ...over,
+  });
+  const adapter = (over: Partial<ImportAdapter> = {}): ImportAdapter => ({
+    ...createDemoImportAdapter({ delayMs: 0 }),
+    problems: async () => ({ rows: [{ rowNumber: 2, field: 'name', code: 'required', message: 'Device name is empty. Every row needs one.' }], total: 1 }),
+    ...over,
+  });
+
+  it('a reader opening a checked import sees its problems, but no Import and no new file', async () => {
+    render(<ImportWizard adapter={adapter()} job={job({})} canRun={false} canApply={false} />);
+    expect(await screen.findByText('Device name is empty. Every row needs one.')).toBeTruthy();
+    expect(screen.getByText(M.check.applyNotAllowed)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Import 2 rows' })).toBeNull();
+    expect(screen.queryByRole('button', { name: M.check.another })).toBeNull();
+  });
+
+  it('a reader opening a finished import gets no Undo and no "Start another import"; a reader opening the wizard gets no File step', async () => {
+    const { unmount } = render(<ImportWizard adapter={adapter()} job={job({ status: 'COMPLETED', mode: 'APPLY', createdRows: 2 })} canRun={false} canApply={false} />);
+    expect(await screen.findByText(M.result.done)).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('button', { name: M.result.undo })).toBeNull());
+    expect(screen.queryByRole('button', { name: M.result.start })).toBeNull();
+    unmount();
+    render(<ImportWizard adapter={adapter()} canRun={false} />);
+    expect(screen.getByText(M.file.notAllowed)).toBeTruthy();
+    expect(document.getElementById('import-file')).toBeNull();
+  });
+
+  it('offers Undo for a finished import and for one that stopped while writing, never for a check that stopped', async () => {
+    const { unmount } = render(<ImportWizard adapter={adapter()} job={job({ status: 'FAILED', mode: 'DRY_RUN' })} />);
+    expect(await screen.findByText(M.result.checkFailed)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: M.result.undo })).toBeNull();
+    unmount();
+    render(<ImportWizard adapter={adapter()} job={job({ status: 'FAILED', mode: 'APPLY', createdRows: 1 })} />);
+    expect(await screen.findByText(M.result.failed)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: M.result.undo })).toBeTruthy();
+  });
+
+  it('marks a target the viewer may not write and goes no further with it', async () => {
+    const targets = DEMO_IMPORT_TARGETS.map((t) => (t.key === 'contact' ? { ...t, writable: false } : t));
+    render(<ImportWizard adapter={adapter({ targets: async () => targets })} />);
+    const picker = await screen.findByLabelText(M.file.target);
+    expect(within(picker).getByRole('option', { name: 'Contacts (not allowed for you)' })).toBeTruthy();
+    await userEvent.selectOptions(picker, 'contact');
+    expect(screen.getByText(/You may not import into Contacts/)).toBeTruthy();
+    await userEvent.upload(document.getElementById('import-file') as HTMLInputElement, csv('email\na@example.com\n'));
+    await screen.findByText('1 rows found.');
+    expect(screen.getByRole('button', { name: M.common.next }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('says how many rows with a problem the table leaves out', async () => {
+    render(<ImportWizard adapter={adapter({ problems: async () => ({ rows: [{ rowNumber: 2, field: 'name', code: 'required', message: 'x' }, { rowNumber: 2, field: 'serial', code: 'required', message: 'y' }], total: 3000 }) })} job={job({ failedRows: 3000, totalRows: 3001 })} />);
+    expect(await screen.findByText('Showing the problems of the first 1 of 3000 rows with a problem. Fix them and check the file again to see the rest.')).toBeTruthy();
+  });
+
+  it('shows a refusal in the viewer\'s words by its reason, its placeholders filled from the details', async () => {
+    const messages = { errors: { mapping_required: 'Zorunlu alanlar: {fields}.' } };
+    render(<ImportWizard messages={messages} adapter={adapter({ dryRun: async () => { throw new ImportApiError('Every required field must be mapped to a column: email', 422, { reason: 'mapping_required', fields: 'email' }); } })} />);
+    await upload('email\na@example.com\n', 'contact');
+    await userEvent.click(screen.getByRole('button', { name: M.columns.check }));
+    expect(await screen.findByText('Zorunlu alanlar: email.')).toBeTruthy();
   });
 });

@@ -35,6 +35,12 @@ export interface ImportTarget {
   /** Column names starting with one of these are taken as they are (mapped onto themselves). */
   columnPrefixes?: string[];
   followUps?: ImportFollowUp[];
+  /**
+   * `false`: the viewer may not write what an import into this target writes (the host's own rule, e.g. the target module's create and
+   * update rights). The picker marks it and stops there; Import and Undo are not offered on its imports. Absent: allowed. A display
+   * only: the host's API still decides.
+   */
+  writable?: boolean;
 }
 
 export const IMPORT_STRATEGIES = ['CREATE_ONLY', 'UPDATE_ONLY', 'UPSERT', 'SKIP_DUPLICATES'] as const;
@@ -43,12 +49,17 @@ export type ImportStrategy = (typeof IMPORT_STRATEGIES)[number];
 export type ImportJobStatus =
   | 'PENDING' | 'PARSING' | 'VALIDATING' | 'AWAITING_REVIEW' | 'APPLYING' | 'COMPLETED' | 'FAILED' | 'UNDOING' | 'UNDONE' | 'CANCELLED';
 
+/** `DRY_RUN`: only checked (nothing written); `APPLY`: an import was started and may have written rows. */
+export type ImportJobMode = 'DRY_RUN' | 'APPLY';
+
 export interface ImportJob {
   importJobId: string;
   name: string;
   targetKey: string;
   fileName?: string | null;
   status: ImportJobStatus;
+  /** Whether the job ever wrote: a `FAILED` check (`DRY_RUN`) wrote nothing and has nothing to undo. */
+  mode?: ImportJobMode;
   totalRows: number;
   createdRows: number;
   updatedRows: number;

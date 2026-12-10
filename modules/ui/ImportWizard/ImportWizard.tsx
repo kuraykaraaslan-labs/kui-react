@@ -34,6 +34,10 @@ export interface ImportWizardProps {
   onChanged?: (job: ImportJob) => void;
   /** The largest file taken, in bytes (the host's API limit). Default 20 MB. */
   maxBytes?: number;
+  /** The viewer may check a file (start an import). `false`: no File step, no "Pick another file" / "Start another import". Default true. */
+  canRun?: boolean;
+  /** The viewer may import a checked file and undo an import. `false`: no Import and no Undo. Default true. A display only: the API decides. */
+  canApply?: boolean;
   messages?: ImportWizardMessagesInput;
   className?: string;
 }
@@ -41,7 +45,12 @@ export interface ImportWizardProps {
 function errorText(m: ImportWizardMessages, e: unknown): string {
   if (e instanceof ImportApiError || (typeof e === 'object' && e !== null && (e as { name?: string }).name === 'ImportApiError')) {
     const err = e as ImportApiError;
-    return (err.reason && (m.errors as Record<string, string>)[err.reason]) || err.message;
+    const text = err.reason ? (m.errors as Record<string, string>)[err.reason] : undefined;
+    if (!text) return err.message;
+    // the refusal's other details fill the text's placeholders (`mapping_required`: `{fields}`)
+    const values: Record<string, string | number> = {};
+    for (const [k, v] of Object.entries(err.details ?? {})) if (typeof v === 'string' || typeof v === 'number') values[k] = v;
+    return fillText(text, values);
   }
   return fillText(m.common.unknownError, { message: e instanceof Error ? e.message : String(e) });
 }
@@ -62,9 +71,11 @@ function saveText(fileName: string, text: string) {
  * into which field, guessed from the names; what to do with records that exist; the first rows as they will be read), Check (every row is
  * checked by the target and nothing is written: counts, and each problem row with the target's own words; "Import n rows" asks through the
  * ConfirmDialog) and Result (the counts, the target's extra steps such as downloading new credentials once, and Undo behind the
- * ConfirmDialog when the target can take an import back). Reads and writes only through `ImportAdapter`.
+ * ConfirmDialog when the target can take an import back). Reads and writes only through `ImportAdapter`. The viewer's rights shape what is
+ * offered (`canRun`, `canApply`, a target's `writable`): a reader opening an import from a history sees it without Import, Undo or a new
+ * file; the host's API still decides every write.
  */
-export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged, maxBytes = 20 * 1024 * 1024, messages, className }: ImportWizardProps) {
+export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged, maxBytes = 20 * 1024 * 1024, canRun = true, canApply = true, messages, className }: ImportWizardProps) {
   const m = useMemo(() => mergeImportWizardMessages(messages), [messages]);
   const [targets, setTargets] = useState<ImportTarget[] | null>(null);
   const [targetKey, setTargetKey] = useState(resume?.targetKey ?? initialTargetKey ?? '');
@@ -76,6 +87,8 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
   const [strategy, setStrategy] = useState<ImportStrategy>('CREATE_ONLY');
   const [job, setJob] = useState<ImportJob | null>(resume ?? null);
   const [problems, setProblems] = useState<ImportRowProblem[] | null>(null);
+  /** Rows with a problem in all (the host's `total`); the table holds at most the first MAX_PROBLEMS of them. */
+  const [problemTotal, setProblemTotal] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ask, setAsk] = useState<'apply' | 'undo' | null>(null);
@@ -88,7 +101,7 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
   }, [adapter, m]);
 
   const loadProblems = useCallback((jobId: string, signal?: AbortSignal) => {
-    adapter.problems(jobId, { page: 0, pageSize: MAX_PROBLEMS }, signal).then((r) => setProblems(r.rows), (e) => { if (!signal?.aborted) setError(errorText(m, e)); });
+    adapter.problems(jobId, { page: 0, pageSize: MAX_PROBLEMS }, signal).then((r) => { setProblems(r.rows); setProblemTotal(r.total); }, (e) => { if (!signal?.aborted) setError(errorText(m, e)); });
   }, [adapter, m]);
   useEffect(() => {
     if (!resume || resume.status !== 'AWAITING_REVIEW') return;
@@ -98,6 +111,9 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
   }, [resume, loadProblems]);
 
   const target = targets?.find((t) => t.key === targetKey) ?? null;
+  /** The viewer may write what this target writes (absent `writable` counts as yes; the host's API decides). */
+  const mayWrite = target?.writable !== false;
+  const mayApply = canApply && mayWrite;
   const delimiter = useMemo(() => (content ? detectDelimiter(content) : ','), [content]);
   const preview = useMemo(() => (content ? parseCsvPreview(content, delimiter, 6) : []), [content, delimiter]);
   const columns = useMemo(() => {
@@ -143,7 +159,7 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
       setJob(j);
       setStep('check');
       onChanged?.(j);
-      if (j.failedRows > 0) loadProblems(j.importJobId); else setProblems([]);
+      if (j.failedRows > 0) loadProblems(j.importJobId); else { setProblems([]); setProblemTotal(0); }
     } catch (e) {
       setError(errorText(m, e));
     } finally {
@@ -182,7 +198,7 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
   }
 
   function restart() {
-    setStep('file'); setJob(null); setProblems(null); setContent(null); setFileName(''); setMapping({}); setError(null); setFollowed({});
+    setStep('file'); setJob(null); setProblems(null); setProblemTotal(0); setContent(null); setFileName(''); setMapping({}); setError(null); setFollowed({});
   }
 
   const order: Step[] = ['file', 'columns', 'check', 'result'];
@@ -198,6 +214,10 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
     { key: 'message', header: m.check.problem, render: (r) => <span className="text-sm">{r.message}</span> },
   ];
   const fieldsWithProblems = [...new Set(problemRows.map((p) => p.fieldLabel))];
+  const problemRowsShown = new Set(problemRows.map((p) => p.rowNumber)).size;
+  // Undo: a finished import, or one that stopped part way through writing (a FAILED check wrote nothing)
+  const undoable = !!target?.undoable && !!job && (job.status === 'COMPLETED' || (job.status === 'FAILED' && job.mode === 'APPLY'));
+  const notWritableNote = target && !mayWrite ? fillText(m.file.notWritableNote, { target: target.label }) : null;
   const problemFilters: DataTableFilterField<ProblemRow>[] = [
     { id: 'field', label: m.check.field, type: 'select', options: fieldsWithProblems.map((f) => ({ value: f, label: f })), match: (r, v) => !v || r.fieldLabel === v },
   ];
@@ -216,14 +236,15 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
       {step === 'file' && (
         <section className="space-y-4" aria-label={m.steps.file}>
           <p className="text-sm text-text-secondary">{m.file.intro}</p>
-          {targets === null ? <div className="flex justify-center p-4" role="status" aria-label={m.common.loading}><Spinner /></div> : targets.length === 0 ? (
+          {!canRun ? <Callout variant="note">{m.file.notAllowed}</Callout> : targets === null ? <div className="flex justify-center p-4" role="status" aria-label={m.common.loading}><Spinner /></div> : targets.length === 0 ? (
             <Callout variant="note">{m.file.noTargets}</Callout>
           ) : (
             <>
               <Select
                 id="import-target" label={m.file.target} value={targetKey} placeholder={m.file.targetPlaceholder} onChange={(e) => setTargetKey(e.target.value)}
-                options={targets.map((t) => ({ value: t.key, label: t.label }))} disabled={!!initialTargetKey && targets.some((t) => t.key === initialTargetKey)}
+                options={targets.map((t) => ({ value: t.key, label: t.writable === false ? fillText(m.file.notWritable, { label: t.label }) : t.label }))} disabled={!!initialTargetKey && targets.some((t) => t.key === initialTargetKey)}
               />
+              {notWritableNote && <Callout variant="warning">{notWritableNote}</Callout>}
               {target && (
                 <div className="space-y-2 rounded-md border border-border bg-surface-sunken p-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -243,7 +264,7 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
               <Checkbox id="import-has-header" label={m.file.hasHeader} checked={hasHeader} onChange={(e) => setHasHeader(e.target.checked)} />
               {content !== null && <p className="text-sm text-text-secondary">{fillText(m.file.rows, { n: Math.max(0, content.split(/\r?\n/).filter((l) => l.trim()).length - (hasHeader ? 1 : 0)) })}</p>}
               <div className="flex justify-end">
-                <Button variant="primary" onClick={toColumns} disabled={!target || content === null || !columns.length}>{m.common.next}</Button>
+                <Button variant="primary" onClick={toColumns} disabled={!target || !mayWrite || content === null || !columns.length}>{m.common.next}</Button>
               </div>
             </>
           )}
@@ -315,9 +336,15 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
               emptyMessage={m.check.noProblems}
             />
           )}
+          {job.failedRows > 0 && problems !== null && problemTotal > problemRowsShown && (
+            <p className="text-sm text-text-secondary" data-import-problems-capped>{fillText(m.check.problemsCapped, { shown: problemRowsShown, total: problemTotal })}</p>
+          )}
+          {!mayApply && job.status === 'AWAITING_REVIEW' && ready > 0 && (
+            <Callout variant="note">{canApply ? notWritableNote : m.check.applyNotAllowed}</Callout>
+          )}
           <div className="flex flex-wrap justify-between gap-2">
-            <Button variant="ghost" onClick={restart} disabled={busy}>{m.check.another}</Button>
-            <Button variant="primary" onClick={() => setAsk('apply')} disabled={busy || ready === 0 || job.status !== 'AWAITING_REVIEW'}>{fillText(m.check.import, { n: ready })}</Button>
+            {canRun ? <Button variant="ghost" onClick={restart} disabled={busy}>{m.check.another}</Button> : <span />}
+            {mayApply && <Button variant="primary" onClick={() => setAsk('apply')} disabled={busy || ready === 0 || job.status !== 'AWAITING_REVIEW'}>{fillText(m.check.import, { n: ready })}</Button>}
           </div>
         </section>
       )}
@@ -325,7 +352,7 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
       {step === 'result' && job && (
         <section className="space-y-4" aria-label={m.steps.result}>
           <Callout variant={job.status === 'COMPLETED' ? 'tip' : job.status === 'UNDONE' ? 'note' : 'warning'}>
-            {job.status === 'COMPLETED' ? m.result.done : job.status === 'UNDONE' ? m.result.undone : job.status === 'FAILED' ? m.result.failed : m.status[job.status]}
+            {job.status === 'COMPLETED' ? m.result.done : job.status === 'UNDONE' ? m.result.undone : job.status === 'FAILED' ? (job.mode === 'DRY_RUN' ? m.result.checkFailed : m.result.failed) : m.status[job.status]}
           </Callout>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-import-result>
             {([[m.result.created, job.createdRows], [m.result.updated, job.updatedRows], [m.result.skipped, job.skippedRows], [m.result.failedRows, job.failedRows]] as const).map(([k, v]) => (
@@ -350,8 +377,8 @@ export function ImportWizard({ adapter, initialTargetKey, job: resume, onChanged
             </div>
           )}
           <div className="flex flex-wrap justify-between gap-2">
-            <Button variant="ghost" onClick={restart} disabled={busy}>{m.result.start}</Button>
-            {target?.undoable && (job.status === 'COMPLETED' || job.status === 'FAILED') && (
+            {canRun ? <Button variant="ghost" onClick={restart} disabled={busy}>{m.result.start}</Button> : <span />}
+            {undoable && mayApply && (
               <Button variant="danger" onClick={() => setAsk('undo')} disabled={busy}>{m.result.undo}</Button>
             )}
           </div>

@@ -37,6 +37,9 @@ export const IMPORT_WIZARD_MESSAGES = {
     empty: 'The file has no rows.',
     tooLarge: 'The file is too large: up to {mb} MB.',
     rows: '{n} rows found.',
+    notWritable: '{label} (not allowed for you)',
+    notWritableNote: 'You may not import into {target}: it writes records you are not allowed to add or change.',
+    notAllowed: 'You may look at imports, but not start one.',
   },
   columns: {
     intro: 'Tell which column of your file goes into which field. Columns with matching names are already filled in.',
@@ -80,10 +83,13 @@ export const IMPORT_WIZARD_MESSAGES = {
     confirmUndo: 'You can undo this import afterwards.',
     confirmNoUndo: 'This import cannot be undone.',
     importing: 'Importing…',
+    applyNotAllowed: 'You may look at this check, but importing it needs a right you do not have.',
+    problemsCapped: 'Showing the problems of the first {shown} of {total} rows with a problem. Fix them and check the file again to see the rest.',
   },
   result: {
     done: 'The import is finished.',
     failed: 'The import stopped part way. The rows written before the stop can be undone.',
+    checkFailed: 'Checking the file stopped before it finished. Nothing was written.',
     undone: 'This import was undone.',
     created: 'Added',
     updated: 'Updated',
@@ -110,9 +116,19 @@ export const IMPORT_WIZARD_MESSAGES = {
     UNDONE: 'Undone',
     CANCELLED: 'Cancelled',
   },
+  /** A refusal's `details.reason`; `{name}` placeholders are filled from the refusal's other `details`. */
   errors: {
     not_reviewable: 'This import cannot be imported from where it is.',
     already_applied: 'This import was already imported.',
+    undone: 'This import was undone. Upload the file again to run it again.',
+    not_undoable: 'This import cannot be undone from where it is.',
+    purged: 'This import was cleared and can no longer be undone.',
+    mapping_required: 'Pick a column for every required field: {fields}.',
+    file_empty: 'The file has no rows.',
+    target_not_found: 'This kind of record cannot be imported here: it is not installed.',
+    target_forbidden: 'You may not write what this import writes.',
+    owner_only: 'Only the workspace owner can import into this.',
+    job_not_found: 'This import was not found.',
   },
 };
 
