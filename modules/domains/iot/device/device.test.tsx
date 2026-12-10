@@ -296,6 +296,50 @@ describe('DeviceTable', () => {
   });
 });
 
+describe('DeviceTable variant="plain" (the dashboard table card look)', () => {
+  const rows = Array.from({ length: 14 }, (_, i) => ({ id: `d${i}`, name: `Pump ${String(i).padStart(2, '0')}`, online: i % 2 === 0, lastSeenAt: ago((i + 1) * MIN) }));
+
+  it('draws no toolbar and no pager, and shows every row', () => {
+    render(<DeviceTable variant="plain" rows={rows} now={NOW} locale="en" tickMs={0} />);
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Filters/ })).toBeNull();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.getAllByRole('row')).toHaveLength(15);
+    expect(screen.getByText('Pump 13')).toBeInTheDocument();
+  });
+
+  it('keeps header sorting, the connection column and the row click', async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    render(<DeviceTable variant="plain" rows={rows.slice(0, 3)} now={NOW} locale="en" tickMs={0} onRowClick={onRowClick} />);
+    const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent);
+    expect(names()).toEqual(['Pump 00', 'Pump 01', 'Pump 02']);
+    await user.click(within(screen.getByRole('columnheader', { name: /Name/ })).getByRole('button'));
+    await user.click(within(screen.getByRole('columnheader', { name: /Name/ })).getByRole('button'));
+    expect(names()).toEqual(['Pump 02', 'Pump 01', 'Pump 00']);
+    expect(screen.getAllByText(/Online|Offline/).length).toBeGreaterThan(0);
+    await user.click(screen.getByText('Pump 01'));
+    expect(onRowClick).toHaveBeenCalledWith(expect.objectContaining({ id: 'd1' }));
+  });
+
+  it('no rows: the faded header under a "no data" pill; loading and error stay', () => {
+    const { container, rerender } = render(<DeviceTable variant="plain" rows={[]} tickMs={0} emptyText="Nothing here" />);
+    expect(screen.getByText('Nothing here')).toHaveClass('rounded-full');
+    expect(container.querySelector('[aria-hidden="true"] table')).not.toBeNull();
+    rerender(<DeviceTable variant="plain" rows={[]} tickMs={0} loading />);
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    rerender(<DeviceTable variant="plain" rows={[]} tickMs={0} error="The source did not answer." onRetry={() => undefined} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('The source did not answer.');
+  });
+
+  it('the default stays the full table with its toolbar', () => {
+    render(<DeviceTable rows={rows} now={NOW} locale="en" tickMs={0} />);
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    expect(screen.queryByText('Pump 13')).toBeNull();
+  });
+});
+
 describe('the device address (iot-device 03 §3.6)', () => {
   it('shows the newest connect\'s address with its transport, and a dash before the first connect', () => {
     const { unmount } = render(<DeviceAddress ip="203.0.113.7" transport="mqtt" />);

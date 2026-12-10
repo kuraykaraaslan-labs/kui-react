@@ -83,7 +83,9 @@ One Domain entry per widget (data, empty and stale variants) and an `IotWidgetDe
 - `AlarmTable` (`modules/domains/iot/alarm/`): rows in, viewer-side severity chips (five levels, no re-query), status pills,
   relative times, row cap, keyboard row focus, optional row action, rows that leave "not resolved" fade for `fadeOutMs` (5 s) then go.
 - `DeviceTable` (`modules/domains/iot/device/`): online dot with last seen and a stale threshold computed from `lastSeenAt`,
-  telemetry key columns (unit, decimals) merged by id, row click.
+  telemetry key columns (unit, decimals) merged by id, row click. `variant="plain"` (2026-12-10) draws the dashboard table
+  card's look (no toolbar or pager, every row scrolling inside the card, the faded header under a "no data" pill when empty);
+  the default `full` keeps the DataTable toolbar and paging.
 - **ED-K15 Bodies without a descriptor.** NB's dashboard already owns the descriptor (its `dashboard:widget` contribution with
   `dataSpec`, schema and action sources), so the bodies take rows and callbacks and know nothing of a board; `IotWidgetDescriptor`
   stays for the widgets that need the adapter (gauge, map, …).

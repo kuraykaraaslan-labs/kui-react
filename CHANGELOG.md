@@ -4,6 +4,15 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- IoT `DeviceTable`: `variant` (`'full' | 'plain'`, default `'full'`, so existing users are unchanged). `plain` takes the look of
+  a dashboard's standard table card (WidgetKit `DataTableView`, `data.table`): no toolbar (search, Filters, rows per page) and no
+  pager; every row sits in a region that scrolls inside the card under a sticky 32 px header on the subtle band, 36 px rows split
+  by hairlines, 13 px text and a light row hover. Header sorting, the connection column, key columns, the row click (keyboard
+  too) and the loading and error states stay; with no rows it draws the faded header under a "no data" pill, as the table card
+  does. next-boilerplate's `iot.device_table` widget uses it by default.
+
 ### Fixed
 
 - `Badge`: one line by default (`whitespace-nowrap`). A multi-word pill ("Ready, waiting for the router") wrapped inside narrow
