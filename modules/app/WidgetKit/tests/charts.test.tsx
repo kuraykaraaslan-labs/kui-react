@@ -483,6 +483,10 @@ describe('series chart settings (phase 21 depth)', () => {
   it('dates on a band axis read d MMM; times HH:mm', () => {
     expect(formatAxisLabels(['2026-10-06T00:00:00Z', '2026-10-20T00:00:00Z'], 'en', 'UTC')).toEqual(['6 Oct', '20 Oct']);
     expect(formatAxisLabels(['2026-10-06T13:00:00Z', '2026-10-06T15:30:00Z'], 'en', 'UTC')).toEqual(['13:00', '15:30']);
+    // the spacing wins over a short span: daily bars over two days, weekly and monthly bars
+    expect(formatAxisLabels(['2026-12-08T21:00:00Z', '2026-12-09T21:00:00Z'], 'en', 'Europe/Istanbul')).toEqual(['9 Dec', '10 Dec']);
+    expect(formatAxisLabels(['2026-11-16T00:00:00Z', '2026-11-23T00:00:00Z', '2026-11-30T00:00:00Z'], 'en', 'UTC')).toEqual(['16 Nov', '23 Nov', '30 Nov']);
+    expect(formatAxisLabels(['2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z', '2026-03-01T00:00:00Z'], 'en', 'UTC')).toEqual(['Jan 26', 'Feb 26', 'Mar 26']);
   });
   it('every new series-chart field validates with its defaults and rejects bad values', () => {
     expect(validate(CHART_LINE, { series: [{ key: 'a', axis: 'right', pointShape: 'square', fill: 'gradient' }], yTickCount: 6, gridStyle: 'dotted', y2Min: 0, y2Max: 10 }).issues).toEqual([]);

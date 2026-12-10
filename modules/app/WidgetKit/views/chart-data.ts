@@ -88,6 +88,8 @@ const DAY_MS = 24 * 3_600_000;
 /**
  * Short category labels for timestamps: `HH:mm` within two days, `d MMM` for daily data (`d MMM HH:mm`
  * when points are closer than a day), `MMM yy` past four months. Non-dates pass through.
+ * The spacing wins over the span: points a day or more apart (a day, a week: 23 h allows a DST day) read `d MMM` however
+ * short the span, and a month or more apart `MMM yy` (two daily bars read "03:00 03:00" before, next-boilerplate 2026-12-10).
  */
 export function formatAxisLabels(labels: string[], locale?: string, timeZone?: string): string[] {
   const times = labels.map((l) => Date.parse(l));
@@ -95,11 +97,14 @@ export function formatAxisLabels(labels: string[], locale?: string, timeZone?: s
   const spanMs = Math.max(...times) - Math.min(...times);
   const sorted = [...times].sort((a, b) => a - b);
   const minGap = sorted.slice(1).reduce((m, t, i) => Math.min(m, t - sorted[i]), Infinity);
+  const monthText = (t: number) => new Date(t).toLocaleDateString(locale, { year: '2-digit', month: 'short', ...(timeZone ? { timeZone } : {}) });
+  if (times.length > 1 && minGap >= 28 * DAY_MS) return times.map(monthText);
+  if (times.length > 1 && minGap >= 23 * 3_600_000 && spanMs <= 120 * DAY_MS) return times.map((t) => dayMonthText(t, locale, timeZone));
   if (spanMs <= 2 * DAY_MS) return times.map((t) => clockText(t, locale, timeZone));
   if (spanMs <= 120 * DAY_MS) {
     return times.map((t) => (minGap < DAY_MS ? `${dayMonthText(t, locale, timeZone)} ${clockText(t, locale, timeZone)}` : dayMonthText(t, locale, timeZone)));
   }
-  return times.map((t) => new Date(t).toLocaleDateString(locale, { year: '2-digit', month: 'short', ...(timeZone ? { timeZone } : {}) }));
+  return times.map(monthText);
 }
 
 /**
