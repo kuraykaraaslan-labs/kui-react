@@ -32,4 +32,10 @@ describe('AssistantAskBox', () => {
     fireEvent.click(screen.getByRole('button', { name: /Sayaçları okumak/ }));
     expect(screen.getByRole('textbox')).toHaveValue('Sayaçları okumak istiyoruz.');
   });
+
+  it('with an answer column, the reply is drawn beside the box', () => {
+    const { container } = render(<AssistantAskBox onAsk={() => {}} answer={<p>Önerilen çözüm</p>} />);
+    expect(container.querySelector('[data-ask-answer]')).toHaveTextContent('Önerilen çözüm');
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
+  });
 });

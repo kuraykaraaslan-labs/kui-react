@@ -28,6 +28,11 @@ export type AssistantAskBoxProps = {
   examples?: string[];
   /** A line under the box ("Our team sees the suggestion too"). */
   note?: ReactNode;
+  /**
+   * The answer column beside the box (a ChatThread with the reply, its sources and a quote link). When given, the
+   * conversation stays in the page: box and examples left, answer right on a wide container, stacked on a phone.
+   */
+  answer?: ReactNode;
   maxLength?: number;
   disabled?: boolean;
   messages?: Partial<AssistantAskBoxMessages>;
@@ -36,11 +41,11 @@ export type AssistantAskBoxProps = {
 
 /**
  * The assistant's composer on the page itself: a large box where a visitor describes their problem in plain words,
- * with example questions that fill it. Sending hands the text to the page's assistant, which answers in its panel
- * (AssistantLauncher), so consent, limits and the quote flow stay in one place. Enter sends, Shift+Enter breaks the
- * line.
+ * with example questions that fill it. Without `answer`, sending hands the text to the page's AssistantLauncher;
+ * with `answer`, the reply is drawn beside the box and the conversation stays in the page. Enter sends,
+ * Shift+Enter breaks the line.
  */
-export function AssistantAskBox({ onAsk, examples = [], note, maxLength = 1000, disabled = false, messages, className }: AssistantAskBoxProps) {
+export function AssistantAskBox({ onAsk, examples = [], note, answer, maxLength = 1000, disabled = false, messages, className }: AssistantAskBoxProps) {
   const msgs = { ...DEFAULT_ASSISTANT_ASK_BOX_MESSAGES, ...messages };
   const [text, setText] = useState('');
   const id = useId();
@@ -54,8 +59,8 @@ export function AssistantAskBox({ onAsk, examples = [], note, maxLength = 1000, 
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e);
   }
 
-  return (
-    <div className={cn('w-full', className)}>
+  const ask = (
+    <div className={cn(answer != null && '@4xl:border-r @4xl:border-border @4xl:p-6')}>
       <form onSubmit={send} className="rounded-2xl border-2 border-primary bg-surface-raised p-4 ring-4 ring-primary-subtle">
         <label htmlFor={id} className="sr-only">{msgs.label}</label>
         <textarea
@@ -99,6 +104,17 @@ export function AssistantAskBox({ onAsk, examples = [], note, maxLength = 1000, 
         </div>
       )}
       {note && <p className="mt-4 text-xs text-text-secondary">{note}</p>}
+    </div>
+  );
+  if (answer == null) return <div className={cn('w-full', className)}>{ask}</div>;
+  return (
+    <div className={cn('@container w-full', className)}>
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] @4xl:gap-0 @4xl:overflow-hidden @4xl:rounded-[1.25rem] @4xl:border @4xl:border-border @4xl:bg-surface-raised @4xl:shadow-xl">
+        {ask}
+        <div className="flex max-h-[36rem] min-h-[22rem] flex-col rounded-2xl bg-surface-sunken p-6 @4xl:rounded-none" data-ask-answer aria-live="polite">
+          {answer}
+        </div>
+      </div>
     </div>
   );
 }
