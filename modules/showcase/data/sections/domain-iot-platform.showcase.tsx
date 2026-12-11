@@ -33,6 +33,8 @@ import { RpcSendPanel } from '@/modules/domains/iot/rpc/RpcSendPanel';
 import { RpcRequestList } from '@/modules/domains/iot/rpc/RpcRequestList';
 import { RpcRequestDetail } from '@/modules/domains/iot/rpc/RpcRequestDetail';
 import { RpcConsoleView } from '@/modules/domains/iot/rpc/RpcConsoleView';
+import { DeviceManagementPanel } from '@/modules/domains/iot/mgmt/DeviceManagementPanel';
+import { createDemoMgmtAdapter } from '@/modules/domains/iot/mgmt/demo-mgmt';
 import type { RpcCatalogCommand, RpcCommand, RpcRequest } from '@/modules/domains/iot/types/rpc';
 import { DeviceProfileCard } from '@/modules/domains/iot/profile/DeviceProfileCard';
 import { DeviceProfileListView } from '@/modules/domains/iot/profile/DeviceProfileListView';
@@ -940,6 +942,18 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
       variants: [
         { title: 'Statuses', layout: 'side', preview: <div className="flex flex-wrap gap-2">{(['QUEUED', 'SENT', 'DELIVERED', 'SUCCESSFUL', 'FAILED', 'TIMEOUT', 'EXPIRED', 'CANCELLED'] as const).map((s) => <RpcStatusBadge key={s} status={s} />)}</div>, code: '<RpcStatusBadge status="DELIVERED" />' },
         { title: 'With an outcome, medium', layout: 'side', preview: <div className="flex gap-2"><RpcStatusBadge status="TIMEOUT" outcome="unknown" size="md" /><RpcStatusBadge status="SUCCESSFUL" outcome="running" size="md" /></div>, code: '<RpcStatusBadge status="TIMEOUT" outcome="unknown" />' },
+      ],
+    }),
+    entry({
+      id: 'iot-device-management-panel',
+      title: 'DeviceManagementPanel',
+      abbr: 'DM',
+      description: 'What a device managed over MQTT (mgmt/1) says about itself, read on demand: Status (current values, active alarms, running jobs; a job read again or cancelled behind a confirmation), Logs (page after page, lowest level filter, in the LogViewer) and Diagnostics (label/value rows). A device without mgmt says why.',
+      filePath: 'modules/domains/iot/mgmt/DeviceManagementPanel.tsx',
+      usage: `<DeviceManagementPanel adapter={mgmtAdapter} deviceId={deviceId} />`,
+      variants: [
+        { title: 'A managed device', layout: 'stack', preview: <DeviceManagementPanel adapter={createDemoMgmtAdapter()} deviceId="demo-1" />, code: '<DeviceManagementPanel adapter={adapter} deviceId={deviceId} />' },
+        { title: 'Firmware without every capability', layout: 'stack', preview: <DeviceManagementPanel adapter={createDemoMgmtAdapter({ management: { state: 'missing', missing: ['secret.ref'] } })} deviceId="demo-2" />, code: '<DeviceManagementPanel adapter={adapter} deviceId={deviceId} />' },
       ],
     }),
     entry({

@@ -238,6 +238,13 @@ export {
 } from './esim';
 export type { EsimAdapter, EsimMessages, EsimMessagesInput } from './esim';
 
+// ── Device management (next-boilerplate phase 88 MQ1.9, mgmt/1): a device's status, log and diagnostics read on demand, its jobs ──────
+export {
+  DeviceManagementPanel, MgmtTextProvider, MgmtApiError, isMgmtApiError, createDemoMgmtAdapter,
+  MGMT_MESSAGES, mergeMgmtMessages, mgmtMessagesFrom, flattenMgmtMessages,
+} from './mgmt';
+export type { DeviceManagementPanelProps, MgmtAdapter, MgmtMessages, MgmtMessagesInput, MgmtView, MgmtStatus, MgmtJob, MgmtLogPage, MgmtDiag } from './mgmt';
+
 // ── Rate limits (next-boilerplate iot-gateway 06 §6.4, W8G-6): the device page's "Rate limits" header button and drawer (read-only) ──────
 export {
   DeviceRateLimitsAction, DeviceRateLimitsPanel, limitText, createDemoRateLimitsAdapter, DEMO_RATE_LIMITS,
