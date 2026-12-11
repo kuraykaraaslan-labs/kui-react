@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { cn } from '@/libs/utils/cn';
 import { MapCanvas, type MapTilesConfig } from '@/modules/ui/MapView';
 import { useMapTileSource } from '@/modules/ui/MapView/MapTilesProvider';
 import { tileSourceTiles } from '@/modules/ui/MapView/tiles';
@@ -30,7 +31,7 @@ export type MapWidgetViewProps = WidgetViewProps & {
 
 /** `map`: bound rows as markers on a card-less map that fills the card, with an optional colour legend. */
 export function MapWidgetView({
-  settings, data, locale, renderLink, onMarkerClick, onNavigate, tiles: tilesProp, imagery, loadingLabel, ariaLabel, legendLabel, layerLabels, resolveUrl, onControl, controlDisabledReason,
+  settings, format, data, locale, renderLink, onMarkerClick, onNavigate, tiles: tilesProp, imagery, loadingLabel, ariaLabel, legendLabel, layerLabels, resolveUrl, onControl, controlDisabledReason,
 }: MapWidgetViewProps) {
   const kit = useKitMessages();
   // "Follow the theme": the host's tiles, else the installation's source, else the style's own (quiet) basemap.
@@ -44,10 +45,10 @@ export function MapWidgetView({
   const layerKey = JSON.stringify(layerLabels ?? null);
   const g = useMemo(
     () => mapModel(settings, data, locale, {
-      messages: { map: kit.map, common: kit.common }, resolveUrl, tiles, imagery, loadingLabel, ariaLabel, legendLabel, movable,
+      messages: { map: kit.map, common: kit.common }, resolveUrl, tiles, imagery, loadingLabel, ariaLabel, legendLabel, movable, format,
       layerLabels: JSON.parse(layerKey) as MapWidgetViewProps['layerLabels'] ?? undefined, hasMarkerClick, hasNavigate,
     }),
-    [settings, data, locale, kit.map, kit.common, resolveUrl, tiles, imagery, loadingLabel, ariaLabel, legendLabel, layerKey, hasMarkerClick, hasNavigate, movable],
+    [settings, data, locale, kit.map, kit.common, resolveUrl, tiles, imagery, loadingLabel, ariaLabel, legendLabel, layerKey, hasMarkerClick, hasNavigate, movable, format],
   );
   const { markers, zones, routes, legend, layers } = g;
   // The layer switch (20.3d): which layers are on. Hidden ones still frame the view, so switching never moves the map.
@@ -58,7 +59,12 @@ export function MapWidgetView({
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(replay.speed);
-  useEffect(() => { setSpeed(replay.speed); }, [replay.speed]);
+  // a new default pace (the settings changed) resets the viewer's choice: adjusted while rendering, not in an effect
+  const [paceOf, setPaceOf] = useState(replay.speed);
+  if (paceOf !== replay.speed) {
+    setPaceOf(replay.speed);
+    setSpeed(replay.speed);
+  }
   useEffect(() => {
     if (!playing) return undefined;
     let last = performance.now();
@@ -123,7 +129,7 @@ export function MapWidgetView({
           <span role="group" aria-label={kit.map.speed} className="flex gap-0.5">
             {replay.speeds.map((v) => (
               <button key={v} type="button" aria-pressed={speed === v}
-                className={`rounded px-1.5 py-0.5 tabular-nums focus-visible:ring-2 focus-visible:ring-border-focus ${speed === v ? 'bg-primary text-primary-fg' : 'hover:bg-surface-sunken'}`}
+                className={cn('rounded px-1.5 py-0.5 tabular-nums focus-visible:ring-2 focus-visible:ring-border-focus', speed === v ? 'bg-primary text-primary-fg' : 'hover:bg-surface-sunken')}
                 onClick={() => setSpeed(v)}>{v}×</button>
             ))}
           </span>

@@ -6,8 +6,8 @@ import { cn } from '@/libs/utils/cn';
 import type { MapImage, MapMarker, MapRoute, MapTilesConfig, MapZone } from '@/modules/ui/MapView';
 import type { SlotData } from '../kind';
 import type { CommonMessages, MapViewMessages } from '../messages';
-import { valueMapList } from '../settings/source-meta';
-import { cssColor, rangeFor, type ColorRange, type RangeEdges } from '../settings/style';
+import { metaFormat, valueMapList } from '../settings/source-meta';
+import { cssColor, rangeFor, type ColorRange, type RangeEdges, type ValueFormat } from '../settings/style';
 import type { Sparse } from '../settings/types';
 import { hostImageSrc } from './content-logic';
 import { hiddenColumns, isAlertValue, labelModeOf, labelShown, labelText, redactRow } from './overlay-logic';
@@ -147,7 +147,7 @@ function rowColor(row: Row, s: S, valueColors: ValueColor[] | undefined): string
 export function buildMarkers(
   slot: SlotData | undefined, settings: Sparse, locale?: string, image: MapImage | null = null,
   texts: { open?: string } & Partial<CommonMessages> = {},
-  host: { resolveUrl?: (url: string) => string; movable?: boolean } = {},
+  host: { resolveUrl?: (url: string) => string; movable?: boolean; format?: ValueFormat } = {},
 ): BuiltMarkers {
   const yesNo = texts.yes || texts.no ? { yes: texts.yes ?? 'Yes', no: texts.no ?? 'No' } : undefined;
   const s = settings as S;
@@ -188,7 +188,8 @@ export function buildMarkers(
       if (v === null || v === undefined || v === '') return [];
       const def = declared.find((c) => c.key === key);
       const mapped = key === s.colorColumn ? matchValue(v, valueColors)?.label : undefined;
-      return [{ label: def?.label || key, value: mapped || cellText(v, def?.type, {}, {}, locale, undefined, yesNo) }];
+      // as the table words it: the card's value format, under the unit and decimals the source declares for the column
+      return [{ label: def?.label || key, value: mapped || cellText(v, def?.type, host.format ?? {}, metaFormat(def), locale, undefined, yesNo) }];
     });
     // Coloured by a status column: the status names itself under the title (unless it is already a field).
     const statusRaw = byColumn && !fieldsOf.includes(s.colorColumn!) ? row[s.colorColumn!] : undefined;
@@ -383,6 +384,8 @@ export interface MapModelInput {
   imagery?: MapTilesConfig;
   /** The host can write a dropped marker back (a command is bound and allowed). */
   movable?: boolean;
+  /** The card's value format (`core:format`): the tooltip's numbers, under each column's declared unit and decimals. */
+  format?: ValueFormat;
 }
 
 /**
@@ -394,7 +397,7 @@ export function mapModel(settings: Sparse, data: Record<string, SlotData | undef
   const s = settings as S;
   const m = i.messages.map;
   const image = mapImage(settings, i.resolveUrl, data.image?.value);
-  const { markers, rows } = buildMarkers(data.points, settings, locale, image, { open: m.open, ...i.messages.common }, { resolveUrl: i.resolveUrl, movable: i.movable });
+  const { markers, rows } = buildMarkers(data.points, settings, locale, image, { open: m.open, ...i.messages.common }, { resolveUrl: i.resolveUrl, movable: i.movable, format: i.format });
   const legend = s.legend === false ? [] : mapLegend(data.points, settings);
   const zones = buildZones(data.zones, settings, image);
   const routes = buildRoutes(data.routes, settings, image);

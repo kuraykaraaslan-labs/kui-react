@@ -1575,15 +1575,15 @@
       "name": "Day",
       "data": [
        {
-        "x": "10:05",
+        "x": "18 Oct",
         "y": 5
        },
        {
-        "x": "10:05",
+        "x": "19 Oct",
         "y": 7
        },
        {
-        "x": "10:05",
+        "x": "20 Oct",
         "y": 6
        }
       ],
@@ -1600,15 +1600,15 @@
       "name": "After dark",
       "data": [
        {
-        "x": "10:05",
+        "x": "18 Oct",
         "y": 2
        },
        {
-        "x": "10:05",
+        "x": "19 Oct",
         "y": 3
        },
        {
-        "x": "10:05",
+        "x": "20 Oct",
         "y": 3
        }
       ],
@@ -3786,7 +3786,10 @@
      "linkTemplate": "/devices/{id}",
      "linkLabel": "Details"
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -3810,7 +3813,7 @@
         },
         {
          "label": "Level",
-         "value": "4.2"
+         "value": "4.2 m"
         }
        ],
        "color": "var(--success)",
@@ -3837,7 +3840,7 @@
         },
         {
          "label": "Level",
-         "value": "0.4"
+         "value": "0.4 m"
         }
        ],
        "color": "#dc2626",
@@ -3864,7 +3867,7 @@
         },
         {
          "label": "Level",
-         "value": "2.75"
+         "value": "2.75 m"
         }
        ],
        "color": "var(--success)",
@@ -4157,7 +4160,10 @@
      "centerLat": 39,
      "centerLng": 35
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -4502,7 +4508,10 @@
       }
      ]
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -4793,7 +4802,10 @@
      "labelAnonymous": false,
      "identityColumns": []
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -5153,7 +5165,10 @@
      "labelAnonymous": false,
      "identityColumns": []
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -5431,7 +5446,10 @@
      "imageWidth": 800,
      "imageHeight": 600
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": {
@@ -5598,7 +5616,10 @@
      "labelAnonymous": false,
      "identityColumns": []
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -7253,7 +7274,10 @@
      "labelAnonymous": false,
      "identityColumns": []
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -7479,7 +7503,10 @@
      "labelAnonymous": false,
      "identityColumns": []
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,
@@ -7646,7 +7673,10 @@
      "imageHeight": 800,
      "idColumn": "id"
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": {
@@ -7841,7 +7871,10 @@
      "imageWidth": 1200,
      "imageHeight": 800
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": {
@@ -8039,7 +8072,10 @@
      "labelAnonymous": false,
      "identityColumns": []
     },
-    "format": {}
+    "format": {
+     "unitPosition": "after",
+     "notation": "standard"
+    }
    },
    "model": {
     "image": null,

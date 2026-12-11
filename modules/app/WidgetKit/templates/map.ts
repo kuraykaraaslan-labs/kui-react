@@ -23,7 +23,8 @@ export const MAP: SettingsTemplate = {
   version: 2,
   namespace: '',
   label: 'Map',
-  format: false,
+  // the tooltip's numbers (under each column's declared unit and decimals)
+  format: true,
   exportable: true,
   cardDefaults: { padding: 0 },
   groups: [

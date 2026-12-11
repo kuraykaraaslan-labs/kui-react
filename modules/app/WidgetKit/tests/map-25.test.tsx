@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the canvas mock records whatever props it is handed
 const seen = vi.hoisted(() => ({ props: null as null | Record<string, any> }));
 vi.mock('@/modules/ui/MapView', async (orig) => ({
   ...(await orig<typeof import('@/modules/ui/MapView')>()),
@@ -212,5 +213,26 @@ describe('route replay (25.6)', () => {
       render(<MapWidgetView settings={settings()} format={{}} data={{ points: table([]), routes: slot(timed) }} />);
       expect(screen.getAllByRole('group', { name: 'Route replay' })).toHaveLength(1);
     });
+  });
+});
+
+describe('the tooltip words numbers as the table does', () => {
+  const points = table([{ lat: 41, lng: 29, name: 'Meter 1', e: 3454123.4567 }], {
+    columns: [{ key: 'name', label: 'Name', type: 'text' }, { key: 'e', label: 'Reading', type: 'number', unit: 'Wh', decimals: 3 }],
+  });
+  const fields = (format: Record<string, unknown> = {}, cols?: unknown[]) => buildMarkers(
+    cols ? { ...points, columns: cols } as typeof points : points, settings({ labelColumn: 'name', tooltipColumns: ['e'] }), 'en', null, {}, { format },
+  ).markers[0].tooltip?.fields;
+
+  it('uses the unit and decimals the source declares for the column', () => {
+    expect(fields()).toEqual([{ label: 'Reading', value: '3,454,123.457 Wh' }]);
+  });
+
+  it('uses the card\'s value format where the column declares none', () => {
+    expect(fields({ decimals: 1, unit: 'kWh' }, [{ key: 'e', label: 'Reading', type: 'number' }])).toEqual([{ label: 'Reading', value: '3,454,123.5 kWh' }]);
+  });
+
+  it('offers the value format on the map card', () => {
+    expect(MAP.format).toBe(true);
   });
 });
