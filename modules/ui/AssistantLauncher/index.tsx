@@ -704,3 +704,6 @@ export function AssistantQuote({ className, ...rest }: AssistantQuoteProps) {
     />
   );
 }
+
+export { AssistantAskBox, DEFAULT_ASSISTANT_ASK_BOX_MESSAGES } from './AssistantAskBox';
+export type { AssistantAskBoxProps, AssistantAskBoxMessages } from './AssistantAskBox';

@@ -20,6 +20,8 @@ import { Timetable, type TimetableSession } from '@/modules/domains/landing/sche
 import { ImageMarks } from '@/modules/domains/landing/media/ImageMarks';
 import { Branches, type Branch } from '@/modules/domains/landing/locations/Branches';
 import { BeforeAfter } from '@/modules/domains/landing/media/BeforeAfter';
+import { CompareLists } from '@/modules/domains/landing/feature/CompareLists';
+import { TopicPicker, type PickerTopic } from '@/modules/domains/landing/listing/TopicPicker';
 import { QuoteCalculator } from '@/modules/domains/landing/pricing/QuoteCalculator';
 import { EventDates } from '@/modules/domains/landing/events/EventDates';
 import { CareersSection } from '@/modules/domains/landing/careers/CareersSection';
@@ -49,6 +51,15 @@ import type {
 } from '@/modules/domains/landing/types';
 
 /* ─── demo data ─── */
+
+const PICKER_TOPICS: PickerTopic[] = [
+  { id: 'water', title: 'Water, pumps and tanks', hint: 'Level, pumps, flow', href: '?topic=water', image: 'https://images.unsplash.com/photo-1581093450021-4a7360e9a6b5?w=600&q=70' },
+  { id: 'meters', title: 'Meters and energy', hint: 'Electricity, water, gas', href: '?topic=meters', image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&q=70' },
+  { id: 'production', title: 'Production line', hint: 'Downtime, counts, MES', href: '?topic=production', image: 'https://images.unsplash.com/photo-1565043666747-69f6646db940?w=600&q=70' },
+  { id: 'cold', title: 'Cold chain', hint: 'Temperature alarms', href: '?topic=cold', image: null },
+  { id: 'farming', title: 'Farming and irrigation', hint: 'Soil, valves, weather', href: '?topic=farming', image: null },
+  { id: 'rooms', title: 'Server rooms', hint: 'Heat, humidity, leaks', href: '?topic=rooms', image: null },
+];
 
 const HOURS_SHOP: OpeningHoursRow[] = [
   ...(['mo', 'tu', 'we', 'th', 'fr'] as const).map((day) => ({ day, open: '09:00', close: '18:00' })),
@@ -1020,6 +1031,47 @@ function Nav() {
           title: 'Side by side, Turkish labels',
           preview: <BeforeAfter mode="side-by-side" labels={{ before: 'Önce', after: 'Sonra' }} pairs={[{ before: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80&sat=-100', after: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80', caption: 'Fade and beard' }]} />,
           code: `<BeforeAfter mode="side-by-side" labels={{ before: 'Önce', after: 'Sonra' }} pairs={pairs} />`,
+        },
+      ],
+    },
+    {
+      id: 'landing-compare-lists',
+      title: 'CompareLists',
+      category: 'Domain',
+      abbr: 'Cx',
+      description: 'Two short lists side by side, how a job is done today (crosses, muted) and with the product (ticks, primary colour). Sells the result instead of the parts; stacks on a narrow container.',
+      filePath: 'modules/domains/landing/feature/CompareLists.tsx',
+      sourceCode: `import { CompareLists } from '@/modules/domains/landing/feature/CompareLists';
+<CompareLists before={{ label: 'Today', items: ['Someone drives out to read the meter'] }} after={{ label: 'With us', items: ['Every reading on one screen'] }} />`,
+      variants: [
+        {
+          title: 'Today / with us',
+          preview: (
+            <CompareLists
+              className="max-w-2xl"
+              before={{ label: 'Today', items: ['Someone drives out to read each meter', 'A fault is noticed when customers call', 'Reports are typed into a spreadsheet'] }}
+              after={{ label: 'With us', items: ['Every reading live on one screen', 'An alarm the moment a limit is crossed', 'Reports ready on their own'] }}
+            />
+          ),
+          code: `<CompareLists before={{ label: 'Today', items: today }} after={{ label: 'With us', items: withUs }} />`,
+        },
+      ],
+    },
+    {
+      id: 'landing-topic-picker',
+      title: 'TopicPicker',
+      category: 'Domain',
+      abbr: 'Tc',
+      description: 'Picture tiles a visitor recognises their own work in, each a link that filters the list below; the chosen one is marked aria-current. Six in a row on a wide container, two on a phone; smaller topics follow as chips.',
+      filePath: 'modules/domains/landing/listing/TopicPicker.tsx',
+      sourceCode: `import { TopicPicker } from '@/modules/domains/landing/listing/TopicPicker';
+<TopicPicker topics={topics} activeId="water" more={[{ label: 'Smart parking', href: '?topic=parking' }]} />`,
+      variants: [
+        {
+          title: 'Use cases by topic',
+          layout: 'stack' as const,
+          preview: <TopicPicker topics={PICKER_TOPICS} activeId="water" moreLabel="More" more={[{ label: 'Smart parking', href: '?topic=parking' }, { label: 'Vehicle tracking', href: '?topic=vehicles' }, { label: 'All', href: '?' }]} />,
+          code: `<TopicPicker topics={topics} activeId={current} more={smallTopics} />`,
         },
       ],
     },

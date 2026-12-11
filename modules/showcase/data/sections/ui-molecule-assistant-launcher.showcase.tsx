@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { Button } from '@/modules/ui/Button';
 import {
+  AssistantAskBox,
   AssistantCard,
   AssistantLauncher,
   AssistantQuickReplies,
@@ -321,6 +322,30 @@ function OfflineDemo() {
 
 export function buildAssistantLauncherData(): ShowcaseComponent[] {
   return [
+    {
+      id: 'assistant-ask-box',
+      title: 'AssistantAskBox',
+      category: 'Organism',
+      abbr: 'Ax',
+      description:
+        "The assistant's composer on the page itself: a large box where a visitor describes the problem in plain words, with example questions that fill it. Sending calls `onAsk` with the text; the page hands it to its AssistantLauncher, which answers in the panel, so consent, limits and the quote flow stay in one place. Enter sends, Shift+Enter breaks the line; every string from `messages`.",
+      filePath: 'modules/ui/AssistantLauncher/AssistantAskBox.tsx',
+      sourceCode: `<AssistantAskBox onAsk={(text) => { setOpen(true); ask(text); }} examples={examples} note="Our team sees the suggestion too." />`,
+      variants: [
+        {
+          title: 'With examples',
+          preview: (
+            <AssistantAskBox
+              className="max-w-xl"
+              onAsk={() => {}}
+              examples={['I want to see the water level of the village tank on my phone.', 'Show me how long the machines stand still.']}
+              note="Our team sees the suggestion too and may call you."
+            />
+          ),
+          code: `<AssistantAskBox onAsk={handOver} examples={examples} note={note} />`,
+        },
+      ],
+    },
     {
       id: 'assistant-launcher',
       title: 'AssistantLauncher',

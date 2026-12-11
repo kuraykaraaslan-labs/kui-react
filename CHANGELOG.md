@@ -6,6 +6,17 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- Landing `CompareLists`: two short lists side by side, how a job is done today (crosses, muted) and with the product (ticks,
+  primary colour); stacks on a narrow container. For a marketing hero that sells the result instead of the parts.
+- Landing `TopicPicker`: picture tiles a visitor recognises their own work in, each a plain link that filters the list below
+  (the chosen one `aria-current`), six in a row on a wide container, two on a phone, smaller topics as chips; optional
+  `onSelect` for client-side filtering.
+- `AssistantAskBox`: the assistant's composer on the page itself, a large box for describing a problem in plain words with
+  example questions that fill it; `onAsk` hands the text to the page's `AssistantLauncher`, so consent, limits and the quote
+  flow stay in the panel. Enter sends, Shift+Enter breaks the line, every string from `messages`.
+
+### Added
+
 - IoT `DeviceTable`: `variant` (`'full' | 'plain'`, default `'full'`, so existing users are unchanged). `plain` takes the look of
   a dashboard's standard table card (WidgetKit `DataTableView`, `data.table`): no toolbar (search, Filters, rows per page) and no
   pager; every row sits in a region that scrolls inside the card under a sticky 32 px header on the subtle band, 36 px rows split
