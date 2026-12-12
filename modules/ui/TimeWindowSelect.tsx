@@ -1,5 +1,7 @@
 'use client';
 import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faClock } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { Popover } from './Overlays/Popover';
 import {
@@ -292,9 +294,7 @@ export function TimeWindowSelect({
           aria-label={`${m.open}: ${summarize(value, m)}`}
           className={cn('inline-flex h-8 max-w-full items-center gap-2 rounded-md border border-border bg-surface-base px-3 text-sm text-text-primary hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus', className)}
         >
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-text-secondary" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <circle cx="10" cy="10" r="7.25" /><path d="M10 6v4l2.5 2.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <FontAwesomeIcon icon={faClock} className="h-3.5 w-3.5 shrink-0 text-text-secondary" aria-hidden="true" />
           <span className="truncate">{summarize(value, m)}</span>
         </button>
       }

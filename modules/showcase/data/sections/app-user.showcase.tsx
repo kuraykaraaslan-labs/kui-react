@@ -4,7 +4,7 @@ import { AppCommandBar, registerCommands, type CommandItem } from '@/modules/app
 import { useEffect, useState } from 'react';
 import type { ShowcaseComponent } from '../showcase.types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHouse, faUsers, faCreditCard, faReceipt, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faHouse, faUsers, faCreditCard, faReceipt, faPlus, faBagShopping, faBell, faBook, faBox, faBug, faChartColumn, faClockRotateLeft, faKeyboard, faPalette, faRocket, faSackDollar, faScrewdriverWrench } from '@fortawesome/free-solid-svg-icons';
 
 const SEARCH_RESULTS: SearchResult[] = [
   { id: 'dash',        label: 'Dashboard',     description: 'Overview page',               icon: <FontAwesomeIcon icon={faHouse}       className="w-3.5 h-3.5" />, category: 'Pages'    },
@@ -87,24 +87,24 @@ function AppCommandBarContributedDemo() {
 
 function AppCommandBarDemo({ variant }: { variant?: 'default' | 'custom' | 'fuzzy' }) {
   const customItems: CommandItem[] = [
-    { icon: '🛍️', label: 'View Orders',    shortcut: 'G O', category: 'Navigation' },
-    { icon: '📦', label: 'Inventory',      shortcut: 'G I', category: 'Navigation' },
-    { icon: '💰', label: 'New Sale',       shortcut: '⌘N',  category: 'Actions', onClick: () => {} },
-    { icon: '📊', label: 'Export Report',  shortcut: '⌘E',  category: 'Actions', onClick: () => {} },
-    { icon: '🕐', label: 'Order #1042',    category: 'Recent' },
-    { icon: '🕑', label: 'Customer: Acme', category: 'Recent' },
+    { icon: <FontAwesomeIcon icon={faBagShopping} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'View Orders',    shortcut: 'G O', category: 'Navigation' },
+    { icon: <FontAwesomeIcon icon={faBox} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Inventory',      shortcut: 'G I', category: 'Navigation' },
+    { icon: <FontAwesomeIcon icon={faSackDollar} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'New Sale',       shortcut: '⌘N',  category: 'Actions', onClick: () => {} },
+    { icon: <FontAwesomeIcon icon={faChartColumn} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Export Report',  shortcut: '⌘E',  category: 'Actions', onClick: () => {} },
+    { icon: <FontAwesomeIcon icon={faClockRotateLeft} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Order #1042',    category: 'Recent' },
+    { icon: <FontAwesomeIcon icon={faClockRotateLeft} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Customer: Acme', category: 'Recent' },
   ];
 
   // M1 — bespoke groups + fuzzy-search-resistant labels. Try typing
   // "kbd", "asgn" or "rls" to exercise the subsequence matcher.
   const fuzzyItems: CommandItem[] = [
-    { icon: '⌨️', label: 'Open Keyboard Shortcuts',    shortcut: '?',   category: 'Help',         keywords: ['kbd', 'shortcuts'] },
-    { icon: '📚', label: 'Browse Documentation',       shortcut: 'G H', category: 'Help' },
-    { icon: '🔔', label: 'Notification Preferences',   shortcut: 'G N', category: 'Preferences' },
-    { icon: '🎨', label: 'Switch Theme: Solarized',    shortcut: 'T S', category: 'Preferences' },
-    { icon: '🛠️', label: 'Assign Reviewer to PR-42',  shortcut: 'A R', category: 'Workflows',    keywords: ['asgn', 'review'] },
-    { icon: '🚀', label: 'Release & Tag v1.4.0',       shortcut: 'R T', category: 'Workflows',    keywords: ['rls', 'deploy'] },
-    { icon: '🐛', label: 'Triage Latest Bug Reports',  category: 'Workflows' },
+    { icon: <FontAwesomeIcon icon={faKeyboard} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Open Keyboard Shortcuts',    shortcut: '?',   category: 'Help',         keywords: ['kbd', 'shortcuts'] },
+    { icon: <FontAwesomeIcon icon={faBook} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Browse Documentation',       shortcut: 'G H', category: 'Help' },
+    { icon: <FontAwesomeIcon icon={faBell} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Notification Preferences',   shortcut: 'G N', category: 'Preferences' },
+    { icon: <FontAwesomeIcon icon={faPalette} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Switch Theme: Solarized',    shortcut: 'T S', category: 'Preferences' },
+    { icon: <FontAwesomeIcon icon={faScrewdriverWrench} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Assign Reviewer to PR-42',  shortcut: 'A R', category: 'Workflows',    keywords: ['asgn', 'review'] },
+    { icon: <FontAwesomeIcon icon={faRocket} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Release & Tag v1.4.0',       shortcut: 'R T', category: 'Workflows',    keywords: ['rls', 'deploy'] },
+    { icon: <FontAwesomeIcon icon={faBug} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Triage Latest Bug Reports',  category: 'Workflows' },
   ];
 
   let items: CommandItem[] | undefined;
@@ -171,6 +171,8 @@ export function Demo() {
       filePath: 'modules/app/CommandPalette/index.tsx',
       sourceCode: `'use client';
 import { AppCommandBar } from '@/modules/app/CommandPalette';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faClockRotateLeft, faHouse, faPlus } from '@fortawesome/free-solid-svg-icons';
 
 // With the sample commands (demos only):
 <AppCommandBar demo onSelect={(item) => console.log(item.label)} />
@@ -178,9 +180,9 @@ import { AppCommandBar } from '@/modules/app/CommandPalette';
 // With custom commands:
 <AppCommandBar
   items={[
-    { icon: '🏠', label: 'Dashboard', shortcut: 'G D', category: 'Navigation' },
-    { icon: '➕', label: 'New Project', shortcut: '⌘N', category: 'Actions', onClick: handleNew },
-    { icon: '🕐', label: 'Recent Item', category: 'Recent' },
+    { icon: <FontAwesomeIcon icon={faHouse} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Dashboard', shortcut: 'G D', category: 'Navigation' },
+    { icon: <FontAwesomeIcon icon={faPlus} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'New Project', shortcut: '⌘N', category: 'Actions', onClick: handleNew },
+    { icon: <FontAwesomeIcon icon={faClockRotateLeft} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Recent Item', category: 'Recent' },
   ]}
   trigger={<Button variant="outline" size="sm">⌘K</Button>}
   onSelect={handleSelect}
@@ -205,11 +207,11 @@ import { AppCommandBar } from '@/modules/app/CommandPalette';
           preview: <AppCommandBarDemo variant="fuzzy" />,
           code: `// Try typing "kbd", "asgn" or "rls" to exercise the subsequence matcher.
 const fuzzyItems = [
-  { icon: '⌨️', label: 'Open Keyboard Shortcuts',  shortcut: '?',   category: 'Help',        keywords: ['kbd'] },
-  { icon: '📚', label: 'Browse Documentation',     shortcut: 'G H', category: 'Help' },
-  { icon: '🔔', label: 'Notification Preferences', shortcut: 'G N', category: 'Preferences' },
-  { icon: '🛠️', label: 'Assign Reviewer to PR-42', shortcut: 'A R', category: 'Workflows',   keywords: ['asgn'] },
-  { icon: '🚀', label: 'Release & Tag v1.4.0',     shortcut: 'R T', category: 'Workflows',   keywords: ['rls'] },
+  { icon: <FontAwesomeIcon icon={faKeyboard} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Open Keyboard Shortcuts',  shortcut: '?',   category: 'Help',        keywords: ['kbd'] },
+  { icon: <FontAwesomeIcon icon={faBook} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Browse Documentation',     shortcut: 'G H', category: 'Help' },
+  { icon: <FontAwesomeIcon icon={faBell} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Notification Preferences', shortcut: 'G N', category: 'Preferences' },
+  { icon: <FontAwesomeIcon icon={faScrewdriverWrench} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Assign Reviewer to PR-42', shortcut: 'A R', category: 'Workflows',   keywords: ['asgn'] },
+  { icon: <FontAwesomeIcon icon={faRocket} className="h-3.5 w-3.5" aria-hidden="true" />, label: 'Release & Tag v1.4.0',     shortcut: 'R T', category: 'Workflows',   keywords: ['rls'] },
 ];
 
 <AppCommandBar items={fuzzyItems} />`,

@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { useCallback, useEffect, useState } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { Button } from '@/modules/ui/Button';
@@ -140,7 +142,7 @@ export function JobDetailView({ adapter, jobId, pollMs = 10_000, backHref, devic
 
   return (
     <div className={cn('space-y-4', className)} data-settings-job={job.jobId}>
-      {backHref && <a href={backHref} className="text-sm text-text-secondary hover:text-text-primary">← {m.fleet.back}</a>}
+      {backHref && <a href={backHref} className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary"><FontAwesomeIcon icon={faArrowLeft} className="h-3.5 w-3.5" aria-hidden="true" />{m.fleet.back}</a>}
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h1 className="text-xl font-semibold text-text-primary">{job.name}</h1>

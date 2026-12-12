@@ -11,7 +11,7 @@ import { Meta, Pill } from './ui';
 import {
   FOCUS, ICON_COLUMNS, ICON_NEXT, ICON_PREV, ICON_SEARCH, LINK_CLASS, PAGE_BUTTON, ROW_BUTTON, TOOL_BUTTON,
   applyColumnTransforms, csvCell, csvHeader, tableColumns, tableModel,
-  type CellContent, type Row, type TableColumn, type TableRowModel, type TableSettings as S,
+  type CellContent, type IconDrawing, type Row, type TableColumn, type TableRowModel, type TableSettings as S,
 } from './table-logic';
 
 /** One body row of the kit table: the model's row, keyed by its position. */
@@ -67,9 +67,9 @@ export type DataTableViewProps = WidgetViewProps & {
   now?: number;
 };
 
-const Svg = ({ d, className }: { d: string; className?: string }) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0', className)}>
-    <path d={d} />
+const Svg = ({ icon, className }: { icon: IconDrawing; className?: string }) => (
+  <svg viewBox={icon.viewBox} fill="currentColor" aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0', className)}>
+    <path d={icon.d} />
   </svg>
 );
 /** The footer pager: "1–10 of 42" on the left, previous / page / next on the right. */
@@ -81,11 +81,11 @@ function Pager({ info, page, pages, onPage, canNext, m }: {
       <Meta className="tabular-nums">{info}</Meta>
       <span className="flex items-center gap-1">
         <button type="button" className={PAGE_BUTTON} aria-label={m.previous} title={m.previous} disabled={page <= 1} onClick={() => onPage(page - 1)}>
-          <Svg d={ICON_PREV} />
+          <Svg icon={ICON_PREV} />
         </button>
         <span className="px-1 text-xs tabular-nums text-text-secondary">{m.pageOf(page, pages)}</span>
         <button type="button" className={PAGE_BUTTON} aria-label={m.next} title={m.next} disabled={!canNext} onClick={() => onPage(page + 1)}>
-          <Svg d={ICON_NEXT} />
+          <Svg icon={ICON_NEXT} />
         </button>
       </span>
     </nav>
@@ -179,7 +179,7 @@ export function DataTableView({
 
   const searchInput = (value: string, onChange: (v: string) => void) => (
     <label className="relative flex min-w-0 max-w-72 flex-1 items-center">
-      <Svg d={ICON_SEARCH} className="pointer-events-none absolute left-2.5 text-text-secondary" />
+      <Svg icon={ICON_SEARCH} className="pointer-events-none absolute left-2.5 text-text-secondary" />
       <input
         type="search"
         value={value}
@@ -320,7 +320,7 @@ export function DataTableView({
           {model.columnPicker && (
             <details className="relative ml-auto shrink-0">
               <summary className={cn(TOOL_BUTTON, 'list-none [&::-webkit-details-marker]:hidden')}>
-                <Svg d={ICON_COLUMNS} />{m.columns}
+                <Svg icon={ICON_COLUMNS} />{m.columns}
               </summary>
               <fieldset className="absolute right-0 z-20 mt-1 flex min-w-44 flex-col gap-0.5 rounded-lg border border-border bg-surface-raised p-1.5 shadow-lg">
                 <legend className="sr-only">{m.columns}</legend>

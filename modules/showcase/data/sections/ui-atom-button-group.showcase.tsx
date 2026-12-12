@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faAlignCenter, faAlignLeft, faAlignRight, faList, faMap, faTableCellsLarge } from '@fortawesome/free-solid-svg-icons';
 import { ButtonGroup } from '@/modules/ui/ButtonGroup';
 import { useState } from 'react';
 import type { ShowcaseComponent } from '../showcase.types';
@@ -96,16 +98,16 @@ export function buildButtonGroupData(): ShowcaseComponent[] {
           code: `<ButtonGroup value="week" onChange={setV}\n  items={[\n    { value: 'day',   label: 'Day' },\n    { value: 'week',  label: 'Week' },\n    { value: 'month', label: 'Month', disabled: true },\n  ]}\n/>`,
         },
         {
-          title: 'Icon-style labels',
+          title: 'Icon labels',
           preview: (
             <div className="flex flex-wrap items-center gap-4">
               <ButtonGroup
                 value="grid"
                 onChange={() => {}}
                 items={[
-                  { value: 'list', label: '☰' },
-                  { value: 'grid', label: '⊞' },
-                  { value: 'map', label: '◫' },
+                  { value: 'list', label: <><FontAwesomeIcon icon={faList} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">List</span></> },
+                  { value: 'grid', label: <><FontAwesomeIcon icon={faTableCellsLarge} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Grid</span></> },
+                  { value: 'map', label: <><FontAwesomeIcon icon={faMap} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Map</span></> },
                 ]}
               />
               <ButtonGroup
@@ -113,14 +115,14 @@ export function buildButtonGroupData(): ShowcaseComponent[] {
                 onChange={() => {}}
                 variant="secondary"
                 items={[
-                  { value: 'left', label: '⇤' },
-                  { value: 'center', label: '↔' },
-                  { value: 'right', label: '⇥' },
+                  { value: 'left', label: <><FontAwesomeIcon icon={faAlignLeft} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Align left</span></> },
+                  { value: 'center', label: <><FontAwesomeIcon icon={faAlignCenter} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Align center</span></> },
+                  { value: 'right', label: <><FontAwesomeIcon icon={faAlignRight} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Align right</span></> },
                 ]}
               />
             </div>
           ),
-          code: `// Use single-char labels as icon proxies:\n<ButtonGroup value="grid" onChange={setV}\n  items={[\n    { value: 'list', label: '☰' },\n    { value: 'grid', label: '⊞' },\n    { value: 'map',  label: '◫' },\n  ]}\n/>`,
+          code: `// label takes any ReactNode: pair an icon with an sr-only name so each button stays labelled:\n<ButtonGroup value="grid" onChange={setV}\n  items={[\n    { value: 'list', label: <><FontAwesomeIcon icon={faList} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">List</span></> },\n    { value: 'grid', label: <><FontAwesomeIcon icon={faTableCellsLarge} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Grid</span></> },\n    { value: 'map',  label: <><FontAwesomeIcon icon={faMap} className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">Map</span></> },\n  ]}\n/>`,
         },
       ],
     },

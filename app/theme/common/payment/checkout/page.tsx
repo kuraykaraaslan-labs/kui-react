@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faLock } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 import { AddressSelector } from '@/modules/domains/common/address/AddressSelector';
 import { AddressForm } from '@/modules/domains/common/address/AddressForm';
@@ -344,7 +346,7 @@ export default function CheckoutPage() {
               </Button>
 
               <p className="text-xs text-center text-text-secondary">
-                🔒 Payments are encrypted and secure
+                <FontAwesomeIcon icon={faLock} className="mr-1 h-3 w-3" aria-hidden="true" />Payments are encrypted and secure
               </p>
             </div>
           </StepShell>

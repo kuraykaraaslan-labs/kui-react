@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBars, faCartShopping } from '@fortawesome/free-solid-svg-icons';
 import { AppNav } from '@/modules/app/AppNav';
 import { NavDrawer } from '@/modules/app/NavDrawer';
 import { UserMenu } from '@/modules/domains/common/user/UserMenu';
@@ -62,7 +64,7 @@ function NavDrawerLeftDemo() {
     <NavDrawer
       title="Navigation"
       side="left"
-      trigger={<Button variant="outline" iconLeft={<span>☰</span>}>Open menu</Button>}
+      trigger={<Button variant="outline" iconLeft={<FontAwesomeIcon icon={faBars} className="h-3.5 w-3.5" aria-hidden="true" />}>Open menu</Button>}
       footer={<Button variant="ghost" size="sm" fullWidth>Sign out</Button>}
     >
       <div className="space-y-1 pt-1">
@@ -89,7 +91,7 @@ function NavDrawerRightDemo() {
     <NavDrawer
       title="Cart"
       side="right"
-      trigger={<Button variant="outline">🛒 Cart (3)</Button>}
+      trigger={<Button variant="outline" iconLeft={<FontAwesomeIcon icon={faCartShopping} className="h-3.5 w-3.5" aria-hidden="true" />}>Cart (3)</Button>}
     >
       <div className="space-y-4 pt-1">
         {['Product A — $29', 'Product B — $49', 'Product C — $19'].map((item) => (
@@ -120,6 +122,8 @@ export function buildAppNavData(): ShowcaseComponent[] {
 import { cn } from '@/libs/utils/cn';
 import { NavDrawer } from '@/modules/app/NavDrawer';
 import { Button } from '@/modules/ui/Button';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBars } from '@fortawesome/free-solid-svg-icons';
 
 export function AppNav({ logo, navItems = [], children, sticky = false, bordered = true, className, ...rest }) {
   return (
@@ -127,7 +131,7 @@ export function AppNav({ logo, navItems = [], children, sticky = false, bordered
       bordered && 'border-b border-border', sticky && 'sticky top-0 z-40', className)} {...rest}>
       <div className="md:hidden">
         <NavDrawer title="Navigation" side="left"
-          trigger={<Button variant="ghost" size="sm" iconOnly aria-label="Open navigation menu">☰</Button>}>
+          trigger={<Button variant="ghost" size="sm" iconOnly aria-label="Open navigation menu"><FontAwesomeIcon icon={faBars} className="w-4 h-4" aria-hidden="true" /></Button>}>
           <nav className="flex flex-col gap-0.5 pt-1" aria-label="Mobile navigation">
             {navItems.map((item) => (
               <a key={item.label} href={item.href ?? '#'} aria-current={item.active ? 'page' : undefined}
@@ -218,7 +222,7 @@ export function NavDrawer({ trigger, title = 'Menu', side = 'left', footer, chil
           code: `<NavDrawer
   title="Navigation"
   side="left"
-  trigger={<Button variant="outline" iconLeft={<MenuIcon />}>Open menu</Button>}
+  trigger={<Button variant="outline" iconLeft={<FontAwesomeIcon icon={faBars} className="h-3.5 w-3.5" aria-hidden="true" />}>Open menu</Button>}
   footer={<Button variant="ghost" size="sm" fullWidth>Sign out</Button>}
 >
   <nav className="space-y-1 pt-1">
@@ -233,7 +237,7 @@ export function NavDrawer({ trigger, title = 'Menu', side = 'left', footer, chil
           code: `<NavDrawer
   title="Cart"
   side="right"
-  trigger={<Button variant="outline">🛒 Cart (3)</Button>}
+  trigger={<Button variant="outline" iconLeft={<FontAwesomeIcon icon={faCartShopping} className="h-3.5 w-3.5" aria-hidden="true" />}>Cart (3)</Button>}
 >
   {cartItems.map((item) => (
     <div key={item.id} className="flex justify-between text-sm py-2">

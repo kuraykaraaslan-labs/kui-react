@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowRightFromBracket, faGear, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 import { LoginForm } from '@/modules/domains/common/auth/LoginForm';
 import { AuthLayout } from '@/modules/domains/common/auth/AuthLayout';
@@ -264,10 +266,10 @@ function UserMenuCustomDemo() {
       <UserMenu
         user={AUTHOR_USER}
         items={[
-          { type: 'item', label: 'My Posts',  icon: '📝' },
-          { type: 'item', label: 'Settings',  icon: '⚙️' },
+          { type: 'item', label: 'My Posts',  icon: <FontAwesomeIcon icon={faPenToSquare} className="h-3.5 w-3.5" aria-hidden="true" /> },
+          { type: 'item', label: 'Settings',  icon: <FontAwesomeIcon icon={faGear} className="h-3.5 w-3.5" aria-hidden="true" /> },
           { type: 'separator' },
-          { type: 'item', label: 'Sign Out',  icon: '↩️', danger: true },
+          { type: 'item', label: 'Sign Out',  icon: <FontAwesomeIcon icon={faArrowRightFromBracket} className="h-3.5 w-3.5" aria-hidden="true" />, danger: true },
         ]}
       />
     </div>
@@ -817,7 +819,7 @@ import { UserMenu } from '@/modules/domains/common/user/UserMenu';
 <UserMenu user={currentUser} align="right" />`,
       variants: [
         { title: 'Admin user', preview: <UserMenuAdminDemo />, code: `<UserMenu user={{ userId: 'u1', email: 'admin@acme.com', userRole: 'ADMIN', userStatus: 'ACTIVE', userProfile: { name: 'Jane Doe', profilePicture: null } }} />` },
-        { title: 'Custom items', preview: <UserMenuCustomDemo />, code: `<UserMenu user={authorUser} items={[\n  { type: 'item', label: 'My Posts', icon: '📝' },\n  { type: 'separator' },\n  { type: 'item', label: 'Sign Out', icon: '↩️', danger: true },\n]} />` },
+        { title: 'Custom items', preview: <UserMenuCustomDemo />, code: `<UserMenu user={authorUser} items={[\n  { type: 'item', label: 'My Posts', icon: <FontAwesomeIcon icon={faPenToSquare} className="h-3.5 w-3.5" aria-hidden="true" /> },\n  { type: 'separator' },\n  { type: 'item', label: 'Sign Out', icon: <FontAwesomeIcon icon={faArrowRightFromBracket} className="h-3.5 w-3.5" aria-hidden="true" />, danger: true },\n]} />` },
         { title: 'Contributed items (merged)', preview: <UserMenuContributedDemo />, code: `// extraItems merge with Profile / Settings / Sign out instead of replacing them.\n// No group: joins the account items. No order: after them, before sign out (order 1000).\n<UserMenu\n  user={currentUser}\n  profileHref="/me"\n  onSignOut={signOut}\n  extraItems={[\n    { id: 'dnd', label: 'Do not disturb', group: 'status', order: 10 },\n    { id: 'preferences', label: 'Preferences' },\n    { id: 'switch-tenant', label: 'Switch workspace', group: 'workspace', order: 600 },\n    { id: 'stop-impersonating', label: 'Stop impersonating', group: 'session', order: 900, hidden: !impersonating },\n  ]}\n/>` },
         { title: 'Session user, no Settings, in a portal', preview: <UserMenuSessionDemo />, code: `// A session user (email + profile, no role): the trigger shows the name alone.\n// A hidden item with a built-in id leaves Settings out; portal opens the menu in\n// document.body so a sticky top bar cannot clip it.\n<UserMenu\n  user={{ email: 'sam@acme.com', userProfile: { name: 'Sam Lee' } }}\n  profileHref="/me"\n  signOutHref="/logout"\n  mergeItems\n  items={[{ id: 'settings', label: 'Settings', hidden: true }]}\n  portal\n/>` },
       ],

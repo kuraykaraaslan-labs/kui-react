@@ -18,6 +18,8 @@ import {
 import { RULE_STATES } from './scene-rules-logic';
 import type { SceneSetupRulesMessages } from './scene-setup-messages';
 import type { SceneKey } from './scene-binding-logic';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons';
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -156,8 +158,8 @@ export function SceneSetupRules({ rules, onChange, keys, keysLoading, columns = 
                   {problems > 0 && <Badge tone="error">{m.problems(problems)}</Badge>}
                   {stales.length > 0 && <Badge tone="warning" title={stales.map((s) => (s.field === 'target' ? m.staleTarget(s.name) : m.staleOf(s.name))).join(' ')}>{m.staleBadge}</Badge>}
                   <span className="ml-auto flex items-center gap-0.5">
-                    <button type="button" className={SMALL_BUTTON} data-move="up" disabled={index === 0} aria-label={`${m.moveUp}: ${name}`} onClick={() => moveRule(index, 'up')}>↑</button>
-                    <button type="button" className={SMALL_BUTTON} data-move="down" disabled={index >= rules.length - 1} aria-label={`${m.moveDown}: ${name}`} onClick={() => moveRule(index, 'down')}>↓</button>
+                    <button type="button" className={SMALL_BUTTON} data-move="up" disabled={index === 0} aria-label={`${m.moveUp}: ${name}`} onClick={() => moveRule(index, 'up')}><FontAwesomeIcon icon={faArrowUp} className="h-3 w-3" aria-hidden="true" /></button>
+                    <button type="button" className={SMALL_BUTTON} data-move="down" disabled={index >= rules.length - 1} aria-label={`${m.moveDown}: ${name}`} onClick={() => moveRule(index, 'down')}><FontAwesomeIcon icon={faArrowDown} className="h-3 w-3" aria-hidden="true" /></button>
                     <button type="button" className={SMALL_BUTTON} aria-label={`${m.duplicate}: ${name}`} onClick={() => { const r = run(duplicateDesignRule(rules, index)); if (r.index !== undefined && !r.refused) setOpen(r.index); }}>{m.duplicate}</button>
                     <button
                       type="button" className={cn(SMALL_BUTTON, 'hover:text-error')} aria-label={`${m.delete}: ${name}`}

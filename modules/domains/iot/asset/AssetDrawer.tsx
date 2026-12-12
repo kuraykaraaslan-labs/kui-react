@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowsUpDownLeftRight, faChartLine, faEllipsis, faPen, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faArrowsUpDownLeftRight, faChartLine, faEllipsis, faPen, faPlus, faTrash, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { Button } from '@/modules/ui/Button';
 import { DataTable } from '@/modules/ui/Table/DataTable';
@@ -307,7 +307,7 @@ function PathButtons({ path, onOpen, label }: { path: AssetRecord['ancestors']; 
     <nav aria-label={label} className="flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-text-secondary">
       {path.map((p, i) => (
         <span key={p.assetId} className="inline-flex min-w-0 items-center gap-1">
-          {i > 0 && <span aria-hidden="true">›</span>}
+          {i > 0 && <FontAwesomeIcon icon={faChevronRight} className="h-2.5 w-2.5" aria-hidden="true" />}
           <button type="button" onClick={() => onOpen(p.assetId)} className={cn('truncate rounded hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus', TOUCH)}>
             {p.name}
           </button>

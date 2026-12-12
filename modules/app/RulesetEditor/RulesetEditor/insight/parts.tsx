@@ -30,7 +30,8 @@ export const Badge = ({ tone, dot, children }: { tone: keyof typeof BADGE; dot?:
 
 /* the router's buttons and selects, value for value (theme: kui-form.css and kui-pages.css) */
 export const selectCls = 'h-10 min-h-10 min-w-0 flex-[1_1_8rem] appearance-none rounded-[var(--radius-md)] border border-border bg-surface-base bg-[length:1.125rem] bg-[position:right_.625rem_center] bg-no-repeat px-3 py-2 text-sm leading-normal text-text-primary transition-colors focus-visible:border-border-focus focus-visible:outline-2 focus-visible:outline-border-focus';
-export const chevron = "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='%236b7280' d='M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4z'/></svg>\")";
+/** Font Awesome chevron-down (the kit's icon set). */
+export const chevron = "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-185.6 -153.6 819.2 819.2'><path fill='%236b7280' d='M201.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 338.7 54.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z'/></svg>\")";
 export const iconBtn = 'inline-flex h-9 min-h-9 w-9 min-w-9 flex-none items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border bg-surface-base p-0 text-sm font-medium leading-[1.25] text-text-primary transition-colors hover:bg-surface-overlay focus-visible:outline-2 focus-visible:outline-border-focus';
 /** a `.btn.cbi-button` of the router that is smaller than the tool row's: the caller sets padding and text size */
 export const btnCls = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface-base font-medium leading-[1.25] text-text-primary transition-colors hover:bg-surface-overlay focus-visible:outline-2 focus-visible:outline-border-focus';

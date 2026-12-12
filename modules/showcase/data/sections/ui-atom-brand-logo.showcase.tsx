@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { BrandLogo } from '@/modules/ui/BrandLogo';
 import type { ShowcaseComponent } from '../showcase.types';
 
@@ -94,12 +96,12 @@ export function buildBrandLogoData(): ShowcaseComponent[] {
             <div className="flex items-center gap-3">
               <BrandLogo size="lg">KU</BrandLogo>
               <BrandLogo size="lg" className="bg-secondary">N</BrandLogo>
-              <BrandLogo size="lg" className="bg-success">✓</BrandLogo>
+              <BrandLogo size="lg" className="bg-success"><FontAwesomeIcon icon={faCheck} className="h-6 w-6" aria-hidden="true" /></BrandLogo>
             </div>
           ),
           code: `<BrandLogo size="lg">KU</BrandLogo>
 <BrandLogo size="lg" className="bg-secondary">N</BrandLogo>
-<BrandLogo size="lg" className="bg-success">✓</BrandLogo>`,
+<BrandLogo size="lg" className="bg-success"><FontAwesomeIcon icon={faCheck} className="h-6 w-6" aria-hidden="true" /></BrandLogo>`,
         },
         {
           title: 'Logo image (light / dark)',

@@ -13,6 +13,8 @@ import type { RuleDefinition, RuleProblem, RuleScope, RuleTestResult } from '../
 import { ActionList, ConditionGroup, TriggerList, type RuleRowsContext } from './RuleRows';
 import { actsOnDevices, collectIds, draftProblems, emptyDefinition, emptyTrigger, freshId, problemsAt } from './rule-draft';
 import { READY_KEYS, readyLabel, readyRule, type ReadyKey } from './rule-ready';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
 
 /**
  * RuleEditor — the body of the card's drawer (docs/concepts/iot-rules 05 §5.1, OD-201): a rule as four blocks of sentences, When (any of
@@ -187,7 +189,7 @@ export function RuleEditor({
             {testResult.triggers.map((t) => (
               <li key={t.id}>{t.holds === true ? m.rules.testTriggerHolds : t.holds === false ? m.rules.testTriggerNot : m.rules.testTriggerNone}: {t.why}</li>
             ))}
-            {testResult.conditions ? <li>{testResult.conditions.ok ? '✓' : '✗'} {testResult.conditions.why}</li> : null}
+            {testResult.conditions ? <li><FontAwesomeIcon icon={testResult.conditions.ok ? faCheck : faXmark} className="h-3 w-3" aria-hidden="true" /> {testResult.conditions.why}</li> : null}
             {testResult.mode.stops ? <li>{m.rules.testManual}</li> : null}
           </ul>
           {testResult.actions.length ? (

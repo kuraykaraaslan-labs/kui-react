@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChartLine, faChartPie, faChevronDown, faFileLines, faGear } from '@fortawesome/free-solid-svg-icons';
 import { Badge } from '@/modules/ui/Badge';
 import { Pagination } from '@/modules/ui/Pagination';
 import { Breadcrumb } from '@/modules/ui/Breadcrumb';
@@ -242,14 +244,16 @@ export function buildNavigationData(): ShowcaseComponent[] {
       filePath: 'modules/ui/Pagination.tsx',
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 export function Pagination({ page, totalPages, onPageChange, className }) {
   // builds visible pages with ellipsis ...
   return (
     <nav aria-label="Pagination" className={cn('flex items-center gap-1', className)}>
-      <button type="button" onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label="Go to previous page" className="...">‹</button>
+      <button type="button" onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label="Go to previous page" className="..."><FontAwesomeIcon icon={faChevronLeft} className="h-3 w-3" aria-hidden="true" /></button>
       {/* page buttons */}
-      <button type="button" onClick={() => onPageChange(page + 1)} disabled={page >= totalPages} aria-label="Go to next page" className="...">›</button>
+      <button type="button" onClick={() => onPageChange(page + 1)} disabled={page >= totalPages} aria-label="Go to next page" className="..."><FontAwesomeIcon icon={faChevronRight} className="h-3 w-3" aria-hidden="true" /></button>
     </nav>
   );
 }`,
@@ -353,15 +357,15 @@ export function TabGroup({ tabs, defaultTab, label = 'Tabs', className }) {
               <TabGroup
                 label="Dashboard sections"
                 tabs={[
-                  { id: 'overview', label: 'Overview', icon: '📊', content: <p className="text-sm text-text-secondary">Overview content.</p> },
-                  { id: 'analytics', label: 'Analytics', icon: '📈', badge: <Badge variant="primary" size="sm">New</Badge>, content: <p className="text-sm text-text-secondary">Analytics content.</p> },
-                  { id: 'reports', label: 'Reports', icon: '📄', content: <p className="text-sm text-text-secondary">Reports content.</p> },
-                  { id: 'settings', label: 'Settings', icon: '⚙', disabled: true, content: <p>Settings disabled.</p> },
+                  { id: 'overview', label: 'Overview', icon: <FontAwesomeIcon icon={faChartPie} className="h-3.5 w-3.5" aria-hidden="true" />, content: <p className="text-sm text-text-secondary">Overview content.</p> },
+                  { id: 'analytics', label: 'Analytics', icon: <FontAwesomeIcon icon={faChartLine} className="h-3.5 w-3.5" aria-hidden="true" />, badge: <Badge variant="primary" size="sm">New</Badge>, content: <p className="text-sm text-text-secondary">Analytics content.</p> },
+                  { id: 'reports', label: 'Reports', icon: <FontAwesomeIcon icon={faFileLines} className="h-3.5 w-3.5" aria-hidden="true" />, content: <p className="text-sm text-text-secondary">Reports content.</p> },
+                  { id: 'settings', label: 'Settings', icon: <FontAwesomeIcon icon={faGear} className="h-3.5 w-3.5" aria-hidden="true" />, disabled: true, content: <p>Settings disabled.</p> },
                 ]}
               />
             </div>
           ),
-          code: `<TabGroup tabs={[\n  { id: 'overview', label: 'Overview', icon: <BarChart2 />, content: ... },\n  { id: 'analytics', label: 'Analytics', icon: <TrendingUp />, badge: <Badge>New</Badge>, content: ... },\n  { id: 'settings', label: 'Settings', disabled: true, content: ... },\n]} />`,
+          code: `<TabGroup tabs={[\n  { id: 'overview', label: 'Overview', icon: <FontAwesomeIcon icon={faChartPie} className="h-3.5 w-3.5" aria-hidden="true" />, content: ... },\n  { id: 'analytics', label: 'Analytics', icon: <FontAwesomeIcon icon={faChartLine} className="h-3.5 w-3.5" aria-hidden="true" />, badge: <Badge>New</Badge>, content: ... },\n  { id: 'reports', label: 'Reports', icon: <FontAwesomeIcon icon={faFileLines} className="h-3.5 w-3.5" aria-hidden="true" />, content: ... },\n  { id: 'settings', label: 'Settings', icon: <FontAwesomeIcon icon={faGear} className="h-3.5 w-3.5" aria-hidden="true" />, disabled: true, content: ... },\n]} />`,
         },
         {
           title: 'Lazy panels',
@@ -419,6 +423,8 @@ export function TabGroup({ tabs, defaultTab, label = 'Tabs', className }) {
       description: 'Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default "Breadcrumb"). Last item marked with aria-current="page" and aria-hidden separators. renderLink renders linked items through a router Link for client-side navigation. Items take an icon, a chip (pill) style and a status tone dot; `leading` puts a node (a page-menu button) first, never collapsed by maxItems.',
       filePath: 'modules/ui/Breadcrumb.tsx',
       sourceCode: `import { cn } from '@/libs/utils/cn';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 export function Breadcrumb({ items, className, renderLink, ariaLabel = 'Breadcrumb' }) {
   const linkClass = 'text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded';
@@ -430,7 +436,7 @@ export function Breadcrumb({ items, className, renderLink, ariaLabel = 'Breadcru
           return (
             <li key={i} className="flex items-center gap-1">
               {!isLast && item.href ? (
-                <>{renderLink ? renderLink({ ...item, href: item.href }, linkClass) : <a href={item.href} className={linkClass}>{item.label}</a>}<span aria-hidden="true" className="text-text-disabled">›</span></>
+                <>{renderLink ? renderLink({ ...item, href: item.href }, linkClass) : <a href={item.href} className={linkClass}>{item.label}</a>}<FontAwesomeIcon icon={faChevronRight} className="w-2.5 h-2.5 text-text-disabled" aria-hidden="true" /></>
               ) : (
                 <span className={isLast ? 'text-text-primary font-medium' : 'text-text-secondary'} aria-current={isLast ? 'page' : undefined}>{item.label}</span>
               )}
@@ -503,7 +509,7 @@ export function Breadcrumb({ items, className, renderLink, ariaLabel = 'Breadcru
               ariaLabel="Board pages"
               leading={
                 <DropdownMenu
-                  trigger={<Button variant="ghost" size="xs">Pages ▾</Button>}
+                  trigger={<Button variant="ghost" size="xs" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Pages</Button>}
                   items={[{ label: 'Overview', selected: true }, { label: 'Energy' }, { label: 'Line 1' }]}
                 />
               }
@@ -514,7 +520,7 @@ export function Breadcrumb({ items, className, renderLink, ariaLabel = 'Breadcru
               ]}
             />
           ),
-          code: `<Breadcrumb\n  ariaLabel="Board pages"\n  leading={<DropdownMenu trigger={<Button variant="ghost" size="xs">Pages ▾</Button>} items={pages} />}\n  items={[\n    { label: 'Overview', href: '/b/overview', chip: true },\n    { label: 'Line 1', href: '/b/line-1', chip: true, tone: 'success' },\n    { label: 'Pump room', chip: true, tone: 'warning' },\n  ]}\n/>`,
+          code: `<Breadcrumb\n  ariaLabel="Board pages"\n  leading={<DropdownMenu trigger={<Button variant="ghost" size="xs" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Pages</Button>} items={pages} />}\n  items={[\n    { label: 'Overview', href: '/b/overview', chip: true },\n    { label: 'Line 1', href: '/b/line-1', chip: true, tone: 'success' },\n    { label: 'Pump room', chip: true, tone: 'warning' },\n  ]}\n/>`,
         },
       ],
     },

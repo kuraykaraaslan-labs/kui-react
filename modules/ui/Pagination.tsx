@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faAnglesLeft, faAnglesRight, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { useState } from 'react';
 
@@ -103,7 +105,7 @@ export function Pagination({
           aria-label={l.first}
           className={navBtnClass(page <= 1)}
         >
-          «
+          <FontAwesomeIcon icon={faAnglesLeft} className="h-3 w-3" aria-hidden="true" />
         </button>
       )}
 
@@ -114,7 +116,7 @@ export function Pagination({
         aria-label={l.previous}
         className={navBtnClass(page <= 1)}
       >
-        ‹
+        <FontAwesomeIcon icon={faChevronLeft} className="h-3 w-3" aria-hidden="true" />
       </button>
 
       {withEllipsis.map((item, i) =>
@@ -148,7 +150,7 @@ export function Pagination({
         aria-label={l.next}
         className={navBtnClass(page >= totalPages)}
       >
-        ›
+        <FontAwesomeIcon icon={faChevronRight} className="h-3 w-3" aria-hidden="true" />
       </button>
 
       {showFirstLast && (
@@ -159,7 +161,7 @@ export function Pagination({
           aria-label={l.last}
           className={navBtnClass(page >= totalPages)}
         >
-          »
+          <FontAwesomeIcon icon={faAnglesRight} className="h-3 w-3" aria-hidden="true" />
         </button>
       )}
 

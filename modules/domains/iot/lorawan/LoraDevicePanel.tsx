@@ -12,6 +12,8 @@ import { LoraJoinStateBadge } from './LoraBadges';
 import { LoraFrameTable } from './LoraFrameTable';
 import { isDevAddr, isKey } from './LoraForms';
 import type { LoraCodecOption, LoraDeviceDetail, LoraDeviceKeysChange, LoraFrameRow } from './types';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
 
 /**
  * LoraDevicePanel — the LoRaWAN tab of a device (NB iot_lorawan 13 §13.1 `LoraDeviceTab`; kui-react iot 10.4), one column of sections, no
@@ -82,7 +84,7 @@ export function LoraDevicePanel({
     { key: 'gatewayId', header: m.gateway, sortable: true, render: (r) => <span className="text-sm">{gatewayName?.(r.gatewayId) ?? <code className="font-mono text-xs">{r.eui}</code>}</span> },
     { key: 'rssi', header: m.rssi, sortable: true, align: 'right', searchable: false, render: (r) => <span className="tabular-nums">{r.rssi}</span> },
     { key: 'snr', header: m.snr, sortable: true, align: 'right', searchable: false, render: (r) => <span className="tabular-nums">{r.snr}</span> },
-    { key: 'chosen', header: m.chosen, searchable: false, render: (r) => (r.chosen ? '✓' : '') },
+    { key: 'chosen', header: m.chosen, searchable: false, render: (r) => (r.chosen ? <FontAwesomeIcon icon={faCheck} className="h-3 w-3" title={m.chosen} /> : '') },
   ];
   if (error) return <Callout variant="danger">{error}</Callout>;
   if (loading && !device) return <p className="text-sm text-text-secondary">{all.common.loading}</p>;

@@ -1,5 +1,7 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faWheelchair } from '@fortawesome/free-solid-svg-icons';
 
 export function Legend() {
   const items = [
@@ -18,7 +20,7 @@ export function Legend() {
       ))}
       <div className="flex items-center gap-1.5">
         <div className="relative h-3.5 w-3.5 rounded border border-success bg-success-subtle">
-          <span className="absolute -top-1 -right-1 text-[6px]">♿</span>
+          <FontAwesomeIcon icon={faWheelchair} className="absolute -top-1 -right-1 h-[6px] w-[6px]" aria-hidden="true" />
         </div>
         <span>Engelsiz</span>
       </div>

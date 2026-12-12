@@ -61,11 +61,11 @@ export function Delta({
   color?: string;
   label?: string;
 }) {
-  const { color: c, background, arrow } = deltaModel({ direction, meaning, color });
+  const { color: c, background, icon } = deltaModel({ direction, meaning, color });
   return (
     <span className="inline-flex items-center gap-1.5 text-xs">
       <span className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium tabular-nums" style={{ color: c, background }}>
-        <span aria-hidden="true" className="text-[0.7em]">{arrow}</span>{text}
+        <svg aria-hidden="true" viewBox={icon.viewBox} fill="currentColor" className="h-[0.9em] w-[0.9em] shrink-0"><path d={icon.d} /></svg>{text}
       </span>
       {label && <span className="text-text-secondary">{label}</span>}
     </span>

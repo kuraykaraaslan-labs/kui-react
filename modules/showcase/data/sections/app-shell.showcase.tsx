@@ -383,7 +383,7 @@ export function AppShell({ logo, compactLogo, sidebarCollapsed = false, sidebar,
     <AppTopBar>
       <GlobalSearch onSearch={handleSearch} onSelect={handleSelect} className="flex-1 max-w-sm hidden sm:block" />
       <div className="ml-auto flex items-center gap-1">
-        <Button variant="ghost" size="sm" iconOnly>🔔</Button>
+        <Button variant="ghost" size="sm" iconOnly aria-label="Notifications"><FontAwesomeIcon icon={faBell} className="h-4 w-4" aria-hidden="true" /></Button>
         <UserMenu user={currentUser} onlyAvatar />
       </div>
     </AppTopBar>
@@ -421,6 +421,8 @@ export function AppShell({ logo, compactLogo, sidebarCollapsed = false, sidebar,
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
 import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import { Badge } from '@/modules/ui/Badge';
 
 export function AppSidebar({ navGroups, navItems, activeId, onSelect, collapsed, defaultCollapsed = false, onCollapsedChange, footer, className, ...rest }) {
@@ -440,7 +442,7 @@ export function AppSidebar({ navGroups, navItems, activeId, onSelect, collapsed,
         <button type="button" onClick={() => setCollapsed(!isCollapsed)}
           aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className="p-1.5 rounded text-text-secondary hover:bg-surface-overlay transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
-          <span aria-hidden="true" className={cn('block text-lg transition-transform', isCollapsed ? 'rotate-180' : '')}>‹</span>
+          <FontAwesomeIcon icon={faChevronLeft} className={cn('h-4 w-4 transition-transform', isCollapsed ? 'rotate-180' : '')} aria-hidden="true" />
         </button>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4 sidebar-scrollbar-hover" aria-label="Sidebar navigation">
@@ -579,8 +581,8 @@ export function AppTopBar({ logo, children, className, ...rest }) {
     className="flex-1 max-w-sm hidden sm:block"
   />
   <div className="ml-auto flex items-center gap-1">
-    <Button variant="ghost" size="sm" iconOnly aria-label="Notifications">🔔</Button>
-    <Button variant="ghost" size="sm" iconOnly aria-label="Settings">⚙️</Button>
+    <Button variant="ghost" size="sm" iconOnly aria-label="Notifications"><FontAwesomeIcon icon={faBell} className="h-4 w-4" aria-hidden="true" /></Button>
+    <Button variant="ghost" size="sm" iconOnly aria-label="Settings"><FontAwesomeIcon icon={faGear} className="h-4 w-4" aria-hidden="true" /></Button>
     <UserMenu user={currentUser} />
   </div>
 </AppTopBar>`,

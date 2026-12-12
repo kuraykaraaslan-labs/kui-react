@@ -5,6 +5,7 @@ import { cn } from '@/libs/utils/cn';
 import type { FontValue } from '../../SchemaForm/types';
 import type { StyleRecord } from '../card-logic';
 import { cssColor, fontStyle, tint } from '../settings/style';
+import type { IconDrawing } from './table-logic';
 
 export const METRIC_SIZE: Record<'xl' | 'lg' | 'md' | 'sm', string> = {
   xl: 'clamp(1.5rem, min(14cqi, 36cqb), 3rem)',
@@ -31,11 +32,17 @@ export function metaClass(extra?: string): string {
   return extra ? `${own} ${extra}` : own;
 }
 
-/** The change chip: its colour, background and arrow. */
+/** The change chip: its colour, background and mark (`icon` to draw; `arrow` is the same as text). */
 export function deltaModel(o: { direction: 'up' | 'down' | 'flat'; meaning: 'good' | 'bad' | 'neutral'; color?: string }) {
   const c = cssColor(o.color) ?? (o.meaning === 'good' ? 'var(--success)' : o.meaning === 'bad' ? 'var(--error)' : 'var(--text-secondary)');
-  return { color: c, background: tint(c, 12), arrow: o.direction === 'up' ? '▲' : o.direction === 'down' ? '▼' : '•' };
+  const icon = o.direction === 'up' ? DELTA_UP : o.direction === 'down' ? DELTA_DOWN : DELTA_FLAT;
+  return { color: c, background: tint(c, 12), arrow: o.direction === 'up' ? '▲' : o.direction === 'down' ? '▼' : '•', icon };
 }
+
+/** The change chip's marks, from the kit's icon set (Font Awesome Free Solid 7, CC BY 4.0): caret up, caret down, a dot. */
+const DELTA_UP: IconDrawing = { viewBox: '-96 0 512 512', d: 'M140.3 135.2c12.6-10.3 31.1-9.5 42.8 2.2l128 128c9.2 9.2 11.9 22.9 6.9 34.9S301.4 320 288.5 320l-256 0c-12.9 0-24.6-7.8-29.6-19.8S.7 274.5 9.9 265.4l128-128 2.4-2.2z' };
+const DELTA_DOWN: IconDrawing = { viewBox: '-96 0 512 512', d: 'M140.3 376.8c12.6 10.2 31.1 9.5 42.8-2.2l128-128c9.2-9.2 11.9-22.9 6.9-34.9S301.4 192 288.5 192l-256 0c-12.9 0-24.6 7.8-29.6 19.8S.7 237.5 9.9 246.6l128 128 2.4 2.2z' };
+const DELTA_FLAT: IconDrawing = { viewBox: '-256 -256 1024 1024', d: 'M0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0z' };
 
 /** An icon in a tinted tile: the tile's background and the icon's colour. */
 export function iconTileModel(o: { color?: string; background?: string; size?: number }) {

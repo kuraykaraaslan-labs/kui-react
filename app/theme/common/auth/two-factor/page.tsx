@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState, useRef } from 'react';
 import { Button } from '@/modules/ui/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faArrowLeft, faLockOpen } from '@fortawesome/free-solid-svg-icons';
 import { BrandLogo } from '@/modules/ui/BrandLogo';
 import { AuthLayout } from '@/modules/domains/common/auth/AuthLayout';
 import { DocumentTitle } from '@/libs/utils/DocumentTitle';
@@ -58,7 +58,7 @@ export default function TwoFactorPage() {
         <DocumentTitle text="Two-Factor Auth — Common Theme" />
       <div className="min-h-screen flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md text-center space-y-5">
-          <span className="flex h-16 w-16 mx-auto items-center justify-center rounded-full bg-success-subtle text-3xl">🔓</span>
+          <span className="flex h-16 w-16 mx-auto items-center justify-center rounded-full bg-success-subtle"><FontAwesomeIcon icon={faLockOpen} className="h-7 w-7 text-success" aria-hidden="true" /></span>
           <div className="space-y-1">
             <h1 className="text-2xl font-bold text-text-primary">Signed in!</h1>
             <p className="text-sm text-text-secondary">Two-factor authentication passed.</p>
@@ -83,7 +83,7 @@ export default function TwoFactorPage() {
         description="From your authenticator app."
         footer={<>
           <p className="text-center text-sm text-text-secondary">
-            <Link href="/theme/common/auth/login" className="text-primary hover:underline">← Back to login</Link>
+            <Link href="/theme/common/auth/login" className="inline-flex items-center gap-1.5 text-primary hover:underline"><FontAwesomeIcon icon={faArrowLeft} className="h-3.5 w-3.5" aria-hidden="true" /> Back to login</Link>
           </p>
         </>}
       >

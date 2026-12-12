@@ -5,7 +5,7 @@ import { BrandLogo } from '@/modules/ui/BrandLogo';
 import { Breadcrumb } from '@/modules/ui/Breadcrumb';
 import { EventCard } from '@/modules/domains/event/EventCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faTicket, faGlobe, faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faTicket, faGlobe, faEnvelope, faPhone } from '@fortawesome/free-solid-svg-icons';
 import {
   ORGANIZERS,
   getOrganizerBySlug,
@@ -95,7 +95,7 @@ export default async function OrganizerDetailPage({ params }: Props) {
                     href={`tel:${organizer.phone}`}
                     className="flex items-center gap-1 hover:text-primary transition-colors"
                   >
-                    📞 {organizer.phone}
+                    <FontAwesomeIcon icon={faPhone} className="w-3.5 h-3.5" aria-hidden="true" /> {organizer.phone}
                   </a>
                 )}
               </div>

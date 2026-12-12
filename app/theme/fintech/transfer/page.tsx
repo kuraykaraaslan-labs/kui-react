@@ -16,6 +16,7 @@ import {
   faUser,
   faClock,
   faChevronRight,
+  faArrowLeft,
 } from '@fortawesome/free-solid-svg-icons';
 import { WALLETS } from '../fintech.data';
 
@@ -199,8 +200,8 @@ export default function TransferPage() {
           {step === 'amount' && (
             <div className="p-6 space-y-5">
               <div className="flex items-center gap-3">
-                <button onClick={() => setStep('recipient')} className="text-primary hover:underline text-sm font-medium">
-                  ← Back
+                <button onClick={() => setStep('recipient')} className="inline-flex items-center gap-1.5 text-primary hover:underline text-sm font-medium">
+                  <FontAwesomeIcon icon={faArrowLeft} className="h-3.5 w-3.5" aria-hidden="true" /> Back
                 </button>
                 <div className="flex items-center gap-2 ml-auto rounded-full bg-surface-raised border border-border px-3 py-1.5">
                   <FontAwesomeIcon icon={faUser} className="w-3.5 h-3.5 text-text-secondary" aria-hidden="true" />
@@ -286,8 +287,8 @@ export default function TransferPage() {
           {step === 'review' && (
             <form onSubmit={handleSubmit} className="p-6 space-y-5">
               <div className="flex items-center gap-3 mb-2">
-                <button type="button" onClick={() => setStep('amount')} className="text-primary hover:underline text-sm font-medium">
-                  ← Back
+                <button type="button" onClick={() => setStep('amount')} className="inline-flex items-center gap-1.5 text-primary hover:underline text-sm font-medium">
+                  <FontAwesomeIcon icon={faArrowLeft} className="h-3.5 w-3.5" aria-hidden="true" /> Back
                 </button>
                 <h2 className="text-base font-bold text-text-primary ml-auto">Review & Confirm</h2>
               </div>

@@ -470,6 +470,8 @@ export function Toggle({
       filePath: 'modules/ui/CheckboxGroup.tsx',
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
 
 export function CheckboxGroup({ legend, options, selected, onChange, disabled, error, className }) {
   function toggle(opt, checked) {
@@ -484,7 +486,7 @@ export function CheckboxGroup({ legend, options, selected, onChange, disabled, e
           return (
             <label key={opt} className={cn('flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm transition-colors focus-within:ring-2 focus-within:ring-border-focus', disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer', isSelected ? 'bg-primary-subtle border-primary text-primary' : 'bg-surface-base border-border text-text-primary hover:bg-surface-overlay')}>
               <input type="checkbox" checked={isSelected} disabled={disabled} onChange={(e) => toggle(opt, e.target.checked)} className="sr-only" />
-              {isSelected && <span aria-hidden="true" className="text-xs font-bold">✓</span>}
+              {isSelected && <FontAwesomeIcon icon={faCheck} className="h-3 w-3" aria-hidden="true" />}
               <span>{opt}</span>
             </label>
           );

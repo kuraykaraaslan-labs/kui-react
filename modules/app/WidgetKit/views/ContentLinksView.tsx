@@ -4,6 +4,8 @@ import { SettingIcon, useKitMessages } from '../WidgetKitContext';
 import type { WidgetKindView, WidgetViewProps } from '../kind';
 import { linksModel, type LinkItem, type LinksSettings as S } from './content-model';
 import { IconTile } from './ui';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 
 /** `content.links`: quick links. Unsafe targets are dropped; internal paths go through the host's `renderLink`. */
 export function ContentLinksView({ settings, data, renderLink, resolveUrl }: WidgetViewProps) {
@@ -23,7 +25,7 @@ export function ContentLinksView({ settings, data, renderLink, resolveUrl }: Wid
         <span className={l.innerClass}>
           <span className={l.labelClass} style={l.labelStyle as CSSProperties}>
             {l.label}
-            {l.mark ? <span aria-hidden="true" className="ml-1 text-[0.8em] opacity-60">↗</span> : null}
+            {l.mark ? <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="ml-1 h-[0.7em] w-[0.7em] opacity-60" aria-hidden="true" /> : null}
           </span>
           {l.description && <span className={l.description.className} style={l.description.style as CSSProperties}>{l.description.text}</span>}
         </span>

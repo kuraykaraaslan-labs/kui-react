@@ -149,7 +149,7 @@ export default function RestaurantsListingPage() {
                       className="w-4 h-4 accent-primary focus-visible:ring-2 focus-visible:ring-border-focus"
                       aria-label={`Rating ${opt}`}
                     />
-                    <span className="text-sm text-text-secondary">★ {opt}</span>
+                    <span className="inline-flex items-center gap-1 text-sm text-text-secondary"><FontAwesomeIcon icon={faStar} className="h-3 w-3 text-warning" aria-hidden="true" /> {opt}</span>
                   </label>
                 ))}
               </div>

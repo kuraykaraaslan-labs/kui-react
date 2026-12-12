@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
+import { faLocationDot, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { useNavPopover } from './useNavPopover';
 import { NavDropdown, NavDropdownHeader, NavTriggerButton } from './NavDropdown';
 
@@ -68,7 +68,7 @@ export function CityPicker({ cities = DEFAULT_CITIES, allCitiesHref = '#' }: Cit
           </ul>
           <div className="px-3 py-2" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
             <button onClick={() => setOpen(false)} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
-              <a href={allCitiesHref}>Tüm şehirler →</a>
+              <a href={allCitiesHref} className="inline-flex items-center gap-1">Tüm şehirler <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" aria-hidden="true" /></a>
             </button>
           </div>
         </NavDropdown>

@@ -9,7 +9,7 @@ import {
   EVENT_CATEGORIES,
 } from '@/app/theme/event/event.data';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMusic, faTrophy, faMasksTheater, faLaptop, faFaceSmile, faStar, faTicket } from '@fortawesome/free-solid-svg-icons';
+import { faMusic, faTrophy, faMasksTheater, faLaptop, faFaceSmile, faStar, faTicket, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 
 export const metadata: Metadata = {
   title: { absolute: THEME_TITLES.event },
@@ -59,8 +59,8 @@ export default function EventThemePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-text-primary">Kategoriler</h2>
-          <Link href="/theme/event/events" className="text-sm text-primary hover:underline">
-            Tümünü gör →
+          <Link href="/theme/event/events" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
+            Tümünü gör <FontAwesomeIcon icon={faArrowRight} className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">

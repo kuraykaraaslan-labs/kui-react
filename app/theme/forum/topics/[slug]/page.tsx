@@ -21,6 +21,8 @@ import {
   faFlag,
   faPencil,
   faEye,
+  faArrowLeft,
+  faStar,
 } from '@fortawesome/free-solid-svg-icons';
 import { TOPICS, POSTS, FORUM_CATEGORIES } from '../../forum.data';
 
@@ -97,8 +99,9 @@ export default async function TopicDetailPage({ params }: { params: Promise<{ sl
           href={category ? `/theme/forum/topics?category=${category.slug}` : '/theme/forum/topics'}
           variant="outline"
           size="xs"
+          iconLeft={<FontAwesomeIcon icon={faArrowLeft} className="h-3 w-3" aria-hidden="true" />}
         >
-          ← {category?.title ?? 'Topics'}
+          {category?.title ?? 'Topics'}
         </Button>
 
         <div className="ml-auto flex items-center gap-2">
@@ -188,7 +191,7 @@ export default async function TopicDetailPage({ params }: { params: Promise<{ sl
                             className={`text-[10px] ${si < stars ? 'text-warning' : 'text-border-strong'}`}
                             aria-hidden="true"
                           >
-                            ★
+                            <FontAwesomeIcon icon={faStar} className="h-2.5 w-2.5" aria-hidden="true" />
                           </span>
                         ))}
                       </div>

@@ -18,6 +18,8 @@ import {
 } from './scene-whatif-logic';
 import { thingIdsOf } from './scene-editor-state';
 import { patchId } from './scene-patch';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 /** At most this many thing ids are listed by name. */
 const LISTED_THINGS = 24;
@@ -113,7 +115,7 @@ export function SceneWhatIf({ ctx, value, onChange, messages, ruleWords = DEFAUL
             onCommit={(v) => put(column, v)}
           />
           {over && (
-            <button type="button" className={SMALL_BUTTON} aria-label={m.useReal(label)} title={m.useReal(label)} onClick={() => put(column, undefined)}>×</button>
+            <button type="button" className={SMALL_BUTTON} aria-label={m.useReal(label)} title={m.useReal(label)} onClick={() => put(column, undefined)}><FontAwesomeIcon icon={faXmark} className="h-3 w-3" aria-hidden="true" /></button>
           )}
         </div>
         {over && ids.length === 1 && <p className="text-[11px] text-text-secondary">{m.realValue(shown(realOf(column), m.noData))}</p>}
@@ -172,7 +174,7 @@ export function SceneWhatIf({ ctx, value, onChange, messages, ruleWords = DEFAUL
             {m.running}
           </label>
           {runningO.kind !== 'none' && (
-            <button type="button" className={SMALL_BUTTON} aria-label={m.useReal(m.running)} title={m.useReal(m.running)} onClick={() => put('running', undefined)}>×</button>
+            <button type="button" className={SMALL_BUTTON} aria-label={m.useReal(m.running)} title={m.useReal(m.running)} onClick={() => put('running', undefined)}><FontAwesomeIcon icon={faXmark} className="h-3 w-3" aria-hidden="true" /></button>
           )}
         </div>
         <PanelField id={`${base}-status`} label={m.status} tag={statusO.kind !== 'none' ? m.overridden(1) : undefined}>
@@ -209,7 +211,7 @@ export function SceneWhatIf({ ctx, value, onChange, messages, ruleWords = DEFAUL
                   />
                 )}
                 {over && (
-                  <button type="button" className={SMALL_BUTTON} aria-label={m.useReal(p.label || p.key)} title={m.useReal(p.label || p.key)} onClick={() => onChange(setParamOverride(value, p.key, undefined))}>×</button>
+                  <button type="button" className={SMALL_BUTTON} aria-label={m.useReal(p.label || p.key)} title={m.useReal(p.label || p.key)} onClick={() => onChange(setParamOverride(value, p.key, undefined))}><FontAwesomeIcon icon={faXmark} className="h-3 w-3" aria-hidden="true" /></button>
                 )}
               </div>
             </PanelField>
@@ -259,7 +261,7 @@ export function SceneWhatIf({ ctx, value, onChange, messages, ruleWords = DEFAUL
                     <option value="warning">{m.statuses.warning}</option>
                     <option value="critical">{m.statuses.critical}</option>
                   </select>
-                  <button type="button" className={SMALL_BUTTON} aria-label={m.removeSample(id)} title={m.removeSample(id)} onClick={() => onChange(removeSampleThing(value, s, id))}>×</button>
+                  <button type="button" className={SMALL_BUTTON} aria-label={m.removeSample(id)} title={m.removeSample(id)} onClick={() => onChange(removeSampleThing(value, s, id))}><FontAwesomeIcon icon={faXmark} className="h-3 w-3" aria-hidden="true" /></button>
                 </li>
               );
             })}

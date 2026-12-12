@@ -8,6 +8,7 @@ import {
   faChevronDown,
   faStar,
   faFilter,
+  faChevronRight,
 } from '@fortawesome/free-solid-svg-icons';
 import { PRODUCTS, CATEGORIES } from '../commerce.data';
 
@@ -43,7 +44,7 @@ export default function ProductsPage() {
         <nav className="text-xs text-text-secondary mb-4" aria-label="Breadcrumb">
           <ol className="flex items-center gap-1">
             <li><Link href="/theme/commerce" className="hover:text-primary hover:underline">Home</Link></li>
-            <li className="text-text-disabled">›</li>
+            <li className="text-text-disabled" aria-hidden="true"><FontAwesomeIcon icon={faChevronRight} className="h-2.5 w-2.5" /></li>
             <li className="text-text-primary">All Products</li>
           </ol>
         </nav>

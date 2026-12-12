@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faInbox } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 import { PaymentSummaryCard } from '@/modules/domains/common/payment/PaymentSummaryCard';
 import { PaymentStatusBadge } from '@/modules/domains/common/payment/PaymentStatusBadge';
@@ -51,7 +53,7 @@ export default function OrdersPage() {
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface-raised py-12 text-center space-y-2">
-          <p className="text-2xl" aria-hidden="true">📭</p>
+          <FontAwesomeIcon icon={faInbox} className="h-6 w-6 text-text-disabled" aria-hidden="true" />
           <p className="text-sm font-medium text-text-primary">No orders found</p>
           <p className="text-sm text-text-secondary">Try a different filter.</p>
         </div>

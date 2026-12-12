@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBolt, faLock } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import { Button } from '@/modules/ui/Button';
 import { cn } from '@/libs/utils/cn';
@@ -76,12 +78,12 @@ export function TicketPurchaseBox({
 
         {remainingCapacity != null && remainingCapacity < 1000 && !isSoldOut && (
           <p className="text-center text-xs text-warning font-medium">
-            ⚡ Hızlı sat — sadece {remainingCapacity.toLocaleString('tr-TR')} bilet kaldı!
+            <FontAwesomeIcon icon={faBolt} className="mr-1 h-3 w-3" aria-hidden="true" />Hızlı sat — sadece {remainingCapacity.toLocaleString('tr-TR')} bilet kaldı!
           </p>
         )}
 
         <p className="text-center text-xs text-text-secondary">
-          🔒 Güvenli ödeme · İade garantisi
+          <FontAwesomeIcon icon={faLock} className="mr-1 h-3 w-3" aria-hidden="true" />Güvenli ödeme · İade garantisi
         </p>
       </div>
     </div>

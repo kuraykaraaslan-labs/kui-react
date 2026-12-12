@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowRight, faArrowUpRightFromSquare, faDownload, faEnvelope, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/modules/ui/Button';
 import type { ShowcaseComponent } from '../showcase.types';
 
@@ -123,23 +125,23 @@ export function Button({ children, variant = 'primary', size = 'md', disabled, l
           title: 'Icon left / right',
           preview: (
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="primary" iconLeft="⬇">Download</Button>
-              <Button variant="outline" iconRight="→">Next</Button>
-              <Button variant="secondary" iconLeft="✉" iconRight="↗">Send</Button>
+              <Button variant="primary" iconLeft={<FontAwesomeIcon icon={faDownload} className="h-3.5 w-3.5" aria-hidden="true" />}>Download</Button>
+              <Button variant="outline" iconRight={<FontAwesomeIcon icon={faArrowRight} className="h-3.5 w-3.5" aria-hidden="true" />}>Next</Button>
+              <Button variant="secondary" iconLeft={<FontAwesomeIcon icon={faEnvelope} className="h-3.5 w-3.5" aria-hidden="true" />} iconRight={<FontAwesomeIcon icon={faArrowUpRightFromSquare} className="h-3.5 w-3.5" aria-hidden="true" />}>Send</Button>
             </div>
           ),
-          code: `<Button iconLeft="⬇">Download</Button>\n<Button variant="outline" iconRight="→">Next</Button>`,
+          code: `<Button iconLeft={<FontAwesomeIcon icon={faDownload} className="h-3.5 w-3.5" aria-hidden="true" />}>Download</Button>\n<Button variant="outline" iconRight={<FontAwesomeIcon icon={faArrowRight} className="h-3.5 w-3.5" aria-hidden="true" />}>Next</Button>`,
         },
         {
           title: 'Icon only',
           preview: (
             <div className="flex flex-wrap items-center gap-2">
               {(['primary', 'outline', 'ghost', 'danger'] as const).map((v) => (
-                <Button key={v} variant={v} iconOnly aria-label="Delete item">✕</Button>
+                <Button key={v} variant={v} iconOnly aria-label="Delete item"><FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" /></Button>
               ))}
             </div>
           ),
-          code: `<Button iconOnly aria-label="Delete item">✕</Button>`,
+          code: `<Button iconOnly aria-label="Delete item"><FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" /></Button>`,
         },
         {
           title: 'Full width',

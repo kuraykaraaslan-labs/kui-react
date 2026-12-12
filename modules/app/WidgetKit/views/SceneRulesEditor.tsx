@@ -18,6 +18,8 @@ import {
 import { THINGS_TARGET, validateRules } from './scene-rules-logic';
 import { thingIdsOf } from './scene-editor-state';
 import { ColorField, Condition } from './scene-rules-form';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons';
 
 export interface SceneRulesEditorProps {
   ctx: EditorCtx;
@@ -169,8 +171,8 @@ export function SceneRulesEditor({ ctx, messages, className }: SceneRulesEditorP
           <MatchBadge m={m} rule={rule} match={match} />
           {problems > 0 && <Badge tone="error">{m.problemCount(problems)}</Badge>}
           <span className="ml-auto flex items-center gap-0.5">
-            <button type="button" className={SMALL_BUTTON} disabled={at <= 0} aria-label={`${m.moveUp}: ${ruleName}`} onClick={() => after(run((cur) => moveRule(cur, index, 'up', group)))}>↑</button>
-            <button type="button" className={SMALL_BUTTON} disabled={at < 0 || at >= group.length - 1} aria-label={`${m.moveDown}: ${ruleName}`} onClick={() => after(run((cur) => moveRule(cur, index, 'down', group)))}>↓</button>
+            <button type="button" className={SMALL_BUTTON} disabled={at <= 0} aria-label={`${m.moveUp}: ${ruleName}`} onClick={() => after(run((cur) => moveRule(cur, index, 'up', group)))}><FontAwesomeIcon icon={faArrowUp} className="h-3 w-3" aria-hidden="true" /></button>
+            <button type="button" className={SMALL_BUTTON} disabled={at < 0 || at >= group.length - 1} aria-label={`${m.moveDown}: ${ruleName}`} onClick={() => after(run((cur) => moveRule(cur, index, 'down', group)))}><FontAwesomeIcon icon={faArrowDown} className="h-3 w-3" aria-hidden="true" /></button>
             <button type="button" className={SMALL_BUTTON} aria-label={`${m.duplicate}: ${ruleName}`} onClick={() => after(run((cur) => duplicateRule(cur, index)))}>{m.duplicate}</button>
             <button
               type="button" className={cn(SMALL_BUTTON, 'hover:text-error')} aria-label={`${m.delete}: ${ruleName}`}

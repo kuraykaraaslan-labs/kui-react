@@ -5,7 +5,7 @@ import { BrandLogo } from '@/modules/ui/BrandLogo';
 import { RegisterForm } from '@/modules/domains/common/auth/RegisterForm';
 import { OAuthButtons } from '@/modules/domains/common/auth/OAuthButtons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import { AuthLayout } from '@/modules/domains/common/auth/AuthLayout';
 import { DocumentTitle } from '@/libs/utils/DocumentTitle';
 
@@ -36,7 +36,7 @@ export default function RegisterPage() {
       >
         {successEmail ? (
           <div className="rounded-lg bg-success-subtle border border-success px-4 py-4 space-y-2 text-center">
-            <p className="text-2xl" aria-hidden="true">🎉</p>
+            <FontAwesomeIcon icon={faCircleCheck} className="h-6 w-6 text-success" aria-hidden="true" />
             <p className="text-sm font-semibold text-success-fg">Account created!</p>
             <p className="text-sm text-success-fg">
               Welcome aboard. We sent a confirmation to{' '}

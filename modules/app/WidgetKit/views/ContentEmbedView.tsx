@@ -4,6 +4,8 @@ import type { WidgetKindView, WidgetViewProps } from '../kind';
 import { embedModel, type EmbedSettings as S } from './content-model';
 import { Meta } from './ui';
 import { useKitMessages, useWidgetKit } from '../WidgetKitContext';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 
 /** Bumps every `seconds` (min 10), so the frame can be re-mounted; `null` = never. */
 function useReloadTick(every: number | null): number {
@@ -48,7 +50,7 @@ export function ContentEmbedView({ settings, data, title }: WidgetViewProps) {
         className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         {toolbar.openLabel}
-        <span aria-hidden="true">↗</span>
+        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="h-2.5 w-2.5" aria-hidden="true" />
         <span className="sr-only"> {toolbar.opensInNewTab}</span>
       </a>
     </div>

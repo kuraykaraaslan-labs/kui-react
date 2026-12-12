@@ -17,6 +17,7 @@ import {
   faShieldHalved,
   faLock,
   faCreditCard,
+  faArrowRight,
 } from '@fortawesome/free-solid-svg-icons';
 import { faXTwitter as faXTwitterBrand, faLinkedin as faLinkedinBrand, faInstagram as faInstagramBrand } from '@fortawesome/free-brands-svg-icons';
 
@@ -77,7 +78,7 @@ export default function FintechThemeLayout({ children }: { children: React.React
       {/* Top promo bar */}
       <div className="bg-primary text-primary-fg text-center text-xs py-2 px-4 font-medium">
         New: Send money internationally with zero fees until June 2026.{' '}
-        <Link href="/theme/fintech/transfer" className="underline font-semibold">Start sending →</Link>
+        <Link href="/theme/fintech/transfer" className="underline font-semibold">Start sending <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" aria-hidden="true" /></Link>
       </div>
 
       <header className="sticky top-0 z-50 bg-surface-base border-b border-border shadow-sm">

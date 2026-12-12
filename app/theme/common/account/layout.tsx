@@ -5,7 +5,7 @@ import { UserMenu } from '@/modules/domains/common/user/UserMenu';
 import { DEMO_USER } from '../common.data';
 import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faGear, faLocationDot, faCreditCard, faBoxOpen } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faGear, faLocationDot, faCreditCard, faBoxOpen, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 
 const NAV = [
   { label: 'Profile',         href: '/theme/common/account/profile',         icon: <FontAwesomeIcon icon={faUser} className="w-4 h-4" /> },
@@ -23,8 +23,8 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
       {/* top bar */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <Link href="/theme/common" className="text-xs text-text-secondary hover:text-text-primary transition-colors">
-            ← Common Theme
+          <Link href="/theme/common" className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary transition-colors">
+            <FontAwesomeIcon icon={faArrowLeft} className="h-3 w-3" aria-hidden="true" /> Common Theme
           </Link>
           <h1 className="text-2xl font-bold text-text-primary mt-1">Account</h1>
         </div>

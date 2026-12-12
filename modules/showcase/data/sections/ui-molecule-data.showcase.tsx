@@ -1034,6 +1034,8 @@ const [selected, setSelected] = useState<DataTableRowId[]>([]);
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
 import { useMemo } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
 
 const tierMap = {
   great: { bar: 'bg-success', text: 'text-success-fg', bg: 'bg-success-subtle', border: 'border-success', label: 'Good' },
@@ -1062,7 +1064,7 @@ export function ContentScoreBar({ value, rules, label, className }) {
         <div className={cn('h-full rounded-full transition-all duration-500', t.bar)} style={{ width: \`\${score}%\` }} />
       </div>
       <div className="flex flex-wrap gap-1">
-        {results.map((r, i) => <span key={i} title={r.hint} className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium', r.pass ? cn(t.bg, t.text, 'border', t.border) : 'bg-surface-sunken text-text-disabled border border-border')}>{r.pass && <span aria-hidden="true">✓</span>}{r.label}</span>)}
+        {results.map((r, i) => <span key={i} title={r.hint} className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium', r.pass ? cn(t.bg, t.text, 'border', t.border) : 'bg-surface-sunken text-text-disabled border border-border')}>{r.pass && <FontAwesomeIcon icon={faCheck} className="h-2.5 w-2.5" aria-hidden="true" />}{r.label}</span>)}
       </div>
       <p className="text-xs text-text-secondary">{results.filter(r => r.pass).length} / {results.length} rules passed</p>
     </div>

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGauge, faFileSignature, faLayerGroup, faUsers, faNetworkWired, faHandshake } from '@fortawesome/free-solid-svg-icons';
+import { faGauge, faFileSignature, faLayerGroup, faUsers, faNetworkWired, faHandshake, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { SkipLink } from '@/modules/ui/SkipLink';
 import { COMPANY_NAME } from './partner.data';
@@ -27,9 +27,9 @@ export default function PartnerThemeLayout({ children }: { children: React.React
         <div className="mb-8">
           <Link
             href="/"
-            className="rounded text-xs text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex items-center gap-1 rounded text-xs text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            ← Showcase
+            <FontAwesomeIcon icon={faArrowLeft} className="h-3 w-3" aria-hidden="true" /> Showcase
           </Link>
           <h1 className="mt-1 text-2xl font-bold text-text-primary">Partner portal</h1>
           <p className="text-sm text-text-secondary">{COMPANY_NAME}</p>

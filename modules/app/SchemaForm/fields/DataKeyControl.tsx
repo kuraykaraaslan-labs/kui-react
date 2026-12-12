@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { cn } from '@/libs/utils/cn';
 import type { FieldSchema } from '../types';
 import { useDataKeyChoices, useSchemaFormMessages, type DataKeyChoice } from '../schema-form.context';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 const controlCls =
   'w-full px-3 py-2 rounded-md text-sm bg-surface-raised text-text-primary border border-border ' +
@@ -77,7 +79,7 @@ export function DataKeyControl({ id, field, value, onChange, list, aria }: {
               missing.includes(k) ? 'border-warning/40 bg-warning-subtle text-warning-fg' : 'border-primary/20 bg-primary/10 text-primary')}>
               {textOf(k)}
               <button type="button" aria-label={m.clearLabel(textOf(k))} className="leading-none hover:text-error"
-                onClick={() => onChange(picked.filter((x) => x !== k))}>×</button>
+                onClick={() => onChange(picked.filter((x) => x !== k))}><FontAwesomeIcon icon={faXmark} className="h-2.5 w-2.5" aria-hidden="true" /></button>
             </li>
           ))}
         </ul>

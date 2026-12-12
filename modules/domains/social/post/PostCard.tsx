@@ -3,12 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faHeart as faHeartSolid,
-  faBookmark as faBookmarkSolid,
-  faEllipsis,
-  faShare,
-} from '@fortawesome/free-solid-svg-icons';
+import { faBookmark as faBookmarkSolid, faCircleCheck, faEllipsis, faHeart as faHeartSolid, faShare } from '@fortawesome/free-solid-svg-icons';
 import {
   faHeart as faHeartOutline,
   faComment,
@@ -84,7 +79,7 @@ export function PostCard({ post, className, onLike, onComment, onShare, onBookma
               {author.name}
             </Link>
             {author.isVerified && (
-              <span className="text-primary text-xs" title="Verified">✓</span>
+              <FontAwesomeIcon icon={faCircleCheck} className="h-3 w-3 text-primary" title="Verified" />
             )}
             <span className="text-text-secondary text-xs">@{author.username}</span>
           </div>

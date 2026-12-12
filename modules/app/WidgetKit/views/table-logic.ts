@@ -519,16 +519,18 @@ const join = (...p: Array<string | false | undefined>) => [...new Set(p.filter(B
 export const LINK_CLASS = 'font-medium text-primary underline-offset-2 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
-/** The table's tool, row and pager buttons, and the line icons of its toolbar and headers (16 × 16 drawings). */
+/** The table's tool, row and pager buttons, and the icons of its toolbar and headers. */
 export const TOOL_BUTTON = `inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-text-secondary hover:bg-surface-overlay hover:text-text-primary ${FOCUS}`;
 export const ROW_BUTTON = `inline-flex h-6 cursor-pointer items-center rounded-md border border-border px-2 text-xs font-medium text-text-primary hover:bg-surface-overlay disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
 export const PAGE_BUTTON = `inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-text-secondary hover:bg-surface-overlay hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${FOCUS}`;
-export const ICON_SEARCH = 'M7 12.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM14.5 14.5 11 11';
-export const ICON_COLUMNS = 'M2.5 2.5h11v11h-11zM6.2 2.5v11M9.8 2.5v11';
-export const ICON_PREV = 'M10 3.5 5.5 8l4.5 4.5';
-export const ICON_NEXT = 'M6 3.5 10.5 8 6 12.5';
-export const ICON_SORT_UP = 'M4.5 9.5 8 6l3.5 3.5';
-export const ICON_SORT_DOWN = 'M4.5 6.5 8 10l3.5-3.5';
+/** A drawing of the kit's icon set (Font Awesome Free Solid 7, CC BY 4.0): fill it with the text colour. */
+export type IconDrawing = { viewBox: string; d: string };
+export const ICON_SEARCH: IconDrawing = { viewBox: '-109.7 -109.7 731.4 731.4', d: 'M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z' };
+export const ICON_COLUMNS: IconDrawing = { viewBox: '-141.7 -109.7 731.4 731.4', d: 'M0 96C0 60.7 28.7 32 64 32l320 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zm64 64l0 256 128 0 0-256-128 0zm320 0l-128 0 0 256 128 0 0-256z' };
+export const ICON_PREV: IconDrawing = { viewBox: '-205.7 -109.7 731.4 731.4', d: 'M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z' };
+export const ICON_NEXT: IconDrawing = { viewBox: '-205.7 -109.7 731.4 731.4', d: 'M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z' };
+export const ICON_SORT_UP: IconDrawing = { viewBox: '-141.7 -109.7 731.4 731.4', d: 'M201.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L224 173.3 54.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z' };
+export const ICON_SORT_DOWN: IconDrawing = { viewBox: '-141.7 -109.7 731.4 731.4', d: 'M201.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 338.7 54.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z' };
 
 export type CellContent =
   | { kind: 'dash' }

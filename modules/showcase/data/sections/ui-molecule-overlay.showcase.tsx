@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUpRightFromSquare, faChevronDown, faCopy, faEllipsisVertical, faPen, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/modules/ui/Button';
 import { Modal } from '@/modules/ui/Modal';
 import { Drawer } from '@/modules/ui/Drawer';
@@ -227,6 +229,8 @@ export function buildOverlayData(): ShowcaseComponent[] {
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
 import { useEffect, useRef } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 export function Modal({ open, onClose, title, description, children, footer, size = 'md', className }) {
   const panelRef = useRef(null);
@@ -240,7 +244,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       <div ref={panelRef} tabIndex={-1} className={cn('relative z-10 w-full rounded-xl border border-border bg-surface-raised shadow-xl flex flex-col focus-visible:outline-none', sizeClass, className)}>
         <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-border">
           <h2 id="modal-title" className="text-base font-semibold text-text-primary">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close dialog" className="text-text-disabled hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded">✕</button>
+          <button type="button" onClick={onClose} aria-label="Close dialog" className="text-text-disabled hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"><FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" /></button>
         </div>
         {children && <div className="px-6 py-4 flex-1">{children}</div>}
         {footer && <div className="px-6 py-4 border-t border-border flex justify-end gap-2">{footer}</div>}
@@ -286,6 +290,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
 import { useEffect, useRef } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 export function Drawer({ open, onClose, title, side = 'right', children, footer, className }) {
   // focus trap + Escape key handler
@@ -295,7 +301,7 @@ export function Drawer({ open, onClose, title, side = 'right', children, footer,
       <div className={cn('relative flex flex-col w-80 max-w-full h-full bg-surface-raised shadow-xl transition-transform duration-200 focus-visible:outline-none', side === 'right' ? 'ml-auto border-l border-border' : 'mr-auto border-r border-border', open ? 'translate-x-0' : side === 'right' ? 'translate-x-full' : '-translate-x-full', className)}>
         <div className="flex items-center justify-between gap-3 px-4 py-4 border-b border-border shrink-0">
           <h2 className="text-base font-semibold text-text-primary">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close drawer" className="text-text-disabled hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded">✕</button>
+          <button type="button" onClick={onClose} aria-label="Close drawer" className="text-text-disabled hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"><FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
         {footer && <div className="px-4 py-4 border-t border-border shrink-0 flex justify-end gap-2">{footer}</div>}
@@ -453,16 +459,16 @@ export function DropdownMenu({ trigger, items, align = 'left', className }) {
           title: 'Default',
           preview: (
             <DropdownMenu
-              trigger={<Button variant="outline" size="sm">Actions ▾</Button>}
+              trigger={<Button variant="outline" size="sm" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Actions</Button>}
               items={[
-                { label: 'Edit', icon: '✏' },
-                { label: 'Duplicate', icon: '⧉' },
+                { label: 'Edit', icon: <FontAwesomeIcon icon={faPen} className="h-3.5 w-3.5" aria-hidden="true" /> },
+                { label: 'Duplicate', icon: <FontAwesomeIcon icon={faCopy} className="h-3.5 w-3.5" aria-hidden="true" /> },
                 { type: 'separator' },
-                { label: 'Delete', icon: '🗑', danger: true },
+                { label: 'Delete', icon: <FontAwesomeIcon icon={faTrashCan} className="h-3.5 w-3.5" aria-hidden="true" />, danger: true },
               ]}
             />
           ),
-          code: `<DropdownMenu\n  trigger={<Button variant="outline" size="sm">Actions ▾</Button>}\n  items={[\n    { label: 'Edit', icon: '✏' },\n    { label: 'Duplicate', icon: '⧉' },\n    { type: 'separator' },\n    { label: 'Delete', icon: '🗑', danger: true },\n  ]}\n/>`,
+          code: `<DropdownMenu\n  trigger={<Button variant="outline" size="sm" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Actions</Button>}\n  items={[\n    { label: 'Edit', icon: <FontAwesomeIcon icon={faPen} className="h-3.5 w-3.5" aria-hidden="true" /> },\n    { label: 'Duplicate', icon: <FontAwesomeIcon icon={faCopy} className="h-3.5 w-3.5" aria-hidden="true" /> },\n    { type: 'separator' },\n    { label: 'Delete', icon: <FontAwesomeIcon icon={faTrashCan} className="h-3.5 w-3.5" aria-hidden="true" />, danger: true },\n  ]}\n/>`,
         },
         {
           title: 'Right-aligned',
@@ -470,10 +476,10 @@ export function DropdownMenu({ trigger, items, align = 'left', className }) {
             <div className="flex justify-end w-full max-w-xs">
               <DropdownMenu
                 align="right"
-                trigger={<Button variant="ghost" size="sm">⋮</Button>}
+                trigger={<Button variant="ghost" size="sm" iconOnly aria-label="More actions"><FontAwesomeIcon icon={faEllipsisVertical} className="h-4 w-4" aria-hidden="true" /></Button>}
                 items={[
                   { label: 'View details' },
-                  { label: 'Export', icon: '↗' },
+                  { label: 'Export', icon: <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="h-3.5 w-3.5" aria-hidden="true" /> },
                   { label: 'Archive', disabled: true },
                   { type: 'separator' },
                   { label: 'Remove', danger: true },
@@ -481,13 +487,13 @@ export function DropdownMenu({ trigger, items, align = 'left', className }) {
               />
             </div>
           ),
-          code: `<DropdownMenu align="right"\n  trigger={<Button variant="ghost" size="sm">⋮</Button>}\n  items={[{ label: 'View details' }, { label: 'Remove', danger: true }]}\n/>`,
+          code: `<DropdownMenu align="right"\n  trigger={<Button variant="ghost" size="sm" iconOnly aria-label="More actions"><FontAwesomeIcon icon={faEllipsisVertical} className="h-4 w-4" aria-hidden="true" /></Button>}\n  items={[{ label: 'View details' }, { label: 'Remove', danger: true }]}\n/>`,
         },
         {
           title: 'Contributed items: group, order, hidden, href, disabledReason',
           preview: (
             <DropdownMenu
-              trigger={<Button variant="outline" size="sm">Contact ▾</Button>}
+              trigger={<Button variant="outline" size="sm" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Contact</Button>}
               items={[
                 { id: 'delete', label: 'Delete', group: 'danger', order: 1000, danger: true },
                 { id: 'edit', label: 'Edit', group: 'record', order: 10 },
@@ -499,7 +505,7 @@ export function DropdownMenu({ trigger, items, align = 'left', className }) {
           ),
           code: `// Items sort by group (ranked by their lowest order) and order; a separator splits groups.
 <DropdownMenu
-  trigger={<Button variant="outline" size="sm">Contact ▾</Button>}
+  trigger={<Button variant="outline" size="sm" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Contact</Button>}
   items={[
     { id: 'edit', label: 'Edit', group: 'record', order: 10 },
     { id: 'call', label: 'Call', group: 'contact', order: 20, href: '/calls/new?to=…' },
@@ -515,7 +521,7 @@ const items = mergeMenuItems(baseItems, contributedItems);`,
           title: 'Page menu: group headings, selected, trailing, search, footer',
           preview: (
             <DropdownMenu
-              trigger={<Button variant="outline" size="sm">Pages ▾</Button>}
+              trigger={<Button variant="outline" size="sm" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Pages</Button>}
               menuClassName="w-72"
               groupLabels={{ pages: 'Pages', drill: 'Drill-downs' }}
               search={{ placeholder: 'Find a page', emptyText: 'No page matches' }}
@@ -538,7 +544,7 @@ const [open, setOpen] = useState(false); // optional: controlled, e.g. for a key
 <DropdownMenu
   open={open}
   onOpenChange={setOpen}
-  trigger={<Button variant="outline" size="sm">Pages ▾</Button>}
+  trigger={<Button variant="outline" size="sm" iconRight={<FontAwesomeIcon icon={faChevronDown} className="h-3 w-3" aria-hidden="true" />}>Pages</Button>}
   menuClassName="w-72"
   groupLabels={{ pages: 'Pages', drill: 'Drill-downs' }}
   search={{ placeholder: 'Find a page', emptyText: 'No page matches' }}

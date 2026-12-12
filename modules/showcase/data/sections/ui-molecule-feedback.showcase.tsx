@@ -1,4 +1,6 @@
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCloudArrowUp, faFolderOpen, faInbox, faMagnifyingGlass, faRocket } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/modules/ui/Button';
 import { AlertBanner } from '@/modules/ui/AlertBanner';
 import { Toaster, toast, useToastStore } from '@/modules/ui/Toast';
@@ -12,6 +14,9 @@ import {
 } from '@/modules/ui/UnavailableContribution';
 import { useState } from 'react';
 import type { ShowcaseComponent } from '../showcase.types';
+
+/** The icons the EmptyState playground offers, by their Font Awesome name. */
+const EMPTY_STATE_ICONS = { faFolderOpen, faInbox, faMagnifyingGlass, faCloudArrowUp };
 
 function FlakyContribution({ broken }: { broken: boolean }) {
   if (broken) throw new Error('The call log could not reach the telephony API.');
@@ -198,12 +203,14 @@ export function buildFeedbackData(): ShowcaseComponent[] {
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
 import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleCheck, faTriangleExclamation, faCircleXmark, faCircleInfo, faXmark } from '@fortawesome/free-solid-svg-icons';
 
 const variantMap = {
-  success: { container: 'bg-success-subtle border-success text-success-fg', icon: '✓' },
-  warning: { container: 'bg-warning-subtle border-warning text-warning-fg', icon: '⚠' },
-  error:   { container: 'bg-error-subtle border-error text-error-fg',       icon: '✕' },
-  info:    { container: 'bg-info-subtle border-info text-info-fg',          icon: 'ℹ' },
+  success: { container: 'bg-success-subtle border-success text-success-fg', icon: faCircleCheck },
+  warning: { container: 'bg-warning-subtle border-warning text-warning-fg', icon: faTriangleExclamation },
+  error:   { container: 'bg-error-subtle border-error text-error-fg',       icon: faCircleXmark },
+  info:    { container: 'bg-info-subtle border-info text-info-fg',          icon: faCircleInfo },
 };
 
 export function AlertBanner({ variant = 'info', title, message, dismissible = false, className }) {
@@ -212,13 +219,13 @@ export function AlertBanner({ variant = 'info', title, message, dismissible = fa
   const { container, icon } = variantMap[variant];
   return (
     <div role="alert" className={cn('flex items-start gap-3 rounded-lg border p-4', container, className)}>
-      <span aria-hidden="true" className="mt-0.5 shrink-0 font-bold">{icon}</span>
+      <FontAwesomeIcon icon={icon} className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="flex-1 text-sm">
         {title && <p className="font-semibold">{title}</p>}
         <p className={cn(title && 'mt-0.5')}>{message}</p>
       </div>
       {dismissible && (
-        <button type="button" aria-label="Dismiss" onClick={() => setDismissed(true)} className="shrink-0 hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded">✕</button>
+        <button type="button" aria-label="Dismiss" onClick={() => setDismissed(true)} className="shrink-0 hover:opacity-70 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"><FontAwesomeIcon icon={faXmark} className="h-4 w-4" /></button>
       )}
     </div>
   );
@@ -275,9 +282,9 @@ export function AlertBanner({ variant = 'info', title, message, dismissible = fa
         {
           title: 'Custom icon',
           preview: (
-            <AlertBanner variant="info" message="Custom icon override example." icon={<span>🚀</span>} />
+            <AlertBanner variant="info" message="Custom icon override example." icon={<FontAwesomeIcon icon={faRocket} className="h-4 w-4" aria-hidden="true" />} />
           ),
-          code: `<AlertBanner variant="info" message="Custom icon override." icon={<RocketIcon />} />`,
+          code: `<AlertBanner variant="info" message="Custom icon override." icon={<FontAwesomeIcon icon={faRocket} className="h-4 w-4" aria-hidden="true" />} />`,
           layout: 'stack' as const,
         },
       ],
@@ -383,21 +390,21 @@ export function EmptyState({ icon, title, description, action, className }) {
 }`,
       playground: {
         controls: [
-          { key: 'icon',        label: 'Icon',        type: 'text',    default: '📁' },
+          { key: 'icon',        label: 'Icon',        type: 'select',  options: Object.keys(EMPTY_STATE_ICONS), default: 'faFolderOpen' },
           { key: 'title',       label: 'Title',       type: 'text',    default: 'No projects yet' },
           { key: 'description', label: 'Description', type: 'text',    default: 'Create your first project to get started.' },
           { key: 'showAction',  label: 'Show action', type: 'boolean', default: true },
         ],
         render: (p) => (
           <EmptyState
-            icon={p.icon as string}
+            icon={<FontAwesomeIcon icon={EMPTY_STATE_ICONS[p.icon as keyof typeof EMPTY_STATE_ICONS]} className="h-5 w-5" aria-hidden="true" />}
             title={p.title as string}
             description={p.description as string}
             action={p.showAction ? <Button variant="primary" size="sm">New project</Button> : undefined}
           />
         ),
         generateCode: (p) => {
-          const attrs = [`icon="${p.icon}"`, `title="${p.title}"`, `description="${p.description}"`];
+          const attrs = [`icon={<FontAwesomeIcon icon={${p.icon}} className="h-5 w-5" aria-hidden="true" />}`, `title="${p.title}"`, `description="${p.description}"`];
           if (p.showAction) attrs.push(`action={<Button variant="primary" size="sm">New project</Button>}`);
           return `<EmptyState\n  ${attrs.join('\n  ')}\n/>`;
         },
@@ -406,9 +413,9 @@ export function EmptyState({ icon, title, description, action, className }) {
         {
           title: 'With action',
           preview: (
-            <EmptyState icon="📁" title="No projects yet" description="Create your first project to get started." action={<Button variant="primary" size="sm">New project</Button>} />
+            <EmptyState icon={<FontAwesomeIcon icon={faFolderOpen} className="h-5 w-5" aria-hidden="true" />} title="No projects yet" description="Create your first project to get started." action={<Button variant="primary" size="sm">New project</Button>} />
           ),
-          code: `<EmptyState icon="📁" title="No projects yet" description="Create your first project to get started." action={<Button variant="primary" size="sm">New project</Button>} />`,
+          code: `<EmptyState icon={<FontAwesomeIcon icon={faFolderOpen} className="h-5 w-5" aria-hidden="true" />} title="No projects yet" description="Create your first project to get started." action={<Button variant="primary" size="sm">New project</Button>} />`,
         },
         {
           title: 'Minimal',

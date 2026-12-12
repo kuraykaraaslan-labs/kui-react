@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { cn } from '@/libs/utils/cn';
 import type { SeatInfo } from '../types';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faWheelchair } from '@fortawesome/free-solid-svg-icons';
 
 export function SeatButton({
   info,
@@ -48,7 +50,7 @@ export function SeatButton({
       >
         {seat.number}
         {seat.accessible && (
-          <span className="absolute -top-1 -right-1 text-[7px] leading-none">♿</span>
+          <FontAwesomeIcon icon={faWheelchair} className="absolute -top-1 -right-1 h-[7px] w-[7px]" aria-hidden="true" />
         )}
       </button>
 

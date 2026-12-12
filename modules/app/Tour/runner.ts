@@ -3,6 +3,22 @@
 // (Driver.js writes its own strings with innerHTML, so it is handed empty ones), and owns the keyboard.
 import type { Config, Driver, DriveStep, PopoverDOM, Side } from 'driver.js';
 import type { TourCloseReason, TourLabels, TourStep } from './types';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
+
+/** The close button's mark: Font Awesome xmark, the kit's icon set (driver.js gives a plain button). */
+function closeMark(): SVGSVGElement {
+  const [w, h, , , path] = faXmark.icon;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', '12');
+  svg.setAttribute('height', '12');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', Array.isArray(path) ? path.join(' ') : path);
+  svg.appendChild(p);
+  return svg;
+}
 
 export type DriverFactory = (config: Config) => Driver;
 
@@ -366,7 +382,7 @@ export class TourRunner {
     dom.progress.style.display = 'block';
     dom.previousButton.textContent = labels.previous;
     dom.nextButton.textContent = i === total - 1 ? labels.done : labels.next;
-    dom.closeButton.textContent = '×';
+    dom.closeButton.replaceChildren(closeMark());
     dom.closeButton.setAttribute('aria-label', labels.close);
     dom.closeButton.setAttribute('title', labels.close);
     if (i === 0) dom.previousButton.setAttribute('aria-disabled', 'true');

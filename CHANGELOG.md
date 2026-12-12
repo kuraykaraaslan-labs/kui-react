@@ -4,6 +4,15 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- One icon set everywhere: Font Awesome Free Solid. Text glyphs and emoji that stood in for icons (× ✓ ↑ ↓ ↗ ⇤ ♿ ☰ …) and the
+  hand-drawn line icons are Font Awesome now: WidgetKit table toolbar and pager (`table-logic` `ICON_*` are `IconDrawing`s,
+  `{ viewBox, d }`, filled), the change chip (`deltaModel` returns `icon` beside the `arrow` text), external-link marks, scene
+  editors' move / remove buttons, Pagination, TimeWindowSelect, RichTextEditor image alignment, seat map accessibility mark,
+  Tour close button, cart and product placeholders, RulesetEditor select chevron and JSON tree caret, and the showcase
+  demos and code samples. Keyboard keys, emoji content and arrows inside sentences stay text. kui-ejs and KUInative draw
+  the vendored `ICON_*` drawings and the chip's `icon` the same way (parity golden updated).
+
 ### Added
 - Catalogue product page (`/theme/commerce/catalog/[slug]`): a **Documentation** button beside the quote and datasheet buttons when the product has `docsUrl` (its page on the maker's docs site), opened in a new tab. Mirrored by kui-wordpress-saas kui-catalog (`_kui_item_docs`).
 

@@ -4,6 +4,8 @@
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { DragEvent, KeyboardEvent } from 'react';
 import { cn } from '@/libs/utils/cn';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { SCADA_SYMBOL_DEFS, type SymbolDef } from './scada-logic';
 import { symbolFamilies, SECTORS } from './scada-aliases';
 import { mergeMessages, DEFAULT_PALETTE_MESSAGES, type DeepPartial, type PaletteMessages } from './scene-editor-messages-panels';
@@ -154,7 +156,7 @@ export function ScenePalette({ onAdd, onDragStart, recent, locale, addOn = 'clic
         {query && (
           <button type="button" aria-label={m.clearSearch} onClick={() => { setQuery(''); search.current?.focus(); }}
             className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded px-1.5 text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
-            ×
+            <FontAwesomeIcon icon={faXmark} className="h-3 w-3" aria-hidden="true" />
           </button>
         )}
       </div>

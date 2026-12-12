@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { useMessages } from '../messages';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCaretRight } from '@fortawesome/free-solid-svg-icons';
 
 /** most children of one object or array that are drawn; the rest is counted ("… 12 more") */
 export const TREE_MAX_CHILDREN = 200;
@@ -43,7 +45,8 @@ function Fold({ name, head, peek, open, children }: { name?: string | number | n
   const [filled, setFilled] = useState(open);
   return (
     <details open={open} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setFilled(true); }}>
-      <summary className="cursor-pointer list-none before:inline-block before:w-[.9rem] before:text-text-secondary before:transition-transform before:duration-150 before:content-['▸'] [&::-webkit-details-marker]:hidden [[open]>&]:before:rotate-90">
+      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden [[open]>&]:before:rotate-90">
+        <span className="inline-flex w-[.9rem] justify-start text-text-secondary"><FontAwesomeIcon icon={faCaretRight} className="h-3 w-2 transition-transform duration-150 [[open]>summary_&]:rotate-90" aria-hidden="true" /></span>
         <Label name={name} />
         <span className="italic text-text-secondary">{head}</span>
         {peek && <span className="text-text-disabled">{peek}</span>}

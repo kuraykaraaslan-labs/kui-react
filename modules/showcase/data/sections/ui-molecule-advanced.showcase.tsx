@@ -170,6 +170,8 @@ export function buildMoleculeAdvancedData(): ShowcaseComponent[] {
       sourceCode: `'use client';
 import { useRef, useState } from 'react';
 import { cn } from '@/libs/utils/cn';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 export function TagInput({ id, label, hint, error, value, onChange, placeholder = 'Type and press Enter or comma…', disabled, className }) {
   const [input, setInput] = useState('');
@@ -190,7 +192,7 @@ export function TagInput({ id, label, hint, error, value, onChange, placeholder 
         {value.map((tag, i) => (
           <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-primary-subtle text-primary">
             {tag}
-            {!disabled && <button type="button" onClick={() => removeTag(i)} className="hover:opacity-70">✕</button>}
+            {!disabled && <button type="button" onClick={() => removeTag(i)} aria-label={\`Remove \${tag}\`} className="hover:opacity-70"><FontAwesomeIcon icon={faXmark} className="h-2.5 w-2.5" aria-hidden="true" /></button>}
           </span>
         ))}
         <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={value.length === 0 ? placeholder : undefined} disabled={disabled} className="flex-1 min-w-24 bg-transparent text-sm text-text-primary placeholder:text-text-disabled outline-none" />

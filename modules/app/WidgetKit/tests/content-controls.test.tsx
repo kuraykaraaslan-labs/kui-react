@@ -565,13 +565,13 @@ describe('links settings', () => {
   it('external links are marked and say they open a new tab; item colour and radius reach the items', () => {
     const { container, rerender } = render(<CONTENT_LINKS_VIEW.View {...props(CONTENT_LINKS, { settings: { links, itemColor: '#eeeeee', radius: 4 } })} />);
     const docs = screen.getByRole('link', { name: /Docs/ });
-    expect(docs.textContent).toContain('↗');
+    expect(docs.querySelector('svg[data-icon="arrow-up-right-from-square"]')).not.toBeNull(); // the external mark
     expect(docs).toHaveAccessibleName(/^Docs ?\(opens in a new tab\)$/);
     const li = container.querySelector('li') as HTMLElement;
     expect(li.style.getPropertyValue('--kui-link-bg')).toBe('#eeeeee');
     expect(li.style.getPropertyValue('--kui-link-radius')).toBe('4px');
     rerender(<CONTENT_LINKS_VIEW.View {...props(CONTENT_LINKS, { settings: { links, externalMark: false, openExternalInNewTab: false } })} />);
-    expect(screen.getByRole('link', { name: 'Docs' }).textContent).not.toContain('↗');
+    expect(screen.getByRole('link', { name: 'Docs' }).querySelector('svg')).toBeNull();
     expect(screen.getByRole('link', { name: 'Docs' })).not.toHaveAttribute('target');
   });
 });

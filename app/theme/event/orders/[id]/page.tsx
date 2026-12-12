@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -90,9 +92,9 @@ export default async function OrderDetailPage({ params }: Props) {
                     href={`/shared-ticket/${entry.ticket.ticketId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-primary hover:text-primary-hover transition-colors"
+                    className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-hover transition-colors"
                   >
-                    Bileti paylaş →
+                    Bileti paylaş <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -146,7 +148,7 @@ export default async function OrderDetailPage({ params }: Props) {
               href={`/theme/event/events/${order.event.slug}`}
               className="flex w-full items-center justify-center rounded-xl border border-border bg-surface-raised hover:bg-surface-overlay px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
-              Etkinlik Sayfasına Git →
+              Etkinlik Sayfasına Git <FontAwesomeIcon icon={faArrowRight} className="ml-2 h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
