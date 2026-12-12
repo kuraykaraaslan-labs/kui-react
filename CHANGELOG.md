@@ -5,7 +5,15 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
-- Catalogue product page (`/theme/commerce/catalog/[slug]`): a **Documentation** button beside the quote and datasheet buttons when the product has `docsUrl` (its page on the maker's docs site), opened in a new tab. Mirrored by kui-wordpress-saas kui-catalog (`_kui_item_docs`).
+-- Chart: a point may set `tooltip: false` (`SeriesPoint.tooltip`): drawn, but not listed in the tooltip. For the point a
+  dashed projection leaves the solid line from, which the solid series already lists. Mirrored in kui-ejs.
+- Analytics site traffic: today while it runs. `SiteTrafficReport.today` (`TrafficTodaySchema`, nullable, default null):
+  the host's estimate of the whole day (`visitors`, `sessions`, `views`) and `share`, the part of a usual day counted by
+  this hour. The Overview's daily chart ends its solid line on the last full day and draws a dashed line in the same
+  colour to the estimate (`todayProjection()`), with "about 721 · 447 so far" in its tooltip and the legend; the table
+  marks today's row "so far" and adds an estimate column. New messages `todayEstimate`, `todayEstimateValue`,
+  `todaySoFar`. `demoTrafficReport({ today })` (default on). Ported to kui-insights 0.5.0.
+ Catalogue product page (`/theme/commerce/catalog/[slug]`): a **Documentation** button beside the quote and datasheet buttons when the product has `docsUrl` (its page on the maker's docs site), opened in a new tab. Mirrored by kui-wordpress-saas kui-catalog (`_kui_item_docs`).
 
 - Landing `CompareLists`: two short lists side by side, how a job is done today (crosses, muted) and with the product (ticks,
   primary colour); stacks on a narrow container. For a marketing hero that sells the result instead of the parts.

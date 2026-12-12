@@ -46,13 +46,13 @@ export function timeExtent(series: Series[]): TimeDomain {
 }
 
 /** Points of each series that fall inside the domain (inclusive), as `{ t, y, label }`. */
-export interface TimePoint { t: number; y: number | null; label?: string; lower?: number | null; upper?: number | null }
+export interface TimePoint { t: number; y: number | null; label?: string; lower?: number | null; upper?: number | null; tooltip?: boolean }
 export function timePoints(series: Series[]): TimePoint[][] {
   return series.map((s) => {
     const out: TimePoint[] = [];
     for (const p of s.data) {
       const t = toTime(p.x);
-      if (t !== null) out.push({ t, y: p.y, label: p.label, ...(p.lower != null || p.upper != null ? { lower: p.lower, upper: p.upper } : {}) });
+      if (t !== null) out.push({ t, y: p.y, label: p.label, ...(p.lower != null || p.upper != null ? { lower: p.lower, upper: p.upper } : {}), ...(p.tooltip === false ? { tooltip: false } : {}) });
     }
     return out.sort((a, b) => a.t - b.t);
   });

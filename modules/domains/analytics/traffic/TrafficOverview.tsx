@@ -15,7 +15,7 @@ import type { TrafficAlertRow } from './types';
 import { CountryName, KpiTiles, Muted, NumbersTable, PagePath, ShareBars, TableToggle, type TrafficCtx, type TrafficKpi } from './parts';
 import { TrafficHeatmap } from './TrafficHeatmap';
 import { TrafficChangeCard, driverText, signedInt } from './TrafficChange';
-import { CHANNEL_COLOR, COMPARISON_COLOR, TRAFFIC_SERIES_COLOR, checkProblemText, comparisonPoints, coverageStart, hasComparison, shareOf, trafficLabel, vsCompare } from './trafficReport';
+import { CHANNEL_COLOR, COMPARISON_COLOR, TRAFFIC_SERIES_COLOR, checkProblemText, comparisonPoints, coverageStart, hasComparison, shareOf, todayProjection, trafficLabel, vsCompare } from './trafficReport';
 
 /** Live: who is on the site in the last `windowMinutes`, their pages, countries and sources. */
 export function TrafficLiveTab({ r, fmt, m, siteUrl, onLiveRefresh, refreshing }: TrafficCtx & { onLiveRefresh?: () => void; refreshing?: boolean }) {
@@ -156,7 +156,10 @@ export function TrafficOverviewTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
   }
   const label = { visitors: m.visitors, sessions: m.sessions, views: m.views }[metric];
   const title = fillInsights(m.metricPerDay, { metric: label });
-  const series: Series[] = [{ id: metric, name: label, color: TRAFFIC_SERIES_COLOR, data: r.days.map((d) => ({ x: d.date, y: d[metric] })) }];
+  // Today is not over: the solid line ends on the last full day and a dashed one runs on to today's estimate.
+  const est = todayProjection(r.days, r.today, metric);
+  const solidDays = est ? r.days.slice(0, -1) : r.days;
+  const series: Series[] = [{ id: metric, name: label, color: TRAFFIC_SERIES_COLOR, data: solidDays.map((d) => ({ x: d.date, y: d[metric] })) }];
   const prevDays = noCompare ? [] : r.previousDays ?? [];
   const points = prevDays.length ? comparisonPoints(r.days, prevDays, metric, r.previousCoverage ?? 1) : [];
   if (points.length) {
@@ -166,6 +169,19 @@ export function TrafficOverviewTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
       color: COMPARISON_COLOR,
       lineStyle: 'dashed',
       data: points.map((pt) => ({ x: pt.date, y: pt.value, label: pt.value === null ? undefined : `${fmt.int(pt.value)} · ${fmt.date(pt.prevDate)}` })),
+    });
+  }
+  if (est) {
+    series.push({
+      id: `${metric}-today`,
+      name: m.todayEstimate,
+      color: TRAFFIC_SERIES_COLOR,
+      lineStyle: 'dashed',
+      showPoints: !est.from,
+      data: [
+        ...(est.from ? [{ x: est.from.date, y: est.from.value, tooltip: false }] : []),
+        { x: est.date, y: est.value, label: fillInsights(m.todayEstimateValue, { estimate: fmt.int(est.value), soFar: fmt.int(est.soFar) }) },
+      ],
     });
   }
   const prevAt = new Map(points.map((pt) => [pt.date, pt]));
@@ -189,15 +205,17 @@ export function TrafficOverviewTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
       >
         {r.days.some((d) => (d.visitors ?? 0) > 0 || (d.sessions ?? 0) > 0 || (d.views ?? 0) > 0) ? (
           <div className="flex flex-col gap-3">
-            <LineChart curve="linear" series={series} xAxis="time" locale={locale} height={260} showLegend={points.length > 0} yFormat={fmt.int} yMin={0} ariaLabel={title} />
+            <LineChart curve="linear" series={series} xAxis="time" locale={locale} height={260} showLegend={points.length > 0 || est !== null} yFormat={fmt.int} yMin={0} ariaLabel={title} />
             <TableToggle label={m.showTable}>
               <NumbersTable
                 caption={m.perDay}
-                head={[m.date, m.visitors, m.sessions, m.views, ...(points.length ? [`${m.comparisonSeries} (${label})`] : [])]}
+                head={[m.date, m.visitors, m.sessions, m.views, ...(points.length ? [`${m.comparisonSeries} (${label})`] : []), ...(est ? [`${m.todayEstimate} (${label})`] : [])]}
                 rows={r.days.map((d) => {
                   const pt = prevAt.get(d.date);
                   const cmp = pt ? [pt.value === null ? '–' : `${fmt.int(pt.value)} · ${fmt.date(pt.prevDate)}`] : points.length ? ['–'] : [];
-                  return { key: d.date, cells: [fmt.date(d.date), fmt.int(d.visitors), fmt.int(d.sessions), fmt.int(d.views), ...cmp] };
+                  const today = est ? [d.date === est.date ? fmt.int(est.value) : '–'] : [];
+                  const day = est && d.date === est.date ? `${fmt.date(d.date)} (${m.todaySoFar})` : fmt.date(d.date);
+                  return { key: d.date, cells: [day, fmt.int(d.visitors), fmt.int(d.sessions), fmt.int(d.views), ...cmp, ...today] };
                 })}
               />
             </TableToggle>

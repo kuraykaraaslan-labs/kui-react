@@ -107,7 +107,7 @@ export function SeriesChart({
   const zoomable = isTime && zoom && !selecting;
   const dragOn = zoomable || selecting;
   const rows: Row[][] = useMemo(
-    () => (isTime ? timePoints(visible) : visible.map((s) => s.data.map((p, i) => ({ t: i, y: p.y, label: p.label, lower: p.lower, upper: p.upper })))),
+    () => (isTime ? timePoints(visible) : visible.map((s) => s.data.map((p, i) => ({ t: i, y: p.y, label: p.label, lower: p.lower, upper: p.upper, tooltip: p.tooltip })))),
     [isTime, visible],
   );
   const full: TimeDomain = useMemo(() => (isTime ? timeExtent(visible) : [0, 1]), [isTime, visible]);
@@ -258,7 +258,7 @@ export function SeriesChart({
               tip = visible.flatMap((s, si) => {
                 const j = isTime ? rows[si].findIndex((p) => p.t === at) : at;
                 const p = rows[si][j];
-                if (isTime && !p) return [];
+                if ((isTime && !p) || p?.tooltip === false) return [];
                 const y = p?.y ?? null;
                 return [{
                   seriesId: s.id, seriesName: s.name, color: s.color as string, x: isTime ? at : header, y,

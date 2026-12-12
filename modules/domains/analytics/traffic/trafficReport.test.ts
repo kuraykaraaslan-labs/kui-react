@@ -5,7 +5,7 @@ import {
   AI_CRAWLER_KINDS, CHANNEL_COLOR, COMPARISON_COLOR, comparisonPoints, coverageStart, hasComparison, CONTENT_GAP_RULES, CRAWLER_COLOR, CRAWLER_KINDS, TRAFFIC_CHANNELS, channelShares, contentGaps, contentGroups, gapPath, isMachinePath, reportContentGaps, contentRows, countryValues, crawlerTotals, hasTraffic, heatGrid, heatLevel,
   pageFlow, shareOf, sortedSources, sourceTrend, trafficDelta, trafficFormat, trafficLabel, trafficVitalsFormFactors, withShares,
   CHANGE_RULES, DRIVER_DIMS, campaignLabel, changeDrivers, changeGroups, driverRows, type ChangeInput,
-  CHECK_ERRORS, CHECK_UNKNOWN, CHECK_WARNINGS, checkProblemText, trafficCheckState,
+  CHECK_ERRORS, CHECK_UNKNOWN, CHECK_WARNINGS, checkProblemText, trafficCheckState, todayProjection,
 } from './trafficReport'
 import { DEMO_TRAFFIC_CHECK } from './demo'
 import { TrafficCheckProblemEnum } from './types'
@@ -446,5 +446,34 @@ describe('counting self-test', () => {
     expect(checkProblemText(M, null, 'noConfig')).toMatch(/^The home page, as visitors get it, has no counting settings/)
     expect(checkProblemText(M, null, 'somethingNew')).toBe('somethingNew')
     for (const p of TrafficCheckProblemEnum.options) expect(checkProblemText(M, null, p)).not.toBe(p)
+  })
+})
+
+describe('today while it runs', () => {
+  const days = [
+    { date: '2026-12-10', visitors: 50, sessions: 60, views: 90 },
+    { date: '2026-12-11', visitors: 55, sessions: 64, views: 100 },
+    { date: '2026-12-12', visitors: 20, sessions: 24, views: 40 },
+  ]
+  const today = { date: '2026-12-12', share: 0.4, visitors: 52, sessions: 61, views: 98 }
+
+  it('leaves the last full day and ends on the estimate, with the count so far', () => {
+    expect(todayProjection(days, today, 'views')).toEqual({ from: { date: '2026-12-11', value: 100 }, date: '2026-12-12', value: 98, soFar: 40 })
+  })
+
+  it('no estimate, or days that do not end today: none', () => {
+    expect(todayProjection(days, null, 'views')).toBeNull()
+    expect(todayProjection(days.slice(0, 2), today, 'views')).toBeNull()
+  })
+
+  it('never below the count so far; a one-day range has no line to leave', () => {
+    expect(todayProjection(days, { ...today, views: 10 }, 'views')!.value).toBe(40)
+    expect(todayProjection(days.slice(2), today, 'sessions')).toEqual({ from: null, date: '2026-12-12', value: 61, soFar: 24 })
+  })
+
+  it('the schema defaults it to null for older hosts', () => {
+    const { today: _drop, ...old } = demoTrafficReport()
+    expect(SiteTrafficReportSchema.parse(old).today).toBeNull()
+    expect(demoTrafficReport({ today: false }).today).toBeNull()
   })
 })

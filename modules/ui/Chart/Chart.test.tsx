@@ -381,6 +381,20 @@ describe('chart settings surface (phase 21 depth)', () => {
   });
 });
 
+describe('points left out of the tooltip', () => {
+  it('a point with tooltip false is drawn but not listed', () => {
+    const series = [
+      { id: 'a', name: 'Actual', data: [{ x: 'Mon', y: 4 }] },
+      { id: 'p', name: 'Projection', lineStyle: 'dashed' as const, data: [{ x: 'Mon', y: 4, tooltip: false }] },
+    ];
+    const { container } = render(<LineChart series={series} />);
+    fireEvent.mouseMove(container.querySelector('svg')!, { clientX: 100, clientY: 100 });
+    const tip = screen.getByRole('tooltip');
+    expect(tip.textContent).toMatch(/Actual/);
+    expect(tip.textContent).not.toMatch(/Projection/);
+  });
+});
+
 describe('interval series (INS-4)', () => {
   const pts = (n: number, band = true) => Array.from({ length: n }, (_, i) => ({
     x: Date.UTC(2026, 10, 1, i), y: 10 + i, ...(band ? { lower: 8 + i, upper: 12 + i } : {}),

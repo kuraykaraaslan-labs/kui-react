@@ -325,6 +325,20 @@ export const TrafficCheckProblemEnum = z.enum([
 ])
 
 /**
+ * Today while it is still running: the host's estimate of the whole day (`visitors`, `sessions`, `views`) for `date`,
+ * the range's last day. `share`: the part of a usual day's views that is normally counted by this hour (0..1), from the
+ * recent hours. The days list keeps the counts so far; the chart ends its solid line on the last full day and draws a
+ * dashed line to the estimate (`todayProjection`). Null when the range ends before today or the host cannot estimate.
+ */
+export const TrafficTodaySchema = z.object({
+  date: z.string(),
+  share: z.number().min(0).max(1),
+  visitors: n,
+  sessions: n,
+  views: n,
+})
+
+/**
  * The last counting self-test (`trafficCheckState()` in trafficReport.ts is the severity rule; the WordPress port
  * mirrors it). `state`: `error` when a problem stops counting, `warning` when it may lose some visits, `unknown` when
  * the check could not run (`unreachable`, `excluded`), else `ok`. `cached`: whether the home page came from a page
@@ -403,9 +417,12 @@ export const SiteTrafficReportSchema = z.object({
   alerts: z.array(TrafficAlertRowSchema).default([]),
   /** The last counting self-test; null when the host has not run one (or does not run it). */
   check: TrafficCheckSchema.nullable().default(null),
+  /** Today's estimate while the day runs; null for a range that ends before today (or a host that does not estimate). */
+  today: TrafficTodaySchema.nullable().default(null),
 })
 
 export type TrafficChannel = z.infer<typeof TrafficChannelEnum>
+export type TrafficToday = z.infer<typeof TrafficTodaySchema>
 export type TrafficCompare = z.infer<typeof TrafficCompareEnum>
 export type TrafficDriverDim = z.infer<typeof TrafficDriverDimEnum>
 export type TrafficDriver = z.infer<typeof TrafficDriverSchema>

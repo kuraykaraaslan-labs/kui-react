@@ -79,7 +79,7 @@ export const DEMO_TRAFFIC_CHECK: TrafficCheck = { at: '2026-11-30T00:01:00Z', st
  * comparison range, `none` drops it with every change). `check`: the counting self-test (default a passing one,
  * `DEMO_TRAFFIC_CHECK`; null: none ran).
  */
-export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookieConsent?: boolean; live?: boolean; compare?: TrafficCompare; check?: TrafficCheck | null } = {}): SiteTrafficReport {
+export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookieConsent?: boolean; live?: boolean; compare?: TrafficCompare; check?: TrafficCheck | null; today?: boolean } = {}): SiteTrafficReport {
   const days = Math.max(1, Math.round(opts.days ?? 28))
   const compare = opts.compare ?? 'previous'
   const end = Date.UTC(2026, 10, 30)
@@ -98,6 +98,7 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     devices: [], browsers: [], os: [], goals: [], flow: [], content: [], decay: [], forms: [], languageDemand: [], errors: [], alerts: [],
     crawlers: { bots: [], pages: [], days: [] }, contentGaps: { aiOnly: [], humanOnly: [] }, vitals: { samples: 0, site: {}, pages: [] },
     check: opts.check === undefined ? DEMO_TRAFFIC_CHECK : opts.check,
+    today: null,
   }
   if (opts.empty) {
     return {
@@ -330,6 +331,11 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     channels, sources, sourceDays,
     campaigns,
     countries, languages, devices, browsers, os, goals, flow, content, decay, forms, crawlers, contentGaps: gaps, languageDemand, errors, vitals, alerts,
+    // The range's last day is still running (`today: false` for a finished range): 62 % of a usual day is counted by now.
+    today: opts.today === false ? null : (() => {
+      const last = dayRows[dayRows.length - 1]
+      return { date: last.date, share: 0.62, visitors: r(last.visitors / 0.62), sessions: r(last.sessions / 0.62), views: r(last.views / 0.62) }
+    })(),
   }
   if (compare !== 'none') return report
   // No comparison: no previous numbers anywhere.

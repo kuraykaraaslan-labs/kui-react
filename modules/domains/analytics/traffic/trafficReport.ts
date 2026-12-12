@@ -6,7 +6,7 @@ import { VITAL_FORM_FACTORS, hasVitals } from '../insights/vitals'
 import type {
   SiteTrafficReport, TrafficChange, TrafficChannel, TrafficCheck, TrafficCheckProblem, TrafficCheckState, TrafficCompare, TrafficContentGapRow, TrafficContentGaps, TrafficContentGroup, TrafficContentRow,
   TrafficCrawlerKind, TrafficCrawlers, TrafficDay, TrafficDevice, TrafficDriver, TrafficDriverDim, TrafficFlowRow, TrafficShareRow, TrafficSourceDay,
-  TrafficSourceRow, TrafficVitals,
+  TrafficSourceRow, TrafficToday, TrafficVitals,
 } from './types'
 import type { SiteTrafficMessages } from './messages'
 
@@ -88,6 +88,21 @@ export function comparisonPoints(days: TrafficDay[], previousDays: TrafficDay[],
     const p = previousDays[i]
     return { date: d.date, prevDate: p?.date ?? '', value: p && i >= before ? num(p[metric]) : null }
   })
+}
+
+/** Today's dashed estimate: where it leaves the solid line (the last full day, null in a one-day range) and where it ends. */
+export type TodayProjection = { from: { date: string; value: number } | null; date: string; value: number; soFar: number }
+
+/**
+ * Today's projection for the chart, or null when the report has no estimate or its days do not end on the estimate's
+ * day. The solid line then stops at `from`; the dashed one runs from there to the estimate (never below the count so far).
+ */
+export function todayProjection(days: TrafficDay[], today: TrafficToday | null | undefined, metric: 'visitors' | 'sessions' | 'views'): TodayProjection | null {
+  const last = days[days.length - 1]
+  if (!today || !last || last.date !== today.date) return null
+  const soFar = num(last[metric])
+  const prev = days.length > 1 ? days[days.length - 2] : null
+  return { from: prev ? { date: prev.date, value: num(prev[metric]) } : null, date: today.date, value: Math.max(soFar, num(today[metric])), soFar }
 }
 
 /** The day counting began as far as the comparison range shows it: its first day with a value, else the range's start. */

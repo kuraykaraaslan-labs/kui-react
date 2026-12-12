@@ -232,6 +232,26 @@ describe('counting self-test', () => {
 });
 
 describe('period and comparison', () => {
+  it('today is drawn dashed to its estimate, and its table row says so far', () => {
+    const r = demoTrafficReport();
+    const last = r.days[r.days.length - 1];
+    render(<SiteTrafficView report={r} locale="en-US" />);
+    expect(screen.getAllByText('Today (estimate)').length).toBeGreaterThan(0);
+    expect(screen.getByText(new RegExp(`\\(so far\\)$`))).toBeTruthy();
+    expect(screen.getAllByText(String(r.today!.visitors)).length).toBeGreaterThan(0);
+    expect(last.visitors).toBeLessThan(r.today!.visitors);
+  });
+
+  it('a finished range draws no estimate; a running one adds one dashed line', () => {
+    layout();
+    const { unmount } = render(<SiteTrafficView report={demoTrafficReport({ compare: 'none', today: false })} locale="en-US" />);
+    expect(screen.queryByText('Today (estimate)')).toBeNull();
+    unmount();
+    const run = render(<SiteTrafficView report={demoTrafficReport({ compare: 'none' })} locale="en-US" />);
+    expect(run.container.querySelectorAll('path[data-line]')).toHaveLength(2);
+    expect(run.container.querySelectorAll('path[data-line][stroke-dasharray]')).toHaveLength(1);
+  });
+
   it('without a period, a report of other dates shows as Custom', () => {
     const r = demoTrafficReport();
     expect(reportPeriod(r, [1, 7, 28], r.range.end)).toEqual({ days: r.range.days, compare: 'previous' });
@@ -297,7 +317,7 @@ describe('period and comparison', () => {
 
   it('the chart draws the comparison period dashed, with a legend and a table column', () => {
     layout();
-    const { container } = render(<SiteTrafficView report={demoTrafficReport()} locale="en-US" />);
+    const { container } = render(<SiteTrafficView report={demoTrafficReport({ today: false })} locale="en-US" />);
     expect(container.querySelectorAll('path[data-line]')).toHaveLength(2);
     expect(container.querySelector('path[data-line][stroke-dasharray]')).toBeTruthy();
     expect(screen.getAllByText('Comparison period').length).toBeGreaterThan(0);
@@ -306,7 +326,7 @@ describe('period and comparison', () => {
 
   it('no comparison: no dashed line, no legend, no changes and no "no earlier data"', () => {
     layout();
-    const { container } = render(<SiteTrafficView report={demoTrafficReport({ compare: 'none' })} locale="en-US" />);
+    const { container } = render(<SiteTrafficView report={demoTrafficReport({ compare: 'none', today: false })} locale="en-US" />);
     expect(container.querySelectorAll('path[data-line]')).toHaveLength(1);
     expect(container.querySelector('path[data-line][stroke-dasharray]')).toBeNull();
     expect(screen.queryByText('Comparison period')).toBeNull();

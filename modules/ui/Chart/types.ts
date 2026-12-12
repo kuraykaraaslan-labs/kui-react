@@ -24,6 +24,11 @@ export type SeriesPoint = {
    */
   lower?: number | null;
   upper?: number | null;
+  /**
+   * `false`: drawn, but not listed in the tooltip. For a point that only joins a line to another, such as the last
+   * actual value a dashed projection starts from, which the solid series already lists.
+   */
+  tooltip?: boolean;
 };
 
 export type Series = {
