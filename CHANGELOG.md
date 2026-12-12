@@ -5,6 +5,7 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Catalogue product page (`/theme/commerce/catalog/[slug]`): a **Documentation** button beside the quote and datasheet buttons when the product has `docsUrl` (its page on the maker's docs site), opened in a new tab. Mirrored by kui-wordpress-saas kui-catalog (`_kui_item_docs`).
 
 - Landing `CompareLists`: two short lists side by side, how a job is done today (crosses, muted) and with the product (ticks,
   primary colour); stacks on a narrow container. For a marketing hero that sells the result instead of the parts.

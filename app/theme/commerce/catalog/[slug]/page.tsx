@@ -9,6 +9,8 @@ import {
   faShieldHalved,
   faTruckFast,
   faArrowRight,
+  faArrowUpRightFromSquare,
+  faBook,
 } from '@fortawesome/free-solid-svg-icons';
 import { buildPageTitle, THEME_TITLES } from '@/libs/config/showcase.config';
 import { Breadcrumb } from '@/modules/ui/Breadcrumb';
@@ -116,6 +118,20 @@ export default async function CatalogProductPage({ params }: PageProps) {
               {datasheet && (
                 <Button as="a" href={datasheet.href} variant="ghost" size="lg" iconLeft={<FontAwesomeIcon icon={faFilePdf} className="h-4 w-4" />}>
                   Datasheet <span className="text-xs font-normal text-text-secondary">PDF · {datasheet.size}</span>
+                </Button>
+              )}
+              {product.docsUrl && (
+                <Button
+                  as="a"
+                  href={product.docsUrl}
+                  target="_blank"
+                  rel="noopener"
+                  variant="ghost"
+                  size="lg"
+                  iconLeft={<FontAwesomeIcon icon={faBook} className="h-4 w-4" />}
+                  iconRight={<FontAwesomeIcon icon={faArrowUpRightFromSquare} className="h-3.5 w-3.5" />}
+                >
+                  Documentation<span className="sr-only"> (opens in a new tab)</span>
                 </Button>
               )}
             </div>

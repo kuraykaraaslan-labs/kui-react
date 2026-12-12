@@ -25,6 +25,8 @@ export type CatalogProduct = {
   features: { title: string; text: string }[];
   specs: ProductSpecGroup[];
   documents: ProductDocument[];
+  /** The product's online documentation (its page on the maker's docs site): a Documentation button beside the quote buttons. */
+  docsUrl?: string;
   orderColumns: { id: string; label: string }[];
   orderCodes: ProductOrderCode[];
   certifications: ProductCertification[];
@@ -155,5 +157,6 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     ],
     warranty: '2-year warranty',
     leadTime: 'Ships in 5 working days',
+    docsUrl: 'https://docs.example.com/gateways/eg-4210/overview',
   },
 ];
