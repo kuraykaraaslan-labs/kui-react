@@ -76,7 +76,7 @@ function SearchReportDemo() {
   return <SearchReportView report={demoSearchReport({ days })} locale="en-US" siteUrl="https://example.com" onRangeChange={setDays} />;
 }
 
-import { SiteTrafficView } from '@/modules/domains/analytics/traffic/SiteTrafficView';
+import { SiteTrafficView, type TrafficPeriod } from '@/modules/domains/analytics/traffic/SiteTrafficView';
 import { TrafficHeatmap } from '@/modules/domains/analytics/traffic/TrafficHeatmap';
 import { TrafficChannelBadge } from '@/modules/domains/analytics/traffic/parts';
 import { demoTrafficReport } from '@/modules/domains/analytics/traffic/demo';
@@ -89,6 +89,13 @@ function SiteTrafficDemo() {
   const base = demoTrafficReport();
   const report = base.live ? { ...base, live: { ...base.live, visitors: base.live.visitors + (tick % 4) - 1, at: new Date(Date.UTC(2026, 10, 30, 17, 44, 30) + tick * 30000).toISOString() } } : base;
   return <SiteTrafficView report={report} locale="en-US" siteUrl="https://example.com" onRefresh={() => {}} onLiveRefresh={() => setTick((t) => t + 1)} />;
+}
+
+/** The period picker wired: ranges and the comparison rebuild the demo (a custom range keeps the 28 demo days). */
+function SiteTrafficPeriodDemo() {
+  const [period, setPeriod] = useState<TrafficPeriod>({ days: 28, compare: 'previous' });
+  const report = demoTrafficReport({ days: 'days' in period ? period.days : 28, compare: period.compare });
+  return <SiteTrafficView report={report} locale="en-US" period={period} onPeriodChange={setPeriod} />;
 }
 
 export function buildAnalyticsDomainData(): ShowcaseComponent[] {
@@ -571,6 +578,12 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           code: `<SiteTrafficView report={report} locale="en-US" siteUrl="https://example.com" onRefresh={refresh} onLiveRefresh={pollLive} liveIntervalMs={30000} />`,
         },
         {
+          title: 'Period picker: ranges, a custom range and the comparison (previous period, same weekdays, a year earlier, none)',
+          layout: 'stack',
+          preview: <SiteTrafficPeriodDemo />,
+          code: `<SiteTrafficView report={report} period={period} onPeriodChange={(p) => { setPeriod(p); load(p); }} />`,
+        },
+        {
           title: 'Sources: channels, AI assistants and every referring site (open a row for its pages)',
           layout: 'stack',
           preview: <SiteTrafficView report={demoTrafficReport()} locale="en-US" siteUrl="https://example.com" defaultTab="sources" />,
@@ -593,6 +606,12 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <SiteTrafficView report={demoTrafficReport({ empty: true })} locale="en-US" />,
           code: `<SiteTrafficView report={emptyReport} />`,
+        },
+        {
+          title: 'Counting check failed: an optimiser delays the script and a firewall refuses visits (shown in the empty state too)',
+          layout: 'stack',
+          preview: <SiteTrafficView report={demoTrafficReport({ empty: true, check: { at: '2026-11-30T06:01:00Z', state: 'error', problems: ['beaconBlocked', 'delayed'], cached: true, fast: false, beaconMs: 120, code: 403, blocker: 'wordfence' } })} locale="en-US" />,
+          code: `<SiteTrafficView report={{ ...report, check: { at, state: 'error', problems: ['beaconBlocked', 'delayed'], cached: true, code: 403, blocker: 'wordfence' } }} />`,
         },
       ],
     },

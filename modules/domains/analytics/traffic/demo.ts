@@ -1,5 +1,5 @@
-import type { SiteTrafficReport, TrafficChannel, TrafficCrawlerKind, TrafficSourceRow } from './types'
-import { contentGaps } from './trafficReport'
+import type { SiteTrafficReport, TrafficChannel, TrafficCheck, TrafficCompare, TrafficCrawlerKind, TrafficSourceRow } from './types'
+import { changeDrivers, contentGaps, type DriverInputRow } from './trafficReport'
 
 /** A deterministic 0..1 wobble (no Math.random, so the showcase and tests are stable). */
 const wob = (i: number, salt = 1) => {
@@ -54,28 +54,50 @@ const COUNTRIES: ReadonlyArray<readonly [string, number]> = [
 ]
 
 /**
+ * "Why it changed": each landing page's, country's, device's and campaign's sessions in the comparison period as a
+ * factor of the current ones (any other: `PREV_FACTOR`). Pricing and the Modbus docs drew more entries, Germany and
+ * phones grew, the spring-fair campaign is new, the newsletter and the US fell back.
+ */
+const PREV_FACTOR = 0.9
+const PREV_LANDING: Readonly<Record<string, number>> = { '/pricing/': 0.62, '/docs/modbus-gateway/': 0.8, '/events/spring-fair/': 0, '/blog/scada-in-the-browser/': 1.2 }
+const PREV_COUNTRY: Readonly<Record<string, number>> = { de: 0.7, us: 1.12 }
+const PREV_DEVICE: Readonly<Record<string, number>> = { desktop: 0.94, phone: 0.8, tablet: 0.95, other: 1 }
+const PREV_CAMPAIGN: Readonly<Record<string, number>> = { 'november-digest': 1.3, 'modbus-gateway': 0.8, 'booth-b12': 0, '': 1 }
+
+/** The demo's counting self-test: it passed early that morning, the home page came from the page cache. */
+export const DEMO_TRAFFIC_CHECK: TrafficCheck = { at: '2026-11-30T00:01:00Z', state: 'ok', problems: [], cached: true, fast: false, beaconMs: 84, code: 204, blocker: '' }
+
+/**
  * A deterministic demo report (showcase and tests): 28 days ending 2026-11-30 (or `days`) of a small industrial-IoT
  * vendor's site — Turkey first, then Germany, the US, the UK and the Netherlands; search, AI assistants (ChatGPT,
  * Perplexity, Gemini, Copilot, Claude), LinkedIn and a few referring sites with their landing and referring pages;
- * crawlers (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot) with the content gaps they show, real-user Web Vitals
- * and three alerts (a spike, missing pages, a goal that went quiet).
+ * crawlers (GPTBot, ClaudeBot, PerplexityBot, Googlebot, Bingbot), AI assistants that fetched pages for a person
+ * (ChatGPT-User, Claude-User, Perplexity-User) and the content gaps they show, real-user Web Vitals and three alerts (a spike with what drove it, missing pages, a goal that went quiet).
+ * Sessions rose about 12 % against the comparison period, so the Overview explains why (`change`).
  * `empty`: a site nobody visited yet. `cookieConsent`: returning visitors recognised (default true). `live`: false drops
- * the live block.
+ * the live block. `compare`: what the range is compared with (default `previous`; `weekday` and `year` move the
+ * comparison range, `none` drops it with every change). `check`: the counting self-test (default a passing one,
+ * `DEMO_TRAFFIC_CHECK`; null: none ran).
  */
-export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookieConsent?: boolean; live?: boolean } = {}): SiteTrafficReport {
+export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookieConsent?: boolean; live?: boolean; compare?: TrafficCompare; check?: TrafficCheck | null } = {}): SiteTrafficReport {
   const days = Math.max(1, Math.round(opts.days ?? 28))
+  const compare = opts.compare ?? 'previous'
   const end = Date.UTC(2026, 10, 30)
   const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
   const dates = Array.from({ length: days }, (_, i) => iso(end - (days - 1 - i) * 86400000))
   const range = { start: dates[0], end: dates[days - 1], days }
-  const previousRange = { start: iso(end - (2 * days - 1) * 86400000), end: iso(end - days * 86400000), days }
+  // The comparison range's last day: right before the range, whole weeks back, or the same date a year earlier.
+  const prevEnd = compare === 'weekday' ? end - 7 * Math.ceil(days / 7) * 86400000 : compare === 'year' ? Date.UTC(2025, 10, 30) : end - days * 86400000
+  const prevDates = Array.from({ length: days }, (_, i) => iso(prevEnd - (days - 1 - i) * 86400000))
+  const previousRange = compare === 'none' ? undefined : { start: prevDates[0], end: prevDates[days - 1], days }
   const generatedAt = '2026-11-30T17:45:00Z'
   const consent = opts.cookieConsent ?? true
   const base = {
-    generatedAt, range, previousRange, retentionMonths: 36, cookieConsent: consent,
-    previousTotals: {}, hours: [], pages: [], notFound: [], channels: [], sources: [], sourceDays: [], campaigns: [], countries: [], languages: [],
+    generatedAt, range, previousRange, compare, previousCoverage: 1, retentionMonths: 36, cookieConsent: consent,
+    previousTotals: {}, change: null, previousDays: [], hours: [], pages: [], notFound: [], channels: [], sources: [], sourceDays: [], campaigns: [], countries: [], languages: [],
     devices: [], browsers: [], os: [], goals: [], flow: [], content: [], decay: [], forms: [], languageDemand: [], errors: [], alerts: [],
     crawlers: { bots: [], pages: [], days: [] }, contentGaps: { aiOnly: [], humanOnly: [] }, vitals: { samples: 0, site: {}, pages: [] },
+    check: opts.check === undefined ? DEMO_TRAFFIC_CHECK : opts.check,
   }
   if (opts.empty) {
     return {
@@ -98,7 +120,15 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
   const sessions = sum('sessions')
   const views = sum('views')
   const totals = { visitors, sessions, views, bounceRate: 0.412, avgEngagedSeconds: 96, viewsPerSession: views / sessions, returningShare: consent ? 0.27 : null }
-  const previousTotals = { visitors: r(visitors * 0.91), sessions: r(sessions * 0.93), views: r(views * 0.95), bounceRate: 0.437, avgEngagedSeconds: 89, viewsPerSession: (views * 0.95) / (sessions * 0.93), ...(consent ? { returningShare: 0.25 } : {}) }
+  // The comparison days: a little quieter, the same weekly rhythm.
+  const previousDays = compare === 'none' ? [] : prevDates.map((date, i) => {
+    const wd = new Date(`${date}T00:00:00Z`).getUTCDay()
+    const weekend = wd === 0 || wd === 6 ? 0.58 : 1
+    const visitors = r((330 + 60 * wob(i, 31) + i * 1.6) * weekend)
+    const sessions = r(visitors * (1.17 + 0.05 * wob(i, 37)))
+    return { date, visitors, sessions, views: r(sessions * (2.35 + 0.3 * wob(i, 41))) }
+  })
+  const previousTotals = { visitors: r(visitors * 0.91), sessions: r(sessions * 0.89), views: r(views * 0.95), bounceRate: 0.437, avgEngagedSeconds: 89, viewsPerSession: (views * 0.95) / (sessions * 0.89), ...(consent ? { returningShare: 0.25 } : {}) }
 
   // Page views by weekday (Monday first) and hour: office hours in Turkey and Europe, a smaller evening hump.
   const hours = Array.from({ length: 7 }, (_, d) => Array.from({ length: 24 }, (_, h) => {
@@ -190,9 +220,9 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     { key: 'quote', starts: r(sessions * 0.011), submits: r(sessions * 0.004), abandonRate: 0.64, leftAt: [{ key: 'device-count', sessions: r(sessions * 0.004) }, { key: 'tax-id', sessions: r(sessions * 0.002) }] },
     { key: 'newsletter', starts: r(sessions * 0.009), submits: r(sessions * 0.007), abandonRate: 0.22, leftAt: [{ key: 'email', sessions: r(sessions * 0.002) }] },
   ]
-  const bot = (key: string, operator: string, kind: 'ai' | 'search' | 'other', hits: number, pagesN: number) => ({ key, operator, kind, hits: r(hits * days / 28), pages: pagesN })
+  const bot = (key: string, operator: string, kind: TrafficCrawlerKind, hits: number, pagesN: number) => ({ key, operator, kind, hits: r(hits * days / 28), pages: pagesN })
   const crawlers = {
-    bots: [bot('googlebot', 'Google', 'search', 9400, 412), bot('gptbot', 'OpenAI', 'ai', 6100, 388), bot('bingbot', 'Microsoft', 'search', 4300, 351), bot('claudebot', 'Anthropic', 'ai', 3200, 296), bot('perplexitybot', 'Perplexity', 'ai', 1900, 174), bot('oai-searchbot', 'OpenAI', 'ai', 1200, 140), bot('yandexbot', 'Yandex', 'search', 800, 120), bot('ahrefsbot', 'Ahrefs', 'other', 2600, 401), bot('semrushbot', 'Semrush', 'other', 1300, 233)],
+    bots: [bot('googlebot', 'Google', 'search', 9400, 412), bot('gptbot', 'OpenAI', 'ai', 6100, 388), bot('bingbot', 'Microsoft', 'search', 4300, 351), bot('claudebot', 'Anthropic', 'ai', 3200, 296), bot('perplexitybot', 'Perplexity', 'ai', 1900, 174), bot('oai-searchbot', 'OpenAI', 'ai', 1200, 140), bot('chatgpt-user', 'OpenAI', 'fetch', 640, 96), bot('claude-user', 'Anthropic', 'fetch', 310, 58), bot('perplexity-user', 'Perplexity', 'fetch', 230, 47), bot('yandexbot', 'Yandex', 'search', 800, 120), bot('ahrefsbot', 'Ahrefs', 'other', 2600, 401), bot('semrushbot', 'Semrush', 'other', 1300, 233)],
     pages: [
       { key: '/docs/api/', hits: r(2100 * days / 28), bots: [{ key: 'gptbot', hits: r(700 * days / 28) }, { key: 'googlebot', hits: r(520 * days / 28) }, { key: 'claudebot', hits: r(410 * days / 28) }] },
       { key: '/docs/modbus-gateway/', hits: r(1800 * days / 28), bots: [{ key: 'googlebot', hits: r(610 * days / 28) }, { key: 'gptbot', hits: r(500 * days / 28) }, { key: 'perplexitybot', hits: r(240 * days / 28) }] },
@@ -200,7 +230,7 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
       { key: '/blog/lorawan-vs-nb-iot/', hits: r(990 * days / 28), bots: [{ key: 'perplexitybot', hits: r(300 * days / 28) }, { key: 'gptbot', hits: r(280 * days / 28) }] },
       { key: '/sitemap.xml', hits: r(760 * days / 28), bots: [{ key: 'googlebot', hits: r(420 * days / 28) }, { key: 'bingbot', hits: r(300 * days / 28) }] },
     ],
-    days: dates.map((date, i) => ({ date, ai: r((390 + 120 * wob(i, 17)) * (0.75 + (0.5 * i) / Math.max(1, days - 1))), search: r(520 + 90 * wob(i, 19)), other: r(140 + 60 * wob(i, 23)) })),
+    days: dates.map((date, i) => ({ date, ai: r((390 + 120 * wob(i, 17)) * (0.75 + (0.5 * i) / Math.max(1, days - 1))), fetch: r((30 + 12 * wob(i, 29)) * (0.6 + (0.8 * i) / Math.max(1, days - 1))), search: r(520 + 90 * wob(i, 19)), other: r(140 + 60 * wob(i, 23)) })),
   }
   // Content gaps: AI and search crawler hits per path over 28 days (scaled to the range), read against the page views.
   // A few pages people rarely open (old API docs, a glossary entry, a register map) and machine files and a missing page
@@ -241,10 +271,21 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     { key: "TypeError: Cannot read properties of undefined (reading 'price')", count: r(31 * days / 28), pages: [{ key: '/pricing/', count: r(29 * days / 28) }, { key: '/', count: r(2 * days / 28) }] },
     { key: 'ResizeObserver loop completed with undelivered notifications.', count: r(12 * days / 28), pages: [{ key: '/docs/api/', count: r(12 * days / 28) }] },
   ]
+  // The spike came mostly from one AI answer linking the gateway docs (the drivers are signed counts against the
+  // same weekdays, so they need not add up to the rise).
+  const spikeDay = dayRows[Math.max(0, days - 3)].sessions
+  const spikeUp = r(spikeDay * 1.6) - spikeDay
   const alerts = [
-    { date: dates[Math.max(0, days - 3)], kind: 'spike' as const, value: r(dayRows[Math.max(0, days - 3)].sessions * 1.6), expected: dayRows[Math.max(0, days - 3)].sessions, subject: '', notified: true },
-    { date: dates[Math.max(0, days - 11)], kind: 'notfound' as const, value: 46, expected: 12, subject: '', notified: true },
-    { date: dates[Math.max(0, days - 6)], kind: 'goal' as const, value: 9, expected: 0, subject: 'download', notified: true },
+    {
+      date: dates[Math.max(0, days - 3)], kind: 'spike' as const, value: r(spikeDay * 1.6), expected: spikeDay, subject: '', notified: true, blocker: '',
+      drivers: [
+        { dim: 'channel' as const, key: 'ai', delta: r(spikeUp * 0.62) },
+        { dim: 'source' as const, key: 'chatgpt.com', delta: r(spikeUp * 0.55) },
+        { dim: 'landing' as const, key: '/docs/modbus-gateway/', delta: r(spikeUp * 0.48) },
+      ],
+    },
+    { date: dates[Math.max(0, days - 11)], kind: 'notfound' as const, value: 46, expected: 12, subject: '', notified: true, drivers: [], blocker: '' },
+    { date: dates[Math.max(0, days - 6)], kind: 'goal' as const, value: 9, expected: 0, subject: 'download', notified: true, drivers: [], blocker: '' },
   ]
   const live = opts.live === false ? undefined : {
     at: '2026-11-30T17:44:30Z', windowMinutes: 5, visitors: 14,
@@ -253,9 +294,33 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     sources: [{ key: 'google.com', channel: 'search' as const, visitors: 5 }, { key: '(direct)', channel: 'direct' as const, visitors: 4 }, { key: 'chatgpt.com', channel: 'ai' as const, visitors: 2 }, { key: 'linkedin.com', channel: 'social' as const, visitors: 2 }, { key: 'github.com', channel: 'referral' as const, visitors: 1 }],
   }
 
-  return {
+  const campaigns = [
+    { source: 'newsletter', medium: 'email', campaign: 'november-digest', sessions: r(sessions * 0.02), visitors: r(sessions * 0.017), conversions: r(sessions * 0.0007) },
+    { source: 'googleads', medium: 'cpc', campaign: 'modbus-gateway', sessions: r(sessions * 0.016), visitors: r(sessions * 0.014), conversions: r(sessions * 0.0005) },
+    { source: 'spring-fair', medium: 'qr', campaign: 'booth-b12', sessions: r(sessions * 0.008), visitors: r(sessions * 0.007), conversions: r(sessions * 0.0002) },
+    { source: 'partner-integrator', medium: '', campaign: '', sessions: r(sessions * 0.004), visitors: r(sessions * 0.004), conversions: r(sessions * 0.0002) },
+  ]
+  // "Why it changed", by the rule the hosts apply: the sessions of each channel, source, landing page, campaign, country
+  // and device in the range and in the comparison period (direct is what the sources do not explain).
+  const prevKnown = sources.reduce((a, x) => a + (x.previousSessions ?? 0), 0)
+  const prevOf = (table: Readonly<Record<string, number>>, key: string, v: number) => r(v * (table[key] ?? PREV_FACTOR))
+  const campaignKey = (c: { source: string; medium: string; campaign: string }) => `${c.source}|${c.medium}|${c.campaign}`
+  const side = (prev: boolean): Record<'channel' | 'source' | 'landing' | 'campaign' | 'country' | 'device', DriverInputRow[]> => ({
+    channel: channels.map((c) => ({
+      key: c.key,
+      sessions: !prev ? c.sessions : c.key === 'direct' ? Math.max(0, previousTotals.sessions - prevKnown) : sources.filter((x) => x.channel === c.key).reduce((a, x) => a + (x.previousSessions ?? 0), 0),
+    })),
+    source: sources.map((x) => ({ key: x.key, channel: x.channel, sessions: prev ? x.previousSessions ?? 0 : x.sessions })),
+    landing: pages.map((p) => ({ key: p.key, label: p.title, sessions: prev ? prevOf(PREV_LANDING, p.key, p.entries) : p.entries })),
+    campaign: campaigns.map((c) => ({ key: campaignKey(c), sessions: prev ? prevOf(PREV_CAMPAIGN, c.campaign, c.sessions) : c.sessions })),
+    country: countries.map((c) => ({ key: c.key, sessions: prev ? prevOf(PREV_COUNTRY, c.key, c.sessions) : c.sessions })),
+    device: devices.map((d) => ({ key: d.key, sessions: prev ? prevOf(PREV_DEVICE, d.key, d.sessions) : d.sessions })),
+  })
+  const change = compare === 'none' ? null : changeDrivers({ days, current: { total: sessions, rows: side(false) }, previous: { total: previousTotals.sessions, rows: side(true) } })
+
+  const report: SiteTrafficReport = {
     ...base,
-    live, totals, previousTotals, days: dayRows, hours, pages,
+    live, totals, previousTotals, change, previousDays, days: dayRows, hours, pages,
     notFound: [
       { key: '/docs/modbus-gateway-old/', views: 41, referrer: 'stackoverflow.com' },
       { key: '/pricing/enterprise/', views: 22, referrer: '' },
@@ -263,12 +328,16 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
       { key: '/wp-login.php', views: 9, referrer: '' },
     ],
     channels, sources, sourceDays,
-    campaigns: [
-      { source: 'newsletter', medium: 'email', campaign: 'november-digest', sessions: r(sessions * 0.02), visitors: r(sessions * 0.017), conversions: r(sessions * 0.0007) },
-      { source: 'googleads', medium: 'cpc', campaign: 'modbus-gateway', sessions: r(sessions * 0.016), visitors: r(sessions * 0.014), conversions: r(sessions * 0.0005) },
-      { source: 'spring-fair', medium: 'qr', campaign: 'booth-b12', sessions: r(sessions * 0.008), visitors: r(sessions * 0.007), conversions: r(sessions * 0.0002) },
-      { source: 'partner-integrator', medium: '', campaign: '', sessions: r(sessions * 0.004), visitors: r(sessions * 0.004), conversions: r(sessions * 0.0002) },
-    ],
+    campaigns,
     countries, languages, devices, browsers, os, goals, flow, content, decay, forms, crawlers, contentGaps: gaps, languageDemand, errors, vitals, alerts,
+  }
+  if (compare !== 'none') return report
+  // No comparison: no previous numbers anywhere.
+  return {
+    ...report,
+    previousTotals: {},
+    change: null,
+    sources: report.sources.map(({ previousSessions: _p, ...s }) => s),
+    content: report.content.map(({ previousViews: _v, ...c }) => c),
   }
 }

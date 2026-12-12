@@ -104,7 +104,7 @@ function ContentGapCards({ r, fmt, m, siteUrl }: TrafficCtx) {
 /** Crawlers: every bot with its kind, operator, hits and pages; hits per day by kind; the pages crawled most; content gaps. */
 export function TrafficCrawlersTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
   const c = r.crawlers;
-  if (!c.bots.length && !c.days.some((d) => d.ai + d.search + d.other > 0)) {
+  if (!c.bots.length && !c.days.some((d) => CRAWLER_KINDS.some((k) => d[k] > 0))) {
     return <Muted>{m.crawlersEmpty}</Muted>;
   }
   const totals = crawlerTotals(c);
@@ -125,12 +125,13 @@ export function TrafficCrawlersTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-text-secondary">{m.crawlersHint}</p>
-      <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-5">
         {(['total', ...CRAWLER_KINDS] as const).map((k) => (
-          <div key={k} className="flex flex-col gap-1 rounded-xl border border-border bg-surface-raised px-4 py-3">
+          <div key={k} className="flex flex-col gap-1 rounded-xl border border-border bg-surface-raised px-4 py-3" title={k === 'fetch' ? m.crawlerFetchHint : undefined}>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary">
               {k !== 'total' && <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ background: CRAWLER_COLOR[k] }} />}
               {k === 'total' ? m.hits : trafficLabel(m, 'crawler', k)}
+              {k === 'fetch' && <span className="sr-only">{m.crawlerFetchHint}</span>}
             </span>
             <span className="text-2xl font-bold tabular-nums text-text-primary">{fmt.int(totals[k])}</span>
           </div>
@@ -141,7 +142,7 @@ export function TrafficCrawlersTab({ r, fmt, m, locale, siteUrl }: TrafficCtx) {
           <div className="flex flex-col gap-3">
             <LineChart curve="linear" series={series} xAxis="time" locale={locale} height={240} showLegend legendValues={['total']} yFormat={fmt.int} yMin={0} ariaLabel={m.crawlersPerDay} />
             <TableToggle label={m.showTable}>
-              <NumbersTable caption={m.crawlersPerDay} head={[m.date, ...CRAWLER_KINDS.map((k) => trafficLabel(m, 'crawler', k))]} rows={c.days.map((d) => ({ key: d.date, cells: [fmt.date(d.date), fmt.int(d.ai), fmt.int(d.search), fmt.int(d.other)] }))} />
+              <NumbersTable caption={m.crawlersPerDay} head={[m.date, ...CRAWLER_KINDS.map((k) => trafficLabel(m, 'crawler', k))]} rows={c.days.map((d) => ({ key: d.date, cells: [fmt.date(d.date), ...CRAWLER_KINDS.map((k) => fmt.int(d[k]))] }))} />
             </TableToggle>
           </div>
         ) : <Muted>{m.noData}</Muted>}

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { demoTrafficReport } from './demo';
-import { SiteTrafficView } from './SiteTrafficView';
+import { SiteTrafficView, reportPeriod } from './SiteTrafficView';
+import { alertMostly } from './TrafficOverview';
 import { TrafficHeatmap } from './TrafficHeatmap';
 import { trafficFormat } from './trafficReport';
 import { DEFAULT_SITE_TRAFFIC_MESSAGES } from './messages';
@@ -25,7 +26,23 @@ describe('SiteTrafficView', () => {
     expect(screen.getByText('Sessions spiked')).toBeTruthy();
     expect(screen.getByText('Goal went quiet')).toBeTruthy();
     expect(screen.getByText(/none in the last 14 days, 9 in the four weeks before/)).toBeTruthy();
+    expect(screen.getByText(/^mostly AI assistants \+\d+, chatgpt\.com \+\d+, \/docs\/modbus-gateway\/ \+\d+$/)).toBeTruthy();
+    expect(screen.getAllByText(/^mostly /)).toHaveLength(1);
     expect(screen.getByText(/kept 36 months/)).toBeTruthy();
+  });
+
+  it('an alert says what moved it: signed counts in words, nothing without drivers', () => {
+    const fmt = trafficFormat('en-US');
+    const m = DEFAULT_SITE_TRAFFIC_MESSAGES;
+    const drop = { drivers: [{ dim: 'channel' as const, key: 'search', delta: -60 }, { dim: 'campaign' as const, key: 'newsletter|email|nov', delta: -1200 }, { dim: 'device' as const, key: 'phone', delta: -4 }] };
+    expect(alertMostly(m, drop, fmt)).toBe('mostly Search −60, nov (newsletter / email) −1,200, Phone −4');
+    expect(alertMostly(m, { drivers: [] }, fmt)).toBe('');
+    expect(alertMostly(m, {}, fmt)).toBe('');
+    const report = demoTrafficReport();
+    report.alerts = [{ date: report.range.end, kind: 'drop', value: 40, expected: 120, subject: '', notified: false, drivers: [{ dim: 'source', key: '<b>x</b>', delta: -50 }], blocker: '' }];
+    render(<SiteTrafficView report={report} locale="en-US" />);
+    expect(screen.getByText('mostly <b>x</b> −50')).toBeTruthy();
+    expect(screen.getByText('Sessions dropped')).toBeTruthy();
   });
 
   it('without the analytics cookie the returning-visitors tile is replaced by an explanation', () => {
@@ -104,6 +121,11 @@ describe('SiteTrafficView', () => {
     expect(screen.getAllByText('gptbot').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Anthropic').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Crawler hits per day').length).toBeGreaterThan(0);
+    const fetchTile = document.querySelector(`[title="${DEFAULT_SITE_TRAFFIC_MESSAGES.crawlerFetchHint}"]`)!;
+    expect(within(fetchTile as HTMLElement).getByText('AI on request')).toBeTruthy();
+    expect(fetchTile.parentElement!.className).toContain('@3xl:grid-cols-5');
+    expect(fetchTile.parentElement!.children).toHaveLength(5);
+    expect(screen.getAllByText('chatgpt-user').length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: 'AI reads, people don\'t' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'People read, AI doesn\'t' })).toBeTruthy();
     expect(screen.getAllByText('REST API v1 (deprecated)').length).toBeGreaterThan(0);
@@ -158,6 +180,191 @@ describe('SiteTrafficView', () => {
     openTab('Performance');
     expect(screen.getByText('No page view has reported its Web Vitals yet.')).toBeTruthy();
     expect(screen.getByText('No script error was reported in this period.')).toBeTruthy();
+  });
+});
+
+describe('counting self-test', () => {
+  const failed = { at: '2026-11-30T06:01:00Z', state: 'error' as const, problems: ['delayed' as const, 'beaconBlocked' as const], cached: true, fast: false, beaconMs: 120, code: 403, blocker: 'wordfence' };
+
+  it('a failed check is a red callout above the tabs, errors first, with when it ran', () => {
+    render(<SiteTrafficView report={demoTrafficReport({ check: failed })} locale="en-US" />);
+    const callout = screen.getByRole('complementary', { name: 'Counting may not work' });
+    const items = within(callout).getAllByRole('listitem').map((li) => li.textContent);
+    expect(items[0]).toBe('Visits are refused by Wordfence (403): allow POST requests to the counting address.');
+    expect(items[1]).toMatch(/^An optimiser delays the counting script/);
+    expect(within(callout).getByText(/^Checked .* · home page from the page cache$/)).toBeTruthy();
+    expect(callout.compareDocumentPosition(screen.getAllByRole('tab')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('a warning is amber; nothing for ok, unknown or no check', () => {
+    const { container, unmount } = render(<SiteTrafficView report={demoTrafficReport({ check: { ...failed, state: 'warning', problems: ['noScript'], cached: null } })} locale="en-US" />);
+    expect(container.querySelector('[data-traffic-check="warning"]')).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Counting needs a look' })).toBeTruthy();
+    expect(screen.getByText(/home page cache not known$/)).toBeTruthy();
+    unmount();
+    for (const check of [null, { ...failed, state: 'ok' as const, problems: [] }, { ...failed, state: 'unknown' as const, problems: ['unreachable' as const] }]) {
+      const v = render(<SiteTrafficView report={demoTrafficReport({ check })} locale="en-US" />);
+      expect(v.container.querySelector('[data-traffic-check]')).toBeNull();
+      v.unmount();
+    }
+  });
+
+  it('the callout shows in the empty state too, where a broken counter is most likely', () => {
+    render(<SiteTrafficView report={demoTrafficReport({ empty: true, check: { ...failed, problems: ['noConfig'] } })} locale="en-US" />);
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByText(/has no counting settings: the page cache may hold pages from before counting was on/)).toBeTruthy();
+  });
+
+  it('a check alert says what failed', () => {
+    const r = demoTrafficReport();
+    r.alerts = [{ date: '2026-11-29', kind: 'check', value: 404, expected: 0, subject: 'beaconHidden', notified: true, drivers: [], blocker: '' }];
+    render(<SiteTrafficView report={r} locale="en-US" />);
+    expect(screen.getByText('Counting check failed')).toBeTruthy();
+    expect(screen.getByText(/^The counting address does not exist for visitors/)).toBeTruthy();
+  });
+
+  it('a check alert names the firewall the check found', () => {
+    const r = demoTrafficReport();
+    r.alerts = [{ date: '2026-11-29', kind: 'check', value: 403, expected: 0, subject: 'beaconBlocked', notified: true, drivers: [], blocker: 'wordfence' }];
+    render(<SiteTrafficView report={r} locale="en-US" />);
+    expect(screen.getByText(/^Visits are refused by Wordfence \(403\)/)).toBeTruthy();
+  });
+});
+
+describe('period and comparison', () => {
+  it('without a period, a report of other dates shows as Custom', () => {
+    const r = demoTrafficReport();
+    expect(reportPeriod(r, [1, 7, 28], r.range.end)).toEqual({ days: r.range.days, compare: 'previous' });
+    expect(reportPeriod(r, [1, 7, 28], '2099-01-01')).toEqual({ start: r.range.start, end: r.range.end, compare: 'previous' });
+    expect(reportPeriod({ ...r, range: { ...r.range, days: 12 } }, [1, 7, 28])).toMatchObject({ start: r.range.start });
+    expect(reportPeriod(r, [1, 7, 28])).toEqual({ days: r.range.days, compare: 'previous' });
+  });
+
+  it('the KPI captions follow the comparison', () => {
+    render(<SiteTrafficView report={demoTrafficReport({ compare: 'year' })} locale="en-US" />);
+    expect(screen.getAllByText('vs a year earlier').length).toBeGreaterThan(0);
+    expect(screen.queryByText('vs previous period')).toBeNull();
+  });
+
+  it('the picker shows only with onPeriodChange', () => {
+    render(<SiteTrafficView report={demoTrafficReport()} locale="en-US" />);
+    expect(screen.queryByLabelText('Compare with')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Custom…' })).toBeNull();
+    expect(screen.getByText(/compared with the previous 28 days/)).toBeTruthy();
+  });
+
+  it('ranges, the comparison and a custom range call onPeriodChange', () => {
+    const change = vi.fn();
+    render(<SiteTrafficView report={demoTrafficReport()} locale="en-US" onPeriodChange={change} />);
+    const ranges = screen.getByRole('group', { name: 'Range' });
+    for (const label of ['1 day', '7 days', '28 days', '90 days', '365 days']) expect(within(ranges).getByRole('button', { name: label })).toBeTruthy();
+    fireEvent.click(within(ranges).getByRole('button', { name: '90 days' }));
+    expect(change).toHaveBeenLastCalledWith({ days: 90, compare: 'previous' });
+    const select = screen.getByLabelText('Compare with') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.text)).toEqual(['Previous period', 'Same weekdays earlier', 'A year earlier', 'No comparison']);
+    fireEvent.change(select, { target: { value: 'year' } });
+    expect(change).toHaveBeenLastCalledWith({ days: 28, compare: 'year' });
+    fireEvent.click(screen.getByRole('button', { name: 'Custom…' }));
+    expect(screen.getByText('Up to 366 days, within the last 36 months.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    expect(change).toHaveBeenLastCalledWith({ start: '2026-11-03', end: '2026-11-30', compare: 'previous' });
+  });
+
+  it('a custom period marks Custom, not a range; the comparison keeps the custom dates', () => {
+    const change = vi.fn();
+    const period = { start: '2026-10-01', end: '2026-10-20', compare: 'weekday' as const };
+    render(<SiteTrafficView report={demoTrafficReport({ compare: 'weekday' })} locale="en-US" period={period} onPeriodChange={change} />);
+    for (const b of within(screen.getByRole('group', { name: 'Range' })).getAllByRole('button')) expect(b.className).not.toContain('font-semibold');
+    expect(screen.getByRole('button', { name: 'Custom…' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.change(screen.getByLabelText('Compare with'), { target: { value: 'none' } });
+    expect(change).toHaveBeenLastCalledWith({ start: '2026-10-01', end: '2026-10-20', compare: 'none' });
+  });
+
+  it('the range line names the comparison dates for weekday and year, and none of them without a comparison', () => {
+    const { unmount } = render(<SiteTrafficView report={demoTrafficReport({ compare: 'year' })} locale="en-US" />);
+    expect(screen.getByText('Nov 3, 2026 – Nov 30, 2026 · compared with Nov 3, 2025 – Nov 30, 2025')).toBeTruthy();
+    unmount();
+    render(<SiteTrafficView report={demoTrafficReport({ compare: 'none' })} locale="en-US" />);
+    expect(screen.getByText('Nov 3, 2026 – Nov 30, 2026')).toBeTruthy();
+  });
+
+  // jsdom has no layout: give the chart a width so it draws.
+  const layout = () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 480, height: 240, x: 0, y: 0, top: 0, left: 0, right: 480, bottom: 240, toJSON() {} });
+  };
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+  it('the chart draws the comparison period dashed, with a legend and a table column', () => {
+    layout();
+    const { container } = render(<SiteTrafficView report={demoTrafficReport()} locale="en-US" />);
+    expect(container.querySelectorAll('path[data-line]')).toHaveLength(2);
+    expect(container.querySelector('path[data-line][stroke-dasharray]')).toBeTruthy();
+    expect(screen.getAllByText('Comparison period').length).toBeGreaterThan(0);
+    expect(screen.getByRole('columnheader', { name: 'Comparison period (Visitors)' })).toBeTruthy();
+  });
+
+  it('no comparison: no dashed line, no legend, no changes and no "no earlier data"', () => {
+    layout();
+    const { container } = render(<SiteTrafficView report={demoTrafficReport({ compare: 'none' })} locale="en-US" />);
+    expect(container.querySelectorAll('path[data-line]')).toHaveLength(1);
+    expect(container.querySelector('path[data-line][stroke-dasharray]')).toBeNull();
+    expect(screen.queryByText('Comparison period')).toBeNull();
+    expect(screen.queryByText('vs previous period')).toBeNull();
+    expect(screen.queryByText('no earlier data')).toBeNull();
+  });
+
+  it('a comparison period from before counting began: a note, no changes, the line only where there is data', () => {
+    const r = demoTrafficReport();
+    r.previousCoverage = 0.5;
+    r.previousTotals = {};
+    r.previousDays = r.previousDays.map((d, i) => (i < 14 ? { ...d, visitors: 0, sessions: 0, views: 0 } : d));
+    render(<SiteTrafficView report={r} locale="en-US" />);
+    expect(screen.getByText(`The comparison period reaches back before counting began (${trafficFormat('en-US').date(r.previousDays[14].date)}), so changes are not shown.`)).toBeTruthy();
+    expect(screen.queryByText('vs previous period')).toBeNull();
+    expect(screen.getAllByText('no earlier data').length).toBeGreaterThan(0);
+  });
+});
+
+describe('why it changed', () => {
+  it('the Overview explains a notable rise: four columns, sources under their channel, the share of the change, offsets', () => {
+    const r = demoTrafficReport();
+    render(<SiteTrafficView report={r} locale="en-US" siteUrl="https://example.com" />);
+    expect(screen.getByRole('heading', { name: 'Why sessions rose' })).toBeTruthy();
+    const fmt = trafficFormat('en-US');
+    expect(screen.getByText(`+${fmt.int(r.change!.delta)} sessions (${fmt.signedPercent(r.change!.change)}) against ${fmt.date(r.previousRange!.start)} – ${fmt.date(r.previousRange!.end)}`)).toBeTruthy();
+    for (const h of ['Channels', 'Landing pages', 'Campaigns', 'Countries and devices']) expect(screen.getAllByRole('heading', { name: h }).length).toBeGreaterThan(0);
+    const channels = screen.getByRole('list', { name: 'Channels' });
+    expect(within(channels).getByText('AI assistants')).toBeTruthy();
+    expect(within(channels).getByText('chatgpt.com')).toBeTruthy();
+    expect(within(channels).getAllByText('new').length).toBeGreaterThan(0);
+    const ai = r.change!.drivers.find((d) => d.dim === 'channel' && d.key === 'ai')!;
+    expect(within(channels).getByText(`${fmt.share(ai.contribution)} of the change`)).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'Landing pages' })).getByRole('link', { name: /Pricing/ })).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'Countries and devices' })).getByText('Germany')).toBeTruthy();
+    expect(screen.getByText('Partly offset by')).toBeTruthy();
+    const off = r.change!.offsets[0];
+    expect(within(screen.getByRole('list', { name: 'Partly offset by' })).getByText(`Other sites −${fmt.int(Math.abs(off.delta))}`)).toBeTruthy();
+  });
+
+  it('a fall says so; no card without a notable change, without a comparison or before counting began', () => {
+    const fall = demoTrafficReport();
+    fall.change = { ...fall.change!, delta: -200, change: -0.15 };
+    const { unmount } = render(<SiteTrafficView report={fall} locale="en-US" />);
+    expect(screen.getByRole('heading', { name: 'Why sessions fell' })).toBeTruthy();
+    unmount();
+    const quiet = demoTrafficReport();
+    quiet.change = { ...quiet.change!, notable: false, drivers: [], offsets: [] };
+    const q = render(<SiteTrafficView report={quiet} locale="en-US" />);
+    expect(screen.queryByRole('heading', { name: /Why sessions/ })).toBeNull();
+    q.unmount();
+    const n = render(<SiteTrafficView report={demoTrafficReport({ compare: 'none' })} locale="en-US" />);
+    expect(screen.queryByRole('heading', { name: /Why sessions/ })).toBeNull();
+    n.unmount();
+    const part = demoTrafficReport();
+    part.previousCoverage = 0.5;
+    render(<SiteTrafficView report={part} locale="en-US" />);
+    expect(screen.queryByRole('heading', { name: /Why sessions/ })).toBeNull();
   });
 });
 

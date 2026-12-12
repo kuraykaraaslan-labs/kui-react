@@ -123,6 +123,25 @@ real-user Web Vitals, script errors and alerts. The host counts and aggregates; 
   most AI hits first; "People read, AI doesn't" (`humanOnly`): views ≥ 20 and aiHits × 50 ≤ views, most views first;
   25 rows each. Each card says what to do about its pages. They sit on the Crawlers tab, not Pages, because both are
   read against crawler counts: without them the second list would hold every popular page.
+- **Why it changed** (`change` in the report, `changeDrivers()` the rule, `CHANGE_RULES` its thresholds; contract note
+  for hosts): sessions in the range against the comparison range, split by channel, source (host or utm_source, direct
+  excluded), landing page (its entries), campaign (`source|medium|campaign`), country and device (the four devices
+  only). The host sends `change` null without a comparison, with `previousCoverage` below 1, or without previous
+  sessions. It is notable with at least 7 days, 50 previous sessions and a change of at least 10 sessions and 10 %; only
+  then are `drivers` (rows that moved the same way, |d| ≥ max(3, 5 % of |delta|), at most 3 per dimension, grouped in
+  `DRIVER_DIMS` order) and `offsets` (channels, sources and landing pages that moved the other way, |d| ≥ max(3, 10 % of
+  |delta|), at most 3) filled; `contribution` = d / delta. `TrafficChangeCard` ("Why sessions rose / fell") sits between
+  the KPI tiles and the daily chart in four columns (`changeGroups`: channels with their sources nested, landing pages,
+  campaigns, countries and devices); each row prints the signed sessions with an arrow, its share of the change and a
+  meter, and "new" when it had no sessions before; offsets follow as chips. A session counts once in each list, so the
+  lists overlap and their shares do not add up across columns.
+- **Counting self-test** (`check` in the report, `trafficCheckState()` the severity rule; contract note for hosts): the
+  host opens its own home page as a visitor, reads the counting settings and the script, loads the script and pings the
+  counting address (a ping stores nothing), then sends the problems it found. `TrafficCheckCallout` sits between the
+  header and the tabs, also in the empty state (a counter that never counted is where it matters most): danger for
+  `CHECK_ERRORS`, warning for `CHECK_WARNINGS`, nothing for `ok`, for `unknown` (the host could not reach itself, or the
+  home page is excluded) or without a check. Each problem is a sentence (`checkProblemText`, `check_<problem>`, with the
+  HTTP status and the firewall's name, `blocker_<id>`). The host alerts (`kind: 'check'`) only after two failures in a row.
 - **Colour:** channels keep one colour each whatever their rank (`CHANNEL_COLOR`): direct `--text-secondary`, then
   search `--chart-1`, AI `--chart-2`, social `--chart-3`, e-mail `--chart-4`, paid `--chart-5`, campaign `--chart-6`,
   other sites `--chart-7` (validated as a set on adjacent pairs, light and dark). Crawler kinds follow their channel

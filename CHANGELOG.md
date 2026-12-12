@@ -18,6 +18,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ### Added
 
+- Analytics `SiteTrafficView`: optional `today` (the site's Y-m-d) bounds the custom range picker and tells a preset
+  from a custom report when no `period` is passed (`reportPeriod`). KPI captions follow the comparison (`vsCompare`,
+  messages `vsWeekday`, `vsYear`). Alert rows carry `blocker` (`check` alerts name the firewall). The Crawlers tab's empty
+  check counts `fetch` hits.
 - IoT `DeviceTable`: `variant` (`'full' | 'plain'`, default `'full'`, so existing users are unchanged). `plain` takes the look of
   a dashboard's standard table card (WidgetKit `DataTableView`, `data.table`): no toolbar (search, Filters, rows per page) and no
   pager; every row sits in a region that scrolls inside the card under a sticky 32 px header on the subtle band, 36 px rows split
@@ -36,6 +40,59 @@ All notable changes to this project will be documented here. Format follows [Kee
   pushing its container open.
 
 ### Added
+
+- Site traffic (`modules/domains/analytics/traffic`): crawler kind `fetch` in `TrafficCrawlerKindEnum` (`ai`, `fetch`,
+  `search`, `other`). A fetch is an AI assistant or agent that opened the page because a person asked it to (ChatGPT-User,
+  Claude-User, Perplexity-User, agent browsers); `ai` now means crawlers that collect or index for an AI model. Crawler days
+  get `fetch` (default 0, so older hosts still parse). `CRAWLER_KINDS` and `CRAWLER_COLOR` (`--chart-6`) include it, and
+  `crawlerTotals()` counts it. The new `AI_CRAWLER_KINDS` (`ai`, `fetch`) is what `contentGaps()` counts as AI hits, so gaps
+  now include fetches. The Crawlers tab shows five tiles; the fetch tile carries `crawlerFetchHint` as its title and as
+  screen-reader text. New messages `crawler_fetch` and `crawlerFetchHint`. The demo report has three fetch bots. Ported to
+  kui-insights 0.5.0 (PHP view, classifier and weekly e-mail).
+- Site traffic: comparison modes and a period picker. `SiteTrafficReport` gets `compare` (`TrafficCompareEnum`: `previous`,
+  `weekday` (whole weeks back, so the weekdays line up), `year`, `none`; default `previous`), `previousDays` (each day of
+  `previousRange`, index-aligned with `days`) and `previousCoverage` (the share of the comparison range counted; below 1 the
+  host sends no changes and the Overview says why, `coveragePartial`). The Overview chart draws the comparison period as a
+  dashed grey line (`COMPARISON_COLOR`, `comparisonPoints()`; days before counting began are gaps) with a legend and a table
+  column; with `none` the KPI tiles show no change (`KpiTiles` `noCompare`). The range line names the comparison dates for
+  `weekday` and `year` (`rangeLineCompare`) and none of them without a comparison (`rangeLineNone`). `SiteTrafficView` takes
+  `onPeriodChange`, `period` and `periodDays` (default 1/7/28/90/365): with `onPeriodChange` the header shows the ranges, a
+  "Custom…" range (DateRangePicker in a Popover, at most 366 days within `retentionMonths`) and a "Compare with" select; without
+  it the header is unchanged. New exports `TrafficPeriod`, `TRAFFIC_COMPARE_MODES`, `TRAFFIC_PERIOD_DAYS`, `TRAFFIC_MAX_DAYS`,
+  `coverageStart()`, `hasComparison()`; new messages `rangeLineCompare`, `rangeLineNone`, `range`, `rangeDay`, `rangeDays`,
+  `compareLabel`, `compare_*`, `comparisonSeries`, `coveragePartial`, `custom*`. `demoTrafficReport({ compare })`. Ported to
+  kui-insights 0.5.0.
+- Site traffic: "Why it changed". `SiteTrafficReport` gets `change` (`TrafficChangeSchema`, nullable, default null): sessions
+  against the comparison period (`current`, `previous`, `delta`, `change`), `notable`, and `drivers` and `offsets`
+  (`TrafficDriverSchema`: `dim` from `TrafficDriverDimEnum` channel/source/landing/campaign/country/device, `key`, `label`,
+  `channel`, `current`, `previous`, `delta`, `contribution`). The rule is `changeDrivers()` / `driverRows()` with
+  `CHANGE_RULES` (notable from 7 days, 50 previous sessions, 10 sessions and 10 %; drivers at least max(3, 5 % of the change),
+  3 per dimension in `DRIVER_DIMS` order; up to 3 offsets from channels, sources and landing pages). The Overview shows the new
+  `TrafficChangeCard` between the KPI tiles and the daily chart for a notable change ("Why sessions rose / fell"): four columns
+  from `changeGroups()` (channels with their sources nested, landing pages, campaigns, countries and devices), each row with
+  its signed sessions and arrow, a meter and its share of the change, a "new" badge, and the offsets as chips. New exports
+  `campaignLabel()`, types `ChangeInput`, `ChangeRules`, `DriverInputRow`, `ChangeGroup`, `ChangeGroupRow`; new messages
+  `changeTitleUp`, `changeTitleDown`, `changeHeadline`, `changeHint`, `changeOfTotal`, `changeOffsetBy`, `changeNew`,
+  `driver_*` (`trafficLabel` takes the `driver` prefix). The demo report's sessions rise about 12 % (previous sessions are now
+  0.89 of the current ones) and carry a `change`. Ported to kui-insights 0.5.0.
+- Site traffic: alerts say what moved them. `TrafficAlertRowSchema` gets `drivers` (default [], so older hosts still parse):
+  up to three `{ dim, key, delta }` (`dim` from `TrafficDriverDimEnum`) for a spike or drop, the day against the same
+  weekdays (top channel, top source, top landing page, else campaign, else country). The deltas are signed counts against a
+  median per key, so they carry no percentage. The Overview's alert list adds a muted "mostly Search +60, google.com +58,
+  /pricing/ +45" (new message `alertMostly`, names from `driverText()`, numbers from `signedInt()`). The demo's spike has
+  drivers. Ported to kui-insights 0.5.0 (the alert e-mail gets a "Mostly:" line).
+- Site traffic: the counting self-test. `SiteTrafficReport` gets `check` (`TrafficCheckSchema`, nullable, default null, so
+  older hosts still parse): when the host last opened its own home page as a visitor, its `state` (`ok`, `warning`, `error`,
+  `unknown`), `problems` (`TrafficCheckProblemEnum`: no counting settings on a cached page, a delayed or missing script, a
+  stale route, version or signature, the counting address hidden, blocked by a named firewall (`blocker`), refused or rate
+  limited, …), whether the page came from a cache, the ping's time and HTTP status. `trafficCheckState()` (with
+  `CHECK_ERRORS`, `CHECK_WARNINGS`, `CHECK_UNKNOWN`) is the severity rule the WordPress port shares; `checkProblemText()` puts
+  a problem in words with the status and the firewall's name. The new `TrafficCheckCallout` (danger for an error, warning for
+  a warning, nothing otherwise) sits between the header and the tabs, also in the empty state. The alert kind `check`
+  (subject = the problem, value = the HTTP status) has its own line. New messages `checkTitle*`, `checkAt`, `checkCached`,
+  `checkNotCached`, `checkCacheUnknown`, `check_*`, `blocker_*`, `blockerUnknown`, `alert_check`, `alertLine_check`.
+  `demoTrafficReport({ check })` (default `DEMO_TRAFFIC_CHECK`, a passing one); a showcase variant shows a failed check.
+  Ported to kui-insights 0.5.0.
 
 - IoT alarm rules: `AlarmRuleRecord.generated` (optional) marks a rule the host made from the alarms the profile's devices declare
   themselves (next-boilerplate phase 84 R12, a Roltek ESP32 unit's own alarms); `AlarmRuleSetEditor` shows it with a "From the device"

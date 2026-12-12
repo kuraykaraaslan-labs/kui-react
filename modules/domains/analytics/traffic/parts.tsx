@@ -135,12 +135,15 @@ export function DeltaText({ delta, fmt, className }: { delta: ReturnType<typeof 
 
 export type TrafficKpi = { key: string; label: string; value: string; current: number; previous?: number; lowerIsBetter?: boolean };
 
-/** The headline tiles, each with its change against the previous period. */
-export function KpiTiles({ items, fmt, m }: { items: TrafficKpi[]; fmt: TrafficFormat; m: SiteTrafficMessages }) {
+/**
+ * The headline tiles, each with its change against the previous period. `noCompare` (the reader chose no comparison):
+ * no change and no "no earlier data" either.
+ */
+export function KpiTiles({ items, fmt, m, noCompare = false }: { items: TrafficKpi[]; fmt: TrafficFormat; m: SiteTrafficMessages; noCompare?: boolean }) {
   return (
     <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @5xl:grid-cols-4 @7xl:grid-cols-7">
       {items.map((k) => {
-        const delta = trafficDelta(k.current, k.previous, k.lowerIsBetter);
+        const delta = noCompare ? null : trafficDelta(k.current, k.previous, k.lowerIsBetter);
         return (
           <InsightsKpiTile
             key={k.key}
@@ -148,7 +151,7 @@ export function KpiTiles({ items, fmt, m }: { items: TrafficKpi[]; fmt: TrafficF
             value={k.value}
             delta={delta}
             deltaText={delta ? fmt.signedPercent(delta.change) : undefined}
-            caption={delta ? m.vsPrevious : m.noPrevious}
+            caption={delta ? m.vsPrevious : noCompare ? undefined : m.noPrevious}
             hint={delta && k.lowerIsBetter ? m.lowerIsBetter : undefined}
           />
         );

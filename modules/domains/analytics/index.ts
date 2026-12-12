@@ -61,15 +61,23 @@ export { demoSearchReport } from './search/demo';
 // Site traffic report (the site's own visitor analytics, counted on the site itself).
 export * from './traffic/types';
 export {
-  TRAFFIC_CHANNELS, CHANNEL_COLOR, CRAWLER_COLOR, CRAWLER_KINDS, SOURCE_TREND_COLORS, TRAFFIC_SERIES_COLOR, HEAT_STEPS,
+  TRAFFIC_CHANNELS, CHANNEL_COLOR, CRAWLER_COLOR, CRAWLER_KINDS, AI_CRAWLER_KINDS, SOURCE_TREND_COLORS, TRAFFIC_SERIES_COLOR, HEAT_STEPS,
+  COMPARISON_COLOR, TRAFFIC_COMPARE_MODES, TRAFFIC_PERIOD_DAYS, TRAFFIC_MAX_DAYS, comparisonPoints, coverageStart, hasComparison,
   trafficDelta, shareOf, withShares, channelShares, sortedSources, sourceTrend, pageFlow, heatGrid, heatLevel, contentRows,
   contentGroups, crawlerTotals, countryValues, trafficVitalsFormFactors, hasTraffic, trafficLabel, trafficFormat,
+  DRIVER_DIMS, CHANGE_RULES, changeDrivers, driverRows, changeGroups, campaignLabel,
+  CHECK_ERRORS, CHECK_WARNINGS, CHECK_UNKNOWN, trafficCheckState, checkProblemText, vsCompare,
 } from './traffic/trafficReport';
-export type { ShareMeasure, WithShare, ChannelShare, SourceTrend, FlowStep, PageFlow, HeatGrid, TrafficFormat } from './traffic/trafficReport';
+export type {
+  ShareMeasure, WithShare, ChannelShare, SourceTrend, FlowStep, PageFlow, HeatGrid, TrafficFormat, ComparisonPoint, ChangeInput, ChangeRules,
+  DriverInputRow, ChangeGroup, ChangeGroupRow,
+} from './traffic/trafficReport';
 export { DEFAULT_SITE_TRAFFIC_MESSAGES } from './traffic/messages';
 export type { SiteTrafficMessages } from './traffic/messages';
 export { TrafficCountryFlag, TrafficChannelBadge } from './traffic/parts';
 export { TrafficHeatmap } from './traffic/TrafficHeatmap';
-export { SiteTrafficView } from './traffic/SiteTrafficView';
-export type { SiteTrafficViewProps, SiteTrafficTab } from './traffic/SiteTrafficView';
-export { demoTrafficReport } from './traffic/demo';
+export { TrafficChangeCard } from './traffic/TrafficChange';
+export { TrafficCheckCallout, checkCacheText } from './traffic/TrafficCheck';
+export { SiteTrafficView, reportPeriod } from './traffic/SiteTrafficView';
+export type { SiteTrafficViewProps, SiteTrafficTab, TrafficPeriod } from './traffic/SiteTrafficView';
+export { demoTrafficReport, DEMO_TRAFFIC_CHECK } from './traffic/demo';

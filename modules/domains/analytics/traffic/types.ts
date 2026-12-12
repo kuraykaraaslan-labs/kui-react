@@ -109,31 +109,38 @@ export const TrafficFormRowSchema = z.object({
 })
 
 /**
- * Crawlers counted on the server (they run no script): each bot (`key`: gptbot, claudebot, perplexitybot,
- * googlebot…), its operator, its kind (`ai`: collects for or answers with an AI model; `search`: a search engine
- * index; `other`), hits and distinct pages; the pages crawled most with the bots that read them; daily hits per kind.
+ * Crawlers counted on the server (they run no script): each bot (`key`: gptbot, claudebot, chatgpt-user,
+ * googlebot…), its operator, its kind, hits and distinct pages; the pages crawled most with the bots that read them;
+ * daily hits per kind (`fetch` defaults to 0, so hosts from before the kind still parse). Kinds:
+ * - `ai`: a crawler that collects or indexes for an AI model (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot…).
+ * - `fetch`: an AI assistant or agent opened the page because a person asked it to (ChatGPT-User, Claude-User,
+ *   Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Gemini Deep Research, NotebookLM, agent browsers), close
+ *   to a visit no script counted.
+ * - `search`: a search engine index.
+ * - `other`: anything else (SEO tools, monitors…).
+ * The host looks the kind up from the bot key when it builds the report, so history follows a reclassified bot.
  */
-export const TrafficCrawlerKindEnum = z.enum(['ai', 'search', 'other'])
+export const TrafficCrawlerKindEnum = z.enum(['ai', 'fetch', 'search', 'other'])
 export const TrafficCrawlersSchema = z.object({
   bots: z.array(z.object({ key: z.string(), operator: z.string().default(''), kind: TrafficCrawlerKindEnum, hits: n, pages: n })).default([]),
   pages: z.array(z.object({ key: z.string(), hits: n, bots: z.array(z.object({ key: z.string(), hits: n })).default([]) })).default([]),
-  days: z.array(z.object({ date: z.string(), ai: n, search: n, other: n })).default([]),
+  days: z.array(z.object({ date: z.string(), ai: n, fetch: n, search: n, other: n })).default([]),
 })
 
 /**
- * A page in a content-gap list: its path, title ('' when no visitor opened it), the AI-crawler hits (kind `ai`), the
- * search-engine crawler hits (for context) and the page views over the range.
+ * A page in a content-gap list: its path, title ('' when no visitor opened it), the AI hits (kinds `ai` and `fetch`,
+ * `AI_CRAWLER_KINDS`), the search-engine crawler hits (for context) and the page views over the range.
  */
 export const TrafficContentGapRowSchema = z.object({ key: z.string(), title: z.string().default(''), aiHits: n, searchHits: n, views: n })
 
 /**
- * Content gaps: pages AI crawlers and people read very differently over the range (`contentGaps()` in
- * trafficReport.ts is the rule; the WordPress port mirrors it). Crawled paths and page paths are matched without query
- * string, fragment and trailing slash. Machine files (robots.txt, llms.txt, sitemaps, feeds, `.txt`/`.xml`/`.pdf`…)
- * and missing pages (404) are left out.
- * - `aiOnly`, "AI reads, people don't": at least 5 AI-crawler hits and page views at most a tenth of them (views × 10
+ * Content gaps: pages AI and people read very differently over the range (`contentGaps()` in trafficReport.ts is the
+ * rule; the WordPress port mirrors it). AI hits count both AI crawlers (`ai`) and assistants that fetched the page for
+ * a person (`fetch`). Crawled paths and page paths are matched without query string, fragment and trailing slash.
+ * Machine files (robots.txt, llms.txt, sitemaps, feeds, `.txt`/`.xml`/`.pdf`…) and missing pages (404) are left out.
+ * - `aiOnly`, "AI reads, people don't": at least 5 AI hits and page views at most a tenth of them (views × 10
  *   ≤ aiHits), most AI hits first, at most 25 — content AI models learn from that visitors don't find.
- * - `humanOnly`, "People read, AI doesn't": at least 20 page views and AI-crawler hits at most a fiftieth of them
+ * - `humanOnly`, "People read, AI doesn't": at least 20 page views and AI hits at most a fiftieth of them
  *   (aiHits × 50 ≤ views), most views first, at most 25 — popular content AI models miss.
  */
 export const TrafficContentGapsSchema = z.object({
@@ -168,6 +175,13 @@ export const TrafficVitalsSchema = z.object({
 })
 
 /**
+ * "Why it changed": the dimensions a change of sessions is split by. `channel`; `source` (host or utm_source, direct
+ * excluded); `landing` (the page a session started on, its entries); `campaign` (`source|medium|campaign`); `country`;
+ * `device` (TrafficDeviceEnum only).
+ */
+export const TrafficDriverDimEnum = z.enum(['channel', 'source', 'landing', 'campaign', 'country', 'device'])
+
+/**
  * A change worth a look, found by the checks. `notified` whether the e-mail went out.
  * - `spike`/`drop`: sessions (`value`) against the median of the same weekday in the four weeks before (`expected`),
  *   twice or half of it and at least three standard deviations away.
@@ -175,14 +189,23 @@ export const TrafficVitalsSchema = z.object({
  * - `stopped`: no page view for `value` hours on a site that usually has `expected` sessions a day (counting broke:
  *   a cache, a blocker, an update); `recovered`: page views came back after `value` hours.
  * - `goal`: the goal `subject` had no conversion in the last 14 days after `value` in the four weeks before.
+ * - `check`: the counting self-test failed twice in a row with the problem `subject` (a `TrafficCheckProblemEnum`
+ *   value); `value` is the counting address's HTTP status (0 when it did not answer), `expected` 0.
+ *
+ * `drivers` (`spike`/`drop` only, at most 3): what moved the day's sessions against the same weekdays, as signed
+ * counts: the top channel, the top source and the top landing page (else campaign, else country). The baseline is a
+ * median per key, so the deltas do not add up to value − expected and carry no percentage.
  */
 export const TrafficAlertRowSchema = z.object({
   date: z.string(),
-  kind: z.enum(['spike', 'drop', 'notfound', 'stopped', 'recovered', 'goal']),
+  kind: z.enum(['spike', 'drop', 'notfound', 'stopped', 'recovered', 'goal', 'check']),
   value: n,
   expected: n,
   subject: z.string().default(''),
   notified: z.boolean().default(false),
+  drivers: z.array(z.object({ dim: TrafficDriverDimEnum, key: z.string(), delta: z.number() })).default([]),
+  /** `check` only: the firewall the check named (TrafficCheck `blocker`), '' = none named. */
+  blocker: z.string().default(''),
 })
 
 /** A missing page (404) and the views it got; `referrer` is the host that most often linked to it ('' = none/internal). */
@@ -244,10 +267,105 @@ export const TrafficLiveSchema = z.object({
   sources: z.array(z.object({ key: z.string(), channel: TrafficChannelEnum, visitors: n })).default([]),
 })
 
+/**
+ * One row that moved sessions: its sessions in the range (`current`) and the comparison range (`previous`), `delta`
+ * their difference and `contribution` its share of the total change (delta / total delta, signed: a driver is positive,
+ * an offset negative). `label`: a landing page's title (else ''); `channel`: a source's channel.
+ */
+export const TrafficDriverSchema = z.object({
+  dim: TrafficDriverDimEnum,
+  key: z.string(),
+  label: z.string().default(''),
+  channel: TrafficChannelEnum.optional(),
+  current: n,
+  previous: n,
+  delta: z.number(),
+  contribution: z.number(),
+})
+
+/**
+ * Why sessions changed against the comparison range (`changeDrivers()` in trafficReport.ts is the rule; the WordPress
+ * port mirrors it). `delta` = current − previous, `change` = delta / previous. `notable`: the range has at least 7
+ * days, the comparison at least 50 sessions, and sessions moved by at least 10 and at least 10 % (`CHANGE_RULES`);
+ * only then are the lists filled. `drivers`: rows that moved the same way as the total, grouped by dimension in
+ * `DRIVER_DIMS` order, at most 3 per dimension; `offsets`: channels, sources and landing pages that moved the other
+ * way, largest first, at most 3. A session counts once in each dimension, so the lists overlap.
+ */
+export const TrafficChangeSchema = z.object({
+  metric: z.literal('sessions').default('sessions'),
+  current: n,
+  previous: n,
+  delta: z.number(),
+  change: z.number(),
+  notable: z.boolean().default(false),
+  drivers: z.array(TrafficDriverSchema).default([]),
+  offsets: z.array(TrafficDriverSchema).default([]),
+})
+
+/**
+ * A problem the counting self-test found. The host opens its own home page the way a visitor gets it (no cookies),
+ * reads the counting settings (`#kui-trf`) and the script, loads the script and sends the counting address a ping that
+ * stores nothing.
+ * - `unreachable`: the server could not open its own home page (a loopback limit of the host): the page is not
+ *   checked; `excluded`: the home page is excluded from counting, so nothing is checked.
+ * - `noConfig`: the page has no counting settings (a page cache from before counting was on); `noScript`: no counting
+ *   script by its usual address (combined or renamed by an optimiser); `delayed`: an optimiser delays the script until
+ *   the visitor interacts.
+ * - `staleVersion`: the page was made by another plugin version; `staleRoute`: it posts to an address the site no
+ *   longer accepts; `badSignature`: its page facts are signed with an old key (a cache after a salt change).
+ * - `scriptMissing`: the script does not load.
+ * - `beaconHidden`: the counting address does not exist (the REST API hidden); `beaconBlocked`: refused by a firewall
+ *   or security plugin the host recognised (`blocker`); `beaconRefused`: refused otherwise; `rateLimited`: a rate limit
+ *   answered; `beaconUnreachable`: the server could not reach its own counting address.
+ * - `fastFailed`: the faster counting route did not answer (the normal one is used).
+ */
+export const TrafficCheckProblemEnum = z.enum([
+  'unreachable', 'excluded', 'noConfig', 'noScript', 'delayed', 'staleVersion', 'staleRoute', 'badSignature', 'scriptMissing',
+  'beaconHidden', 'beaconBlocked', 'beaconRefused', 'rateLimited', 'beaconUnreachable', 'fastFailed',
+])
+
+/**
+ * The last counting self-test (`trafficCheckState()` in trafficReport.ts is the severity rule; the WordPress port
+ * mirrors it). `state`: `error` when a problem stops counting, `warning` when it may lose some visits, `unknown` when
+ * the check could not run (`unreachable`, `excluded`), else `ok`. `cached`: whether the home page came from a page
+ * cache (null: no header said). `fast`: the faster counting route answered. `beaconMs`: how long the ping took.
+ * `code`: the counting address's HTTP status (0: no answer). `blocker`: the firewall or plugin recognised in a refusal
+ * (`wordfence`, `solid`, `disable-rest-api`, `rest-login-required`, `cloudflare`, `sucuri`, `modsecurity`, `kui-shield`;
+ * '' none).
+ */
+export const TrafficCheckSchema = z.object({
+  at: z.string(),
+  state: z.enum(['ok', 'warning', 'error', 'unknown']),
+  problems: z.array(TrafficCheckProblemEnum).default([]),
+  cached: z.boolean().nullable().default(null),
+  fast: z.boolean().default(false),
+  beaconMs: z.number().int().nonnegative().nullable().default(null),
+  code: z.number().int().default(0),
+  blocker: z.string().default(''),
+})
+
+/**
+ * What the range is compared with. `previous`: the same number of days right before it. `weekday`: shifted back whole
+ * weeks (7 × ⌈days / 7⌉: 7, 7, 28, 91, 371 days for 1, 7, 28, 90, 365), so the weekdays line up and the ranges never
+ * overlap. `year`: the same dates a year earlier (Feb 29 → Feb 28). `none`: no comparison (no previousRange, empty
+ * previousTotals and previousDays, no change anywhere).
+ */
+export const TrafficCompareEnum = z.enum(['previous', 'weekday', 'year', 'none'])
+
 export const SiteTrafficReportSchema = z.object({
   generatedAt: z.string().nullable().default(null),
   range: InsightsRangeSchema,
+  /** The comparison range; left out when `compare` is `none`. */
   previousRange: InsightsRangeSchema.optional(),
+  compare: TrafficCompareEnum.default('previous'),
+  /** Every day of previousRange, ascending; previousDays[i] is compared with days[i]. Empty without a comparison. */
+  previousDays: z.array(TrafficDaySchema).default([]),
+  /**
+   * Share of the comparison range's days after counting began; below 1 the report carries no changes (empty
+   * previousTotals, no previousSessions or previousViews), and the leading days of previousDays before counting
+   * began are not drawn.
+   */
+  previousCoverage: z.number().min(0).max(1).default(1),
   /** Months the daily totals are kept (the range cannot reach further back). */
   retentionMonths: z.number().int().positive().default(36),
   /** Whether returning visitors can be recognised at all (the site asks for analytics cookies). */
@@ -255,6 +373,8 @@ export const SiteTrafficReportSchema = z.object({
   live: TrafficLiveSchema.optional(),
   totals: TrafficTotalsSchema.prefault({}),
   previousTotals: TrafficTotalsSchema.partial().default({}),
+  /** Why sessions changed; null without a comparison, with partial coverage or without previous sessions. */
+  change: TrafficChangeSchema.nullable().default(null),
   days: z.array(TrafficDaySchema).default([]),
   /** Page views by weekday (0 = Monday) and hour (0–23, site time zone): 7 rows of 24. */
   hours: z.array(z.array(z.number().nonnegative())).default([]),
@@ -281,9 +401,15 @@ export const SiteTrafficReportSchema = z.object({
   errors: z.array(TrafficErrorRowSchema).default([]),
   vitals: TrafficVitalsSchema.prefault({}),
   alerts: z.array(TrafficAlertRowSchema).default([]),
+  /** The last counting self-test; null when the host has not run one (or does not run it). */
+  check: TrafficCheckSchema.nullable().default(null),
 })
 
 export type TrafficChannel = z.infer<typeof TrafficChannelEnum>
+export type TrafficCompare = z.infer<typeof TrafficCompareEnum>
+export type TrafficDriverDim = z.infer<typeof TrafficDriverDimEnum>
+export type TrafficDriver = z.infer<typeof TrafficDriverSchema>
+export type TrafficChange = z.infer<typeof TrafficChangeSchema>
 export type TrafficDevice = z.infer<typeof TrafficDeviceEnum>
 export type TrafficTotals = z.infer<typeof TrafficTotalsSchema>
 export type TrafficDay = z.infer<typeof TrafficDaySchema>
@@ -309,4 +435,7 @@ export type TrafficLanguageDemandRow = z.infer<typeof TrafficLanguageDemandRowSc
 export type TrafficErrorRow = z.infer<typeof TrafficErrorRowSchema>
 export type TrafficVitals = z.infer<typeof TrafficVitalsSchema>
 export type TrafficAlertRow = z.infer<typeof TrafficAlertRowSchema>
+export type TrafficCheckProblem = z.infer<typeof TrafficCheckProblemEnum>
+export type TrafficCheck = z.infer<typeof TrafficCheckSchema>
+export type TrafficCheckState = TrafficCheck['state']
 export type SiteTrafficReport = z.infer<typeof SiteTrafficReportSchema>
