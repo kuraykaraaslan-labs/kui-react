@@ -74,7 +74,8 @@ export function DeviceManagementPanel({ adapter, deviceId, defaultSection = 'sta
   if (!view.can.read) return <div className={className} data-mgmt-panel><Callout variant="info" title={null}>{m.unavailable.noRead}</Callout></div>;
 
   return (
-    <div className={className} data-mgmt-panel data-mgmt-state="available">
+    // a container: the value lists and the log follow the panel's own width (a drawer, a narrow column), not the window's
+    <div className={cn('@container w-full min-w-0', className)} data-mgmt-panel data-mgmt-state="available">
       <TabGroup label={m.panel.label} defaultTab={defaultSection} lazy tabs={[
         { id: 'status', label: m.panel.status, content: <StatusSection adapter={adapter} deviceId={deviceId} m={m} locale={lang} canCancel={!!view.can.cancelJobs} /> },
         { id: 'logs', label: m.panel.logs, content: <LogsSection adapter={adapter} deviceId={deviceId} m={m} pageSize={logPageSize} /> },
@@ -155,7 +156,7 @@ function StatusSection({ adapter, deviceId, m, locale, canCancel }: SectionProps
   };
 
   return (
-    <div className="space-y-5" data-mgmt-section="status">
+    <div className="min-w-0 space-y-5" data-mgmt-section="status">
       <ReadBar m={m} locale={locale} at={r.at} busy={r.busy} onRead={r.again} />
       {r.error && <Callout variant="danger" title={null}>{r.error}</Callout>}
       {!r.value && r.busy && <div className="flex items-center gap-2 text-sm text-text-secondary"><Spinner size="sm" />{m.common.loading}</div>}
@@ -165,7 +166,7 @@ function StatusSection({ adapter, deviceId, m, locale, canCancel }: SectionProps
             <h3 id="mgmt-points" className="text-sm font-semibold text-text-primary">{m.status.points}</h3>
             <p className="text-xs text-text-secondary">{m.status.pointsHint}</p>
             {points.length
-              ? <DescriptionList columns={2} dense items={points.map(([k, v]) => ({ id: k, label: <span className="font-mono">{k}</span>, value: valueText(v), mono: true }))} />
+              ? <DescriptionList columns={1} className="@2xl:grid-cols-2" dense items={points.map(([k, v]) => ({ id: k, label: <span className="font-mono">{k}</span>, value: valueText(v), mono: true }))} />
               : <p className="text-sm text-text-secondary">{m.status.noPoints}</p>}
           </section>
           <section aria-labelledby="mgmt-alarms" className="space-y-2">
@@ -248,7 +249,7 @@ function LogsSection({ adapter, deviceId, m, pageSize }: SectionProps & { pageSi
   const levelOptions = [{ value: '', label: m.logs.levelAll }, ...MGMT_LOG_LEVELS.map((lv) => ({ value: lv, label: m.logs.levels[lv] }))];
 
   return (
-    <div className="space-y-3" data-mgmt-section="logs">
+    <div className="min-w-0 space-y-3" data-mgmt-section="logs">
       <div className="flex flex-wrap items-end gap-3">
         <Select id={`mgmt-log-level-${deviceId}`} label={m.logs.level} options={levelOptions} value={level}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => changeLevel(e.target.value as MgmtLogLevel | '')} className="w-48" />
@@ -260,7 +261,7 @@ function LogsSection({ adapter, deviceId, m, pageSize }: SectionProps & { pageSi
       </div>
       {error && <Callout variant="danger" title={null}>{error}</Callout>}
       {truncated && <Callout variant="warning" title={null}>{m.logs.truncated}</Callout>}
-      {next === null && !busy ? <p className="text-sm text-text-secondary">{m.logs.empty}</p> : <LogViewer lines={shown} height={420} />}
+      {next === null && !busy ? <p className="text-sm text-text-secondary">{m.logs.empty}</p> : <div className="min-w-0 max-w-full overflow-hidden"><LogViewer lines={shown} height={420} /></div>}
     </div>
   );
 }
@@ -270,12 +271,12 @@ function DiagSection({ adapter, deviceId, m, locale }: SectionProps) {
   const r = useDeviceRead<MgmtDiag>(read, m);
   const rows = useMemo(() => (r.value ? flattenDiag(r.value) : []), [r.value]);
   return (
-    <div className="space-y-3" data-mgmt-section="diagnostics">
+    <div className="min-w-0 space-y-3" data-mgmt-section="diagnostics">
       <ReadBar m={m} locale={locale} at={r.at} busy={r.busy} onRead={r.again} label={m.diagnostics.read} />
       {r.error && <Callout variant="danger" title={null}>{r.error}</Callout>}
       {!r.value && r.busy && <div className="flex items-center gap-2 text-sm text-text-secondary"><Spinner size="sm" />{m.common.loading}</div>}
       {r.value && (rows.length
-        ? <DescriptionList columns={2} dense items={rows.map((x) => ({ id: x.key, label: <span className="font-mono">{x.key}</span>, value: x.value, mono: true }))} />
+        ? <DescriptionList columns={1} className="@2xl:grid-cols-2" dense items={rows.map((x) => ({ id: x.key, label: <span className="font-mono">{x.key}</span>, value: x.value, mono: true }))} />
         : <p className="text-sm text-text-secondary">{m.diagnostics.noValues}</p>)}
     </div>
   );
