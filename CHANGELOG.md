@@ -10,8 +10,8 @@ All notable changes to this project will be documented here. Format follows [Kee
   `{ viewBox, d }`, filled), the change chip (`deltaModel` returns `icon` beside the `arrow` text), external-link marks, scene
   editors' move / remove buttons, Pagination, TimeWindowSelect, RichTextEditor image alignment, seat map accessibility mark,
   Tour close button, cart and product placeholders, RulesetEditor select chevron and JSON tree caret, and the showcase
-  demos and code samples. Keyboard keys, emoji content and arrows inside sentences stay text. kui-ejs and KUInative draw
-  the vendored `ICON_*` drawings and the chip's `icon` the same way (parity golden updated).
+  demos and code samples. Keyboard keys, emoji content and arrows inside sentences stay text. Parity golden updated:
+  kui-ejs and KUInative must draw the vendored `ICON_*` drawings and the chip's `icon` when they vendor this change.
 
 ### Added
 - Catalogue product page (`/theme/commerce/catalog/[slug]`): a **Documentation** button beside the quote and datasheet buttons when the product has `docsUrl` (its page on the maker's docs site), opened in a new tab. Mirrored by kui-wordpress-saas kui-catalog (`_kui_item_docs`).
