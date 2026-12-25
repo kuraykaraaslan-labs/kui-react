@@ -520,7 +520,7 @@ export function CheckboxGroup({ legend, options, selected, onChange, disabled, e
       title: 'Select',
       category: 'Molecule',
       abbr: 'SO',
-      description: 'Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon.',
+      description: 'Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon. Two implementations behind one export: the native <select>, and a custom select-only combobox with a listbox when an option has an `icon`, a `description` (second line) or a `trailing` node, or with `searchable` (a search box in the list, matching label and description without accents or case) or `floating` (the list hangs over what follows, as wide as the control, capped to the room in the window, opened upwards when there is little room below; made for a Modal). Options take `disabled`, `lang` and `dir` (a language\'s own name). Custom list keyboard: Enter / Space / arrows open, the focus goes to the selected option, arrows wrap over the options that can be chosen, Home / End, type-ahead, Tab closes, Escape closes the list before an enclosing overlay.',
       filePath: 'modules/ui/Select.tsx',
       sourceCode: `'use client';
 import { cn } from '@/libs/utils/cn';
@@ -648,6 +648,30 @@ export function Select({ id, label, options, placeholder, hint, error, disabled,
             </div>
           ),
           code: `import { countries, getEmojiFlag } from 'countries-list';\n\nconst COUNTRY_OPTIONS = Object.entries(countries)\n  .map(([code, data]) => ({ value: code, label: \`\${getEmojiFlag(code)} \${data.name}\` }))\n  .sort((a, b) => a.label.localeCompare(b.label));\n\n<Select id="country" label="Country" placeholder="Select a country…"\n  options={COUNTRY_OPTIONS} hint="Powered by countries-list." />`,
+        },
+        {
+          title: 'Floating list with rich options (second line, disabled option, badge)',
+          previewClassName: 'min-h-80',
+          preview: (() => {
+            const PLANS = [
+              { value: 'free', label: 'Free', description: 'One project, community support' },
+              { value: 'pro', label: 'Pro', description: 'Ten projects, e-mail support' },
+              { value: 'team', label: 'Team', description: 'Unlimited projects, roles' },
+              { value: 'enterprise', label: 'Enterprise', description: 'Single sign-on, audit log', disabled: true, trailing: <span className="rounded-full bg-warning-subtle px-1.5 py-0.5 text-[10px] font-medium text-warning-fg">Soon</span> },
+            ];
+            function FloatingSelectDemo() {
+              const [plan, setPlan] = useState('pro');
+              return (
+                <div className="w-full max-w-xs">
+                  <Select id="sc-sl-floating" label="Plan" floating options={PLANS} value={plan}
+                    hint="The open list hangs over this hint instead of pushing it down."
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setPlan(e.target.value)} />
+                </div>
+              );
+            }
+            return <FloatingSelectDemo />;
+          })(),
+          code: `const PLANS = [\n  { value: 'free', label: 'Free', description: 'One project, community support' },\n  { value: 'pro', label: 'Pro', description: 'Ten projects, e-mail support' },\n  { value: 'enterprise', label: 'Enterprise', description: 'Single sign-on', disabled: true, trailing: <Badge>Soon</Badge> },\n];\n\n<Select id="plan" label="Plan" floating options={PLANS} value={plan} onChange={(e) => setPlan(e.target.value)} />`,
         },
         {
           title: 'Searchable',

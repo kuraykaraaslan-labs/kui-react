@@ -88,3 +88,11 @@ export function splitMatches(text: string, query: string): { text: string; match
 export function fillMessage(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 }
+
+/**
+ * A string folded for an accent- and case-insensitive match: `Türkçe` and `turkce`, `Français` and `francais`,
+ * `İstanbul` and `istanbul` fold to the same text (Turkish dotted and dotless I are both `i`).
+ */
+export function foldText(text: string): string {
+  return text.replace(/İ/g, 'i').toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '').replace(/ı/g, 'i');
+}

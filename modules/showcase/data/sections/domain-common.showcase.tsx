@@ -499,6 +499,11 @@ function LanguageSwitcherDefaultDemo() {
   );
 }
 
+function LanguageSwitcherModalDemo() {
+  const [lang, setLang] = useState<AppLanguage>('en' as AppLanguage);
+  return <LanguageSwitcher presentation="modal" value={lang} onChange={setLang} languages={DEMO_LANGS} />;
+}
+
 function LanguageSwitcherRTLDemo() {
   const [lang, setLang] = useState<AppLanguage>('ar' as AppLanguage);
   return (
@@ -958,7 +963,7 @@ import { VisibilityBadge } from '@/modules/domains/common/status/VisibilityBadge
       title: 'LanguageSwitcher',
       category: 'Domain',
       abbr: 'LS',
-      description: 'Dropdown language selector using AppLanguage, LANG_NAMES and LANG_FLAGS from I18nTypes. RTL direction is applied per-option automatically.',
+      description: 'Dropdown language selector using AppLanguage, LANG_NAMES and LANG_FLAGS from I18nTypes. RTL direction is applied per-option automatically. `presentation="modal"` (opt-in, default `dropdown`) shows the same languages in the LocaleSwitcher dialog: a trigger with the current flag, one dropdown with the flags as leading visuals, Cancel and Continue (`onChange` runs on Continue).',
       filePath: 'modules/domains/common/i18n/LanguageSwitcher.tsx',
       sourceCode: `'use client';
 import { LanguageSwitcher } from '@/modules/domains/common/i18n/LanguageSwitcher';
@@ -975,6 +980,7 @@ import { LanguageSwitcher } from '@/modules/domains/common/i18n/LanguageSwitcher
       variants: [
         { title: 'Default', preview: <LanguageSwitcherDefaultDemo />, code: `<LanguageSwitcher value={lang} onChange={setLang} languages={['en', 'tr', 'de', 'fr']} />` },
         { title: 'RTL selected', preview: <LanguageSwitcherRTLDemo />, code: `<LanguageSwitcher value="ar" onChange={setLang} languages={['en', 'tr', 'de', 'fr', 'ar']} />` },
+        { title: 'Modal presentation (LocaleSwitcher dialog: one dropdown, Cancel and Continue)', preview: <LanguageSwitcherModalDemo />, code: `<LanguageSwitcher presentation="modal" value={lang} onChange={setLang} languages={['en', 'tr', 'de', 'fr', 'ar']} />` },
       ],
     },
     {

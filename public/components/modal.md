@@ -13,6 +13,7 @@ Focus-trapped dialog. Closes on Escape and backdrop click. Requires role="dialog
 
 - `confirm-dialog`
 - `entity-aliases`
+- `locale-switcher`
 - `onboarding-wizard`
 - `rich-text-editor`
 - `share-dialog`

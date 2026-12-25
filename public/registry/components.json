@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-23T15:40:25.049Z",
+  "generatedAt": "2026-12-24T06:58:19.740Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -288,6 +288,7 @@
         "gantt",
         "landing-promo-banner",
         "landing-promo-ticket",
+        "locale-switcher",
         "onboarding-wizard",
         "popconfirm",
         "reviews-review-submit-form",
@@ -1153,7 +1154,7 @@
       "category": "Molecule",
       "filePath": "modules/ui/Select.tsx",
       "abbr": "SO",
-      "description": "Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon.",
+      "description": "Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon. Two implementations behind one export: the native <select>, and a custom select-only combobox with a listbox when an option has an `icon`, a `description` (second line) or a `trailing` node, or with `searchable` (a search box in the list, matching label and description without accents or case) or `floating` (the list hangs over what follows, as wide as the control, capped to the room in the window, opened upwards when there is little room below; made for a Modal). Options take `disabled`, `lang` and `dir` (a language's own name). Custom list keyboard: Enter / Space / arrows open, the focus goes to the selected option, arrows wrap over the options that can be chosen, Home / End, type-ahead, Tab closes, Escape closes the list before an enclosing overlay.",
       "source": "'use client';\nimport { cn } from '@/libs/utils/cn';\n\nexport function Select({ id, label, options, placeholder, hint, error, disabled, required, className, ...props }) {\n  const hintId = hint ? `${id}-hint` : undefined;\n  const errorId = error ? `${id}-error` : undefined;\n  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;\n  return (\n    <div className={cn('space-y-1', className)}>\n      <label htmlFor={id} className=\"block text-sm font-medium text-text-primary\">\n        {label}{required && <span className=\"text-error ms-1\" aria-hidden=\"true\">*</span>}\n      </label>\n      <select id={id} disabled={disabled} required={required} aria-describedby={describedBy} aria-invalid={!!error}\n        className={cn('block w-full rounded-md border px-3 py-2 text-sm transition-colors appearance-none bg-surface-base text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-surface-sunken', error ? 'border-error ring-1 ring-error bg-error-subtle' : 'border-border')} {...props}>\n        {placeholder && <option value=\"\">{placeholder}</option>}\n        {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}\n      </select>\n      {hint && !error && <p id={hintId} className=\"text-xs text-text-secondary\">{hint}</p>}\n      {error && <p id={errorId} className=\"text-xs text-error\" role=\"alert\">{error}</p>}\n    </div>\n  );\n}",
       "variants": [
         {
@@ -1171,6 +1172,10 @@
         {
           "title": "With countries",
           "code": "import { countries, getEmojiFlag } from 'countries-list';\n\nconst COUNTRY_OPTIONS = Object.entries(countries)\n  .map(([code, data]) => ({ value: code, label: `${getEmojiFlag(code)} ${data.name}` }))\n  .sort((a, b) => a.label.localeCompare(b.label));\n\n<Select id=\"country\" label=\"Country\" placeholder=\"Select a country…\"\n  options={COUNTRY_OPTIONS} hint=\"Powered by countries-list.\" />"
+        },
+        {
+          "title": "Floating list with rich options (second line, disabled option, badge)",
+          "code": "const PLANS = [\n  { value: 'free', label: 'Free', description: 'One project, community support' },\n  { value: 'pro', label: 'Pro', description: 'Ten projects, e-mail support' },\n  { value: 'enterprise', label: 'Enterprise', description: 'Single sign-on', disabled: true, trailing: <Badge>Soon</Badge> },\n];\n\n<Select id=\"plan\" label=\"Plan\" floating options={PLANS} value={plan} onChange={(e) => setPlan(e.target.value)} />"
         },
         {
           "title": "Searchable",
@@ -1193,7 +1198,8 @@
       ],
       "usedBy": [
         "entity-aliases",
-        "form-builder"
+        "form-builder",
+        "locale-switcher"
       ]
     },
     {
@@ -3201,6 +3207,7 @@
       "usedBy": [
         "confirm-dialog",
         "entity-aliases",
+        "locale-switcher",
         "onboarding-wizard",
         "rich-text-editor",
         "share-dialog",
@@ -5947,7 +5954,7 @@
       "category": "Domain",
       "filePath": "modules/domains/common/i18n/LanguageSwitcher.tsx",
       "abbr": "LS",
-      "description": "Dropdown language selector using AppLanguage, LANG_NAMES and LANG_FLAGS from I18nTypes. RTL direction is applied per-option automatically.",
+      "description": "Dropdown language selector using AppLanguage, LANG_NAMES and LANG_FLAGS from I18nTypes. RTL direction is applied per-option automatically. `presentation=\"modal\"` (opt-in, default `dropdown`) shows the same languages in the LocaleSwitcher dialog: a trigger with the current flag, one dropdown with the flags as leading visuals, Cancel and Continue (`onChange` runs on Continue).",
       "source": "'use client';\nimport { LanguageSwitcher } from '@/modules/domains/common/i18n/LanguageSwitcher';\n\n// Controlled — driven by AVAILABLE_LANGUAGES from env\n<LanguageSwitcher value={lang} onChange={setLang} />\n\n// Explicit list\n<LanguageSwitcher\n  value={lang}\n  onChange={setLang}\n  languages={['en', 'tr', 'de', 'fr', 'ar']}\n/>",
       "variants": [
         {
@@ -5957,6 +5964,10 @@
         {
           "title": "RTL selected",
           "code": "<LanguageSwitcher value=\"ar\" onChange={setLang} languages={['en', 'tr', 'de', 'fr', 'ar']} />"
+        },
+        {
+          "title": "Modal presentation (LocaleSwitcher dialog: one dropdown, Cancel and Continue)",
+          "code": "<LanguageSwitcher presentation=\"modal\" value={lang} onChange={setLang} languages={['en', 'tr', 'de', 'fr', 'ar']} />"
         }
       ],
       "status": "stable",
@@ -15191,11 +15202,11 @@
       "category": "Molecule",
       "filePath": "modules/ui/LocaleSwitcher/index.tsx",
       "abbr": "Lc",
-      "description": "A language picker for public pages. Options are links when they have an href (a native details menu, so it works without JavaScript) or buttons when they do not. Names are shown in their own language with lang and dir set, the current locale is marked in text, and a locale whose page falls back to another language says so. Not the flag dropdown LanguageSwitcher of the common domain: no flag assets and no i18n dependency.",
-      "source": "import { LocaleSwitcher } from '@/modules/ui/LocaleSwitcher';\n\n<LocaleSwitcher current=\"en\" locales={[{ code: 'en', name: 'English', href: '/en' }, { code: 'tr', name: 'Türkçe', href: '/tr', fallback: true }]} />",
+      "description": "A language picker for public pages. Options are links when they have an href (a native details menu, so it works without JavaScript) or buttons when they do not. Names are shown in their own language with lang and dir set, the current locale is marked in text, and a locale whose page falls back to another language says so. Three presentations: `menu` (default), `inline`, and `modal` for a tight header or a long language list: a trigger button opens the Modal with ONE dropdown (the Select: flag, own name, second name, a check on the selected one; a search box above nine locales, type-ahead always) and a footer with Cancel and Continue. Choosing in the dropdown only changes the selection; Continue switches to it (a link to the language when it has an href, else `onChange`) and is disabled while the selection is the current language; Cancel, the close button, Escape and the backdrop close without switching. A language without a page (`fallback`) is listed disabled with its badge. The `menu` and `modal` trigger shows the current language's flag (`LocaleFlag`: sixteen SVG drawings shared with kui-ejs and the KUI WordPress theme; `LocaleOption.icon` overrides, `flags={false}` turns them off) followed by the name, or by the upper-case code with `compact`; the globe stays for a language without a flag. The modal variant needs JavaScript and its languages are not links in the page: a page that must offer them without it keeps an `inline` list of the same links (in the footer, say). Not the flag dropdown LanguageSwitcher of the common domain: no i18n dependency.",
+      "source": "import { LocaleSwitcher } from '@/modules/ui/LocaleSwitcher';\n\n<LocaleSwitcher current=\"en\" locales={[{ code: 'en', name: 'English', href: '/en' }, { code: 'tr', name: 'Türkçe', href: '/tr', fallback: true }]} />\n\n// A tight header or many languages: flag + code, a dialog with one dropdown and Cancel / Continue\n<LocaleSwitcher variant=\"modal\" compact current=\"tr\" locales={locales} />\n\n// The flag alone\nimport { LocaleFlag } from '@/modules/ui/LocaleSwitcher';\n<LocaleFlag code=\"pt-BR\" />",
       "variants": [
         {
-          "title": "Menu of links",
+          "title": "Menu of links (the trigger shows the current flag)",
           "code": "<LocaleSwitcher locales={locales} current=\"en\" />"
         },
         {
@@ -15205,28 +15216,81 @@
         {
           "title": "Right to left",
           "code": "<div dir=\"rtl\"><LocaleSwitcher locales={locales} current=\"ar\" /></div>"
+        },
+        {
+          "title": "Modal, three languages (full and compact trigger)",
+          "code": "<LocaleSwitcher variant=\"modal\" locales={locales} current=\"tr\" />\n<LocaleSwitcher variant=\"modal\" compact locales={locales} current=\"tr\" />   {/* flag + TR, for a tight header */}"
+        },
+        {
+          "title": "Modal, nine languages",
+          "code": "<LocaleSwitcher variant=\"modal\" compact locales={nineLocales} current=\"tr\" />"
+        },
+        {
+          "title": "Modal, fifteen languages (the dropdown gets a search box above nine)",
+          "code": "<LocaleSwitcher variant=\"modal\" compact locales={fifteenLocales} current=\"tr\" messages={{ dialogDescription: 'The site opens in the language you choose.' }} />"
+        },
+        {
+          "title": "Modal, right to left",
+          "code": "<div dir=\"rtl\"><LocaleSwitcher variant=\"modal\" locales={locales} current=\"ar\" /></div>"
+        },
+        {
+          "title": "Modal, one language without a page (disabled, with its badge)",
+          "code": "<LocaleSwitcher variant=\"modal\" compact current=\"tr\" messages={{ fallback: 'Soon' }}\n  locales={locales.map((l) => (l.code === 'ja' ? { ...l, fallback: true } : l))} />"
+        },
+        {
+          "title": "Modal, flags off (globe on the trigger, no leading visual in the list)",
+          "code": "<LocaleSwitcher variant=\"modal\" flags={false} locales={locales} current=\"tr\" />"
+        },
+        {
+          "title": "Modal with the app's own visual per language",
+          "code": "<LocaleSwitcher variant=\"modal\" compact current=\"tr\" locales={locales.map((l) => ({ ...l, icon: <MyFlag code={l.code} /> }))} />"
+        },
+        {
+          "title": "The built-in flags (LocaleFlag)",
+          "code": "import { LocaleFlag, hasLocaleFlag } from '@/modules/ui/LocaleSwitcher';\n\n<LocaleFlag code=\"tr\" />   {/* 24 x 16 px; en = United Kingdom, pt = Brazil, ar = Saudi Arabia, zh = China */}"
         }
       ],
       "status": "beta",
       "since": "2026-10",
+      "composes": [
+        "modal",
+        "select",
+        "button"
+      ],
       "relatedTo": [
         "common-language-switcher",
-        "dropdown-menu"
+        "dropdown-menu",
+        "modal",
+        "select"
       ],
       "a11y": {
         "wcagLevel": "AA",
         "ariaPatterns": [
           "disclosure",
-          "link"
+          "link",
+          "dialog (modal)",
+          "combobox (select-only) with listbox"
         ],
         "keyboardInteractions": [
           {
             "keys": "ArrowUp / ArrowDown / Home / End",
-            "action": "Move between options"
+            "action": "Menu: move between options. Modal: open the dropdown; in the open list move between the languages that can be chosen (wrapping), Home / End to the ends"
+          },
+          {
+            "keys": "A letter or a word",
+            "action": "Modal: type-ahead to the next language whose own or second name starts with it (accents and case ignored)"
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Menu: choose the focused language. Modal: open the dropdown, choose the focused option; on Continue, switch"
+          },
+          {
+            "keys": "Tab",
+            "action": "Modal: dropdown, Cancel, Continue, Close (trapped in the dialog); from the open list it closes the list and moves on"
           },
           {
             "keys": "Escape",
-            "action": "Close and return to the trigger"
+            "action": "Close the open list first, the dialog (or menu) second, and return to the trigger"
           }
         ]
       },
@@ -15237,10 +15301,13 @@
         "--border",
         "--border-focus",
         "--primary",
-        "--warning",
+        "--primary-fg",
+        "--primary-hover",
         "--warning-subtle",
+        "--warning-fg",
         "--text-primary",
-        "--text-secondary"
+        "--text-secondary",
+        "--text-disabled"
       ]
     },
     {

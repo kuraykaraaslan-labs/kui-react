@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-23T15:40:25.049Z",
+  "generatedAt": "2026-12-24T06:58:19.740Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -233,6 +233,7 @@
         "gantt",
         "landing-promo-banner",
         "landing-promo-ticket",
+        "locale-switcher",
         "onboarding-wizard",
         "popconfirm",
         "reviews-review-submit-form",
@@ -709,7 +710,7 @@
       "category": "Molecule",
       "filePath": "modules/ui/Select.tsx",
       "abbr": "SO",
-      "description": "Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon.",
+      "description": "Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon. Two implementations behind one export: the native <select>, and a custom select-only combobox with a listbox when an option has an `icon`, a `description` (second line) or a `trailing` node, or with `searchable` (a search box in the list, matching label and description without accents or case) or `floating` (the list hangs over what follows, as wide as the control, capped to the room in the window, opened upwards when there is little room below; made for a Modal). Options take `disabled`, `lang` and `dir` (a language's own name). Custom list keyboard: Enter / Space / arrows open, the focus goes to the selected option, arrows wrap over the options that can be chosen, Home / End, type-ahead, Tab closes, Escape closes the list before an enclosing overlay.",
       "status": "stable",
       "since": "2025-02",
       "designTokens": [
@@ -726,9 +727,10 @@
       ],
       "usedBy": [
         "entity-aliases",
-        "form-builder"
+        "form-builder",
+        "locale-switcher"
       ],
-      "variantCount": 5
+      "variantCount": 6
     },
     {
       "id": "tag-input",
@@ -1934,6 +1936,7 @@
       "usedBy": [
         "confirm-dialog",
         "entity-aliases",
+        "locale-switcher",
         "onboarding-wizard",
         "rich-text-editor",
         "share-dialog",
@@ -3655,11 +3658,11 @@
       "category": "Domain",
       "filePath": "modules/domains/common/i18n/LanguageSwitcher.tsx",
       "abbr": "LS",
-      "description": "Dropdown language selector using AppLanguage, LANG_NAMES and LANG_FLAGS from I18nTypes. RTL direction is applied per-option automatically.",
+      "description": "Dropdown language selector using AppLanguage, LANG_NAMES and LANG_FLAGS from I18nTypes. RTL direction is applied per-option automatically. `presentation=\"modal\"` (opt-in, default `dropdown`) shows the same languages in the LocaleSwitcher dialog: a trigger with the current flag, one dropdown with the flags as leading visuals, Cancel and Continue (`onChange` runs on Continue).",
       "status": "stable",
       "since": "2025-04",
       "designTokens": [],
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "common-change-password-form",
@@ -8995,27 +8998,48 @@
       "category": "Molecule",
       "filePath": "modules/ui/LocaleSwitcher/index.tsx",
       "abbr": "Lc",
-      "description": "A language picker for public pages. Options are links when they have an href (a native details menu, so it works without JavaScript) or buttons when they do not. Names are shown in their own language with lang and dir set, the current locale is marked in text, and a locale whose page falls back to another language says so. Not the flag dropdown LanguageSwitcher of the common domain: no flag assets and no i18n dependency.",
+      "description": "A language picker for public pages. Options are links when they have an href (a native details menu, so it works without JavaScript) or buttons when they do not. Names are shown in their own language with lang and dir set, the current locale is marked in text, and a locale whose page falls back to another language says so. Three presentations: `menu` (default), `inline`, and `modal` for a tight header or a long language list: a trigger button opens the Modal with ONE dropdown (the Select: flag, own name, second name, a check on the selected one; a search box above nine locales, type-ahead always) and a footer with Cancel and Continue. Choosing in the dropdown only changes the selection; Continue switches to it (a link to the language when it has an href, else `onChange`) and is disabled while the selection is the current language; Cancel, the close button, Escape and the backdrop close without switching. A language without a page (`fallback`) is listed disabled with its badge. The `menu` and `modal` trigger shows the current language's flag (`LocaleFlag`: sixteen SVG drawings shared with kui-ejs and the KUI WordPress theme; `LocaleOption.icon` overrides, `flags={false}` turns them off) followed by the name, or by the upper-case code with `compact`; the globe stays for a language without a flag. The modal variant needs JavaScript and its languages are not links in the page: a page that must offer them without it keeps an `inline` list of the same links (in the footer, say). Not the flag dropdown LanguageSwitcher of the common domain: no i18n dependency.",
       "status": "beta",
       "since": "2026-10",
+      "composes": [
+        "modal",
+        "select",
+        "button"
+      ],
       "relatedTo": [
         "common-language-switcher",
-        "dropdown-menu"
+        "dropdown-menu",
+        "modal",
+        "select"
       ],
       "a11y": {
         "wcagLevel": "AA",
         "ariaPatterns": [
           "disclosure",
-          "link"
+          "link",
+          "dialog (modal)",
+          "combobox (select-only) with listbox"
         ],
         "keyboardInteractions": [
           {
             "keys": "ArrowUp / ArrowDown / Home / End",
-            "action": "Move between options"
+            "action": "Menu: move between options. Modal: open the dropdown; in the open list move between the languages that can be chosen (wrapping), Home / End to the ends"
+          },
+          {
+            "keys": "A letter or a word",
+            "action": "Modal: type-ahead to the next language whose own or second name starts with it (accents and case ignored)"
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Menu: choose the focused language. Modal: open the dropdown, choose the focused option; on Continue, switch"
+          },
+          {
+            "keys": "Tab",
+            "action": "Modal: dropdown, Cancel, Continue, Close (trapped in the dialog); from the open list it closes the list and moves on"
           },
           {
             "keys": "Escape",
-            "action": "Close and return to the trigger"
+            "action": "Close the open list first, the dialog (or menu) second, and return to the trigger"
           }
         ]
       },
@@ -9026,12 +9050,15 @@
         "--border",
         "--border-focus",
         "--primary",
-        "--warning",
+        "--primary-fg",
+        "--primary-hover",
         "--warning-subtle",
+        "--warning-fg",
         "--text-primary",
-        "--text-secondary"
+        "--text-secondary",
+        "--text-disabled"
       ],
-      "variantCount": 3
+      "variantCount": 11
     },
     {
       "id": "burn-chart",
