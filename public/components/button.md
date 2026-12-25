@@ -21,6 +21,7 @@ Core interactive element. Supports 6 visual styles (variants) and 5 sizes: secon
 - `gantt`
 - `landing-promo-banner`
 - `landing-promo-ticket`
+- `locale-switcher`
 - `onboarding-wizard`
 - `popconfirm`
 - `reviews-review-submit-form`

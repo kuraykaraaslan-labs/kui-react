@@ -172,8 +172,8 @@ export { ConversationTimeline, DEFAULT_CONVERSATION_TIMELINE_MESSAGES, computeTo
 export type { ConversationTimelineProps, ConversationTimelineMessages, ConversationStep, StepType, StepStatus, StepTokens, Totals } from './ConversationTimeline';
 export { InlineEditList, DEFAULT_INLINE_EDIT_LIST_MESSAGES } from './InlineEditList';
 export type { InlineEditListProps, InlineEditListMessages, InlineEditItem, InlineEditChange, InlineEditorContext } from './InlineEditList';
-export { LocaleSwitcher, localeDirection, DEFAULT_LOCALE_SWITCHER_MESSAGES } from './LocaleSwitcher';
-export type { LocaleSwitcherProps, LocaleSwitcherMessages, LocaleOption } from './LocaleSwitcher';
+export { LocaleSwitcher, localeDirection, DEFAULT_LOCALE_SWITCHER_MESSAGES, LOCALE_SEARCH_THRESHOLD, LocaleFlag, hasLocaleFlag, localeFlagKey, LOCALE_FLAGS } from './LocaleSwitcher';
+export type { LocaleSwitcherProps, LocaleSwitcherMessages, LocaleOption, LocaleFlagProps } from './LocaleSwitcher';
 export { IconPicker, DEFAULT_ICON_PICKER_MESSAGES, iconNameOf, iconValueOf, loadSolidIcons, clearRecentIcons } from './IconPicker';
 export type { IconPickerProps, IconPickerMessages, SolidIcon } from './IconPicker';
 export { TranslatableField, DEFAULT_TRANSLATABLE_FIELD_MESSAGES } from './TranslatableField';

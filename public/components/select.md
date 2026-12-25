@@ -7,12 +7,13 @@
 - **status:** stable
 - **since:** 2025-02
 
-Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon.
+Label + select + hint + error anatomy. appearance-none overrides the native dropdown style and renders a chevron icon. Two implementations behind one export: the native <select>, and a custom select-only combobox with a listbox when an option has an `icon`, a `description` (second line) or a `trailing` node, or with `searchable` (a search box in the list, matching label and description without accents or case) or `floating` (the list hangs over what follows, as wide as the control, capped to the room in the window, opened upwards when there is little room below; made for a Modal). Options take `disabled`, `lang` and `dir` (a language's own name). Custom list keyboard: Enter / Space / arrows open, the focus goes to the selected option, arrows wrap over the options that can be chosen, Home / End, type-ahead, Tab closes, Escape closes the list before an enclosing overlay.
 
 ## Used by
 
 - `entity-aliases`
 - `form-builder`
+- `locale-switcher`
 
 ## Design tokens consumed
 
@@ -75,6 +76,18 @@ const COUNTRY_OPTIONS = Object.entries(countries)
 
 <Select id="country" label="Country" placeholder="Select a country…"
   options={COUNTRY_OPTIONS} hint="Powered by countries-list." />
+```
+
+### Floating list with rich options (second line, disabled option, badge)
+
+```tsx
+const PLANS = [
+  { value: 'free', label: 'Free', description: 'One project, community support' },
+  { value: 'pro', label: 'Pro', description: 'Ten projects, e-mail support' },
+  { value: 'enterprise', label: 'Enterprise', description: 'Single sign-on', disabled: true, trailing: <Badge>Soon</Badge> },
+];
+
+<Select id="plan" label="Plan" floating options={PLANS} value={plan} onChange={(e) => setPlan(e.target.value)} />
 ```
 
 ### Searchable

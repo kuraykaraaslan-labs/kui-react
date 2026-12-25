@@ -12,7 +12,7 @@ import { DayBarChart, type DayBar } from '@/modules/ui/DayBarChart';
 import { AiHumanDraftEditor } from '@/modules/ui/AiHumanDraftEditor';
 import { ConversationTimeline, type ConversationStep } from '@/modules/ui/ConversationTimeline';
 import { InlineEditList, type InlineEditItem } from '@/modules/ui/InlineEditList';
-import { LocaleSwitcher, type LocaleOption } from '@/modules/ui/LocaleSwitcher';
+import { LocaleSwitcher, LocaleFlag, LOCALE_FLAGS, type LocaleOption } from '@/modules/ui/LocaleSwitcher';
 import { BurnChart } from '@/modules/ui/Chart';
 import type { ShowcaseComponent } from '../showcase.types';
 
@@ -176,6 +176,63 @@ function LocaleDemo({ variant, buttons, initial = 'en' }: { variant?: 'menu' | '
   const [current, setCurrent] = useState(initial);
   const options = buttons ? LOCALES.map(({ href: _h, ...o }) => { void _h; return o; }) : LOCALES;
   return <LocaleSwitcher locales={options} current={current} variant={variant} onChange={(code, _o, e) => { e.preventDefault(); setCurrent(code); }} />;
+}
+
+// Three, nine and fifteen languages for the modal variant; the longer list brings the dropdown's search box in.
+const LOCALES_9: LocaleOption[] = [
+  { code: 'tr', name: 'Türkçe', englishName: 'Turkish', href: '#tr' },
+  { code: 'en', name: 'English', englishName: 'English', href: '#en' },
+  { code: 'de', name: 'Deutsch', englishName: 'German', href: '#de' },
+  { code: 'fr', name: 'Français', englishName: 'French', href: '#fr' },
+  { code: 'es', name: 'Español', englishName: 'Spanish', href: '#es' },
+  { code: 'it', name: 'Italiano', englishName: 'Italian', href: '#it' },
+  { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Portuguese (Brazil)', href: '#pt-br' },
+  { code: 'ja', name: '日本語', englishName: 'Japanese', href: '#ja' },
+  { code: 'ko', name: '한국어', englishName: 'Korean', href: '#ko' },
+];
+const LOCALES_3: LocaleOption[] = LOCALES_9.slice(0, 3);
+const LOCALES_15: LocaleOption[] = [
+  ...LOCALES_9,
+  { code: 'nl', name: 'Nederlands', englishName: 'Dutch', href: '#nl' },
+  { code: 'pl', name: 'Polski', englishName: 'Polish', href: '#pl' },
+  { code: 'sv', name: 'Svenska', englishName: 'Swedish', href: '#sv' },
+  { code: 'el', name: 'Ελληνικά', englishName: 'Greek', href: '#el' },
+  { code: 'ar', name: 'العربية', englishName: 'Arabic', href: '#ar' },
+  { code: 'zh-Hans', name: '简体中文', englishName: 'Chinese (Simplified)', href: '#zh-hans' },
+];
+const LOCALES_RTL: LocaleOption[] = [...LOCALES_9, { code: 'ar', name: 'العربية', englishName: 'Arabic', href: '#ar' }];
+// Japanese has no page yet: listed, disabled, with the badge.
+const LOCALES_FALLBACK: LocaleOption[] = LOCALES_9.map((l) => (l.code === 'ja' ? { ...l, fallback: true } : l));
+/** An app's own leading visual in place of the built-in flag; here a small chip with the language code. */
+function CodeChip({ code }: { code: string }) {
+  return <span className="inline-flex h-4 w-6 items-center justify-center rounded-sm border border-border bg-surface-sunken text-[10px] font-semibold uppercase text-text-secondary">{code.slice(0, 2)}</span>;
+}
+const LOCALES_ICONS: LocaleOption[] = LOCALES_9.map((l) => ({ ...l, icon: <CodeChip code={l.code} /> }));
+
+function LocaleModalDemo({ locales, initial = 'tr', compact, dir, description, flags, fallbackText }: { locales: LocaleOption[]; initial?: string; compact?: boolean; dir?: 'rtl'; description?: string; flags?: boolean; fallbackText?: string }) {
+  const [current, setCurrent] = useState(initial);
+  return (
+    <LocaleSwitcher
+      variant="modal"
+      locales={locales}
+      current={current}
+      compact={compact}
+      dir={dir}
+      flags={flags}
+      messages={{ ...(description ? { dialogDescription: description } : {}), ...(fallbackText ? { fallback: fallbackText } : {}) }}
+      onChange={(code, _o, e) => { e.preventDefault(); setCurrent(code); }}
+    />
+  );
+}
+
+function LocaleFlagGallery() {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-secondary">
+      {Object.keys(LOCALE_FLAGS).map((code) => (
+        <li key={code} className="flex items-center gap-1.5"><LocaleFlag code={code} /><code className="font-mono">{code}</code></li>
+      ))}
+    </ul>
+  );
 }
 
 // ── Burn chart ──────────────────────────────────────────────────────────────────────────────
@@ -356,18 +413,40 @@ const [text, setText] = useState(humanText);
     }),
     entry({
       id: 'locale-switcher', title: 'LocaleSwitcher', abbr: 'Lc', category: 'Molecule',
-      description: 'A language picker for public pages. Options are links when they have an href (a native details menu, so it works without JavaScript) or buttons when they do not. Names are shown in their own language with lang and dir set, the current locale is marked in text, and a locale whose page falls back to another language says so. Not the flag dropdown LanguageSwitcher of the common domain: no flag assets and no i18n dependency.',
+      description: 'A language picker for public pages. Options are links when they have an href (a native details menu, so it works without JavaScript) or buttons when they do not. Names are shown in their own language with lang and dir set, the current locale is marked in text, and a locale whose page falls back to another language says so. Three presentations: `menu` (default), `inline`, and `modal` for a tight header or a long language list: a trigger button opens the Modal with ONE dropdown (the Select: flag, own name, second name, a check on the selected one; a search box above nine locales, type-ahead always) and a footer with Cancel and Continue. Choosing in the dropdown only changes the selection; Continue switches to it (a link to the language when it has an href, else `onChange`) and is disabled while the selection is the current language; Cancel, the close button, Escape and the backdrop close without switching. A language without a page (`fallback`) is listed disabled with its badge. The `menu` and `modal` trigger shows the current language\'s flag (`LocaleFlag`: sixteen SVG drawings shared with kui-ejs and the KUI WordPress theme; `LocaleOption.icon` overrides, `flags={false}` turns them off) followed by the name, or by the upper-case code with `compact`; the globe stays for a language without a flag. The modal variant needs JavaScript and its languages are not links in the page: a page that must offer them without it keeps an `inline` list of the same links (in the footer, say). Not the flag dropdown LanguageSwitcher of the common domain: no i18n dependency.',
       filePath: 'modules/ui/LocaleSwitcher/index.tsx',
-      relatedTo: ['common-language-switcher', 'dropdown-menu'],
-      designTokens: ['--surface-base', '--surface-raised', '--surface-overlay', '--border', '--border-focus', '--primary', '--warning', '--warning-subtle', '--text-primary', '--text-secondary'],
-      a11y: { wcagLevel: 'AA', ariaPatterns: ['disclosure', 'link'], keyboardInteractions: [{ keys: 'ArrowUp / ArrowDown / Home / End', action: 'Move between options' }, { keys: 'Escape', action: 'Close and return to the trigger' }] },
+      relatedTo: ['common-language-switcher', 'dropdown-menu', 'modal', 'select'],
+      composes: ['modal', 'select', 'button'],
+      designTokens: ['--surface-base', '--surface-raised', '--surface-overlay', '--border', '--border-focus', '--primary', '--primary-fg', '--primary-hover', '--warning-subtle', '--warning-fg', '--text-primary', '--text-secondary', '--text-disabled'],
+      a11y: { wcagLevel: 'AA', ariaPatterns: ['disclosure', 'link', 'dialog (modal)', 'combobox (select-only) with listbox'], keyboardInteractions: [
+        { keys: 'ArrowUp / ArrowDown / Home / End', action: 'Menu: move between options. Modal: open the dropdown; in the open list move between the languages that can be chosen (wrapping), Home / End to the ends' },
+        { keys: 'A letter or a word', action: 'Modal: type-ahead to the next language whose own or second name starts with it (accents and case ignored)' },
+        { keys: 'Enter / Space', action: 'Menu: choose the focused language. Modal: open the dropdown, choose the focused option; on Continue, switch' },
+        { keys: 'Tab', action: 'Modal: dropdown, Cancel, Continue, Close (trapped in the dialog); from the open list it closes the list and moves on' },
+        { keys: 'Escape', action: 'Close the open list first, the dialog (or menu) second, and return to the trigger' },
+      ] },
       usage: `import { LocaleSwitcher } from '@/modules/ui/LocaleSwitcher';
 
-<LocaleSwitcher current="en" locales={[{ code: 'en', name: 'English', href: '/en' }, { code: 'tr', name: 'Türkçe', href: '/tr', fallback: true }]} />`,
+<LocaleSwitcher current="en" locales={[{ code: 'en', name: 'English', href: '/en' }, { code: 'tr', name: 'Türkçe', href: '/tr', fallback: true }]} />
+
+// A tight header or many languages: flag + code, a dialog with one dropdown and Cancel / Continue
+<LocaleSwitcher variant="modal" compact current="tr" locales={locales} />
+
+// The flag alone
+import { LocaleFlag } from '@/modules/ui/LocaleSwitcher';
+<LocaleFlag code="pt-BR" />`,
       variants: [
-        { title: 'Menu of links', layout: 'stack', previewClassName: 'min-h-64', preview: <LocaleDemo />, code: `<LocaleSwitcher locales={locales} current="en" />` },
+        { title: 'Menu of links (the trigger shows the current flag)', layout: 'stack', previewClassName: 'min-h-64', preview: <LocaleDemo />, code: `<LocaleSwitcher locales={locales} current="en" />` },
         { title: 'Inline buttons', layout: 'stack', preview: <LocaleDemo variant="inline" buttons />, code: `<LocaleSwitcher variant="inline" locales={localesWithoutHref} current="en" onChange={(code) => setLocale(code)} />` },
         { title: 'Right to left', layout: 'stack', previewClassName: 'min-h-64', preview: <div dir="rtl"><LocaleDemo initial="ar" /></div>, code: `<div dir="rtl"><LocaleSwitcher locales={locales} current="ar" /></div>` },
+        { title: 'Modal, three languages (full and compact trigger)', layout: 'stack', preview: <div className="flex flex-wrap items-center gap-3"><LocaleModalDemo locales={LOCALES_3} /><LocaleModalDemo locales={LOCALES_3} compact /></div>, code: `<LocaleSwitcher variant="modal" locales={locales} current="tr" />\n<LocaleSwitcher variant="modal" compact locales={locales} current="tr" />   {/* flag + TR, for a tight header */}` },
+        { title: 'Modal, nine languages', layout: 'stack', preview: <LocaleModalDemo locales={LOCALES_9} compact />, code: `<LocaleSwitcher variant="modal" compact locales={nineLocales} current="tr" />` },
+        { title: 'Modal, fifteen languages (the dropdown gets a search box above nine)', layout: 'stack', preview: <LocaleModalDemo locales={LOCALES_15} compact description="The site opens in the language you choose." />, code: `<LocaleSwitcher variant="modal" compact locales={fifteenLocales} current="tr" messages={{ dialogDescription: 'The site opens in the language you choose.' }} />` },
+        { title: 'Modal, right to left', layout: 'stack', preview: <div dir="rtl"><LocaleModalDemo locales={LOCALES_RTL} initial="ar" /></div>, code: `<div dir="rtl"><LocaleSwitcher variant="modal" locales={locales} current="ar" /></div>` },
+        { title: 'Modal, one language without a page (disabled, with its badge)', layout: 'stack', preview: <LocaleModalDemo locales={LOCALES_FALLBACK} compact fallbackText="Soon" />, code: `<LocaleSwitcher variant="modal" compact current="tr" messages={{ fallback: 'Soon' }}\n  locales={locales.map((l) => (l.code === 'ja' ? { ...l, fallback: true } : l))} />` },
+        { title: 'Modal, flags off (globe on the trigger, no leading visual in the list)', layout: 'stack', preview: <div className="flex flex-wrap items-center gap-3"><LocaleModalDemo locales={LOCALES_9} flags={false} /><LocaleModalDemo locales={LOCALES_9} flags={false} compact /></div>, code: `<LocaleSwitcher variant="modal" flags={false} locales={locales} current="tr" />` },
+        { title: 'Modal with the app\'s own visual per language', layout: 'stack', preview: <LocaleModalDemo locales={LOCALES_ICONS} compact />, code: `<LocaleSwitcher variant="modal" compact current="tr" locales={locales.map((l) => ({ ...l, icon: <MyFlag code={l.code} /> }))} />` },
+        { title: 'The built-in flags (LocaleFlag)', layout: 'stack', preview: <LocaleFlagGallery />, code: `import { LocaleFlag, hasLocaleFlag } from '@/modules/ui/LocaleSwitcher';\n\n<LocaleFlag code="tr" />   {/* 24 x 16 px; en = United Kingdom, pt = Brazil, ar = Saudi Arabia, zh = China */}` },
       ],
     }),
     entry({

@@ -78,6 +78,45 @@ All notable changes to this project will be documented here. Format follows [Kee
   - Showcase: an LTR / RTL switch in the top bar (`?dir=rtl` on load, remembered on the device).
   - Not yet: WidgetKit (its markup is a parity contract with kui-ejs and KUInative and changes in all three
     together; its progress card follows ui/Progress already). AGENTS.md rule 12. Tests for every behaviour above.
+- LocaleSwitcher: `variant="modal"`, for a tight header or a long language list. A trigger button (the menu trigger's
+  look without the chevron; `compact` shows the upper-case language code, `TR`, in place of the name;
+  `aria-haspopup="dialog"`) opens the library's Modal (focus trap, scroll lock, Escape, backdrop press, focus back on
+  the trigger) titled "Choose a language". Its body is ONE dropdown, the library's Select (label "Language"; the closed
+  control shows the selected language's flag and own name; the open list shows every language with flag, own name with
+  `lang` and `dir`, the second name under it, and a check on the selected one), its footer Cancel and a primary
+  Continue. Choosing in the dropdown only changes the selection; Continue switches to it (a link with `hreflang` when
+  the language has an `href`, which navigates by itself; else a button; `onChange` runs first either way and may
+  `preventDefault`). Continue is disabled while the selection is the current language (the library's rule for a dialog
+  with nothing to apply). Cancel, the close button, Escape and the backdrop close without switching, and the selection
+  is forgotten. A language without a page (`fallback`) is listed disabled with its badge. Above nine locales
+  (`searchable`, default `'auto'`) the open list has a search box (own and second name, without accents or case);
+  type-ahead works always. The dialog opens with the focus on the dropdown, takes the trigger's text direction, and
+  drops the panel's scale-in for reduced motion. Messages `dialogTitle`, `dialogDescription`, `close`, `continue`,
+  `cancel`, `searchPlaceholder`, `noResults`. `menu` and `inline` are unchanged in behaviour and `menu` stays the
+  default. The modal variant needs JavaScript and its languages are not links in the page (documented in the file).
+  `foldText` in `ui/_shared`. LanguageSwitcher (common) takes `presentation="modal"` (default `dropdown`), which hands
+  its languages and flags to this variant (`onChange` on Continue). Showcase variants and tests.
+- LocaleSwitcher: the trigger of `menu` and `modal` shows the current language's flag in place of the globe, followed
+  by the name (or the code with `compact`); the globe stays only for a language without a flag. `LocaleFlag`
+  (`modules/ui/LocaleSwitcher/flags.tsx`, also `hasLocaleFlag`, `localeFlagKey`, `LOCALE_FLAGS`): sixteen flags (tr,
+  en = United Kingdom, de, fr, es, it, pt = Brazil, ja, ko, nl, pl, sv, el, ar = Saudi Arabia, zh = China, ru) drawn as
+  plain SVG on a 60 x 40 canvas, 24 x 16 px, the same drawings as the KUI WordPress theme's `.kui-flag` (nl, sv, el,
+  ar and zh are new here), so kui-react, kui-ejs and the theme draw identical flags. `flags` (default true) turns them
+  off; `LocaleOption.icon` still overrides per language, now on the trigger too.
+- Select (custom list): options take `description` (a second line), `disabled`, `lang` / `dir` (a language's own
+  name; the label keeps to the row's start edge) and `trailing` (a badge before the check mark); any of `description`,
+  `trailing`, `searchable` or the new `floating` selects the custom list, with or without icons. `floating`: the open
+  list hangs over what follows (as wide as the control, at most 18rem tall, capped to the room left in the window,
+  opened upwards when fewer than 160 px are left below and there is more above) instead of pushing the content down;
+  it stays inside the control's element, so in a Modal it stays inside the focus trap. Keyboard: Arrow keys, Home and
+  End open a closed list; the open list takes the focus on the selected option (the search box when `searchable`);
+  arrows move over the options that can be chosen (wrapping), Home / End, type-ahead by label then description
+  (accents and case folded, the same letter again moves on); Enter / Space choose and give the focus back to the
+  control (a press does too: the focus used to be lost); Tab closes the list and moves on; focus leaving the control
+  closes it. Search matches the description too and folds accents; Down from the search box enters the list, Enter
+  takes the first match. `autoFocus` works on the custom control (and marks it `data-autofocus` for an overlay's first
+  focus). The native path passes `disabled` and `lang` to its `<option>`s. Options are no longer Tab stops (`tabindex`
+  -1; the arrows reach them). Tests.
 - Jobs: several locations and "also remote". `JobSchema` takes `locations` (up to 10, "city, country") in place of
   `location`, and `remoteToo` for a job done at one of them or remotely; `JobMeta` shows the line from
   `jobLocationLine` ("İzmir, Türkiye · Remote"), `JobWorkModeBadge` with `remoteToo` says "On-site or remote" in the

@@ -12,11 +12,18 @@ import {
   type AppLanguage,
 } from '../I18nTypes';
 import { DropdownMenu, type DropdownItem } from '@/modules/ui/DropdownMenu';
+import { LocaleSwitcher } from '@/modules/ui/LocaleSwitcher';
 
 type LanguageSwitcherProps = {
   value?: AppLanguage;
   onChange?: (lang: AppLanguage) => void;
   languages?: AppLanguage[];
+  /**
+   * `dropdown` (default): the flag dropdown. `modal`: the LocaleSwitcher's dialog (a trigger with the current flag,
+   * then one dropdown with Cancel / Continue), with this component's flags as each language's leading visual;
+   * `onChange` runs when Continue is pressed.
+   */
+  presentation?: 'dropdown' | 'modal';
   className?: string;
 };
 
@@ -35,7 +42,7 @@ type LanguageSwitcherProps = {
  * already looked wrong — and a language with no flag is a smaller problem than
  * a language with somebody else's.
  */
-function getFlag(lang: string) {
+function getFlag(lang: string, className = 'w-4 h-auto rounded-[2px] shadow-sm') {
   const region = langToRegion(lang);
   if (region === null) return null;
 
@@ -43,17 +50,38 @@ function getFlag(lang: string) {
     | React.ComponentType<React.SVGProps<SVGSVGElement>>
     | undefined;
 
-  return FlagComp ? <FlagComp className="w-4 h-auto rounded-[2px] shadow-sm" /> : null;
+  return FlagComp ? <FlagComp className={className} /> : null;
 }
+
+/** 24 x 16 px with the LocaleFlag's corner and hairline. */
+const MODAL_FLAG = 'block h-4 w-6 flex-none rounded-[3px] shadow-[0_0_0_1px_rgb(0_0_0/0.12)]';
 
 export function LanguageSwitcher({
   value,
   onChange,
   languages = AVAILABLE_LANGUAGES as AppLanguage[],
+  presentation = 'dropdown',
   className,
 }: LanguageSwitcherProps) {
   const [internal, setInternal] = useState<AppLanguage>(DEFAULT_LANGUAGE);
   const current = value !== undefined ? value : internal;
+
+  if (presentation === 'modal') {
+    return (
+      <LocaleSwitcher
+        variant="modal"
+        className={className}
+        current={current}
+        // this component's own flag per language (the i18n config's regions), at the LocaleSwitcher's flag size;
+        // a language without one falls back to the LocaleSwitcher's drawing, then to the globe
+        locales={languages.map((lang) => ({ code: lang, name: getLanguageName(lang), icon: getFlag(lang, MODAL_FLAG) ?? undefined }))}
+        onChange={(code) => {
+          setInternal(code as AppLanguage);
+          onChange?.(code as AppLanguage);
+        }}
+      />
+    );
+  }
 
   const items: DropdownItem[] = languages.map((lang) => ({
     type: 'item',

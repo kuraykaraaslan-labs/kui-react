@@ -94,7 +94,7 @@ Stateless or locally-stateful primitive components. No business logic, no extern
 | Checkbox | `Checkbox.tsx` | `checked`, `label`, `indeterminate` |
 | Input | `Input.tsx` | `label`, `hideLabel` (screen-reader only, e.g. an editable table cell), `hint`, `error`, `clearable`, `type` (password shows toggle) |
 | Textarea | `Textarea.tsx` | `label`, `hint`, `error`, `rows` |
-| Select | `Select.tsx` | `label`, `hideLabel`, `options`, `error`, `messages` (no results, search, placeholder, required) |
+| Select | `Select.tsx` | `label`, `hideLabel`, `options` (per option `icon`, `description`, `disabled`, `lang`, `dir`, `trailing`), `searchable`, `floating` (the custom list hangs over what follows; for a Modal), `error`, `messages` (no results, search, placeholder, required); custom list: arrows / Home / End / type-ahead |
 | FileInput | `FileInput.tsx` | `accept`, `multiple`, `onFiles` |
 | DatePicker | `DatePicker.tsx` | `value`, `onChange`, `min`, `max` |
 | SkipLink | `SkipLink.tsx` | `href` — accessibility skip-to-content |
