@@ -20,6 +20,18 @@ export function splitDuration(ms: number): { amount: number; unit: DurationUnit 
   return { amount: ms, unit: 'ms' };
 }
 
+/**
+ * The unit an empty duration field starts in: the largest one its minimum allows (seconds for a minimum of 1 000 ms or more),
+ * so a number typed first means what the person reads next to it ("2" is 2 s, not 2 ms below a 1 s minimum: e2e E8). Without a
+ * minimum it stays at ms.
+ */
+export function emptyDurationUnit(min: number | undefined): DurationUnit {
+  if (!min || !Number.isFinite(min) || min <= 0) return 'ms';
+  let pick: DurationUnit = 'ms';
+  for (const { unit, ms } of DURATION_UNITS) if (ms <= min) pick = unit;
+  return pick;
+}
+
 export function toMs(amount: number, unit: DurationUnit): number {
   return Math.round(amount * (DURATION_UNITS.find((u) => u.unit === unit)?.ms ?? 1));
 }

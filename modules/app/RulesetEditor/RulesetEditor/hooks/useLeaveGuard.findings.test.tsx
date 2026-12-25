@@ -52,6 +52,19 @@ describe('useLeaveGuard: browser Back with an unsaved change (was E29)', () => {
     expect(router).toHaveBeenCalledTimes(1);
   });
 
+  it('asks also when the page mounted before the router wrote its address (Next mounts first; E29 on the demo)', async () => {
+    // the list is on screen; the router mounts the editor, then writes the editor's address
+    window.history.replaceState({}, '', '/admin/automation');
+    const { rerender } = render(<Page active={false} />);
+    window.history.pushState({}, '', '/admin/automation/f1');
+    // the first edit turns the guard on
+    rerender(<Page active />);
+    back();
+    expect(await screen.findByText('Leave without saving?', {}, { timeout: 1000 })).toBeInTheDocument();
+    await waitFor(() => expect(window.location.pathname).toBe('/admin/automation/f1'));
+    expect(router).not.toHaveBeenCalled();
+  });
+
   it('does not ask when nothing is unsaved, nor for a step within the page', async () => {
     const { rerender } = render(<Page active={false} />);
     back();

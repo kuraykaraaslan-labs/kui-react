@@ -16,6 +16,7 @@ import { useMemo } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faLightbulb, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
+import { useUiMessages } from '../UiMessages';
 
 export type TranslatableLanguage = {
   code: string;
@@ -104,7 +105,8 @@ export function TranslatableField({
   messages,
   className,
 }: TranslatableFieldProps) {
-  const msg = useMemo(() => ({ ...DEFAULT_TRANSLATABLE_FIELD_MESSAGES, ...messages }), [messages]);
+  const ui = useUiMessages();
+  const msg = useMemo(() => ({ ...DEFAULT_TRANSLATABLE_FIELD_MESSAGES, requiredMark: ui.required, ...messages }), [messages, ui.required]);
 
   const set = (code: string, text: string) => {
     const next = { ...value };

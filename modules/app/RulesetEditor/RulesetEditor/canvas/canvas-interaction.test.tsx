@@ -406,3 +406,89 @@ describe('right to left', () => {
     expect(screen.getByLabelText('Rule chain canvas')).not.toHaveAttribute('dir');
   });
 });
+
+describe('ports and wires on a touch screen and past the canvas (automation e2e E6, E13)', () => {
+  it('draws the ports in a layer over every block, a selected one too', () => {
+    setup();
+    const ports = screen.getByTestId('ruleset-ports');
+    expect(Number(ports.style.zIndex)).toBeGreaterThan(20);
+    expect(ports.querySelector('[data-out-node="n1"]')).not.toBeNull();
+  });
+
+  it('a wire let go outside the canvas leaves no half wire behind', () => {
+    const { canvas, onChange } = setup();
+    const port = canvas.querySelector('[data-out-node="n1"][data-out-port="out"]')!;
+    down(port, { clientX: 10, clientY: 10 });
+    move(canvas, { clientX: 80, clientY: 60 });
+    const dashed = () => canvas.querySelectorAll('path[stroke-dasharray="6 3"]').length;
+    expect(dashed()).toBe(1);
+    act(() => { document.body.dispatchEvent(new MouseEvent('pointerup', { bubbles: true })); });
+    expect(dashed()).toBe(0);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('what a mouse reads on hover has a touch way (automation e2e E26)', () => {
+  it('a finger held on a block opens its menu and its card', () => {
+    vi.useFakeTimers();
+    try {
+      setup();
+      const el = nodeEl('Gate');
+      down(el, { pointerType: 'touch', clientX: 320, clientY: 20 });
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(screen.getByRole('menu')).toBeInTheDocument();
+      expect(screen.getByTestId('node-tip')).toHaveTextContent('Gate');
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a selected wire shows its count without a hover', () => {
+    setup({ activity: { edges: { e1: { count: 7 } } } });
+    const count = () => screen.getByTestId('edge-count');
+    expect(count()).toHaveClass('opacity-0');
+    down(document.querySelector('path[data-edge-id="e1"]')!, { clientX: 100, clientY: 20 });
+    expect(count()).toHaveClass('opacity-100');
+  });
+});
+
+describe('a finger drags a block out of the palette (automation e2e E3)', () => {
+  it('a sideways drag onto the canvas adds the block where it was let go; a move along the list does not', () => {
+    const { onChange, canvas } = setup();
+    canvas.getBoundingClientRect = () => ({ left: 200, top: 0, right: 1000, bottom: 600, width: 800, height: 600, x: 200, y: 0, toJSON: () => ({}) });
+    const item = screen.getAllByRole('button', { name: /^Add / })[0];
+    const before = onChange.mock.calls.length;
+    // along the list: a scroll, nothing added
+    down(item, { pointerType: 'touch', clientX: 50, clientY: 100 });
+    move(item, { pointerType: 'touch', clientX: 52, clientY: 160 });
+    up(item, { pointerType: 'touch', clientX: 52, clientY: 160 });
+    expect(onChange.mock.calls.length).toBe(before);
+    // sideways onto the canvas
+    down(item, { pointerType: 'touch', clientX: 50, clientY: 100 });
+    move(item, { pointerType: 'touch', clientX: 120, clientY: 110 });
+    expect(screen.getByTestId('palette-drag-ghost')).toBeInTheDocument();
+    move(item, { pointerType: 'touch', clientX: 500, clientY: 300 });
+    up(item, { pointerType: 'touch', clientX: 500, clientY: 300 });
+    expect(screen.queryByTestId('palette-drag-ghost')).toBeNull();
+    expect(onChange.mock.calls.length).toBe(before + 1);
+    expect(onChange.mock.calls.at(-1)![0].nodes).toHaveLength(NODES.length + 1);
+  });
+});
+
+describe('a right click on one block of a larger selection (automation e2e order.17)', () => {
+  it('keeps the selection: the release of the right button is no click on the block', async () => {
+    const { ref } = setup();
+    act(() => { ref.current!.selectAll?.(); });
+    const pressed = () => NODES.map((n) => nodeEl(n.label).getAttribute('aria-pressed'));
+    if (!pressed().every((p) => p === 'true')) {
+      // no selectAll on the handle: select every block with Ctrl
+      for (const n of NODES) down(nodeEl(n.label), { ctrlKey: true, clientX: 0, clientY: 0 });
+    }
+    expect(pressed()).toEqual(['true', 'true', 'true']);
+    const gate = nodeEl('Gate');
+    fireEvent.pointerDown(gate, { button: 2, pointerId: 1, clientX: 320, clientY: 20 });
+    fireEvent.contextMenu(gate, { clientX: 320, clientY: 20 });
+    fireEvent.pointerUp(gate, { button: 2, pointerId: 1, clientX: 320, clientY: 20 });
+    expect(pressed()).toEqual(['true', 'true', 'true']);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+});

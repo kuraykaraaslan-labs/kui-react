@@ -12,6 +12,8 @@ import type { CodeEditorMessages } from '@/modules/ui/CodeEditor';
  * from here. Parts not yet moved here are listed in docs/phases/08-automation/99-progress.md of next-boilerplate.
  */
 export type EditorMessages = {
+  /** the words on a wire for its output port ("True", "False", "Success"…): a port not named here keeps the kit's English, or its id */
+  portNames: Record<string, string>;
   /* context menu */
   menuChangePort: string; portDialogTitle: string; portDialogLabel: string; portDialogSave: string;
   portDialogIntro: (blockLabel: string) => string;
@@ -115,7 +117,7 @@ export type EditorMessages = {
   panelLabel: (nodeLabel: string) => string;
   scriptSignatureLabel: string; scriptApiTitle: string;
   panelTabsLabel: string; panelTabSettings: string; panelTabHelp: string; panelHelpNone: string; panelHelpPorts: string;
-  panelDescriptionLabel: string; panelDescriptionHint: string; panelNotAvailable: string; panelDebugNode: string; panelDeleteNode: string; panelClose: string; panelNameLabel: string;
+  panelDescriptionLabel: string; panelDescriptionHint: string; panelNotAvailable: string; panelDebugNode: string; panelDeleteNode: string; panelClose: string; panelFooterClose: string; panelNameLabel: string;
   panelProblems: string; panelAvailableInputs: string; panelIn: string; panelOut: string; panelResetScript: string;
   panelAppliesAsYouType: string; panelPlaceholderTitle: string; panelOriginalType: string; panelSource: string;
   panelOriginalSettings: string;
@@ -161,6 +163,7 @@ export type EditorMessages = {
 };
 
 export const DEFAULT_MESSAGES: EditorMessages = {
+  portNames: {},
   menuChangePort: 'Change port…', portDialogTitle: 'Change the output', portDialogLabel: 'Output', portDialogSave: 'Change',
   portDialogIntro: (label) => `Choose the output of "${label}" this connection leaves from.`,
   portAlreadyConnected: (label) => `${label} (already connected there)`,
@@ -264,7 +267,7 @@ export const DEFAULT_MESSAGES: EditorMessages = {
   panelDescriptionLabel: 'Description', panelDescriptionHint: 'A note for the people who work on this flow. It is not sent to the router.',
   scriptSignatureLabel: 'What the script gets and may return', scriptApiTitle: 'Script API',
   panelTabsLabel: 'Block panel', panelTabSettings: 'Settings', panelTabHelp: 'Help', panelHelpNone: 'No help for this block yet.', panelHelpPorts: 'Ports',
-  panelNotAvailable: 'Not available', panelDebugNode: 'Debug node', panelDeleteNode: 'Delete node', panelClose: 'Close panel', panelNameLabel: 'Label',
+  panelNotAvailable: 'Not available', panelDebugNode: 'Debug node', panelDeleteNode: 'Delete node', panelClose: 'Close panel', panelFooterClose: 'Close', panelNameLabel: 'Label',
   panelProblems: 'Problems with this node', panelAvailableInputs: 'Available inputs', panelIn: 'In', panelOut: 'Out', panelResetScript: 'Reset script',
   panelAppliesAsYouType: 'Changes apply as you type. Undo with Ctrl+Z.', panelPlaceholderTitle: 'Not available here',
   panelOriginalType: 'Original type', panelSource: 'Source', panelOriginalSettings: 'Original settings (read-only)',

@@ -18,7 +18,7 @@ import { SCRIPT_SIGNATURE, scriptHover, scriptSuggestions } from '../RulesetEdit
 import { lintScript, tidyScript } from '../RulesetEditor/script/lint';
 import {
   choicesOf, DEFAULT_MAX_ROWS, DURATION_UNITS, isMissingChoice, isValueParam, itemSpec, joinList, MONO_TYPES, newRuleRow,
-  numberFromText, parseJsonDraft, rowSchema, setField, splitDuration, splitList, toggleIn, toMs, valueOfKind, VALUE_KINDS,
+  numberFromText, parseJsonDraft, rowSchema, setField, splitDuration, emptyDurationUnit, splitList, toggleIn, toMs, valueOfKind, VALUE_KINDS,
   type DurationUnit, type ValueKind,
 } from './field-utils';
 
@@ -142,7 +142,7 @@ function JsonField({ id, name, spec, value, onChange, readOnly, error }: FieldPr
 function DurationField({ id, name, spec, value, onChange, readOnly, error }: FieldProps) {
   const m = useMessages();
   const ms = typeof value === 'number' ? value : undefined;
-  const [unit, setUnit] = useState<DurationUnit>(() => splitDuration(ms ?? 0).unit);
+  const [unit, setUnit] = useState<DurationUnit>(() => (ms === undefined ? emptyDurationUnit(spec.min) : splitDuration(ms).unit));
   const size = DURATION_UNITS.find((u) => u.unit === unit)?.ms ?? 1;
   const amount = ms === undefined ? '' : String(Math.round((ms / size) * 1000) / 1000);
   return (

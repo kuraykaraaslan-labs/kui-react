@@ -28,7 +28,7 @@ export function Canvas({
   onNodePointerDown, onOutputPortDown, onInputPortUp, onSelectEdge, onDeleteSelectedEdge, onGroupTabPointerDown, onGroupTabDoubleClick,
   onZoomIn, onZoomOut, onFit, canUndo, canRedo, onUndo, onRedo,
   guides = [], onPointerCancel, onArrange, canArrange = true, boxMode = false, onToggleBoxMode, miniOn = false, onToggleMini, fullscreen = false, onToggleFullscreen, onShowShortcuts, search, toolbarExtra, diffTint, sidePanelOn = false, onToggleSidePanel,
-  edgeActivity, litEdges, nodeActivity, activityWindow, rewiring = null, onEdgeEndDown, onOutputPortUp,
+  edgeActivity, litEdges, nodeActivity, activityWindow, rewiring = null, onEdgeEndDown, onOutputPortUp, tipNodeId = null,
 }: {
   containerRef: React.RefObject<HTMLDivElement | null>;
   nodes: RuleNodeT[];
@@ -104,6 +104,8 @@ export function Canvas({
   nodeActivity?: Record<string, NodeActivity>;
   /** the span the counters cover ("last 24 h") */
   activityWindow?: string;
+  /** the block whose card shows without a hover (a finger's long press on it) */
+  tipNodeId?: string | null;
   /** an end of a connection being dragged to another port (UI-31) */
   rewiring?: Rewiring;
   /** a press on an end handle of the selected connection; `at` is that end's world point. No handles without it */
@@ -183,6 +185,10 @@ export function Canvas({
             <path d={edgePath(liveFrom, mouse)}
               stroke="var(--border-strong)" strokeWidth={2} fill="none" strokeDasharray="6 3" />
           )}
+        </svg>
+        {/* ports and wire handles lie over every block, a selected one too (z-index 20): a finger on a port's middle draws a
+            wire, it does not take the block that half covers its own ports (e2e E6). A hovered block's tip (40) stays on top. */}
+        <svg data-testid="ruleset-ports" className="absolute inset-s-0 top-0 h-px w-px overflow-visible" style={{ zIndex:25, pointerEvents:'none' }}>
           {nodes.map((node) => {
             const layout = layouts.get(node.nodeId);
             if (!layout) return null;
@@ -257,6 +263,7 @@ export function Canvas({
               status={nodeStatus?.[node.nodeId]}
               activity={nodeActivity?.[node.nodeId]}
               activityWindow={activityWindow}
+              tipOpen={tipNodeId === node.nodeId}
               onPointerDown={nodeDown}
             />
           );
@@ -275,7 +282,9 @@ export function Canvas({
       {children}
 
       {/* undo, redo, zoom and selection controls */}
-      <div className="absolute bottom-3 inset-e-3 z-30 flex items-center gap-1 rounded-lg border border-border bg-surface-base p-1 shadow-sm"
+      {/* on a phone the row is wider than the screen: it spans the canvas and scrolls sideways, so its first control (Delete
+          connection) is never off the left edge (e2e E2), and it lies under the Nodes button, not over it (E1) */}
+      <div data-testid="canvas-toolbar" className="absolute bottom-3 inset-e-3 z-30 flex items-center gap-1 rounded-lg border border-border bg-surface-base p-1 shadow-sm max-md:inset-s-3 max-md:overflow-x-auto max-md:[scrollbar-width:none] [&>*]:shrink-0"
         onPointerDown={(e) => e.stopPropagation()}>
         {toolbarExtra}
         {!readOnly && selectedEdgeId && (

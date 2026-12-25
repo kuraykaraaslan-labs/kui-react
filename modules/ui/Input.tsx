@@ -1,6 +1,7 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
 import { forwardRef, useState } from 'react';
+import { useUiMessages } from './UiMessages';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash, faXmark, faChevronUp, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 
@@ -51,6 +52,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   max,
   ...props
 }, ref) {
+  const ui = useUiMessages();
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === 'password';
   const isNumber   = type === 'number';
@@ -113,7 +115,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
         {required && (
           <>
             <span className="text-error ms-1" aria-hidden="true">*</span>
-            <span className="sr-only">(required)</span>
+            <span className="sr-only">{ui.required}</span>
           </>
         )}
         {readOnly && (
@@ -150,7 +152,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
         {isPassword && !readOnly && (
           <button
             type="button"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? ui.hidePassword : ui.showPassword}
             onClick={() => setShowPassword((v) => !v)}
             className="absolute inset-e-3 top-1/2 -translate-y-1/2 text-text-disabled hover:text-text-primary transition-colors focus-visible:outline-none text-sm"
           >
@@ -182,7 +184,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
           <div className="absolute inset-e-0 top-0 h-full flex flex-col border-s border-border overflow-hidden rounded-e-md">
             <button
               type="button"
-              aria-label="Increment"
+              aria-label={ui.increment}
               onClick={increment}
               tabIndex={-1}
               className="flex-1 px-2 text-text-secondary hover:bg-surface-overlay hover:text-text-primary transition-colors focus-visible:outline-none border-b border-border leading-none flex items-center justify-center"
@@ -191,7 +193,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
             </button>
             <button
               type="button"
-              aria-label="Decrement"
+              aria-label={ui.decrement}
               onClick={decrement}
               tabIndex={-1}
               className="flex-1 px-2 text-text-secondary hover:bg-surface-overlay hover:text-text-primary transition-colors focus-visible:outline-none leading-none flex items-center justify-center"

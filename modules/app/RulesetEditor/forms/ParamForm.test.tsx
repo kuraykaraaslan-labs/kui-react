@@ -124,6 +124,15 @@ describe('ParamForm', () => {
       expect(onValues).toHaveBeenLastCalledWith({ hold: 120000 });
     });
 
+    it('duration: an empty field with a minimum of 1 s starts in seconds, so "2" is 2 s (e2e E8)', async () => {
+      const user = userEvent.setup();
+      const onValues = vi.fn();
+      render(<Harness schema={{ every: { type: 'duration', min: 1000 } }} onValues={onValues} />);
+      expect(screen.getByLabelText('Unit')).toHaveValue('s');
+      await user.type(screen.getByLabelText('Every'), '2');
+      expect(onValues).toHaveBeenLastCalledWith({ every: 2000 });
+    });
+
     it('weekdays: toggles days, kept in order', async () => {
       const user = userEvent.setup();
       const onValues = vi.fn();

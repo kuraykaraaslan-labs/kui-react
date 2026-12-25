@@ -2,9 +2,11 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck, faCircleXmark } from '@fortawesome/free-solid-svg-icons';
 import { portColor, portEdgeLabel } from '../node-meta';
+import { useMessages } from '../messages';
 import type { RunResult } from '../runtime/runScript';
 
 export function NodeResultPanel({ result }: { result: RunResult | null }) {
+  const m = useMessages();
   if (!result) return (
     <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-border">
       <p className="text-xs text-text-secondary">Click Run to execute the script</p>
@@ -33,7 +35,7 @@ export function NodeResultPanel({ result }: { result: RunResult | null }) {
           <p className="mb-1.5 text-xs font-semibold text-text-secondary">Output port</p>
           <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold"
             style={{ color: portColor(result.portTaken), borderColor: portColor(result.portTaken) + '66' }}>
-            → {portEdgeLabel(result.portTaken) || result.portTaken}
+            → {portEdgeLabel(result.portTaken, m.portNames) || result.portTaken}
           </span>
         </div>
       )}

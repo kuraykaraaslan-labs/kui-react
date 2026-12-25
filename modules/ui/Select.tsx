@@ -3,6 +3,7 @@ import { cn } from '@/libs/utils/cn';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronUp, faChevronDown, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { useUiMessages } from './UiMessages';
 
 export type SelectOption = { value: string; label: string; icon?: React.ReactNode };
 
@@ -51,7 +52,8 @@ function CustomSelect({
   id, label, hideLabel, options, placeholder, hint, error, disabled, required, searchable, className, messages,
   value, onChange,
 }: BaseProps & { value?: string; onChange?: (v: string) => void }) {
-  const m = { ...DEFAULT_SELECT_MESSAGES, ...messages };
+  const ui = useUiMessages();
+  const m = { ...DEFAULT_SELECT_MESSAGES, required: ui.required, ...messages };
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -213,6 +215,7 @@ function CustomSelect({
 }
 
 export const Select = forwardRef<HTMLSelectElement, NativeProps>(function Select({ id, label, hideLabel, options, placeholder, hint, error, disabled, required, searchable, className, messages, ...props }, ref) {
+  const ui = useUiMessages();
   const hasIcons = options.some((o) => o.icon);
 
   if (hasIcons || searchable) {
@@ -240,7 +243,7 @@ export const Select = forwardRef<HTMLSelectElement, NativeProps>(function Select
         {required && (
           <>
             <span className="text-error ms-1" aria-hidden="true">*</span>
-            <span className="sr-only">{messages?.required ?? DEFAULT_SELECT_MESSAGES.required}</span>
+            <span className="sr-only">{messages?.required ?? ui.required}</span>
           </>
         )}
       </label>

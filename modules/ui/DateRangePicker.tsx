@@ -6,6 +6,7 @@
 // flow belongs to milestone M4 (DateTimePicker / TimeStrip).
 
 import { cn } from '@/libs/utils/cn';
+import { RequiredText } from './UiMessages';
 
 export { DateRangePicker } from './DatePicker/index';
 export type { DateRange, DateRangePickerProps } from './DatePicker/index';
@@ -50,7 +51,7 @@ export function TimePicker({
         {required && (
           <>
             <span className="text-error ms-1" aria-hidden="true">*</span>
-            <span className="sr-only">(required)</span>
+            <RequiredText />
           </>
         )}
       </label>

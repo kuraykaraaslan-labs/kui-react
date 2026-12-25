@@ -303,7 +303,7 @@ export function RulesetEditor({
   const fullscreen = useFullscreen(() => rootRef.current?.closest<HTMLElement>('[data-ruleset-workspace]') ?? rootRef.current);
   const pan           = useRef<{ cx: number; cy: number; vx: number; vy: number; moved: boolean } | null>(null);
   /* context menu (right click, long press), clipboard, phone palette sheet, pinch */
-  const [menu, setMenu] = useState<{ x: number; y: number; items: ContextMenuItem[] } | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; items: ContextMenuItem[]; tipNodeId?: string } | null>(null);
   const clipRef = useRef<ClipPayload | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const longPress     = useRef<{ timer: number; x: number; y: number } | null>(null);
@@ -400,6 +400,27 @@ export function RulesetEditor({
 
   const edgeConnect  = useEdgeConnect({ getGraph: ed.getGraph, apply: ed.apply, catalog, readOnly, setMouse });
   const rewire       = useEdgeRewire({ getGraph: ed.getGraph, apply: ed.apply, catalog, readOnly, setMouse });
+  /* a wire let go outside the canvas (over the page around it, or past the window) never reaches the canvas's pointerup: end it
+     there, so no half wire is left following the pointer when it comes back (e2e E13) */
+  const wiring = !!edgeConnect.connecting || !!rewire.rewiring;
+  const endWiringRef = useRef<() => void>(() => undefined);
+  endWiringRef.current = () => { edgeConnect.clearConnecting(); rewire.cancel(); };
+  useEffect(() => {
+    if (!wiring) return;
+    const onUp = (e: PointerEvent) => {
+      if (e.target instanceof Node && containerRef.current?.contains(e.target)) return;
+      endWiringRef.current();
+    };
+    const onBlur = () => endWiringRef.current();
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [wiring]);
   const edgeAct      = useMemo(() => edgeActivityOf(edges, activity), [edges, activity]);
   const litEdges     = useEdgePulse(edgeAct);
   const nodeDrag     = useNodeDrag({ getGraph: ed.getGraph, setGraph: ed.setGraph, toWorld, readOnly, connecting: edgeConnect.connecting, resolve: snap.resolve, onEnd: snap.clear });
@@ -486,6 +507,9 @@ export function RulesetEditor({
   /* ── pointer handling ──────────────────────────────────────────────────── */
 
   function onNodePointerDown(e: React.PointerEvent, nodeId: string) {
+    // a right (or middle) button is no press on the block: its menu opens from contextmenu, and its release must not count as a
+    // click that narrows a larger selection to this block and opens its panel (e2e order.17)
+    if (e.button !== 0) return;
     if (e.shiftKey || e.ctrlKey || e.metaKey) {
       e.stopPropagation();
       toggleSelect(nodeId);
@@ -597,6 +621,9 @@ export function RulesetEditor({
         edgeConnect.clearConnecting();
         pan.current = null;
         openMenu(x, y, target);
+        // a finger has no hover: the block's card (its kind, note, counters and problems) shows with its menu (e2e E26)
+        const tipNodeId = target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId;
+        if (tipNodeId) setMenu((mm) => mm && { ...mm, tipNodeId });
       }, 550) };
     }
   }
@@ -923,6 +950,12 @@ export function RulesetEditor({
           onDragStart={paletteDrop.onPaletteDragStart}
           onDragEnd={paletteDrop.onPaletteDragEnd}
           onAdd={(t) => { addAtCenter(t); setSheetOpen(false); }}
+          onDropAt={(t, x, y) => {
+            const r = containerRef.current?.getBoundingClientRect();
+            if (readOnly || addProblem(t) || !r || x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+            selectOnly(paletteDrop.addAt(t, toWorld(x, y)));
+            setSheetOpen(false);
+          }}
           onDebugChain={canDebug ? () => setRulesetDebugOpen(true) : undefined}
           addProblem={addProblem}
           sheetOpen={sheetOpen}
@@ -933,6 +966,7 @@ export function RulesetEditor({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {bannerSlot}
       <Canvas
+        tipNodeId={menu?.tipNodeId ?? null}
         containerRef={containerRef}
         nodes={nodes}
         edges={edges}
@@ -1023,7 +1057,7 @@ export function RulesetEditor({
         {!readOnly && (
           <button type="button" onClick={() => setSheetOpen((o) => !o)} aria-label={m.addNodeSheet}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute bottom-3 inset-s-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-fg shadow-lg transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus md:hidden">
+            className="absolute bottom-[3.75rem] inset-s-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-fg shadow-lg transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus md:hidden">
             <FontAwesomeIcon icon={faPlus} className="h-3 w-3" aria-hidden="true" /> {m.nodesButton}
           </button>
         )}

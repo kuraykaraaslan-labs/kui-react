@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBug, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -9,12 +10,14 @@ import { lookOf } from '../block-visual';
 import { firstParagraph } from '../help/markdown';
 import { fillTemplate, useMessages } from '../messages';
 
-export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDebugChain, addProblem, sheetOpen = false, onCloseSheet }: {
+export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDropAt, onDebugChain, addProblem, sheetOpen = false, onCloseSheet }: {
   catalog: Catalog;
   onDragStart: (type: string) => void;
   onDragEnd: () => void;
   /** click / Enter on an item: add it in the middle of the visible canvas */
   onAdd: (type: string) => void;
+  /** a finger dragged an item and let go at this point of the window (HTML5 drag and drop never starts from a touch) */
+  onDropAt?: (type: string, clientX: number, clientY: number) => void;
   /** the "Debug Chain" button is shown only when this is given */
   onDebugChain?: () => void;
   /** why a block cannot be added right now (a second flow input block), or null */
@@ -26,6 +29,34 @@ export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDebugChain, 
   const m = useMessages();
   const [query, setQuery] = useState('');
   const groups = useMemo(() => paletteGroups(catalog, query), [catalog, query]);
+  /* a finger's drag (e2e E3): a move sideways out of the list carries the item, a move along the list scrolls it */
+  const touch = useRef<{ type: string; title: string; id: number; x: number; y: number; dragging: boolean } | null>(null);
+  const swallowClick = useRef(false);
+  const [ghost, setGhost] = useState<{ title: string; x: number; y: number } | null>(null);
+  const touchDown = (e: React.PointerEvent, type: string, title: string) => {
+    if (e.pointerType !== 'touch' || !onDropAt) return;
+    touch.current = { type, title, id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false };
+  };
+  const touchMove = (e: React.PointerEvent) => {
+    const t = touch.current;
+    if (!t || t.id !== e.pointerId) return;
+    const dx = e.clientX - t.x, dy = e.clientY - t.y;
+    if (!t.dragging) {
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
+      t.dragging = true;
+      try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
+    }
+    setGhost({ title: t.title, x: e.clientX, y: e.clientY });
+  };
+  const touchEnd = (e: React.PointerEvent, drop: boolean) => {
+    const t = touch.current;
+    if (!t || t.id !== e.pointerId) return;
+    touch.current = null;
+    setGhost(null);
+    if (!t.dragging) return;
+    swallowClick.current = true;
+    if (drop) onDropAt?.(t.type, e.clientX, e.clientY);
+  };
 
   return (
     <aside aria-label={m.paletteLabel}
@@ -61,7 +92,12 @@ export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDebugChain, 
                   <div key={block.type} draggable={!problem} role="button" tabIndex={0}
                     aria-disabled={problem ? true : undefined}
                     onDragStart={() => !problem && onDragStart(block.type)} onDragEnd={onDragEnd}
-                    onClick={() => !problem && onAdd(block.type)}
+                    onClick={() => { if (swallowClick.current) { swallowClick.current = false; return; } if (!problem) onAdd(block.type); }}
+                    onPointerDown={(e) => { swallowClick.current = false; if (!problem) touchDown(e, block.type, block.title); }}
+                    onPointerMove={touchMove}
+                    onPointerUp={(e) => touchEnd(e, true)}
+                    onPointerCancel={(e) => touchEnd(e, false)}
+                    style={{ touchAction: 'pan-y' }}
                     onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !problem) { e.preventDefault(); onAdd(block.type); } }}
                     title={problem ?? (firstParagraph(block.help ?? '') || block.description || block.title)}
                     aria-label={m.paletteAdd(block.title)}
@@ -76,6 +112,14 @@ export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDebugChain, 
           </div>
         ))}
         {!groups.length && <p className="mt-3 px-1 text-xs text-text-secondary">{m.paletteNoMatch}</p>}
+        {ghost && typeof document !== 'undefined' && createPortal(
+          <div data-testid="palette-drag-ghost" aria-hidden="true"
+            className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-primary bg-primary-subtle px-3 py-2 text-xs font-medium text-text-primary shadow-lg"
+            style={{ left: ghost.x, top: ghost.y }}>
+            {ghost.title}
+          </div>,
+          document.body,
+        )}
       </div>
       <div className="space-y-2 border-t border-border p-3 max-md:hidden">
         {onDebugChain && (

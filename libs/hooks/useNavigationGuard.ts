@@ -22,7 +22,17 @@ export function useNavigationGuard(active: boolean, confirm: () => Promise<boole
   const activeRef = useRef(active);
   const confirmRef = useRef(confirm);
   const leavingRef = useRef(false);
-  useEffect(() => { activeRef.current = active; confirmRef.current = confirm; });
+  /* the page this guard stands on. Read after every render, not once at mount: a router may mount the new page before it writes
+     its address (Next's app router does), and a path read then is the page being left, so a Back to it looked like a step within
+     the page and was let through (automation e2e E29, measured on the demo 2026-12-25) */
+  const hereRef = useRef<string | null>(null);
+  /* the browser is on its way back to this page after a caught step: the address is the other page's until it arrives */
+  const returningRef = useRef(false);
+  useEffect(() => {
+    activeRef.current = active;
+    confirmRef.current = confirm;
+    if (typeof window !== 'undefined' && !returningRef.current) hereRef.current = window.location.pathname;
+  });
 
   /* links */
   useEffect(() => {
@@ -54,25 +64,24 @@ export function useNavigationGuard(active: boolean, confirm: () => Promise<boole
   /* Back and Forward */
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    let here = window.location.pathname;
-    /* the browser is on its way back to this page (after a step was caught): that step is not the router's either */
-    let returning = false;
+    if (hereRef.current === null) hereRef.current = window.location.pathname;
     /* "Leave" retakes the step: let it through once */
     let passing = false;
     let asking = false;
     const onPopState = (e: PopStateEvent) => {
       const now = window.location.pathname;
-      if (returning) {
-        returning = false;
-        if (now === here) { e.stopImmediatePropagation(); return; }
-        here = now; // a jump of several entries did not come back here: the router takes it as it is
+      if (returningRef.current) {
+        returningRef.current = false;
+        // the return to this page is not the router's step either
+        if (now === hereRef.current) { e.stopImmediatePropagation(); return; }
+        hereRef.current = now; // a jump of several entries did not come back here: the router takes it as it is
         return;
       }
-      if (passing) { passing = false; here = now; return; }
-      if (now === here) return; // within the page
-      if (!activeRef.current || leavingRef.current) { here = now; return; }
+      if (passing) { passing = false; hereRef.current = now; return; }
+      if (now === hereRef.current) return; // within the page
+      if (!activeRef.current || leavingRef.current) { hereRef.current = now; return; }
       e.stopImmediatePropagation();
-      returning = true;
+      returningRef.current = true;
       window.history.go(1);
       if (asking) return;
       asking = true;

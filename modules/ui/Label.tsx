@@ -1,5 +1,6 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
+import { useUiMessages } from './UiMessages';
 
 type LabelProps = {
   required?: boolean;
@@ -9,6 +10,7 @@ type LabelProps = {
 } & React.LabelHTMLAttributes<HTMLLabelElement>;
 
 export function Label({ required, disabled, className, children, ...rest }: LabelProps) {
+  const ui = useUiMessages();
   return (
     <label
       className={cn(
@@ -22,7 +24,7 @@ export function Label({ required, disabled, className, children, ...rest }: Labe
       {required && (
         <>
           <span className="text-error ms-1" aria-hidden="true">*</span>
-          <span className="sr-only">(required)</span>
+          <span className="sr-only">{ui.required}</span>
         </>
       )}
     </label>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   choicesOf, DURATION_UNITS, isMissingChoice, isValueParam, itemSpec, joinList, newRuleRow, numberFromText, parseJsonDraft,
-  rowSchema, setField, splitDuration, splitList, toggleIn, toMs, valueOfKind, VALUE_KINDS,
+  rowSchema, setField, splitDuration, emptyDurationUnit, splitList, toggleIn, toMs, valueOfKind, VALUE_KINDS,
 } from './field-utils';
 import type { ParamSpec } from '../catalog/types';
 
@@ -127,5 +127,11 @@ describe('choices', () => {
     expect(isMissingChoice('gone', choices.brokers)).toBe(true);
     expect(isMissingChoice('', choices.brokers)).toBe(false);
     expect(isMissingChoice(undefined, [])).toBe(false);
+  });
+});
+
+describe('emptyDurationUnit (automation e2e E8)', () => {
+  it('starts an empty field in the largest unit its minimum allows, ms without a minimum', () => {
+    expect([undefined, 0, 250, 1000, 5000, 60_000, 7_200_000].map(emptyDurationUnit)).toEqual(['ms', 'ms', 'ms', 's', 's', 'min', 'h']);
   });
 });

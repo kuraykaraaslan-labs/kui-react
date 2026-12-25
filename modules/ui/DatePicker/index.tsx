@@ -35,6 +35,7 @@ import {
   startOfDay,
   startOfMonth,
 } from './hooks/useDateFns';
+import { RequiredText } from '../UiMessages';
 import type {
   DatePickerMessages,
   DatePickerProps,
@@ -165,7 +166,7 @@ export function DatePicker({
           {required ? (
             <>
               <span className="text-error ms-1" aria-hidden="true">*</span>
-              <span className="sr-only">(required)</span>
+              <RequiredText />
             </>
           ) : null}
         </label>
@@ -310,7 +311,7 @@ export function DateRangePicker({
           {required ? (
             <>
               <span className="text-error ms-1" aria-hidden="true">*</span>
-              <span className="sr-only">(required)</span>
+              <RequiredText />
             </>
           ) : null}
         </span>

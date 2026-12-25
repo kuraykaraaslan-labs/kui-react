@@ -40,7 +40,8 @@ const GENERATED_PORT = /^o\d+$/;
 export function portColor(id: string) {
   return PORT_META[id]?.color ?? (GENERATED_PORT.test(id) ? 'var(--info)' : 'var(--primary)');
 }
-export function portEdgeLabel(id: string) { return PORT_META[id]?.label ?? id; }
+/** a port's words on a wire: the host's (`messages.portNames`), else the kit's English, else the port's id */
+export function portEdgeLabel(id: string, names?: Record<string, string>) { return names?.[id] ?? PORT_META[id]?.label ?? id; }
 
 /* ─── Node visuals ────────────────────────────────────────────────────────── */
 

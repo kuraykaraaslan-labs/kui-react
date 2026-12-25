@@ -16,6 +16,8 @@ export { DatePicker } from './DatePicker';
 export { FileInput } from './FileInput';
 export { Input } from './Input';
 export { Label } from './Label';
+export { UiMessagesProvider, useUiMessages, RequiredText, DEFAULT_UI_MESSAGES } from './UiMessages';
+export type { UiMessages } from './UiMessages';
 export { Progress } from './Progress';
 export { RangeSlider } from './RangeSlider';
 export { ScrollArea } from './ScrollArea';

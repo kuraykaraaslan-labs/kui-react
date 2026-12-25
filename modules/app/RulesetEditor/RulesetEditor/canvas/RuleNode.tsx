@@ -35,7 +35,7 @@ const TONE: Record<RuleNodeStatus['tone'], string> = {
  * One block. Memoised: the editor re-renders on every live flash and drag frame, and a block whose props did not change
  * (the canvas hands it stable callbacks) is skipped.
  */
-export const RuleNode = memo(function RuleNode({ node, decl, layout, issues = [], search, diff, isSelected, isEditing, isDragging, status, activity, activityWindow, onPointerDown }: {
+export const RuleNode = memo(function RuleNode({ node, decl, layout, issues = [], search, diff, isSelected, isEditing, isDragging, status, activity, activityWindow, tipOpen = false, onPointerDown }: {
   node: RuleNodeType;
   decl: BlockDecl | undefined;
   layout: NodeLayout;
@@ -52,6 +52,8 @@ export const RuleNode = memo(function RuleNode({ node, decl, layout, issues = []
   activity?: NodeActivity;
   /** the span the counters cover ("last 24 h") */
   activityWindow?: string;
+  /** shows the card without a hover: a finger's long press on the block (a touch screen has no hover, e2e E26) */
+  tipOpen?: boolean;
   /** a press on the block; the canvas passes one stable function for every block */
   onPointerDown: (e: React.PointerEvent, nodeId: string) => void;
 }) {
@@ -61,7 +63,7 @@ export const RuleNode = memo(function RuleNode({ node, decl, layout, issues = []
   const tipTimer = useRef<number | null>(null);
   const hideTip = () => { if (tipTimer.current !== null) { window.clearTimeout(tipTimer.current); tipTimer.current = null; } setTip(false); };
   useEffect(() => () => { if (tipTimer.current !== null) window.clearTimeout(tipTimer.current); }, []);
-  const tipShown = tip && !isDragging;
+  const tipShown = (tip || tipOpen) && !isDragging;
   const look = lookOf(decl);
   const placeholder = layout.placeholder;
   const originalType = node.original?.type ?? 'unknown';
@@ -157,6 +159,11 @@ export const RuleNode = memo(function RuleNode({ node, decl, layout, issues = []
           <p className="font-semibold">{name}</p>
           <p className="mt-0.5 text-text-secondary">{placeholder ? `${originalType} – ${m.nodeNotAvailable}` : m.nodeTipKind(node.type, title)}</p>
           {node.description && <p className="mt-1 whitespace-pre-wrap break-words">{node.description}</p>}
+          {issues.length > 0 && (
+            <ul data-testid="node-tip-issues" className="mt-1 space-y-0.5">
+              {issues.map((i, k) => <li key={k} className={i.severity === 'error' ? 'text-error' : 'text-warning'}>{i.message}</li>)}
+            </ul>
+          )}
           {activity && (
             <p data-testid="node-tip-counters" className="mt-1 tabular-nums text-text-secondary">
               {m.nodeCounters(activity.in ?? null, outTotal(activity), activity.errors ?? null, activityWindow)}

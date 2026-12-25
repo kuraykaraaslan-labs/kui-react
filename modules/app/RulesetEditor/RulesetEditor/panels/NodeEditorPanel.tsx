@@ -303,7 +303,7 @@ export function NodeEditorPanel({
           <p className="text-[11px] text-text-secondary">{m.panelAppliesAsYouType}</p>
           <button onClick={onClose}
             className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary">
-            Close
+            {m.panelFooterClose}
           </button>
         </div>
       )}

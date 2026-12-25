@@ -1,6 +1,7 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
 import { forwardRef } from 'react';
+import { useUiMessages } from './UiMessages';
 
 type TextareaProps = {
   id: string;
@@ -24,6 +25,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   className,
   ...props
 }, ref) {
+  const ui = useUiMessages();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
@@ -35,7 +37,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         {required && (
           <>
             <span className="text-error ms-1" aria-hidden="true">*</span>
-            <span className="sr-only">(required)</span>
+            <span className="sr-only">{ui.required}</span>
           </>
         )}
       </label>

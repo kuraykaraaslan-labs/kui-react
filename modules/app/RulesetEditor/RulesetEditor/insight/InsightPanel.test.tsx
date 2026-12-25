@@ -12,7 +12,7 @@ const tab = (id: string) => fireEvent.click(screen.getByTestId(`insight-tab-${id
 
 describe('InsightPanel', () => {
   it('switches the four tabs', () => {
-    render(<InsightPanel nodeNames={names} />);
+    render(<InsightPanel nodeNames={names} events={[]} />);
     expect(screen.getByTestId('insight-dbg-list')).toBeTruthy();
     tab('busiest');
     expect(screen.getByText('No block has handled a message yet.')).toBeTruthy();

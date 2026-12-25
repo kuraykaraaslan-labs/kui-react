@@ -1,5 +1,6 @@
 'use client';
 import { memo } from 'react';
+import { cn } from '@/libs/utils/cn';
 import { portColor, portEdgeLabel } from '../node-meta';
 import { edgePath, inputAnchor, outputAnchor, type NodeLayout } from '../geometry';
 import type { RuleNode, RuleEdge as RuleEdgeType } from '../../types';
@@ -40,7 +41,7 @@ function RuleEdgeView({ edge, nodes, layouts, readOnly, selected, diff, activity
   const tgtIdx = tgtLayout.inputs.findIndex((p) => p.id === edge.targetPort);
   if (!from || tgtIdx < 0) return null;
   const to = inputAnchor(tgt, tgtLayout, tgtIdx);
-  const color = diff ? DIFF_STROKE[diff] : portColor(edge.sourcePort), label = portEdgeLabel(edge.sourcePort);
+  const color = diff ? DIFF_STROKE[diff] : portColor(edge.sourcePort), label = portEdgeLabel(edge.sourcePort, m.portNames);
   const midX = (from.x + to.x) / 2, midY = (from.y + to.y) / 2;
   const lw = label ? label.length * 5.5 + 16 : 0;
   const d = edgePath(from, to);
@@ -64,7 +65,7 @@ function RuleEdgeView({ edge, nodes, layouts, readOnly, selected, diff, activity
         markerEnd="url(#re-arrow)" className="transition-opacity group-hover:opacity-60"
         style={selected ? { filter:'drop-shadow(0 0 3px var(--primary))' } : undefined} />
       {activity && (
-        <g data-testid="edge-count" className="opacity-0 transition-opacity group-hover:opacity-100" style={{ pointerEvents:'none' }}>
+        <g data-testid="edge-count" className={cn('transition-opacity group-hover:opacity-100', selected ? 'opacity-100' : 'opacity-0')} style={{ pointerEvents:'none' }}>
           <rect x={midX-cw/2} y={cy-8} width={cw} height={16} rx={8} fill="var(--surface-overlay)" stroke="var(--border-strong)" strokeWidth={1} />
           <text x={midX} y={cy+3.5} textAnchor="middle" fontSize="9" fontFamily="system-ui,sans-serif" fontWeight="600" fill="var(--text-primary)">{countText}</text>
         </g>

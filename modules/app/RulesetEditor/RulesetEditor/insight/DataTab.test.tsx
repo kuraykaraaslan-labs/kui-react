@@ -11,9 +11,18 @@ const events: EventRecord[] = [
   { seq: 2, ts: T0 + 5, source: 'wan', kind: 'down', data: { iface: 'wan', reason: 'carrier lost' } },
   { seq: 1, ts: T0, source: 'dhcp', kind: 'lease', data: 'plain text' },
 ];
-const open = (p: Partial<React.ComponentProps<typeof InsightPanel>> = {}) => render(<InsightPanel defaultTab="data" {...p} />);
+/* a host with an event feed (an empty one says there are none) */
+const open = (p: Partial<React.ComponentProps<typeof InsightPanel>> = {}) => render(<InsightPanel defaultTab="data" events={[]} {...p} />);
 
 describe('Data tab: Events', () => {
+  it('leaves the Events part out when the host has no event feed, and opens on Context with its keys read (e2e E17)', () => {
+    const onContextLoad = vi.fn();
+    render(<InsightPanel defaultTab="data" onContextLoad={onContextLoad} />);
+    expect(screen.queryByTestId('insight-data-events')).toBeNull();
+    expect(screen.queryByText('No events yet.')).toBeNull();
+    expect(onContextLoad).toHaveBeenCalledTimes(1);
+    expect(onContextLoad).toHaveBeenCalledWith('flow', 'memory');
+  });
   it('opens on Events and says there are none', () => {
     open();
     expect(screen.getByTestId('insight-data-events')).toHaveAttribute('aria-pressed', 'true');

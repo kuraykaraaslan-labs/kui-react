@@ -2,10 +2,12 @@
 import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { visualFor, portColor, portEdgeLabel } from '../node-meta';
+import { useMessages } from '../messages';
 import type { RuleNode } from '../../types';
 import type { TraceStep } from '../runtime/traceChain';
 
 export function ChainTracePanel({ steps, nodes }: { steps: TraceStep[] | null; nodes: RuleNode[] }) {
+  const m = useMessages();
   if (!steps) return (
     <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-border">
       <p className="text-xs text-text-secondary">Click Run Chain to trace execution</p>
@@ -44,7 +46,7 @@ export function ChainTracePanel({ steps, nodes }: { steps: TraceStep[] | null; n
                   {step.result.portTaken && (
                     <span className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
                       style={{ color: portColor(step.result.portTaken), borderColor: portColor(step.result.portTaken) + '66' }}>
-                      → {portEdgeLabel(step.result.portTaken) || step.result.portTaken}
+                      → {portEdgeLabel(step.result.portTaken, m.portNames) || step.result.portTaken}
                     </span>
                   )}
                   {next

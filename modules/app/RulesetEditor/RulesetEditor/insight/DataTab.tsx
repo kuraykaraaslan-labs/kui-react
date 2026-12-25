@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { faRotate } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { FillBar } from './FillBar';
@@ -12,7 +12,8 @@ import { previewOf } from './format';
 import type { ContextScope, ContextStore, ContextUsage, EventRecord } from './types';
 
 export type DataTabProps = {
-  /** what happened lately, newest first; none given, the list says there are no events */
+  /** what happened lately, newest first (an empty list says there are none). Not given, the host has no event feed here
+      (the automation editor shows events in a tab of its own): the Events part is left out and Data opens on Context (e2e E17) */
   events?: EventRecord[];
   /** turns an event into a trigger block; not given (a flow that cannot be changed), the buttons are left out */
   onUseAsTrigger?: (event: EventRecord) => void;
@@ -43,22 +44,25 @@ export function DataTab({ events, onUseAsTrigger, context, contextKeys, contextE
   const m = useMessages();
   const scopes: [ContextScope, string][] = [['flow', m.insScopeFlow], ['global', m.insScopeGlobal], ['sys', m.insScopeSys]];
   const stores: [ContextStore, string][] = [['memory', m.insStoreMemory], ['persist', m.insStorePersist]];
-  const [part, setPart] = useState<'events' | 'context'>(defaultSegment);
+  const hasEvents = events !== undefined;
+  const [part, setPart] = useState<'events' | 'context'>(hasEvents ? defaultSegment : 'context');
   const [scope, setScope] = useState<ContextScope>('flow');
   const [store, setStore] = useState<ContextStore>('memory');
   const u = context?.[store];
   const fill = scope === 'sys' ? null : fillOf(u?.bytes, u?.limit);
   const open = (p: 'events' | 'context') => { setPart(p); if (p === 'context') onContextLoad?.(scope, store); };
   const keys = contextKeys && Object.entries(contextKeys);
+  // opened on Context (the host's choice, or no Events part): its keys are read as when Context is pressed
+  useEffect(() => { if (part === 'context') onContextLoad?.(scope, store); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on open
   const note = 'mb-4 text-xs leading-normal text-text-secondary';
   return (
     <div>
-      <div className="mb-2 flex gap-1">
+      {hasEvents && <div className="mb-2 flex gap-1">
         {([['events', m.insSegEvents], ['context', m.insSegContext]] as const).map(([id, text]) => (
           <button key={id} type="button" data-testid={`insight-data-${id}`} aria-pressed={part === id} onClick={() => open(id)}
             className={cn(seg, part === id ? 'border-primary bg-primary-subtle text-primary' : 'border-border bg-surface-base text-text-secondary')}>{text}</button>
         ))}
-      </div>
+      </div>}
 
       {part === 'events' && (
         <>
