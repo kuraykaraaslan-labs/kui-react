@@ -9,8 +9,8 @@ import { useCallback, useEffect, useRef } from 'react';
  *   document runs before the host's router; a click another guard already stopped is left alone. After "Leave" the same link is
  *   clicked again past this guard (a host guard of its own still has its say); a link gone from the page meanwhile is followed by
  *   the browser. Links in the same page (another `?tab=`) and new tabs are never asked about.
- * - the browser's Back (or Forward) to another page of the app. A capture listener on the window runs before the router's
- *   `popstate` listener and keeps it from seeing the step; the browser is sent back to this page while the viewer is asked, and
+ * - the browser's Back (or Forward) to another page of the app. A listener on the window that was added before the router's
+ *   (`installNavigationGuardRoot`, called by the host when the app loads) keeps the router from seeing the step; the browser is sent back to this page while the viewer is asked, and
  *   after "Leave" the step is taken again for the router. A step within the page (only the query or hash changes) is not asked
  *   about. A jump of more than one entry (the long-press history list) cannot be undone exactly: when the return does not land
  *   on this page, the router gets the step as it is.
@@ -18,6 +18,27 @@ import { useCallback, useEffect, useRef } from 'react';
  * Programmatic navigation (`router.push`) is the caller's to guard. Answers whether the viewer chose to leave by a full page load
  * (a `beforeunload` prompt then would ask twice); stable, so it can sit in an effect's dependencies.
  */
+type PopHandler = (e: PopStateEvent) => void;
+/* the one window listener every guard shares, keyed globally so every bundled copy of the kit finds the same */
+const ROOT_KEY = Symbol.for('kui.navigationGuard.root');
+type RootHolder = { [ROOT_KEY]?: Set<PopHandler> };
+
+/**
+ * Call once, as early as the app loads (at module scope of a client file the root layout imports), so Back is caught before the app's
+ * router sees it. On the window itself the browser calls `popstate` listeners in the order they were added, whatever their capture flag,
+ * and a router (Next's app router) adds its listener when the app starts: a guard mounted later with a page adds its own after it, too
+ * late to stop the step (automation e2e E29, traced on the demo 2026-12-25). Installed, every guard hands its Back handler to this
+ * listener, which was added before the router's. Without it a guard listens on its own, which works only where the router listens later.
+ */
+export function installNavigationGuardRoot(): void {
+  if (typeof window === 'undefined') return;
+  const holder = window as unknown as RootHolder;
+  if (holder[ROOT_KEY]) return;
+  const handlers = new Set<PopHandler>();
+  holder[ROOT_KEY] = handlers;
+  window.addEventListener('popstate', (e) => { for (const h of [...handlers]) h(e); }, true);
+}
+
 export function useNavigationGuard(active: boolean, confirm: () => Promise<boolean>): () => boolean {
   const activeRef = useRef(active);
   const confirmRef = useRef(confirm);
@@ -92,7 +113,12 @@ export function useNavigationGuard(active: boolean, confirm: () => Promise<boole
         window.history.go(-1);
       });
     };
-    // capture: at the window it runs before the router's own (bubbling) listener, which then never sees a caught step
+    // the shared listener added before the router's (installNavigationGuardRoot), else one of its own
+    const root = (window as unknown as RootHolder)[ROOT_KEY];
+    if (root) {
+      root.add(onPopState);
+      return () => { root.delete(onPopState); };
+    }
     window.addEventListener('popstate', onPopState, true);
     return () => window.removeEventListener('popstate', onPopState, true);
   }, []);
