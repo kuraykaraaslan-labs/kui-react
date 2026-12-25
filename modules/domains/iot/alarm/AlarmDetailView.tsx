@@ -119,6 +119,13 @@ export function AlarmDetailView({ alarmId, hrefs = {}, onNavigate, now, classNam
   });
 
   /** Acknowledge or clear; answers the words the header announces (the host's outcome). */
+  /** NB iot-alarm 04: the host gives the alarm, then the alarm and its timeline are read again (the new line shows). */
+  async function assignTo(userId: string | 'me' | null): Promise<void> {
+    if (!api?.assign) return;
+    await api.assign(alarmId, userId);
+    await load();
+  }
+
   async function act(action: 'acknowledge' | 'clear', note?: string): Promise<string> {
     if (!api || !alarmRef.current) return '';
     const before = alarmRef.current;
@@ -220,6 +227,11 @@ export function AlarmDetailView({ alarmId, hrefs = {}, onNavigate, now, classNam
           onAcknowledge={caps.canAcknowledge ? (note) => act('acknowledge', note) : undefined}
           onClear={caps.canClear ? (note) => act('clear', note) : undefined}
           onOpenRunbook={() => setRunbookOpen(true)}
+          assigned={!!alarm.assigneeUserId}
+          assigneeName={alarm.assigneeName}
+          assignedToMe={alarm.assignedToMe}
+          onAssign={caps.canAcknowledge && api?.assign ? assignTo : undefined}
+          searchAssignees={api?.assignable ? (text, signal) => api.assignable!(alarm.alarmId, text, signal) : undefined}
           now={now}
         />
         <AlarmEventTimeline events={events} onAddNote={caps.canComment ? addNote : undefined} />

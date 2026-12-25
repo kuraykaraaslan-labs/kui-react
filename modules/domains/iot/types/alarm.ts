@@ -54,6 +54,11 @@ export const AlarmSchema = z.object({
   runbook: z.string().nullable().optional(),
   /** Opened from readings that arrived late (after an outage) and recorded as history: nobody was told when it happened. */
   backfilled: z.boolean().optional(),
+  /** The member it is assigned to (a user id; null = unassigned) and their name when the host knows it (NB iot-alarm 04). */
+  assigneeUserId: z.string().nullable().optional(),
+  assigneeName: z.string().nullable().optional(),
+  /** Assigned to the person looking: the host says so (the kit never knows the user's id). */
+  assignedToMe: z.boolean().optional(),
 });
 export type Alarm = z.infer<typeof AlarmSchema>;
 
@@ -63,7 +68,7 @@ export type Alarm = z.infer<typeof AlarmSchema>;
  */
 export const ALARM_EVENT_KINDS = [
   'opened', 'severity_changed', 'acknowledged', 'resolved', 'reopened_suppressed', 'notified', 'throttled', 'muted',
-  'automation', 'note', 'flapping',
+  'automation', 'note', 'flapping', 'assigned', 'unassigned',
 ] as const;
 export type AlarmEventKind = (typeof ALARM_EVENT_KINDS)[number];
 
@@ -84,6 +89,8 @@ export type AlarmEvent = {
    * `rule_deleted` / `rule_disabled` (its rule was removed or switched off). The timeline names the known ones; another is not shown.
    */
   reason?: string;
+  /** For `assigned`: the new assignee; for `unassigned`: the person it was taken from (name null: no longer a member, or unknown). */
+  assignee?: { userId: string | null; name: string | null };
 };
 
 /** Counts of the alarms that are not resolved, by status and severity (`alarms.counts`). */
@@ -93,7 +100,12 @@ export type AlarmCounts = {
   bySeverity: Record<AlarmSeverity, number>;
   /** The OPEN alarms alone by severity (the bell's badge takes its colour from them); absent: the bell reads it from its list. */
   openBySeverity?: Record<AlarmSeverity, number>;
+  /** The alarms not resolved that are assigned to the person looking (NB iot-alarm 04); absent: the host does not assign. */
+  assignedToMe?: number;
 };
+
+/** A person an alarm may be given to (`alarms.assignable`): the host lists only people who can see the alarm. */
+export type AlarmAssigneeOption = { userId: string; name: string | null };
 
 /** One id of a bulk acknowledge / clear and what happened to it (some may have changed meanwhile). */
 export type AlarmBulkResult = {

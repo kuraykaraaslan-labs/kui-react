@@ -1,5 +1,5 @@
 import type {
-  Alarm, AlarmBulkResult, AlarmCounts, AlarmEvent, AlarmSeverity, AlarmStatus,
+  Alarm, AlarmAssigneeOption, AlarmBulkResult, AlarmCounts, AlarmEvent, AlarmSeverity, AlarmStatus,
 } from '../types/alarm';
 import type {
   AttributeEntry, AttributeScope, CredentialType, DeviceConnectionEvent, DeviceConnectionInfo, DeviceCredential, DeviceLogEntry, DeviceLogSource,
@@ -338,6 +338,8 @@ export type AlarmListQuery = {
   severity?: AlarmSeverity[];
   deviceId?: string;
   search?: string;
+  /** `me`: assigned to the person looking; `none`: assigned to nobody (NB iot-alarm 04). */
+  assignee?: 'me' | 'none';
   /** ISO times; a resolved or all-status list always sends a range (default last 7 days). */
   from?: string;
   to?: string;
@@ -365,6 +367,17 @@ export interface IotAlarmsApi {
   clear(alarmIds: string[], note?: string): Promise<AlarmBulkResult[]>;
   comment(alarmId: string, text: string): Promise<void>;
   counts(scope?: { deviceId?: string }, signal?: AbortSignal): Promise<AlarmCounts>;
+  /**
+   * Gives one alarm to a member, to the person looking (`me`) or to nobody (null); throws the host's refusal (for one, the person
+   * cannot see the alarm's device). Absent: the screens offer no assignment.
+   */
+  assign?(alarmId: string, userId: string | 'me' | null): Promise<void>;
+  /** The same for many alarms: per-id results (an alarm the assignee cannot see is skipped, not thrown). */
+  assignMany?(alarmIds: string[], userId: string | 'me' | null): Promise<AlarmBulkResult[]>;
+  /** The people an alarm may be given to, found by name (the host lists only those who can see it). */
+  assignable?(alarmId: string, search: string, signal?: AbortSignal): Promise<AlarmAssigneeOption[]>;
+  /** A download address of the list as a CSV file with every note, for this query. Absent: no export button. */
+  exportUrl?(query: AlarmListQuery): string;
   /**
    * An `alarms` live payload as an event, or null when it is not one. With it the bell (`useAlarmBell`) follows the events
    * without asking again; without it, it re-reads after an event (at most once per 30 s).

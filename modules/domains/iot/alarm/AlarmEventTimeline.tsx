@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBell, faBellSlash, faCheck, faCircleCheck, faCircleDot, faHand, faMessage, faRobot, faShuffle, faStairs, faTriangleExclamation,
-  faVolumeXmark,
+  faUserCheck, faUserMinus, faVolumeXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/libs/utils/cn';
@@ -52,6 +52,8 @@ const KIND: Record<string, { icon: IconDefinition; tone: TimelineItem['tone'] }>
   automation: { icon: faRobot, tone: 'default' },
   note: { icon: faMessage, tone: 'info' },
   flapping: { icon: faShuffle, tone: 'warning' },
+  assigned: { icon: faUserCheck, tone: 'info' },
+  unassigned: { icon: faUserMinus, tone: 'default' },
 };
 
 /** Texts of the `event` group that are not an event kind (a kind of that name renders as an unknown one). */
@@ -70,6 +72,9 @@ export function AlarmEventTimeline({
       return fill(m.event.severity_changed, { from: m.severity[e.from], to: m.severity[e.to] });
     }
     if (e.kind === 'severity_changed') return fill(m.event.severity_changed, { from: '?', to: '?' });
+    if (e.kind === 'assigned' || e.kind === 'unassigned') {
+      return fill(e.kind === 'assigned' ? m.event.assigned : m.event.unassigned, { name: e.assignee?.name || m.alarm.formerMember });
+    }
     const t = (m.event as Record<string, string>)[e.kind];
     return t && !NOT_KINDS.has(e.kind) && !e.kind.startsWith('reason') ? t : m.event.other;
   };

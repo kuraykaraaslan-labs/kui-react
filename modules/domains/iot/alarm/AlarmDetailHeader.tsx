@@ -18,6 +18,8 @@ import type { AlarmSeverity, AlarmStatus } from '../types/alarm';
 import type { IotMessagesInput } from '../messages';
 import { AlarmSeverityBadge } from './AlarmSeverityBadge';
 import { AlarmStatusPill } from './AlarmStatusPill';
+import { AlarmAssigneeControl } from './AlarmAssigneeControl';
+import type { AlarmAssigneeOption } from '../types/alarm';
 
 /**
  * AlarmDetailHeader — an alarm page's header (phase 03 §3.1): severity and status, title and message, device link, opened
@@ -52,6 +54,14 @@ export type AlarmDetailHeaderProps = {
   /** @deprecated the pre-OD-9 name of `onClear`. */
   onResolve?: (note?: string) => Promise<void | string> | void;
   onOpenRunbook?: () => void;
+  /** NB iot-alarm 04: whether someone has the alarm, their name, and whether it is the person looking. */
+  assigned?: boolean;
+  assigneeName?: string | null;
+  assignedToMe?: boolean;
+  /** Gives the alarm to a person, to the person looking (`me`) or to nobody; absent: the assignee is shown, not changed. */
+  onAssign?: (userId: string | 'me' | null) => Promise<void | string> | void;
+  /** The people the alarm may be given to, by name (absent: no "Assign…"). */
+  searchAssignees?: (text: string, signal?: AbortSignal) => Promise<AlarmAssigneeOption[]>;
   /** Opens a link (the device) in the host's router on a plain click; without it the link navigates as a link. */
   onNavigate?: (href: string) => void;
   timeZone?: string;
@@ -66,6 +76,7 @@ type Action = 'acknowledge' | 'clear';
 export function AlarmDetailHeader({
   title, message, severity, status, deviceName, deviceHref, openedAt, occurrences, flapping, backfilled, type, topic,
   onAcknowledge, onClear, onResolve, onOpenRunbook, onNavigate, timeZone, locale, now, messages, className,
+  assigned, assigneeName, assignedToMe, onAssign, searchAssignees,
 }: AlarmDetailHeaderProps) {
   const { m, locale: lang, timeZone: hostZone } = useIotText(messages, locale);
   const clearFn = onClear ?? onResolve;
@@ -176,6 +187,21 @@ export function AlarmDetailHeader({
           </div>
         )}
       </dl>
+
+      {(assigned !== undefined || onAssign) && (
+        <AlarmAssigneeControl
+          className="mt-3"
+          title={title}
+          assigned={!!assigned}
+          assigneeName={assigneeName}
+          assignedToMe={assignedToMe}
+          onAssign={onAssign}
+          searchAssignees={searchAssignees}
+          disabled={pending !== null}
+          locale={locale}
+          messages={messages}
+        />
+      )}
 
       {(canAck || canClear || onOpenRunbook) && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">

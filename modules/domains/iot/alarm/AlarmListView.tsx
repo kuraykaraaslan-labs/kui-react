@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowUp, faCheck, faCheckDouble, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUp, faCheck, faCheckDouble, faFileCsv, faUserCheck, faUserMinus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { Button } from '@/modules/ui/Button';
 import { Callout } from '@/modules/ui/Callout';
@@ -61,6 +61,8 @@ export const ALARM_SEARCH_MAX = 128;
 export const ALARM_LIVE_REREAD_MS = 60_000;
 const WEEK_MS = 7 * 86_400_000;
 const STATUS_FILTERS: readonly AlarmStatusFilter[] = ['active', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED', 'any'];
+/** NB iot-alarm 04: whose alarms the list shows (`any` is no filter). */
+const ASSIGNEE_FILTERS = ['me', 'none'] as const;
 const NEW_HIGHLIGHT_MS = 4_000;
 
 function bounded(q: AlarmListQuery): AlarmListQuery {
@@ -101,6 +103,8 @@ export function matches(a: Alarm, q: AlarmListQuery): boolean {
   if (status !== 'active' && status !== 'any' && a.status !== status) return false;
   if (q.severity?.length && !q.severity.includes(a.severity)) return false;
   if (q.deviceId && a.deviceId !== q.deviceId) return false;
+  if (q.assignee === 'me' && !a.assignedToMe) return false;
+  if (q.assignee === 'none' && a.assigneeUserId) return false;
   return true;
 }
 
@@ -242,6 +246,7 @@ export function AlarmListView({
   function filtersChanged(v: DataTableFilterValues) {
     change({
       status: choiceOf(v.status, STATUS_FILTERS) ?? 'active',
+      assignee: choiceOf(v.assignee, ASSIGNEE_FILTERS),
       severity: Array.isArray(v.severity) ? ALARM_SEVERITIES.filter((s) => (v.severity as unknown[]).includes(s)) : [],
     });
   }
@@ -309,6 +314,24 @@ export function AlarmListView({
     return () => clearInterval(id);
   }, [state, load, loadCounts]);
 
+  /** NB iot-alarm 04: the selected alarms to the person looking, or to nobody; per-id results as the other bulk actions. */
+  async function assignSelected(userId: 'me' | null) {
+    if (!api?.assignMany) return;
+    const ids = [...selected];
+    setBusy(true);
+    try {
+      const results = await api.assignMany(ids, userId);
+      const done = results.filter((r) => r.ok).length;
+      notify({ tone: done === ids.length ? 'success' : 'info', message: fill(m.alarms.bulkDone, { done, skipped: ids.length - done }) });
+      setSelected(new Set());
+      await Promise.all([load(queryRef.current), loadCounts()]);
+    } catch (e) {
+      notify({ tone: 'error', message: errorMessage(e, m.alarms.assignFailed) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function runBulk() {
     if (!api || !bulk) return;
     if (bulk === 'acknowledgeAll') {
@@ -361,6 +384,8 @@ export function AlarmListView({
   const open = (href: string) => (onOpen ? (e: React.MouseEvent) => { if (plainClick(e)) { e.preventDefault(); onOpen(href); } } : undefined);
 
   const selectable = caps.canAcknowledge || caps.canClear;
+  /** The host assigns alarms (NB iot-alarm 04): the Assignee column, filter and bulk actions show. */
+  const assigns = !!api?.assignMany || !!api?.assign;
   const filterFields = useMemo((): DataTableFilterField<Alarm>[] => [
     {
       id: 'status', label: m.alarms.status, type: 'select', required: true, placement: 'toolbar', defaultValue: 'active',
@@ -373,11 +398,16 @@ export function AlarmListView({
       ],
     },
     { id: 'severity', label: m.alarms.severity, type: 'checkboxes', options: ALARM_SEVERITIES.map((s) => ({ value: s, label: m.severity[s] })) },
-  ], [m]);
+    ...(assigns ? [{
+      id: 'assignee', label: m.alarms.assignee, type: 'select' as const,
+      options: [{ value: 'me', label: m.alarms.assigneeMe }, { value: 'none', label: m.alarms.assigneeNone }],
+    }] : []),
+  ], [m, assigns]);
   const filterValues = useMemo((): DataTableFilterValues => ({
     status: query.status ?? 'active',
     ...(query.severity?.length ? { severity: query.severity } : {}),
-  }), [query.status, query.severity]);
+    ...(query.assignee ? { assignee: query.assignee } : {}),
+  }), [query.status, query.severity, query.assignee]);
 
   const columns: Column<Alarm>[] = [
     { key: 'severity', header: m.alarms.severity, sortable: true, render: (a) => <AlarmSeverityBadge severity={a.severity} size="sm" /> },
@@ -410,6 +440,15 @@ export function AlarmListView({
       sortable: true,
       render: (a) => <time className="text-xs text-text-secondary" title={formatDateTime(a.openedAt, { locale, timeZone })}>{formatRelative(a.openedAt, { locale, now })}</time>,
     },
+    ...(assigns ? [{
+      key: 'assignee',
+      header: m.alarms.assignee,
+      hideBelow: 'lg' as const,
+      searchable: false,
+      render: (a: Alarm) => (a.assigneeUserId
+        ? <span className={a.assignedToMe ? 'font-medium text-text-primary' : undefined}>{a.assignedToMe ? m.alarm.assignedToYou : (a.assigneeName || m.alarm.formerMember)}</span>
+        : <span className="text-text-secondary">—</span>),
+    }] : []),
   ];
 
   if (!api) return null;
@@ -427,12 +466,23 @@ export function AlarmListView({
             <ChipButton active={query.status === 'ACKNOWLEDGED'} onClick={() => change({ status: query.status === 'ACKNOWLEDGED' ? 'active' : 'ACKNOWLEDGED' })}>
               {fill(m.alarms.acknowledgedCount, { n: counts.acknowledged })}
             </ChipButton>
+            {counts.assignedToMe !== undefined && (
+              <ChipButton active={query.assignee === 'me'} onClick={() => change({ assignee: query.assignee === 'me' ? undefined : 'me' })}>
+                {fill(m.alarms.assignedToMeCount, { n: counts.assignedToMe })}
+              </ChipButton>
+            )}
           </>
         )}
         {canAckAll && (
           <Button variant="outline" size="xs" onClick={() => setBulk('acknowledgeAll')} iconLeft={<FontAwesomeIcon icon={faCheckDouble} className="h-3 w-3" aria-hidden="true" />}>
             {fill(m.alarms.acknowledgeAll, { n: openInScope ?? 0 })}
           </Button>
+        )}
+        {api.exportUrl && (
+          <a href={api.exportUrl(query)} download className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-surface-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <FontAwesomeIcon icon={faFileCsv} className="h-3 w-3" aria-hidden="true" />
+            {m.alarms.export}
+          </a>
         )}
         <span className="ms-auto text-xs text-text-secondary" aria-live="polite">{state === 'live' ? m.common.live : m.common.polling}</span>
       </div>
@@ -484,6 +534,16 @@ export function AlarmListView({
               <Button variant="outline" size="sm" onClick={() => setBulk('acknowledge')} iconLeft={<FontAwesomeIcon icon={faCheck} className="h-3 w-3" aria-hidden="true" />}>
                 {fill(m.alarms.bulkAcknowledge, { n: selected.size })}
               </Button>
+            )}
+            {caps.canAcknowledge && api.assignMany && (
+              <>
+                <Button variant="outline" size="sm" loading={busy} onClick={() => void assignSelected('me')} iconLeft={<FontAwesomeIcon icon={faUserCheck} className="h-3 w-3" aria-hidden="true" />}>
+                  {fill(m.alarms.bulkAssignMe, { n: selected.size })}
+                </Button>
+                <Button variant="ghost" size="sm" loading={busy} onClick={() => void assignSelected(null)} iconLeft={<FontAwesomeIcon icon={faUserMinus} className="h-3 w-3" aria-hidden="true" />}>
+                  {fill(m.alarms.bulkUnassign, { n: selected.size })}
+                </Button>
+              </>
             )}
             {caps.canClear && (
               <Button variant="primary" size="sm" onClick={() => setBulk('clear')} iconLeft={<FontAwesomeIcon icon={faXmark} className="h-3 w-3" aria-hidden="true" />}>
