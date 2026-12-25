@@ -40,3 +40,15 @@ describe('UiMessagesProvider (automation e2e E20, IoT I2)', () => {
     expect(screen.getByText('(gerekli)')).toBeInTheDocument();
   });
 });
+
+describe('UiMessagesProvider across copies of the kit', () => {
+  it('shares one context through a global key, so one provider covers every copy', async () => {
+    const { vi } = await import('vitest');
+    vi.resetModules();
+    // a second, separate instance of the module, as a second bundled copy of the kit would be
+    const copy = await import('./UiMessages');
+    const Probe = () => <span>{copy.useUiMessages().required}</span>;
+    render(<UiMessagesProvider messages={{ required: '(zorunlu)' }}><Probe /></UiMessagesProvider>);
+    expect(screen.getByText('(zorunlu)')).toBeInTheDocument();
+  });
+});

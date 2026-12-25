@@ -24,7 +24,12 @@ export const DEFAULT_UI_MESSAGES: UiMessages = {
   decrement: 'Decrement',
 };
 
-const UiMessagesContext = createContext<Partial<UiMessages> | null>(null);
+/* one context for every copy of the kit in a page: an app that bundles the primitives more than once (vendored copies,
+   two package versions) still translates them all with one provider */
+const CONTEXT_KEY = Symbol.for('kui.uiMessages');
+type Holder = { [CONTEXT_KEY]?: React.Context<Partial<UiMessages> | null> };
+const holder = globalThis as Holder;
+const UiMessagesContext = holder[CONTEXT_KEY] ?? (holder[CONTEXT_KEY] = createContext<Partial<UiMessages> | null>(null));
 
 export function UiMessagesProvider({ messages, children }: { messages: Partial<UiMessages>; children?: ReactNode }) {
   const outer = useContext(UiMessagesContext);
