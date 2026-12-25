@@ -116,6 +116,13 @@ describe('validation of params', () => {
     expect(codes({ mode: 'weekly' }, catalog.blocks['trigger.schedule'])).toEqual(['mode:enum']);
     expect(codes({ mode: 'sun', offset_min: -800 }, catalog.blocks['trigger.schedule'])).toEqual(['offset_min:min']);
   });
+  it('holds a duration to its min and max, as a number of milliseconds', () => {
+    const block = { params: { wait: { type: 'duration' as const, min: 1000, max: 10_000 } } };
+    expect(validateParams(block, { wait: 999 }).map((i) => i.code)).toEqual(['min']);
+    expect(validateParams(block, { wait: 10_001 }).map((i) => i.code)).toEqual(['max']);
+    expect(validateParams(block, { wait: 'soon' }).map((i) => i.code)).toEqual(['number']);
+    expect(validateParams(block, { wait: 5000 })).toEqual([]);
+  });
   it('ignores a pattern that is not a valid regular expression', () => {
     expect(validateParams({ params: { a: { type: 'string', pattern: '(' } } }, { a: 'x' })).toEqual([]);
   });

@@ -90,7 +90,8 @@ export function validateParams(decl: Pick<BlockDecl, 'params'>, values: ParamVal
       if (spec.required) add(key, 'required', label);
       continue;
     }
-    if (spec.type === 'number') {
+    // a duration is a number of milliseconds: its min and max hold like a number's (they were never checked before, 2026-12-25)
+    if (spec.type === 'number' || spec.type === 'duration') {
       const n = typeof value === 'number' ? value : Number(value);
       if (!Number.isFinite(n)) { add(key, 'number', label); continue; }
       if (spec.int && !Number.isInteger(n)) add(key, 'int', label);
