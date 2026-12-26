@@ -420,7 +420,7 @@ export function TabGroup({ tabs, defaultTab, label = 'Tabs', className }) {
       title: 'Breadcrumb',
       category: 'Organism',
       abbr: 'Bc',
-      description: 'Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default "Breadcrumb"). Last item marked with aria-current="page" and aria-hidden separators. renderLink renders linked items through a router Link for client-side navigation. Items take an icon, a chip (pill) style and a status tone dot; `leading` puts a node (a page-menu button) first, never collapsed by maxItems.',
+      description: 'Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default "Breadcrumb"). Last item marked with aria-current="page" and aria-hidden separators. renderLink renders linked items through a router Link for client-side navigation. Items take an icon, a chip (pill) style and a status tone dot; `leading` puts a node (a page-menu button) first, never collapsed by maxItems. `compact` shows only the levels between home and the page (one level reads as a back link, none renders nothing).',
       filePath: 'modules/ui/Breadcrumb.tsx',
       sourceCode: `import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -471,6 +471,16 @@ export function Breadcrumb({ items, className, renderLink, ariaLabel = 'Breadcru
             />
           ),
           code: `<Breadcrumb items={[...]} separator={<span>/</span>} />`,
+        },
+        {
+          title: 'Compact (the way back up)',
+          preview: (
+            <div className="space-y-3">
+              <Breadcrumb compact items={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: 'Getting started' }]} />
+              <Breadcrumb compact items={[{ label: 'Home', href: '/' }, { label: 'Use cases', href: '/use-cases' }, { label: 'Retail', href: '/use-cases/retail' }, { label: 'Cold chain' }]} />
+            </div>
+          ),
+          code: `<Breadcrumb compact items={[\n  { label: 'Home', href: '/' },\n  { label: 'Docs', href: '/docs' },\n  { label: 'Getting started' },\n]} />`,
         },
         {
           title: 'Overflow / ellipsis',

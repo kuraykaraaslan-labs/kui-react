@@ -54,6 +54,9 @@ All notable changes to this project will be documented here. Format follows [Kee
   icon needs 3:1).
 
 ### Added
+- Breadcrumb `compact`: only the levels between home and the current page, for a page whose logo leads home and whose title
+  already names it. One level alone reads as a back link ("‹ Docs"), a top-level page renders nothing. The default is
+  unchanged. kui-ejs and KUInative have the same prop.
 - Right to left. Every component, theme page and the showcase take logical sides, so a page (or a part of one) with
   `dir="rtl"` mirrors: 1,228 physical Tailwind classes in 467 files became `ms-`/`me-`, `ps-`/`pe-`,
   `inset-s-`/`inset-e-`, `text-start`/`text-end`, `border-s`/`border-e`, `rounded-s`/`rounded-e`, `float-start`, and

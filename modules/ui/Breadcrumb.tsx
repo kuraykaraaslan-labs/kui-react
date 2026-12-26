@@ -1,7 +1,7 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 export type BreadcrumbTone = 'success' | 'warning' | 'error' | 'info' | 'neutral';
 
@@ -53,6 +53,7 @@ export function Breadcrumb({
   leading,
   separator,
   maxItems,
+  compact = false,
   className,
   renderLink,
   ariaLabel = 'Breadcrumb',
@@ -63,6 +64,12 @@ export function Breadcrumb({
   separator?: React.ReactNode;
   /** Collapse the middle of `items` (never `leading`) to an ellipsis past this many. */
   maxItems?: number;
+  /**
+   * Only the way back up: the levels between the first item (home) and the last (the current page), for a
+   * page whose logo leads home and whose title already names it. One level alone reads as a back link; with
+   * no level in between nothing is rendered.
+   */
+  compact?: boolean;
   className?: string;
   /**
    * Render a linked item yourself (a router `Link` for client-side navigation); defaults to a
@@ -74,15 +81,18 @@ export function Breadcrumb({
 }) {
   const sep = separator ?? <FontAwesomeIcon icon={faChevronRight} className="w-2.5 h-2.5 text-text-disabled" aria-hidden="true" />;
 
-  let displayed = items;
+  const trail = compact ? items.slice(1, -1) : items;
+  let displayed = trail;
   let truncated = false;
 
-  if (maxItems && items.length > maxItems) {
+  if (maxItems && trail.length > maxItems) {
     truncated = true;
-    displayed = [items[0], { label: '…', href: undefined }, ...items.slice(-(maxItems - 1))];
+    displayed = [trail[0], { label: '…', href: undefined }, ...trail.slice(-(maxItems - 1))];
   }
 
   const hasLeading = leading !== undefined && leading !== null && leading !== false;
+  if (compact && displayed.length === 0 && !hasLeading) return null;
+  const isBackLink = compact && displayed.length === 1 && !hasLeading;
 
   return (
     <nav aria-label={ariaLabel} className={className}>
@@ -96,11 +106,13 @@ export function Breadcrumb({
         {displayed.map((item, i) => {
           const isLast = i === displayed.length - 1;
           const isEllipsis = item.label === '…' && truncated;
+          const isCurrent = isLast && !compact;
           const content = crumbContent(item);
 
           return (
             <li key={i} className="flex items-center gap-1">
-              {!isLast && item.href ? (
+              {isBackLink && <FontAwesomeIcon icon={faChevronLeft} className="w-2.5 h-2.5 text-text-disabled" aria-hidden="true" />}
+              {!isCurrent && item.href ? (
                 <>
                   {(() => {
                     const linkClass = cn(
@@ -114,18 +126,18 @@ export function Breadcrumb({
                       ? renderLink({ ...item, href: item.href }, linkClass, content)
                       : <a href={item.href} className={linkClass}>{content}</a>;
                   })()}
-                  {sep}
+                  {!isLast && sep}
                 </>
               ) : (
                 <>
                   <span
                     className={cn(
-                      isLast ? 'text-text-primary font-medium' : 'text-text-secondary',
+                      isCurrent ? 'text-text-primary font-medium' : 'text-text-secondary',
                       isEllipsis && 'select-none',
                       isDecorated(item) && 'inline-flex items-center gap-1.5',
                       item.chip && chipClasses
                     )}
-                    aria-current={isLast ? 'page' : undefined}
+                    aria-current={isCurrent ? 'page' : undefined}
                     aria-hidden={isEllipsis ? 'true' : undefined}
                   >
                     {content}
