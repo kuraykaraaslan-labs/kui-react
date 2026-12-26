@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-24T06:58:19.740Z",
+  "generatedAt": "2026-12-26T13:45:38.403Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -9157,6 +9157,98 @@
         {
           "title": "Keep (no suggestion)",
           "code": "<LevelReview review={{ currentLevelKey: 'registered', suggestedLevelKey: 'registered', … }} levels={levels} onDecide={decide} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-company-header",
+      "name": "PartnerCompanyHeader",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/dashboard/PartnerCompanyHeader.tsx",
+      "abbr": "PCh",
+      "description": "Who the partner is: logo or initial, type, status, country and website. The partner admin adds, changes or removes the logo (JPEG, PNG, WebP).",
+      "source": "import { PartnerCompanyHeader } from '@/modules/domains/partner';\n<PartnerCompanyHeader company={company} onLogoSave={save} onLogoRemove={remove} />",
+      "variants": [
+        {
+          "title": "Partner admin (can add a logo)",
+          "code": "<PartnerCompanyHeader company={company} onLogoSave={saveLogo} onLogoRemove={removeLogo} />"
+        },
+        {
+          "title": "On the account overview (read only, with an action)",
+          "code": "<PartnerCompanyHeader company={company} action={<Button variant=\"outline\" size=\"sm\">Partner portal</Button>} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-figures",
+      "name": "PartnerFigures",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/dashboard/PartnerFigures.tsx",
+      "abbr": "PFg",
+      "description": "The partner’s year as tiles: completed projects, renewals, estimated gain per currency, open projects, discount and partner since. A figure that is left out has no tile.",
+      "source": "import { PartnerFigures } from '@/modules/domains/partner';\n<PartnerFigures figures={figures} />",
+      "variants": [
+        {
+          "title": "Distributor",
+          "code": "<PartnerFigures figures={{ completed, renewals, gain, open, level, memberSince, nextReviewAt }} />"
+        },
+        {
+          "title": "Integrator (no codes of its own)",
+          "code": "<PartnerFigures figures={{ completed, open, level }} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-project-list",
+      "name": "PartnerProjectList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/dashboard/PartnerProjectList.tsx",
+      "abbr": "PPj",
+      "description": "The latest deal registrations with country, status and date; names the integrator that registered one.",
+      "source": "import { PartnerProjectList } from '@/modules/domains/partner';\n<PartnerProjectList projects={projects} onRegister={register} />",
+      "variants": [
+        {
+          "title": "With projects",
+          "code": "<PartnerProjectList projects={projects} onRegister={openForm} />"
+        },
+        {
+          "title": "Empty",
+          "code": "<PartnerProjectList projects={[]} onRegister={openForm} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "partner-renewal-list",
+      "name": "PartnerRenewalList",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/partner/dashboard/PartnerRenewalList.tsx",
+      "abbr": "PRn",
+      "description": "Customer packages that end soon, the first to end first; shows only the end of a code.",
+      "source": "import { PartnerRenewalList } from '@/modules/domains/partner';\n<PartnerRenewalList renewals={renewals} days={90} />",
+      "variants": [
+        {
+          "title": "Two ending",
+          "code": "<PartnerRenewalList renewals={renewals} days={90} />"
+        },
+        {
+          "title": "None",
+          "code": "<PartnerRenewalList renewals={[]} days={90} />"
         }
       ],
       "status": "stable",

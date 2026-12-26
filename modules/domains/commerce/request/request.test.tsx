@@ -41,6 +41,16 @@ describe('validateRequest', () => {
   });
 });
 
+describe('validateRequest, phone', () => {
+  const phone: RequestField[] = [{ key: 'phone', label: 'Contact phone', type: 'tel', required: true }];
+  it.each(['+90 (212) 555 01 23', '030/1234-567', '02125550123'])('accepts %s', (v) => {
+    expect(validateRequest(phone, { phone: v })).toEqual({});
+  });
+  it.each(['12345', 'call me', '1234567890123456', '+90 212 555 x12'])('refuses %s', (v) => {
+    expect(validateRequest(phone, { phone: v })).toEqual({ phone: 'Enter a phone number, with the country code if it is abroad.' });
+  });
+});
+
 describe('requestStatusMeta', () => {
   it('uses the kind’s own label and tone, then translations, then defaults, then the key', () => {
     expect(requestStatusMeta('approved', { label: 'Approved, protected' })).toEqual({ label: 'Approved, protected', tone: 'success' });
@@ -101,11 +111,12 @@ describe('RequestForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('sends the values, the country upper-cased, and the basket choice', async () => {
+  it('sends the values, the chosen country’s code, and the basket choice', async () => {
     const onSubmit = vi.fn();
     render(<RequestForm kindLabel="Deal registration" fields={fields} basketCount={2} onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText(/Customer company/), 'Acme');
-    await userEvent.type(screen.getByLabelText(/Customer country/), 'de');
+    await userEvent.click(screen.getByRole('combobox', { name: /Customer country/ }));
+    await userEvent.click(screen.getByRole('option', { name: /Germany/ }));
     await userEvent.click(screen.getByLabelText(/The customer agreed/));
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(onSubmit).toHaveBeenCalledWith({ values: { company: 'Acme', country: 'DE', consent: true }, includeBasket: true });

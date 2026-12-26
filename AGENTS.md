@@ -302,7 +302,7 @@ Before adding a component to only one repo, check whether it belongs in the othe
 | Landing | `landing/` | `HeroSection`, `PricingGrid`, `FeatureCard`, `FaqAccordion`, `PromoBanner` |
 | Media | `media/` | `VideoCard`, `ChannelCard`, `VideoStatusBadge` |
 | NFT marketplace | `nft/` | `NftCard`, `NftDetailHeader`, `CollectionCard`, `RarityBadge` |
-| Partner programme | `partner/` | `PartnerLevels`, `PartnerSteps`, `ApplicationTracker`, `ApplicationForm`, `PartnerMembershipCard`, `LevelProgress`, `TeamList`, `IntegratorList`, `ApplicationReview`, `LevelReview` |
+| Partner programme | `partner/` | `PartnerLevels`, `PartnerSteps`, `ApplicationTracker`, `ApplicationForm`, `PartnerMembershipCard`, `LevelProgress`, `TeamList`, `IntegratorList`, `ApplicationReview`, `LevelReview`, `PartnerCompanyHeader`, `PartnerFigures`, `PartnerProjectList`, `PartnerRenewalList` |
 | Real estate | `real-estate/` | `PropertyCard`, `AgentCard`, `MortgageCalculator` |
 | Reviews (cross-domain) | `reviews/` | `ReviewCard`, `ReviewSummaryCard`, `RatingDistribution`, `ReviewSubmitForm` |
 | Social | `social/` | `PostCard`, `SocialProfileCard`, `MarketplaceListingCard` |

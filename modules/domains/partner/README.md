@@ -9,6 +9,7 @@ the integrators that work through them. Generic: no product or company name; eve
 
 ```
 application/   ApplicationForm, ApplicationTracker, ApplicationReview (admin), validateApplication
+dashboard/     PartnerCompanyHeader (logo upload), PartnerFigures, PartnerProjectList, PartnerRenewalList
 levels/        PartnerLevels, LevelProgress, LevelReview (admin), levelReview helpers
 membership/    PartnerMembershipCard, MembershipHistory, PartnerStatusBadge
 steps/         PartnerSteps
@@ -37,6 +38,13 @@ the tracker's three steps (submitted, review, decision):
 Money is either a host-formatted string or `{ amount, currency }` in major units (formatted with no decimals);
 purchase figures carry `currency`, `total`, `threshold` and an optional `label` ("TL"). Date-only strings are shown in
 UTC so the day never shifts with the viewer's zone.
+
+## Dashboard figures
+
+The host counts; the components only show. As `kui-partners` counts them: completed projects are deal registrations won
+in the year (a distributor's include its integrators'), renewals are partner codes used for a renewal, and the estimated
+gain is the list price less the price paid, before VAT. A figure that is left out has no tile. The logo picked in
+`PartnerCompanyHeader` goes to the host as a `File`; check and rewrite it on the server, the client check is a courtesy.
 
 ## Parity
 

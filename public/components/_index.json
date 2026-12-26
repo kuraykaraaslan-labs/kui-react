@@ -1679,6 +1679,30 @@
     "category": "Domain",
     "file": "partner-level-review.md"
   },
+  "partner-company-header": {
+    "name": "PartnerCompanyHeader",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-company-header.md"
+  },
+  "partner-figures": {
+    "name": "PartnerFigures",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-figures.md"
+  },
+  "partner-project-list": {
+    "name": "PartnerProjectList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-project-list.md"
+  },
+  "partner-renewal-list": {
+    "name": "PartnerRenewalList",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "partner-renewal-list.md"
+  },
   "crm-record-header": {
     "name": "RecordHeader",
     "layer": "domain",

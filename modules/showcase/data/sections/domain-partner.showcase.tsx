@@ -14,6 +14,10 @@ import { TeamList } from '@/modules/domains/partner/team/TeamList';
 import { IntegratorList } from '@/modules/domains/partner/team/IntegratorList';
 import { ApplicationReview } from '@/modules/domains/partner/application/ApplicationReview';
 import { LevelReview } from '@/modules/domains/partner/levels/LevelReview';
+import { PartnerCompanyHeader } from '@/modules/domains/partner/dashboard/PartnerCompanyHeader';
+import { PartnerFigures } from '@/modules/domains/partner/dashboard/PartnerFigures';
+import { PartnerProjectList } from '@/modules/domains/partner/dashboard/PartnerProjectList';
+import { PartnerRenewalList } from '@/modules/domains/partner/dashboard/PartnerRenewalList';
 import { PartnerMembershipStatusEnum } from '@/modules/domains/partner/types';
 import type {
   ApplicationDecision,
@@ -21,15 +25,47 @@ import type {
   LevelReviewDecision,
   MembershipHistoryEntry,
   PartnerApplication,
+  PartnerCompany,
   PartnerIntegrator,
   PartnerLevel,
   PartnerMembership,
   PartnerPerson,
   PartnerProgress,
+  PartnerProject,
+  PartnerRenewal,
   PartnerStep,
+  PartnerYearFigures,
 } from '@/modules/domains/partner/types';
 
 /* ─── sample data (showcase only) ─── */
+
+const COMPANY: PartnerCompany = {
+  name: 'Northwind Automation',
+  typeLabel: 'Distributor',
+  status: 'active',
+  country: 'Netherlands',
+  website: 'https://northwind.example',
+};
+
+const FIGURES: PartnerYearFigures = {
+  completed: { year: 6, total: 14 },
+  renewals: { year: 9, ending: 2, days: 90 },
+  gain: { year: [{ amount: 12400, currency: 'EUR' }], total: [{ amount: 31850, currency: 'EUR' }] },
+  open: { count: 3, registered: 21 },
+  level: { name: 'Distributor', discount: 50 },
+  memberSince: '2025-12-15',
+  nextReviewAt: '2026-12-20',
+};
+
+const PROJECTS: PartnerProject[] = [
+  { id: 'd1', customer: 'Nordwerk Dairy GmbH', country: 'Germany', statusLabel: 'Won', tone: 'success', date: '2026-11-18' },
+  { id: 'd2', customer: 'Baltic Cold Chain SIA', country: 'Latvia', statusLabel: 'New', tone: 'info', date: '2026-12-01', registeredBy: 'Delta Controls' },
+];
+
+const RENEWALS: PartnerRenewal[] = [
+  { id: 'r1', packageName: 'Pro package, 12 months', codeHint: '7KA1', endsAt: '2027-01-20' },
+  { id: 'r2', packageName: 'Starter package, 12 months', codeHint: 'M4QX', endsAt: '2027-02-24' },
+];
 
 const LEVELS: PartnerLevel[] = [
   {
@@ -580,6 +616,98 @@ export function buildPartnerDomainData(): ShowcaseComponent[] {
           layout: 'stack',
           preview: <LevelReviewDemo suggested="registered" />,
           code: `<LevelReview review={{ currentLevelKey: 'registered', suggestedLevelKey: 'registered', … }} levels={levels} onDecide={decide} />`,
+        },
+      ],
+    },
+    {
+      id: 'partner-company-header',
+      title: 'PartnerCompanyHeader',
+      category: 'Domain',
+      abbr: 'PCh',
+      description: 'Who the partner is: logo or initial, type, status, country and website. The partner admin adds, changes or removes the logo (JPEG, PNG, WebP).',
+      filePath: 'modules/domains/partner/dashboard/PartnerCompanyHeader.tsx',
+      sourceCode: `${IMPORT.replace('PartnerLevels, PartnerSteps, ApplicationTracker', 'PartnerCompanyHeader')}\n<PartnerCompanyHeader company={company} onLogoSave={save} onLogoRemove={remove} />`,
+      variants: [
+        {
+          title: 'Partner admin (can add a logo)',
+          layout: 'stack',
+          preview: <PartnerCompanyHeader company={COMPANY} onLogoSave={() => undefined} onLogoRemove={() => undefined} />,
+          code: `<PartnerCompanyHeader company={company} onLogoSave={saveLogo} onLogoRemove={removeLogo} />`,
+        },
+        {
+          title: 'On the account overview (read only, with an action)',
+          layout: 'stack',
+          preview: <PartnerCompanyHeader company={COMPANY} action={<Button variant="outline" size="sm">Partner portal</Button>} />,
+          code: `<PartnerCompanyHeader company={company} action={<Button variant="outline" size="sm">Partner portal</Button>} />`,
+        },
+      ],
+    },
+    {
+      id: 'partner-figures',
+      title: 'PartnerFigures',
+      category: 'Domain',
+      abbr: 'PFg',
+      description: 'The partner’s year as tiles: completed projects, renewals, estimated gain per currency, open projects, discount and partner since. A figure that is left out has no tile.',
+      filePath: 'modules/domains/partner/dashboard/PartnerFigures.tsx',
+      sourceCode: `${IMPORT.replace('PartnerLevels, PartnerSteps, ApplicationTracker', 'PartnerFigures')}\n<PartnerFigures figures={figures} />`,
+      variants: [
+        {
+          title: 'Distributor',
+          layout: 'stack',
+          preview: <PartnerFigures figures={FIGURES} />,
+          code: `<PartnerFigures figures={{ completed, renewals, gain, open, level, memberSince, nextReviewAt }} />`,
+        },
+        {
+          title: 'Integrator (no codes of its own)',
+          layout: 'stack',
+          preview: <PartnerFigures figures={{ completed: { year: 1, total: 1 }, open: { count: 2, registered: 3 }, level: { name: 'Registered integrator', discount: 30 } }} />,
+          code: `<PartnerFigures figures={{ completed, open, level }} />`,
+        },
+      ],
+    },
+    {
+      id: 'partner-project-list',
+      title: 'PartnerProjectList',
+      category: 'Domain',
+      abbr: 'PPj',
+      description: 'The latest deal registrations with country, status and date; names the integrator that registered one.',
+      filePath: 'modules/domains/partner/dashboard/PartnerProjectList.tsx',
+      sourceCode: `${IMPORT.replace('PartnerLevels, PartnerSteps, ApplicationTracker', 'PartnerProjectList')}\n<PartnerProjectList projects={projects} onRegister={register} />`,
+      variants: [
+        {
+          title: 'With projects',
+          layout: 'stack',
+          preview: <PartnerProjectList projects={PROJECTS} onRegister={() => undefined} />,
+          code: `<PartnerProjectList projects={projects} onRegister={openForm} />`,
+        },
+        {
+          title: 'Empty',
+          layout: 'stack',
+          preview: <PartnerProjectList projects={[]} onRegister={() => undefined} />,
+          code: `<PartnerProjectList projects={[]} onRegister={openForm} />`,
+        },
+      ],
+    },
+    {
+      id: 'partner-renewal-list',
+      title: 'PartnerRenewalList',
+      category: 'Domain',
+      abbr: 'PRn',
+      description: 'Customer packages that end soon, the first to end first; shows only the end of a code.',
+      filePath: 'modules/domains/partner/dashboard/PartnerRenewalList.tsx',
+      sourceCode: `${IMPORT.replace('PartnerLevels, PartnerSteps, ApplicationTracker', 'PartnerRenewalList')}\n<PartnerRenewalList renewals={renewals} days={90} />`,
+      variants: [
+        {
+          title: 'Two ending',
+          layout: 'stack',
+          preview: <PartnerRenewalList renewals={RENEWALS} />,
+          code: `<PartnerRenewalList renewals={renewals} days={90} />`,
+        },
+        {
+          title: 'None',
+          layout: 'stack',
+          preview: <PartnerRenewalList renewals={[]} />,
+          code: `<PartnerRenewalList renewals={[]} days={90} />`,
         },
       ],
     },

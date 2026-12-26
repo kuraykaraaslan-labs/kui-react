@@ -4,6 +4,20 @@ All notable changes to this project will be documented here. Format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Partner domain, a dashboard (ported from the WordPress partner portal, `kui-partners`): `PartnerCompanyHeader` (logo or initial, type, status,
+  country, website; the partner admin saves or removes the logo), `PartnerFigures` (completed projects, renewals, estimated gain per
+  currency, open projects, discount, partner since), `PartnerProjectList` and `PartnerRenewalList`. `/theme/partner` opens with them.
+- RequestForm: a field of the type `tel` (6 to 15 digits), new message `tel`.
+
+### Changed
+- RequestForm: a `country` field is a `CountrySelector` instead of a two-letter text box; new message `chooseCountry`. The value is
+  still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
+
+### Fixed
+- `/theme/partner`: on a phone the content column no longer grows wider than the screen, and the programme steps stand below each
+  other, so their texts no longer overlap.
+
 ### Tests
 - RulesetEditor: tests pinned with `it.fails` for six defects the next-boilerplate automation editor's e2e matrix found
   (its rows E7, E9, E10, E16, E23): two blocks added or pasted within a second are one undo step; a repeated Ctrl+V lands on
