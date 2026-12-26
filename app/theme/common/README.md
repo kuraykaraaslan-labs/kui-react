@@ -18,7 +18,7 @@ payment/
 
 ## Parity
 
-Shared with EJS. Counterpart: `/home/kuray/02_EJS_Components/views/theme/common/`. Keep auth and account flows aligned with the EJS version.
+Shared with EJS. Counterpart: `$KUIEJS_ROOT/views/theme/common/`. Keep auth and account flows aligned with the EJS version.
 
 ## Conventions
 

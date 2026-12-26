@@ -92,11 +92,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The three excluded files are records that quote the old names on purpose.
       - name: Grep for stale absolute-path references
         run: |
           ! grep -rn '02_EJS_Components\|01_NextJS_Components\|00_Config_and_AI_Rules\|next_js_components' \
             --include='*.md' --include='*.ts' --include='*.tsx' --include='.env.example' . \
-            --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=dist
+            --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=dist \
+            --exclude=CHANGELOG.md --exclude=2026-09-15-code-audit.md --exclude=00-hygiene.md
 
   snapshot-drift:
     name: registry snapshot is up to date
