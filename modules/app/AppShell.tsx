@@ -45,7 +45,9 @@ export function AppShell({
   // Printing prints the page, not the app around it: the side menu, the top bar and the mobile drawer stay on screen, and the height and
   // scroll limits are lifted so a long page runs over several sheets instead of being cut at one.
   return (
-    <div className={cn('relative flex h-screen overflow-hidden bg-surface-base print:block print:h-auto print:overflow-visible print:bg-transparent', className)} {...rest}>
+    // the dynamic viewport height (dvh), not 100vh: a phone's address bar hides and shows, and 100vh is the larger of the two, so the
+    // bottom of the app ran under the bar. A page that fills the main area (an editor) takes `h-full` of it, never a calc on the viewport.
+    <div className={cn('relative flex h-dvh overflow-hidden bg-surface-base print:block print:h-auto print:overflow-visible print:bg-transparent', className)} {...rest}>
       {sidebar && (
         <aside className={cn('relative hidden lg:flex flex-col h-full min-h-0 shrink-0 border-e border-border bg-surface-raised print:hidden', asideClassName)}>
           {logoContent && (
