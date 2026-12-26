@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/libs/utils/cn';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -9,6 +9,9 @@ import type { Catalog } from '../../catalog/types';
 import { lookOf } from '../block-visual';
 import { firstParagraph } from '../help/markdown';
 import { fillTemplate, useMessages } from '../messages';
+
+/** how long a finger rests on a palette item before the item lifts and follows it in any direction */
+export const HOLD_MS = 250;
 
 export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDropAt, onDebugChain, addProblem, sheetOpen = false, onCloseSheet }: {
   catalog: Catalog;
@@ -29,28 +32,53 @@ export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDropAt, onDe
   const m = useMessages();
   const [query, setQuery] = useState('');
   const groups = useMemo(() => paletteGroups(catalog, query), [catalog, query]);
-  /* a finger's drag (e2e E3): a move sideways out of the list carries the item, a move along the list scrolls it */
-  const touch = useRef<{ type: string; title: string; id: number; x: number; y: number; dragging: boolean } | null>(null);
+  /* a finger's drag (e2e E3): a move sideways out of the list carries the item, a move along the list scrolls it; a finger held
+     still on an item for HOLD_MS lifts it, and it then follows the finger in any direction (NB e2e add.04: on a tall, narrow canvas
+     the way to the drop is mostly downwards, which read as a scroll) */
+  const touch = useRef<{ type: string; title: string; id: number; x: number; y: number; dragging: boolean; lifted: boolean; hold: number } | null>(null);
   const swallowClick = useRef(false);
+  const listRef = useRef<HTMLDivElement>(null);
   const [ghost, setGhost] = useState<{ title: string; x: number; y: number } | null>(null);
   const touchDown = (e: React.PointerEvent, type: string, title: string) => {
     if (e.pointerType !== 'touch' || !onDropAt) return;
-    touch.current = { type, title, id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false };
+    if (touch.current) window.clearTimeout(touch.current.hold);
+    const t = { type, title, id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false, lifted: false, hold: 0 };
+    t.hold = window.setTimeout(() => {
+      if (touch.current !== t || t.dragging) return;
+      t.lifted = true;
+      setGhost({ title: t.title, x: t.x, y: t.y });
+    }, HOLD_MS);
+    touch.current = t;
   };
   const touchMove = (e: React.PointerEvent) => {
     const t = touch.current;
     if (!t || t.id !== e.pointerId) return;
     const dx = e.clientX - t.x, dy = e.clientY - t.y;
     if (!t.dragging) {
-      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
+      if (t.lifted ? Math.abs(dx) + Math.abs(dy) < 4 : Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) {
+        // a move along the list before the hold is a scroll: the item is not lifted any more
+        if (!t.lifted && Math.abs(dy) > 8) window.clearTimeout(t.hold);
+        return;
+      }
       t.dragging = true;
+      window.clearTimeout(t.hold);
       try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
     }
     setGhost({ title: t.title, x: e.clientX, y: e.clientY });
   };
+  /* a lifted item must not scroll the list: touch-action (pan-y) cannot change in the middle of a gesture, and React's touch
+     listeners are passive, so a native one stops the scroll while an item is held or dragged */
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const stop = (e: TouchEvent) => { const t = touch.current; if (t && (t.lifted || t.dragging) && e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchmove', stop, { passive: false });
+    return () => el.removeEventListener('touchmove', stop);
+  }, []);
   const touchEnd = (e: React.PointerEvent, drop: boolean) => {
     const t = touch.current;
     if (!t || t.id !== e.pointerId) return;
+    window.clearTimeout(t.hold);
     touch.current = null;
     setGhost(null);
     if (!t.dragging) return;
@@ -80,7 +108,7 @@ export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDropAt, onDe
             className="w-full rounded-lg border border-border bg-surface-base py-1.5 ps-7 pe-2 text-xs text-text-primary outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary/20" />
         </label>
       </div>
-      <div className="flex-1 overflow-y-auto px-3 pb-3">
+      <div ref={listRef} className="flex-1 overflow-y-auto px-3 pb-3">
         {groups.map((g) => (
           <div key={g.id} role="group" aria-label={g.label}>
             <p className="mb-1.5 mt-3 px-1 text-[10px] font-semibold uppercase tracking-widest text-text-secondary">{g.label}</p>

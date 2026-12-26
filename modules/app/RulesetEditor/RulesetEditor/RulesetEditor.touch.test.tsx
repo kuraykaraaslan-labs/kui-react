@@ -46,3 +46,33 @@ describe('RulesetEditor: a touch the canvas did not see end', () => {
     expect(screen.getByRole('menu')).toBeInTheDocument();
   });
 });
+
+describe('RulesetEditor: a finger drag from the palette', () => {
+  const at = (id: number, x: number, y: number) => ({ button: 0, pointerId: id, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y });
+  const blocks = (c: HTMLElement) => c.querySelectorAll('[data-node-id][role="button"]').length;
+
+  it('a finger held still on an item lifts it: it then follows the finger downwards too and drops on the canvas (NB e2e add.04)', () => {
+    vi.useFakeTimers();
+    const { container } = render(<RulesetEditor initialNodes={NODES} initialEdges={EDGES} chainName="Chain" />);
+    const before = blocks(container);
+    const item = screen.getByRole('button', { name: 'Add Filter node' });
+    fireEvent.pointerDown(item, at(1, 50, 50));
+    act(() => { vi.advanceTimersByTime(260); });
+    fireEvent.pointerMove(item, at(1, 55, 120));
+    fireEvent.pointerUp(item, at(1, 0, 0));
+    expect(blocks(container)).toBe(before + 1);
+  });
+
+  it('a move along the list before the hold is a scroll: nothing is dropped', () => {
+    vi.useFakeTimers();
+    const { container } = render(<RulesetEditor initialNodes={NODES} initialEdges={EDGES} chainName="Chain" />);
+    const before = blocks(container);
+    const item = screen.getByRole('button', { name: 'Add Filter node' });
+    fireEvent.pointerDown(item, at(1, 50, 50));
+    fireEvent.pointerMove(item, at(1, 52, 90));
+    act(() => { vi.advanceTimersByTime(300); });
+    fireEvent.pointerMove(item, at(1, 52, 130));
+    fireEvent.pointerUp(item, at(1, 0, 0));
+    expect(blocks(container)).toBe(before);
+  });
+});
