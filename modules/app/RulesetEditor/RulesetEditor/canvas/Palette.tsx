@@ -13,6 +13,24 @@ import { fillTemplate, useMessages } from '../messages';
 /** how long a finger rests on a palette item before the item lifts and follows it in any direction */
 export const HOLD_MS = 250;
 
+/** below Tailwind's md (768 px) the palette is a bottom sheet over the canvas */
+const SHEET_QUERY = '(max-width: 767.98px)';
+
+/** whether the window is narrow enough for the palette to be a sheet; follows a resize (a turned tablet, a zoom) */
+function useSheetLayout(): boolean {
+  const [sheet, setSheet] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(SHEET_QUERY).matches);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(SHEET_QUERY);
+    const on = (e: MediaQueryListEvent) => setSheet(e.matches);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSheet(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return sheet;
+}
+
 export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDropAt, onDebugChain, addProblem, sheetOpen = false, onCloseSheet }: {
   catalog: Catalog;
   onDragStart: (type: string) => void;
@@ -30,6 +48,10 @@ export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDropAt, onDe
   onCloseSheet?: () => void;
 }) {
   const m = useMessages();
+  const sheetLayout = useSheetLayout();
+  /* a closed sheet is below the screen's edge, not gone: it must take no focus and no press, else a Tab (or a script filling its
+     search) scrolled the editor until the closed sheet showed (NB e2e, 2026-12-26) */
+  const closedSheet = sheetLayout && !sheetOpen;
   const [query, setQuery] = useState('');
   const groups = useMemo(() => paletteGroups(catalog, query), [catalog, query]);
   /* a finger's drag (e2e E3): a move sideways out of the list carries the item, a move along the list scrolls it; a finger held
@@ -87,7 +109,7 @@ export function Palette({ catalog, onDragStart, onDragEnd, onAdd, onDropAt, onDe
   };
 
   return (
-    <aside aria-label={m.paletteLabel}
+    <aside aria-label={m.paletteLabel} inert={closedSheet || undefined}
       className={cn('flex w-48 shrink-0 flex-col overflow-hidden border-e border-border bg-surface-raised',
         'max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:max-h-[65%] max-md:w-auto max-md:rounded-t-xl max-md:border-e-0 max-md:border-t max-md:shadow-xl max-md:transition-transform motion-reduce:transition-none',
         sheetOpen ? 'max-md:translate-y-0' : 'max-md:translate-y-[105%]')}>

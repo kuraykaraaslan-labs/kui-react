@@ -76,3 +76,27 @@ describe('RulesetEditor: a finger drag from the palette', () => {
     expect(blocks(container)).toBe(before);
   });
 });
+
+describe('RulesetEditor: the palette sheet of a narrow screen', () => {
+  const media = (narrow: boolean) => {
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+      matches: narrow, media: q, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+  };
+  afterEach(() => { delete (window as { matchMedia?: unknown }).matchMedia; });
+
+  it('a closed sheet is inert (no focus, no press), an open one is not (NB e2e: a closed sheet scrolled into view)', () => {
+    media(true);
+    render(<RulesetEditor initialNodes={NODES} initialEdges={EDGES} chainName="Chain" />);
+    const palette = screen.getByLabelText('Node palette');
+    expect(palette).toHaveAttribute('inert');
+    fireEvent.click(screen.getByRole('button', { name: 'Add a node' }));
+    expect(palette).not.toHaveAttribute('inert');
+  });
+
+  it('a wide screen\'s palette is never inert', () => {
+    media(false);
+    render(<RulesetEditor initialNodes={NODES} initialEdges={EDGES} chainName="Chain" />);
+    expect(screen.getByLabelText('Node palette')).not.toHaveAttribute('inert');
+  });
+});
