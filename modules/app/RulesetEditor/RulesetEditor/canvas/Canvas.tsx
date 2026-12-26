@@ -27,7 +27,7 @@ export function Canvas({
   onPointerDown, onPointerDownCapture, onPointerMove, onPointerUp, onContextMenu, onWheel, onKeyDown, onDrop, onDragOver, children,
   onNodePointerDown, onOutputPortDown, onInputPortUp, onSelectEdge, onDeleteSelectedEdge, onGroupTabPointerDown, onGroupTabDoubleClick,
   onZoomIn, onZoomOut, onFit, canUndo, canRedo, onUndo, onRedo,
-  guides = [], onPointerCancel, onArrange, canArrange = true, boxMode = false, onToggleBoxMode, miniOn = false, onToggleMini, fullscreen = false, onToggleFullscreen, onShowShortcuts, search, toolbarExtra, diffTint, sidePanelOn = false, onToggleSidePanel,
+  guides = [], onPointerCancel, onPointerEndCapture, onArrange, canArrange = true, boxMode = false, onToggleBoxMode, miniOn = false, onToggleMini, fullscreen = false, onToggleFullscreen, onShowShortcuts, search, toolbarExtra, diffTint, sidePanelOn = false, onToggleSidePanel,
   edgeActivity, litEdges, nodeActivity, activityWindow, rewiring = null, onEdgeEndDown, onOutputPortUp, tipNodeId = null,
 }: {
   containerRef: React.RefObject<HTMLDivElement | null>;
@@ -75,6 +75,8 @@ export function Canvas({
   guides?: GuideLine[];
   /** a cancelled gesture; the pointer-up handler by default */
   onPointerCancel?: (e: React.PointerEvent) => void;
+  /** a pointer's end (up or cancel) in the capture phase, before a port or a handle below can stop it */
+  onPointerEndCapture?: (e: React.PointerEvent) => void;
   /** auto layout; no button without it */
   onArrange?: () => void;
   canArrange?: boolean;
@@ -152,7 +154,8 @@ export function Canvas({
       }}
       onDrop={onDrop} onDragOver={onDragOver} onWheel={onWheel} onKeyDown={onKeyDown}
       onPointerDown={onPointerDown} onPointerDownCapture={onPointerDownCapture} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
-      onPointerCancel={onPointerCancel ?? onPointerUp} onContextMenu={onContextMenu}>
+      onPointerCancel={onPointerCancel ?? onPointerUp} onPointerUpCapture={onPointerEndCapture} onPointerCancelCapture={onPointerEndCapture}
+      onContextMenu={onContextMenu}>
 
       {/* the world: everything below moves and scales with the view. A drawn graph: it never mirrors in a right-to-left
           page (dir="ltr", pinned to the physical left), the toolbar and panels around it do. */}

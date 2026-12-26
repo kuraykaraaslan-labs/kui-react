@@ -593,11 +593,21 @@ export function RulesetEditor({
     if (longPress.current) { window.clearTimeout(longPress.current.timer); longPress.current = null; }
   }
 
+  /* a pointer's end, seen in the capture phase: an input port stops its pointerup while wiring, and the bubbling handler never ran,
+     so the finger stayed in the list and the next touch read as the second finger of a pinch (no long press, no tap; e2e add.11,
+     edge-undo). The pinch and the rest of the release stay with the bubbling handler. */
+  function onPointerEndCapture(e: React.PointerEvent) {
+    pointers.current.delete(e.pointerId);
+    cancelLongPress();
+  }
+
   /* every pointer (nodes and ports too): two fingers pinch, a touch held still opens the menu */
   function onPointerDownCapture(e: React.PointerEvent) {
     // a press inside the menu is a click on one of its items: the menu must still be there for it
     if ((e.target as Element).closest('[role="menu"]')) return;
     setMenu(null);
+    // a primary pointer is the first finger down: none other is, whatever an end the canvas never saw (released outside it) left behind
+    if (e.isPrimary) { pointers.current.clear(); pinch.current = null; }
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
       cancelLongPress();
@@ -1024,6 +1034,7 @@ export function RulesetEditor({
         onRedo={ed.redo}
         guides={snap.guides}
         onPointerCancel={onPointerCancel}
+        onPointerEndCapture={onPointerEndCapture}
         onArrange={arrange}
         canArrange={nodes.length > 0}
         boxMode={box.boxMode}
