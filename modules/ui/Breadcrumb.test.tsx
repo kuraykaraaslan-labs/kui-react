@@ -138,4 +138,27 @@ describe('Breadcrumb', () => {
     expect(link).toHaveAttribute('data-router', 'yes');
     expect(link).toContainElement(screen.getByTestId('icon'));
   });
+
+  it('compact shows the levels between home and the page, all of them links', () => {
+    const { container } = render(<Breadcrumb compact items={[{ label: 'Home', href: '/' }, { label: 'Cases', href: '/c' }, { label: 'Retail', href: '/c/r' }, { label: 'Cold chain' }]} />);
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Cases', 'Retail']);
+    expect(container.querySelector('[aria-current]')).toBeNull();
+    expect(container.querySelectorAll('svg[data-icon="chevron-right"]')).toHaveLength(1);
+    expect(container.querySelector('svg[data-icon="chevron-left"]')).toBeNull();
+  });
+
+  it('compact with one level is a back link', () => {
+    const { container } = render(<Breadcrumb compact items={items} />);
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Users']);
+    expect(container.querySelector('svg[data-icon="chevron-left"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('svg[data-icon="chevron-right"]')).toBeNull();
+  });
+
+  it('compact on a top-level page renders nothing, unless there is a leading node', () => {
+    const top = [{ label: 'Home', href: '/' }, { label: 'Docs' }];
+    const { container, rerender } = render(<Breadcrumb compact items={top} />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<Breadcrumb compact items={top} leading={<button type="button">Pages</button>} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  });
 });
