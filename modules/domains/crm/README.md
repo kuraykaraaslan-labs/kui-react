@@ -12,7 +12,8 @@ markup, the `crm-*` root classes and the `data-part` / `data-*` hooks.
 ```
 record/      RecordHeader
 activity/    ActivityTimeline, ActivityComposer, TaskList, DueCalendar, activityKinds (icon, tone, label per kind)
-pipeline/    PipelineBoard, DealCard, pipeline.ts (stage totals, weighted forecast, rotting)
+pipeline/    PipelineBoard, DealCard, ActivityBar (internal), pipeline.ts (stage totals, weighted forecast, rotting, next
+             activity state, search, quote status tones)
 lead/        LeadCard, leadSla
 merge/       MergeDialog, merge.ts (default choice, preview, conflicts)
 segment/     SegmentBuilder, segment.ts (operators per field type, validate, describe, match)
@@ -94,6 +95,28 @@ the location, system and device photos, the invoice, serials. Nothing is mandato
 `PipelineBoard` moves a deal by drag or by Alt + Left / Right (announced). The board moves the card at once and calls
 `onDealMove(deal, toStageId, index, { lostReason? })`; returning or resolving `false`, or throwing, puts it back. A move
 into a `lost` stage asks for the reason first; cancelling puts the deal back without calling the host.
+
+## The full pipeline board
+
+`<PipelineBoard variant="board">` is the pipeline screen (brought back from the WordPress port); without `variant` the
+board looks and works as it did. Every control below shows only when its callback is given.
+
+- `height` (px or CSS length): the whole section, filters included; each stage scrolls under its header.
+- Header: name, probability, total, count, weighted total, and (with `now`) the bar of next activities: overdue, today,
+  planned, nothing planned. A part of it shows only those deals of its stage; pressed again, all. `dealActivityState`
+  goes by calendar day in `timeZone`. The owner and idle filters change the totals; the search (`searchable`) and the
+  bar only hide cards.
+- Folding from the stage's menu; lost stages start folded. `foldedStageIds` + `onFoldedStagesChange` to control or
+  remember it.
+- `onDealAdd(stage, values)`: "+" on open stages, a form with `quickAddFields`. Values are trimmed text; the host checks
+  them and adds the deal to `deals`.
+- `onStageAdd(name)`, `onStageRename(stage, name)`, `onStageReorder(stageIds, stage)`, `onStageRemove(stage)` on open
+  stages, `stageMenuItems(stage)` for more entries. The host confirms a removal (`ConfirmDialog`).
+- A refusal is `false`, a throw or a rejection; an `Error`'s message is shown, in the form for an add or a rename, over
+  the board for a move of a stage or a removal.
+- `onDealPriorityChange(deal, 0..3)`: the priority stars. `moveControl`: "Move to" on a card, on touch screens.
+- Texts: `messages` (board), `dealCardMessages`, `dealCardLabels` (activity kinds, quote statuses), and the labels of
+  `quickAddFields`.
 
 ## Parity
 

@@ -135,6 +135,27 @@ export const CrmStageSchema = z.object({
   rottingDays: z.number().int().positive().optional(),
 })
 
+/** Where a quote stands; `superseded` is one a newer version replaced. */
+export const CrmQuoteStatusEnum = z.enum([
+  'draft', 'approval', 'approved', 'sent', 'accepted', 'ordered', 'paid', 'expired', 'superseded', 'withdrawn',
+])
+
+/** A deal's current quote, as its card shows it. */
+export const CrmDealQuoteSchema = z.object({
+  number: z.string(),
+  version: z.number().int().positive().optional(),
+  status: CrmQuoteStatusEnum,
+})
+
+/** A deal's next open activity: the one due first. */
+export const CrmDealActivitySchema = z.object({
+  kind: z.enum(['task', 'call', 'meeting', 'email']),
+  /** What to do; the kind's name when absent. */
+  subject: z.string().optional(),
+  /** ISO time or date; absent means planned without a date. */
+  dueAt: z.string().optional(),
+})
+
 export const CrmDealSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -151,6 +172,10 @@ export const CrmDealSchema = z.object({
   partner: z.string().optional(),
   nextStep: z.string().optional(),
   tags: z.array(CrmTagSchema).optional(),
+  /** 0 (none) to 3 stars. */
+  priority: z.number().int().min(0).max(3).optional(),
+  quote: CrmDealQuoteSchema.optional(),
+  nextActivity: CrmDealActivitySchema.optional(),
 })
 
 /* ─── leads ─── */
@@ -425,6 +450,9 @@ export type CrmCallOutcome = z.infer<typeof CrmCallOutcomeEnum>
 export type CrmActivity = z.infer<typeof CrmActivitySchema>
 export type CrmStageKind = z.infer<typeof CrmStageKindEnum>
 export type CrmStage = z.input<typeof CrmStageSchema>
+export type CrmQuoteStatus = z.infer<typeof CrmQuoteStatusEnum>
+export type CrmDealQuote = z.infer<typeof CrmDealQuoteSchema>
+export type CrmDealActivity = z.infer<typeof CrmDealActivitySchema>
 export type CrmDeal = z.infer<typeof CrmDealSchema>
 export type CrmLeadStatus = z.infer<typeof CrmLeadStatusEnum>
 export type CrmLead = z.infer<typeof CrmLeadSchema>

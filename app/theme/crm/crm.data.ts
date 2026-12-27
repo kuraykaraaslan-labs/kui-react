@@ -45,14 +45,14 @@ export const STAGES: CrmStage[] = [
 ];
 
 export const DEALS: CrmDeal[] = [
-  { id: 'd-101', title: '40 gateways for cold rooms', stageId: 'proposal', value: { amount: 18400, currency: 'EUR' }, company: 'Lindenhof Cold Chain B.V.', person: 'Jonas Vermeer', owner: SELIN, expectedClose: '2027-01-15', idleDays: 3, nextStep: 'Call about the quote on Monday' },
-  { id: 'd-102', title: 'Energy dashboards, 3 sites', stageId: 'qualified', value: { amount: 6400, currency: 'EUR' }, company: 'Polder Facilities', owner: HANNA, expectedClose: '2027-02-01', idleDays: 12 },
-  { id: 'd-103', title: 'Water meter readers, pilot', stageId: 'new', value: { amount: 92000, currency: 'TRY' }, company: 'Ege Su Hizmetleri', owner: EMRE, idleDays: 1, partner: 'Nordwind Distribution' },
-  { id: 'd-104', title: 'Modbus gateways for a bottling line', stageId: 'negotiation', value: { amount: 11200, currency: 'USD' }, company: 'Tekirova Ambalaj', owner: EMRE, expectedClose: '2026-12-30', idleDays: 2, tags: [{ id: 'q4', label: 'Q4', tone: 'info' }] },
-  { id: 'd-105', title: 'Greenhouse sensors, phase 2', stageId: 'proposal', value: { amount: 7900, currency: 'EUR' }, company: 'Westland Growers Co-op', owner: SELIN, expectedClose: '2027-01-31', idleDays: 16 },
+  { id: 'd-101', title: '40 gateways for cold rooms', stageId: 'proposal', value: { amount: 18400, currency: 'EUR' }, company: 'Lindenhof Cold Chain B.V.', person: 'Jonas Vermeer', owner: SELIN, expectedClose: '2027-01-15', idleDays: 3, nextStep: 'Call about the quote on Monday', priority: 3, quote: { number: 'Q-2026-0010', version: 1, status: 'sent' }, nextActivity: { kind: 'call', subject: 'Follow up on the quote', dueAt: '2026-12-21' } },
+  { id: 'd-102', title: 'Energy dashboards, 3 sites', stageId: 'qualified', value: { amount: 6400, currency: 'EUR' }, company: 'Polder Facilities', owner: HANNA, expectedClose: '2027-02-01', idleDays: 12, priority: 2, nextActivity: { kind: 'call', subject: 'Call back about the scope', dueAt: '2026-12-16' } },
+  { id: 'd-103', title: 'Water meter readers, pilot', stageId: 'new', value: { amount: 92000, currency: 'TRY' }, company: 'Ege Su Hizmetleri', owner: EMRE, idleDays: 1, partner: 'Nordwind Distribution', priority: 1, nextActivity: { kind: 'meeting', subject: 'Demo with the team', dueAt: '2026-12-18T13:00:00Z' } },
+  { id: 'd-104', title: 'Modbus gateways for a bottling line', stageId: 'negotiation', value: { amount: 11200, currency: 'USD' }, company: 'Tekirova Ambalaj', owner: EMRE, expectedClose: '2026-12-30', idleDays: 2, tags: [{ id: 'q4', label: 'Q4', tone: 'info' }], priority: 2, quote: { number: 'Q-2026-0011', version: 2, status: 'accepted' }, nextActivity: { kind: 'task', subject: 'Send the contract', dueAt: '2026-12-18' } },
+  { id: 'd-105', title: 'Greenhouse sensors, phase 2', stageId: 'proposal', value: { amount: 7900, currency: 'EUR' }, company: 'Westland Growers Co-op', owner: SELIN, expectedClose: '2027-01-31', idleDays: 16, quote: { number: 'Q-2026-0007', version: 1, status: 'expired' } },
   { id: 'd-106', title: 'Fleet trackers, 120 vans', stageId: 'won', value: { amount: 21600, currency: 'EUR' }, company: 'Rijnmond Couriers', owner: HANNA },
   { id: 'd-107', title: 'Boiler room monitoring', stageId: 'lost', value: { amount: 3100, currency: 'EUR' }, company: 'Halvemaan Hotels', owner: SELIN },
-  { id: 'd-108', title: 'Pump station telemetry', stageId: 'qualified', value: { amount: 245000, currency: 'TRY' }, company: 'Ege Su Hizmetleri', owner: EMRE, expectedClose: '2027-03-01', idleDays: 4 },
+  { id: 'd-108', title: 'Pump station telemetry', stageId: 'qualified', value: { amount: 245000, currency: 'TRY' }, company: 'Ege Su Hizmetleri', owner: EMRE, expectedClose: '2027-03-01', idleDays: 4, nextActivity: { kind: 'email', subject: 'Send the data sheets', dueAt: '2027-01-04' } },
 ];
 
 export const LEADS: CrmLead[] = [

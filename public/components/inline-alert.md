@@ -9,6 +9,10 @@
 
 Compact inline alert strip used next to form fields or inside cards. success / error / warning / info variants; icon + single-line message.
 
+## Used by
+
+- `kanban-board`
+
 ## Variants
 
 ### Tüm variantlar

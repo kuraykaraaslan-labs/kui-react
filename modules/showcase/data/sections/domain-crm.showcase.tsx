@@ -213,6 +213,61 @@ function BoardDemo({ hideFilters = false }: { hideFilters?: boolean }) {
   );
 }
 
+/** The deals of the full board: what each is worth to look at next. */
+const BOARD_DEALS: CrmDeal[] = DEALS.map((d) => ({
+  ...d,
+  ...({
+    d1: { priority: 3, quote: { number: 'Q-2026-0010', version: 1, status: 'sent' }, nextActivity: { kind: 'call', subject: 'Follow up on the quote', dueAt: '2026-12-21' } },
+    d2: { priority: 2, nextActivity: { kind: 'call', subject: 'Call back about the scope', dueAt: '2026-12-16' } },
+    d3: { priority: 1, nextActivity: { kind: 'meeting', subject: 'Demo with the team', dueAt: '2026-12-18T13:00:00Z' } },
+    d4: { quote: { number: 'Q-2026-0011', version: 2, status: 'accepted' }, nextActivity: { kind: 'task', subject: 'Send the contract', dueAt: '2026-12-18' } },
+  } satisfies Record<string, Partial<CrmDeal>> as Record<string, Partial<CrmDeal>>)[d.id],
+}));
+
+function FullBoardDemo() {
+  const [stages, setStages] = useState(STAGES);
+  const [deals, setDeals] = useState(BOARD_DEALS);
+  return (
+    <PipelineBoard
+      variant="board"
+      height={560}
+      searchable
+      stages={stages}
+      deals={deals}
+      now={NOW}
+      timeZone={TZ}
+      onDealMove={(deal, to) => setDeals((all) => all.map((d) => (d.id === deal.id ? { ...d, stageId: to, idleDays: 0 } : d)))}
+      onDealPriorityChange={(deal, priority) => setDeals((all) => all.map((d) => (d.id === deal.id ? { ...d, priority } : d)))}
+      onDealAdd={(stage, v) => {
+        if (!v.title) throw new Error('Give the deal a title.');
+        setDeals((all) => [{ id: `n${all.length}`, title: v.title, stageId: stage.id, value: { amount: Number(v.value) || 0, currency: 'EUR' }, company: v.company, person: v.person }, ...all]);
+      }}
+      onStageAdd={(name) => {
+        if (!name) throw new Error('Give the stage a name.');
+        setStages((all) => [...all.slice(0, -2), { id: `s${all.length}`, name, probability: 50 }, ...all.slice(-2)]);
+      }}
+      onStageRename={(stage, name) => {
+        if (!name) throw new Error('Give the stage a name.');
+        setStages((all) => all.map((s) => (s.id === stage.id ? { ...s, name } : s)));
+      }}
+      onStageReorder={(ids) => setStages((all) => ids.map((id) => all.find((s) => s.id === id)!))}
+      onStageRemove={(stage) => {
+        if (deals.some((d) => d.stageId === stage.id)) throw new Error(`Move the deals out of ${stage.name} first.`);
+        setStages((all) => all.filter((s) => s.id !== stage.id));
+      }}
+    />
+  );
+}
+
+function BoardCardDemo() {
+  const [deal, setDeal] = useState<CrmDeal>({ ...BOARD_DEALS[1], quote: { number: 'Q-2026-0007', version: 1, status: 'draft' } });
+  return (
+    <div className="max-w-xs rounded-lg border border-s-[3px] border-border border-s-warning bg-surface-base p-3">
+      <DealCard deal={deal} stage={STAGES[0]} variant="board" now={NOW} timeZone={TZ} onPriorityChange={(_, priority) => setDeal((d) => ({ ...d, priority }))} />
+    </div>
+  );
+}
+
 function MergeDemo({ survivor = 'left' }: { survivor?: 'left' | 'right' }) {
   const [open, setOpen] = useState(false);
   const [last, setLast] = useState<MergeDialogResult | null>(null);
@@ -415,12 +470,34 @@ export function buildCrmDomainData(): ShowcaseComponent[] {
       title: 'PipelineBoard',
       category: 'Domain',
       abbr: 'CPb',
-      description: 'Deals in stages on the KanbanBoard: drag or Alt + Left / Right, totals and weighted totals per currency, a lost move asks for the reason.',
+      description: 'Deals in stages on the KanbanBoard: drag or Alt + Left / Right, totals and weighted totals per currency, a lost move asks for the reason. `variant="board"` is the full pipeline screen: stages that scroll under their headers, a bar of next activities that filters its stage, folding, search, and (each with its callback) quick add, priority stars and stage editing.',
       filePath: 'modules/domains/crm/pipeline/PipelineBoard.tsx',
       sourceCode: `${imp('PipelineBoard')}\n<PipelineBoard stages={stages} deals={deals} onDealMove={move} />`,
       variants: [
         { title: 'With owner and idle filters', layout: 'stack', preview: <BoardDemo />, code: `<PipelineBoard stages={stages} deals={deals} onDealMove={move} onDealOpen={open} />` },
         { title: 'Board only', layout: 'stack', preview: <BoardDemo hideFilters />, code: `<PipelineBoard stages={stages} deals={deals} hideFilters onDealMove={move} />` },
+        {
+          title: 'Full board: next activities, folding, quick add, stage editing',
+          layout: 'stack',
+          preview: <FullBoardDemo />,
+          code: `<PipelineBoard
+  variant="board"
+  height="calc(100dvh - 12rem)"      // stages scroll on their own under their headers
+  searchable
+  stages={stages}
+  deals={deals}                       // priority, quote, nextActivity: { kind, subject, dueAt }
+  now={serverNow}                     // overdue / today of the next activities
+  foldedStageIds={folded}             // optional: without it the board keeps it, lost starts folded
+  onFoldedStagesChange={remember}
+  onDealMove={move}
+  onDealPriorityChange={(deal, priority) => api.setPriority(deal.id, priority)}
+  onDealAdd={async (stage, values) => { await api.addDeal(stage.id, values); }}  // a rejection's message shows in the form
+  onStageAdd={(name) => api.addStage(name)}
+  onStageRename={(stage, name) => api.renameStage(stage.id, name)}
+  onStageReorder={(ids) => api.orderStages(ids)}
+  onStageRemove={(stage) => api.removeStage(stage.id)}   // a rejection's message shows over the board
+/>`,
+        },
       ],
     },
     {
@@ -428,7 +505,7 @@ export function buildCrmDomainData(): ShowcaseComponent[] {
       title: 'DealCard',
       category: 'Domain',
       abbr: 'CDc',
-      description: 'One deal: company, value, expected close, owner, next step, partner of a registered deal, tags and the idle mark.',
+      description: 'One deal: company, value, expected close, owner, next step, quote, next activity with its state, priority stars, partner of a registered deal, tags and the idle mark.',
       filePath: 'modules/domains/crm/pipeline/DealCard.tsx',
       sourceCode: `${imp('DealCard')}\n<DealCard deal={deal} stage={stage} />`,
       variants: [
@@ -443,6 +520,18 @@ export function buildCrmDomainData(): ShowcaseComponent[] {
           layout: 'side',
           preview: <div className="max-w-xs rounded-md border border-border bg-surface-base p-3"><DealCard deal={{ ...DEALS[2], idleDays: 11 }} stage={STAGES[0]} /></div>,
           code: `<DealCard deal={{ …deal, partner: 'Nordwind Distribution', idleDays: 11 }} stage={{ rottingDays: 10, … }} />`,
+        },
+        {
+          title: 'Board card: quote, next activity, priority stars',
+          layout: 'side',
+          preview: <BoardCardDemo />,
+          code: `<DealCard
+  variant="board"
+  deal={{ …deal, priority: 2, quote: { number: 'Q-2026-0007', version: 1, status: 'draft' }, nextActivity: { kind: 'call', subject: 'Call back', dueAt: '2026-12-16' } }}
+  stage={stage}
+  now={serverNow}
+  onPriorityChange={(deal, priority) => save(deal.id, priority)}   // the chosen star again gives 0
+/>`,
         },
       ],
     },
