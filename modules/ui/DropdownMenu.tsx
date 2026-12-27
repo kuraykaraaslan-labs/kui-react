@@ -264,7 +264,7 @@ export function DropdownMenu({
   const place = useCallback(() => {
     const el = containerRef.current;
     const rect = el?.getBoundingClientRect();
-    if (rect) setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, rtl: isRtlElement(el), host: el.closest(`[${MENU_PORTAL_HOST_ATTR}]`) });
+    if (el && rect) setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, rtl: isRtlElement(el), host: el.closest(`[${MENU_PORTAL_HOST_ATTR}]`) });
   }, []);
 
   // A menu opened from outside (controlled `open`) measures its trigger before it paints.

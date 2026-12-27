@@ -27,6 +27,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 ### Fixed
 - KanbanBoard: a keyboard move that the host refuses keeps focus on the card, and folding a column keeps it on the column.
 - PipelineBoard: the question for the lost reason no longer puts the card back in its old stage while it is open.
+- SNMP mapping: Escape and the close button in a table's column go back to the table, as Back does; they closed the whole drawer
+  and dropped the table being added.
+- SNMP mapping: a value's or a table column's Done is held while its scale is not a number or an enum line is not "n=word".
+  Before, the row kept its last good value and Done applied it without what was typed.
 - DropdownMenu: a portalled menu opened inside an element marked `data-kui-portal` (`MENU_PORTAL_HOST_ATTR`) is drawn in that element
   instead of `document.body`. A host modal that holds the page's pointer and focus to itself (a Radix dialog) marks its content with
   it, so the menu's items can be pressed and reached by keyboard there.
