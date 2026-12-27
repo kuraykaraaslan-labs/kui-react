@@ -7,7 +7,7 @@
 - **status:** stable
 - **since:** 2026-05
 
-Five-star rating indicator. Read-only by default with decimal/half-star rendering; pass `readonly={false}` + `onChange` for interactive whole-star selection.
+Five-star rating indicator. Read-only by default with decimal/half-star rendering; pass `readonly={false}` + `onChange` for interactive whole-star selection. `max` sets how many stars; `clearable` lets the chosen star be pressed again for 0.
 
 ## When to use
 
@@ -26,7 +26,7 @@ For non-star scales (e.g. NPS, percentages) use ContentScoreBar or a custom indi
 ## Accessibility
 
 - WCAG: AA
-- ARIA patterns: role="img" (readonly), role="radiogroup" / role="radio" (interactive)
+- ARIA patterns: role="img" (readonly), role="radiogroup" / role="radio" (interactive), role="group" with aria-pressed buttons (clearable)
 
 ## Design tokens consumed
 
@@ -53,6 +53,20 @@ const [value, setValue] = useState(0);
   readonly={false}
   onChange={setValue}
   aria-label="Pick a rating"
+/>
+```
+
+### Three stars, clearable (a priority)
+
+```tsx
+<StarRating
+  value={priority}
+  max={3}
+  readonly={false}
+  clearable                                // the chosen star again: onChange(0)
+  onChange={setPriority}
+  aria-label="Priority"
+  starLabel={(n) => `Priority ${n} of 3`}
 />
 ```
 

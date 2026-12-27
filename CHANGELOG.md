@@ -9,12 +9,24 @@ All notable changes to this project will be documented here. Format follows [Kee
   country, website; the partner admin saves or removes the logo), `PartnerFigures` (completed projects, renewals, estimated gain per
   currency, open projects, discount, partner since), `PartnerProjectList` and `PartnerRenewalList`. `/theme/partner` opens with them.
 - RequestForm: a field of the type `tel` (6 to 15 digits), new message `tel`.
+- PipelineBoard, the full pipeline screen (brought back from the WordPress `kui-crm`): `variant="board"`, `height`, `now` /
+  `timeZone`, `activityBar`, `searchable`, `foldedStageIds` / `onFoldedStagesChange`, `onDealAdd` / `quickAddFields`,
+  `onStageAdd` / `onStageRename` / `onStageReorder` / `onStageRemove`, `stageMenuItems`, `onDealPriorityChange`, `moveControl`,
+  `dealCardLabels`. Without them the board is as before.
+- DealCard: `deal.priority` (stars; `onPriorityChange`), `deal.quote`, `deal.nextActivity` with its state against `now`,
+  `variant="board"`, `footer`. Helpers `dealActivityState`, `formatDealDay`, `matchesDeal`.
+- KanbanBoard: `variant="board"`, `height`, `collapsedIds` / `onCollapsedChange`, `onCardAdd` / `cardFields`, `onColumnAdd` /
+  `onColumnRename` / `onColumnReorder` (header drag and menu) / `onColumnRemove`, `moveControl`; columns take `meta`, `countText`,
+  `emptyText`, `locked`, `addable`, `menuItems`, cards `tone`; `renderCard` gets a second argument with `moveControl`.
+- StarRating: `max`, `clearable`, `starLabel`.
 
 ### Changed
 - RequestForm: a `country` field is a `CountrySelector` instead of a two-letter text box; new message `chooseCountry`. The value is
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- KanbanBoard: a keyboard move that the host refuses keeps focus on the card, and folding a column keeps it on the column.
+- PipelineBoard: the question for the lost reason no longer puts the card back in its old stage while it is open.
 - DropdownMenu: a portalled menu opened inside an element marked `data-kui-portal` (`MENU_PORTAL_HOST_ATTR`) is drawn in that element
   instead of `document.body`. A host modal that holds the page's pointer and focus to itself (a Radix dialog) marks its content with
   it, so the menu's items can be pressed and reached by keyboard there.

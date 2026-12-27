@@ -105,7 +105,7 @@ Stateless or locally-stateful primitive components. No business logic, no extern
 | Progress | `Progress.tsx` | `value`, `variant`, `size`, `shape` (bar\|circle), `showLabel` |
 | ScrollArea | `ScrollArea.tsx` | `orientation` (vertical\|horizontal\|both) |
 | Separator | `Separator.tsx` | `orientation`, `decorative`, `label` |
-| StarRating | `StarRating.tsx` | `value` (0–5), `readonly`, `onChange`, `size` |
+| StarRating | `StarRating.tsx` | `value` (0 to `max`, default 5), `readonly`, `onChange`, `size`, `clearable` (the chosen star again gives 0), `starLabel` |
 | Statistic | `Statistic.tsx` | `label`, `value`, `precision`, `prefix`, `suffix`, `trend`, `loading` |
 | Countdown | `Countdown/` | `endsAt`, `now` (server time), `showSeconds`, `variant` (compact\|boxed), `size` (sm\|md), `locale`, `labels`, `endedLabel`, `onEnd` |
 
@@ -224,7 +224,7 @@ Full page-section components that combine multiple UI molecules into usable work
 |-----------|------|-------------|
 | Calendar | `Calendar/` | Month / week / day / resource / agenda views with drag-create + RRULE recurrence — see `Calendar/PLAN.md` |
 | Gantt | `Gantt/` | WBS tree + timeline bars + dependencies + critical path + export — see `Gantt/PLAN.MD` |
-| KanbanBoard | `KanbanBoard/` | Column-based card board with drag-to-reorder + cross-column moves; `onCardMove` returning / resolving `false` or throwing reverts; `reorderWithinColumn` |
+| KanbanBoard | `KanbanBoard/` | Column-based card board with drag-to-reorder + cross-column moves; `onCardMove` returning / resolving `false` or throwing reverts; `reorderWithinColumn`; `variant="board"` + `height` (columns scroll, snap on a phone, fold in their menu), `collapsedIds`, `onCardAdd` (quick add), `onColumnAdd` / `Rename` / `Reorder` / `Remove`, `moveControl` (touch) |
 
 ### Theming + a11y
 

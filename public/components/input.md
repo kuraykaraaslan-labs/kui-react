@@ -13,6 +13,7 @@ Text input field with label, hint, error, prefix icon, password toggle, and 3 si
 
 - `entity-aliases`
 - `form-builder`
+- `kanban-board`
 - `reviews-review-submit-form`
 - `rich-text-editor`
 

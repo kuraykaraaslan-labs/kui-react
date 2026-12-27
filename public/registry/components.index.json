@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-27T10:35:37.269Z",
+  "generatedAt": "2026-12-27T20:08:39.026Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -231,6 +231,7 @@
         "entity-aliases",
         "form-builder",
         "gantt",
+        "kanban-board",
         "landing-promo-banner",
         "landing-promo-ticket",
         "locale-switcher",
@@ -390,7 +391,7 @@
       "category": "Atom",
       "filePath": "modules/ui/StarRating.tsx",
       "abbr": "SR",
-      "description": "Five-star rating indicator. Read-only by default with decimal/half-star rendering; pass `readonly={false}` + `onChange` for interactive whole-star selection.",
+      "description": "Five-star rating indicator. Read-only by default with decimal/half-star rendering; pass `readonly={false}` + `onChange` for interactive whole-star selection. `max` sets how many stars; `clearable` lets the chosen star be pressed again for 0.",
       "status": "stable",
       "since": "2026-05",
       "whenToUse": "Surface a 0–5 star score (e.g. product / hotel / restaurant ratings) or let users submit a new rating.",
@@ -400,7 +401,8 @@
         "wcagLevel": "AA",
         "ariaPatterns": [
           "role=\"img\" (readonly)",
-          "role=\"radiogroup\" / role=\"radio\" (interactive)"
+          "role=\"radiogroup\" / role=\"radio\" (interactive)",
+          "role=\"group\" with aria-pressed buttons (clearable)"
         ]
       },
       "designTokens": [
@@ -413,7 +415,7 @@
         "reviews-review-submit-form",
         "reviews-review-summary-card"
       ],
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "label",
@@ -555,6 +557,7 @@
       "usedBy": [
         "entity-aliases",
         "form-builder",
+        "kanban-board",
         "reviews-review-submit-form",
         "rich-text-editor"
       ],
@@ -2007,6 +2010,9 @@
         "--surface-raised",
         "--text-primary"
       ],
+      "usedBy": [
+        "kanban-board"
+      ],
       "variantCount": 4
     },
     {
@@ -2399,6 +2405,9 @@
       "status": "stable",
       "since": "2026-05",
       "designTokens": [],
+      "usedBy": [
+        "kanban-board"
+      ],
       "variantCount": 1
     },
     {
@@ -2983,12 +2992,16 @@
       "category": "App",
       "filePath": "modules/app/KanbanBoard/index.tsx",
       "abbr": "KB",
-      "description": "Trello / Linear-style kanban board. M1 ships HTML5-native drag and drop between columns with an inline drop-position indicator (thin line between cards) and full optimistic-UI rewind on rejected onCardMove. Use the canMove hook to gate transitions client-side, or return false (or a promise of false) or throw from onCardMove to revert; `reorderWithinColumn={false}` limits moves to between columns. Future milestones: column reorder + collapse + WIP limits (M2), swimlanes + filters + search (M3), inline edit + bulk select + card detail panel (M4), keyboard nav + ARIA announcements (M5), virtualization + auto-archive + dependencies (M6). Pixel-identical EJS sibling at modules/app/KanbanBoard/KanbanBoard.ejs.",
+      "description": "Trello / Linear-style kanban board. M1 ships HTML5-native drag and drop between columns with an inline drop-position indicator (thin line between cards) and full optimistic-UI rewind on rejected onCardMove. Use the canMove hook to gate transitions client-side, or return false (or a promise of false) or throw from onCardMove to revert; `reorderWithinColumn={false}` limits moves to between columns. `variant=\"board\"` with `height` fills the screen: columns scroll under their headers, snap on a phone and fold from their menu; quick add, column add / rename / reorder / remove and a touch \"Move to\" each come with their callback. Future milestones: swimlanes + filters + search (M3), bulk select + card detail panel (M4), virtualization + auto-archive + dependencies (M6). EJS sibling at modules/app/KanbanBoard/KanbanBoard.ejs (the default variant).",
       "status": "beta",
       "since": "2026-05",
       "composes": [
         "badge",
-        "avatar"
+        "avatar",
+        "button",
+        "input",
+        "dropdown-menu",
+        "inline-alert"
       ],
       "a11y": {
         "wcagLevel": "AA",
@@ -3006,9 +3019,21 @@
           {
             "keys": "Drag (mouse)",
             "action": "Pick up a card and drop on any column slot"
+          },
+          {
+            "keys": "Alt + Arrow keys",
+            "action": "Move the focused card to the neighbouring column, or up / down in its own"
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Open the focused card (onCardClick)"
+          },
+          {
+            "keys": "Escape",
+            "action": "Close a quick add or name form; focus returns to its button"
           }
         ],
-        "notes": "M1 uses HTML5 drag-and-drop; each column is role=\"region\" with aria-label, the list is role=\"list\", cards are role=\"listitem\". aria-grabbed (deprecated but still announced by some screen readers) flips on the active card; aria-dropeffect=\"move\" is set on all columns while a drag is in flight. Full keyboard parity ships in M5."
+        "notes": "M1 uses HTML5 drag-and-drop; each column is role=\"region\" with aria-label, the list is role=\"list\", cards are role=\"listitem\". aria-grabbed (deprecated but still announced by some screen readers) flips on the active card; aria-dropeffect=\"move\" is set on all columns while a drag is in flight. Moves with Alt + arrows, from the \"Move to\" menu and of columns are announced in a polite live region, and focus stays on what moved. Columns also move from their menu, not only by dragging the header."
       },
       "designTokens": [
         "--surface-base",
@@ -3027,7 +3052,7 @@
         "--error-subtle",
         "--success-subtle"
       ],
-      "variantCount": 5
+      "variantCount": 6
     },
     {
       "id": "calendar",
@@ -5619,11 +5644,11 @@
       "category": "Domain",
       "filePath": "modules/domains/crm/pipeline/PipelineBoard.tsx",
       "abbr": "CPb",
-      "description": "Deals in stages on the KanbanBoard: drag or Alt + Left / Right, totals and weighted totals per currency, a lost move asks for the reason.",
+      "description": "Deals in stages on the KanbanBoard: drag or Alt + Left / Right, totals and weighted totals per currency, a lost move asks for the reason. `variant=\"board\"` is the full pipeline screen: stages that scroll under their headers, a bar of next activities that filters its stage, folding, search, and (each with its callback) quick add, priority stars and stage editing.",
       "status": "stable",
       "since": "2026-12",
       "designTokens": [],
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "crm-deal-card",
@@ -5632,11 +5657,11 @@
       "category": "Domain",
       "filePath": "modules/domains/crm/pipeline/DealCard.tsx",
       "abbr": "CDc",
-      "description": "One deal: company, value, expected close, owner, next step, partner of a registered deal, tags and the idle mark.",
+      "description": "One deal: company, value, expected close, owner, next step, quote, next activity with its state, priority stars, partner of a registered deal, tags and the idle mark.",
       "status": "stable",
       "since": "2026-12",
       "designTokens": [],
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "crm-lead-card",
