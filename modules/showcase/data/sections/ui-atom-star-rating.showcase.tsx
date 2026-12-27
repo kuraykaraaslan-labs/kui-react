@@ -21,6 +21,13 @@ function InteractiveDemo() {
   );
 }
 
+function PriorityDemo() {
+  const [value, setValue] = useState(2);
+  return (
+    <StarRating value={value} max={3} readonly={false} clearable onChange={setValue} aria-label="Priority" starLabel={(n) => `Priority ${n} of 3`} />
+  );
+}
+
 export function buildStarRatingData(): ShowcaseComponent[] {
   return [
     {
@@ -29,7 +36,7 @@ export function buildStarRatingData(): ShowcaseComponent[] {
       category: 'Atom',
       abbr: 'SR',
       description:
-        'Five-star rating indicator. Read-only by default with decimal/half-star rendering; pass `readonly={false}` + `onChange` for interactive whole-star selection.',
+        'Five-star rating indicator. Read-only by default with decimal/half-star rendering; pass `readonly={false}` + `onChange` for interactive whole-star selection. `max` sets how many stars; `clearable` lets the chosen star be pressed again for 0.',
       filePath: 'modules/ui/StarRating.tsx',
       since: '2026-05',
       sourceCode: `import { StarRating } from '@/modules/ui/StarRating';
@@ -44,7 +51,7 @@ export function buildStarRatingData(): ShowcaseComponent[] {
       designTokens: ['--warning', '--text-disabled', '--border-focus'],
       a11y: {
         wcagLevel: 'AA',
-        ariaPatterns: ['role="img" (readonly)', 'role="radiogroup" / role="radio" (interactive)'],
+        ariaPatterns: ['role="img" (readonly)', 'role="radiogroup" / role="radio" (interactive)', 'role="group" with aria-pressed buttons (clearable)'],
       },
       variants: [
         {
@@ -69,6 +76,19 @@ export function buildStarRatingData(): ShowcaseComponent[] {
   readonly={false}
   onChange={setValue}
   aria-label="Pick a rating"
+/>`,
+        },
+        {
+          title: 'Three stars, clearable (a priority)',
+          preview: <PriorityDemo />,
+          code: `<StarRating
+  value={priority}
+  max={3}
+  readonly={false}
+  clearable                                // the chosen star again: onChange(0)
+  onChange={setPriority}
+  aria-label="Priority"
+  starLabel={(n) => \`Priority \${n} of 3\`}
 />`,
         },
       ],

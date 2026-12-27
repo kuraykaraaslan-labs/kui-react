@@ -19,11 +19,13 @@ const gapClasses: Record<StarRatingSize, string> = {
   lg: 'gap-1.5',
 };
 
-const TOTAL_STARS = 5;
+const DEFAULT_MAX = 5;
 
 type StarRatingProps = {
-  /** Current rating value (0–5, decimals supported when readonly). */
+  /** Current rating value (0 to `max`, decimals supported when readonly). */
   value: number;
+  /** How many stars. Default 5; 3 suits a priority. */
+  max?: number;
   /** Visual size of each star. Defaults to 'md'. */
   size?: StarRatingSize;
   /**
@@ -34,6 +36,13 @@ type StarRatingProps = {
   /** Called with the new (whole-star) value when interactive. */
   onChange?: (value: number) => void;
   /**
+   * Interactive only: pressing the star that is already chosen clears it (`onChange(0)`). A radio cannot be unpicked,
+   * so the stars are then toggle buttons in a group.
+   */
+  clearable?: boolean;
+  /** Accessible name of one star when interactive (translations). Default "3 stars". */
+  starLabel?: (star: number) => string;
+  /**
    * Accessible label override. When omitted a sensible default is generated
    * such as "4.5 out of 5 stars".
    */
@@ -43,27 +52,30 @@ type StarRatingProps = {
   className?: string;
 };
 
-function clampValue(value: number): number {
+function clampValue(value: number, max: number): number {
   if (Number.isNaN(value)) return 0;
   if (value < 0) return 0;
-  if (value > TOTAL_STARS) return TOTAL_STARS;
+  if (value > max) return max;
   return value;
 }
 
 export function StarRating({
   value,
+  max = DEFAULT_MAX,
   size = 'md',
   readonly = true,
   onChange,
+  clearable = false,
+  starLabel = (n) => `${n} ${n === 1 ? 'star' : 'stars'}`,
   'aria-label': ariaLabel,
   caption,
   className,
 }: StarRatingProps) {
-  const safeValue = clampValue(value);
+  const safeValue = clampValue(value, max);
   const [hoverValue, setHoverValue] = useState<number | null>(null);
   const isInteractive = !readonly && typeof onChange === 'function';
   const displayValue = isInteractive && hoverValue !== null ? hoverValue : safeValue;
-  const labelText = ariaLabel ?? `${safeValue.toFixed(1)} out of ${TOTAL_STARS} stars`;
+  const labelText = ariaLabel ?? `${safeValue.toFixed(1)} out of ${max} stars`;
   const starClass = sizeClasses[size];
 
   if (!isInteractive) {
@@ -73,7 +85,7 @@ export function StarRating({
         role="img"
         aria-label={labelText}
       >
-        {Array.from({ length: TOTAL_STARS }, (_, i) => {
+        {Array.from({ length: max }, (_, i) => {
           const starIndex = i + 1;
           const filled = displayValue >= starIndex;
           const half = !filled && displayValue >= starIndex - 0.5;
@@ -96,12 +108,12 @@ export function StarRating({
 
   return (
     <span
-      role="radiogroup"
+      role={clearable ? 'group' : 'radiogroup'}
       aria-label={ariaLabel ?? 'Rating'}
       className={cn('inline-flex items-center', gapClasses[size], className)}
       onMouseLeave={() => setHoverValue(null)}
     >
-      {Array.from({ length: TOTAL_STARS }, (_, i) => {
+      {Array.from({ length: max }, (_, i) => {
         const starIndex = i + 1;
         const filled = displayValue >= starIndex;
         const checked = safeValue === starIndex;
@@ -109,10 +121,13 @@ export function StarRating({
           <button
             key={starIndex}
             type="button"
-            role="radio"
-            aria-checked={checked}
-            aria-label={`${starIndex} ${starIndex === 1 ? 'star' : 'stars'}`}
-            onClick={() => onChange?.(starIndex)}
+            {...(clearable ? { 'aria-pressed': checked } : { role: 'radio', 'aria-checked': checked })}
+            aria-label={starLabel(starIndex)}
+            onClick={() => {
+              // Without this the star just cleared would stay lit under the pointer.
+              setHoverValue(null);
+              onChange?.(clearable && checked ? 0 : starIndex);
+            }}
             onMouseEnter={() => setHoverValue(starIndex)}
             onFocus={() => setHoverValue(starIndex)}
             onBlur={() => setHoverValue(null)}
