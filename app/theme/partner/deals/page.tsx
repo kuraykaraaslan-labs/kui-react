@@ -6,10 +6,11 @@ import { RequestForm, RequestList, type MemberRequest, type RequestField } from 
 /** A deal registration is a request kind: the customer the partner works with, protected while the partner is active. */
 const FIELDS: RequestField[] = [
   { key: 'company', label: 'Customer company', type: 'text', required: true },
-  { key: 'country', label: 'Customer country', type: 'country', required: true, hint: 'Two letters, e.g. DE' },
+  { key: 'country', label: 'Customer country', type: 'country', required: true },
   { key: 'city', label: 'City', type: 'text' },
-  { key: 'contact', label: 'Contact name', type: 'text' },
-  { key: 'email', label: 'Contact e-mail', type: 'email' },
+  { key: 'contact', label: 'Contact name', type: 'text', required: true },
+  { key: 'email', label: 'Contact e-mail', type: 'email', required: true },
+  { key: 'phone', label: 'Contact phone', type: 'tel', required: true },
   { key: 'project', label: 'Project', type: 'textarea', required: true },
   { key: 'devices', label: 'Expected devices', type: 'number' },
   { key: 'start', label: 'Expected start', type: 'text', hint: 'e.g. 2027-03' },
@@ -27,7 +28,7 @@ const OWN: MemberRequest[] = [
     createdAt: '2026-10-02',
     protected: true,
     fields: [
-      { label: 'Customer country', value: 'DE' },
+      { label: 'Customer country', value: 'Germany' },
       { label: 'Project', value: 'Cold-room monitoring in 3 plants' },
       { label: 'Expected devices', value: '140' },
     ],
@@ -44,7 +45,7 @@ const OWN: MemberRequest[] = [
     status: 'awaiting',
     createdAt: '2026-11-28',
     fields: [
-      { label: 'Customer country', value: 'TR' },
+      { label: 'Customer country', value: 'Türkiye' },
       { label: 'Project', value: 'Irrigation pumps, LoRaWAN' },
     ],
   },
@@ -59,7 +60,7 @@ const WAITING: MemberRequest[] = [
     createdAt: '2026-12-01',
     fields: [
       { label: 'Registered by', value: 'Delta Automation (integrator)' },
-      { label: 'Customer country', value: 'LV' },
+      { label: 'Customer country', value: 'Latvia' },
       { label: 'Project', value: 'Fleet of 60 reefer trailers' },
     ],
   },

@@ -6,7 +6,7 @@ import { z } from 'zod';
  * and a kind may first need a confirmer (e.g. a distributor confirms its integrator's deal registration).
  */
 
-export const REQUEST_FIELD_TYPES = ['text', 'textarea', 'email', 'country', 'number', 'checkbox'] as const;
+export const REQUEST_FIELD_TYPES = ['text', 'textarea', 'email', 'tel', 'country', 'number', 'checkbox'] as const;
 
 export const RequestFieldSchema = z.object({
   key: z.string().min(1),

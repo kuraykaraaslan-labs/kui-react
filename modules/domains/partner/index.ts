@@ -37,3 +37,11 @@ export { ApplicationReview, DEFAULT_APPLICATION_REVIEW_MESSAGES } from './applic
 export type { ApplicationReviewMessages } from './application/ApplicationReview';
 export { LevelReview, DEFAULT_LEVEL_REVIEW_MESSAGES } from './levels/LevelReview';
 export type { LevelReviewMessages } from './levels/LevelReview';
+export { PartnerCompanyHeader, DEFAULT_PARTNER_COMPANY_HEADER_MESSAGES } from './dashboard/PartnerCompanyHeader';
+export type { PartnerCompanyHeaderMessages } from './dashboard/PartnerCompanyHeader';
+export { PartnerFigures, DEFAULT_PARTNER_FIGURES_MESSAGES } from './dashboard/PartnerFigures';
+export type { PartnerFiguresMessages } from './dashboard/PartnerFigures';
+export { PartnerProjectList, DEFAULT_PARTNER_PROJECT_LIST_MESSAGES } from './dashboard/PartnerProjectList';
+export type { PartnerProjectListMessages } from './dashboard/PartnerProjectList';
+export { PartnerRenewalList, DEFAULT_PARTNER_RENEWAL_LIST_MESSAGES } from './dashboard/PartnerRenewalList';
+export type { PartnerRenewalListMessages } from './dashboard/PartnerRenewalList';

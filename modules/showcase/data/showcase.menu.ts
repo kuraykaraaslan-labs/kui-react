@@ -389,6 +389,10 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'partner-integrator-list',     title: 'IntegratorList',        category: 'Domain', abbr: 'PIl', since: '2026-12' },
       { id: 'partner-application-review',  title: 'ApplicationReview',     category: 'Domain', abbr: 'PAr', since: '2026-12' },
       { id: 'partner-level-review',        title: 'LevelReview',           category: 'Domain', abbr: 'PLr', since: '2026-12' },
+      { id: 'partner-company-header', title: 'PartnerCompanyHeader', category: 'Domain', abbr: 'PCh', since: '2026-12' },
+      { id: 'partner-figures', title: 'PartnerFigures', category: 'Domain', abbr: 'PFg', since: '2026-12' },
+      { id: 'partner-project-list', title: 'PartnerProjectList', category: 'Domain', abbr: 'PPj', since: '2026-12' },
+      { id: 'partner-renewal-list', title: 'PartnerRenewalList', category: 'Domain', abbr: 'PRn', since: '2026-12' },
     ],
   },
   {

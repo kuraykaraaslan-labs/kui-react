@@ -244,6 +244,60 @@ export const LevelReviewDecisionSchema = z.object({
   note: z.string(),
 })
 
+/* ─── dashboard ─── */
+
+/** The company as its own dashboard shows it. */
+export const PartnerCompanySchema = z.object({
+  name: z.string(),
+  /** Picture address; absent: the company's initial. */
+  logo: z.string().nullable().optional(),
+  /** What the company is in the programme ("Distributor"). */
+  typeLabel: z.string().optional(),
+  status: PartnerMembershipStatusEnum,
+  country: z.string().optional(),
+  website: z.string().optional(),
+})
+
+/** A partner's year. A figure the host leaves out is not shown, so nothing has to be invented. */
+export const PartnerYearFiguresSchema = z.object({
+  /** Won projects, this year and in all. */
+  completed: z.object({ year: z.number().int().nonnegative(), total: z.number().int().nonnegative() }),
+  /** Open projects, and every registration ever made. */
+  open: z.object({ count: z.number().int().nonnegative(), registered: z.number().int().nonnegative() }),
+  /** Renewals this year, and customer packages that end within `days`. */
+  renewals: z.object({
+    year: z.number().int().nonnegative(),
+    ending: z.number().int().nonnegative(),
+    days: z.number().int().positive(),
+  }).optional(),
+  /** List price less price paid, one amount per currency. */
+  gain: z.object({ year: z.array(PartnerMoneyValueSchema), total: z.array(PartnerMoneyValueSchema) }).optional(),
+  level: PartnerLevelRefSchema.optional(),
+  memberSince: z.union([z.string(), z.date()]).optional(),
+  nextReviewAt: z.union([z.string(), z.date()]).optional(),
+})
+
+/** A registered deal on the dashboard. */
+export const PartnerProjectSchema = z.object({
+  id: z.string(),
+  customer: z.string(),
+  country: z.string().optional(),
+  statusLabel: z.string(),
+  tone: z.enum(['success', 'info', 'warning', 'error', 'neutral', 'primary']).default('neutral'),
+  date: z.union([z.string(), z.date()]),
+  /** The integrator that registered it, when it is not the company itself. */
+  registeredBy: z.string().optional(),
+})
+
+/** A customer's package that ends soon. */
+export const PartnerRenewalSchema = z.object({
+  id: z.string(),
+  packageName: z.string(),
+  /** The end of its code, never the whole code. */
+  codeHint: z.string().optional(),
+  endsAt: z.union([z.string(), z.date()]),
+})
+
 /* ─── people ─── */
 
 export const PartnerPersonSchema = z.object({
@@ -301,3 +355,7 @@ export type PartnerLevelReview = z.input<typeof PartnerLevelReviewSchema>
 export type LevelReviewDecision = z.infer<typeof LevelReviewDecisionSchema>
 export type PartnerPerson = z.infer<typeof PartnerPersonSchema>
 export type PartnerIntegrator = z.input<typeof PartnerIntegratorSchema>
+export type PartnerCompany = z.infer<typeof PartnerCompanySchema>
+export type PartnerYearFigures = z.infer<typeof PartnerYearFiguresSchema>
+export type PartnerProject = z.input<typeof PartnerProjectSchema>
+export type PartnerRenewal = z.infer<typeof PartnerRenewalSchema>

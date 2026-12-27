@@ -6,6 +6,7 @@ import { Button } from '@/modules/ui/Button';
 import { Checkbox } from '@/modules/ui/Checkbox';
 import { Input } from '@/modules/ui/Input';
 import { Textarea } from '@/modules/ui/Textarea';
+import { CountrySelector } from '@/modules/domains/common/location/CountrySelector';
 import { fillRequestText } from './requestStatus';
 import type { RequestField, RequestFormValues } from './types';
 import { DEFAULT_REQUEST_VALIDATION_MESSAGES, validateRequest, type RequestValidationMessages } from './validateRequest';
@@ -19,6 +20,8 @@ export type RequestFormMessages = RequestValidationMessages & {
   errorSummary: string;
   /** `{count}` products in the basket. */
   includeBasket: string;
+  /** Shown in a country field until one is chosen. */
+  chooseCountry: string;
 };
 
 export const DEFAULT_REQUEST_FORM_MESSAGES: RequestFormMessages = {
@@ -28,6 +31,7 @@ export const DEFAULT_REQUEST_FORM_MESSAGES: RequestFormMessages = {
   sending: 'Sending…',
   errorSummary: 'Please check {count} field(s) below.',
   includeBasket: 'Add the products in my quote basket ({count})',
+  chooseCountry: 'Choose a country',
 };
 
 export type RequestFormSubmit = { values: RequestFormValues; includeBasket: boolean };
@@ -45,7 +49,7 @@ type RequestFormProps = {
   className?: string;
 } & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'>;
 
-/** A new request of one kind: the kind's fields (text, long text, e-mail, country, number, consent) and Send. */
+/** A new request of one kind: the kind's fields (text, long text, e-mail, phone, country, number, consent) and Send. */
 export function RequestForm({
   kindLabel,
   fields,
@@ -127,15 +131,19 @@ export function RequestForm({
               </div>
             );
           }
+          if (f.type === 'country') {
+            return (
+              <CountrySelector key={f.key} {...common} placeholder={m.chooseCountry} value={v} onChange={(iso2) => set(f.key, iso2)} />
+            );
+          }
           return (
             <div key={f.key}>
               <Input
                 {...common}
-                type={f.type === 'email' ? 'email' : f.type === 'number' ? 'number' : 'text'}
-                maxLength={f.type === 'country' ? 2 : 300}
-                autoComplete={f.type === 'country' ? 'country' : f.type === 'email' ? 'email' : undefined}
+                type={f.type === 'email' || f.type === 'number' || f.type === 'tel' ? f.type : 'text'}
+                maxLength={f.type === 'tel' ? 40 : 300}
                 value={v}
-                onChange={(e) => set(f.key, f.type === 'country' ? e.target.value.toUpperCase() : e.target.value)}
+                onChange={(e) => set(f.key, e.target.value)}
               />
             </div>
           );

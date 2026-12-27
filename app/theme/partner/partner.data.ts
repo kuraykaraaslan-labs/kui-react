@@ -2,12 +2,16 @@ import type {
   ApplicationQuestion,
   MembershipHistoryEntry,
   PartnerApplication,
+  PartnerCompany,
   PartnerIntegrator,
   PartnerLevel,
   PartnerMembership,
   PartnerPerson,
   PartnerProgress,
+  PartnerProject,
+  PartnerRenewal,
   PartnerStep,
+  PartnerYearFigures,
 } from '@/modules/domains/partner/types';
 
 // Sample data for the partner portal demo (a distributor that was accepted as Registered integrator, now Certified).
@@ -142,4 +146,33 @@ export const INTEGRATORS: PartnerIntegrator[] = [
   { id: 'i1', name: 'Delta Controls', country: 'Netherlands', level: { name: 'Certified integrator', discount: 40 }, status: 'active', openRegistrations: 4, passedOnDiscount: 35 },
   { id: 'i2', name: 'Polder Systems', country: 'Belgium', level: { name: 'Registered integrator', discount: 30 }, status: 'review_due', openRegistrations: 1, passedOnDiscount: 30 },
   { id: 'i3', name: 'Haven Tech', country: 'Netherlands', status: 'under_review', openRegistrations: 0 },
+];
+
+export const COMPANY: PartnerCompany = {
+  name: COMPANY_NAME,
+  typeLabel: 'Integrator',
+  status: 'active',
+  country: 'Netherlands',
+  website: 'https://northwind.example',
+};
+
+export const FIGURES: PartnerYearFigures = {
+  completed: { year: 6, total: 7 },
+  renewals: { year: 4, ending: 2, days: 90 },
+  gain: { year: [{ amount: 8240, currency: 'EUR' }], total: [{ amount: 8900, currency: 'EUR' }] },
+  open: { count: 3, registered: 12 },
+  level: MEMBERSHIP.level,
+  memberSince: MEMBERSHIP.memberSince,
+  nextReviewAt: MEMBERSHIP.nextReviewAt,
+};
+
+export const PROJECTS: PartnerProject[] = [
+  { id: 'd1', customer: 'Baltic Cold Chain SIA', country: 'Latvia', statusLabel: 'Awaiting confirmation', tone: 'warning', date: '2026-12-01', registeredBy: 'Delta Controls' },
+  { id: 'd2', customer: 'Ege Su Kooperatifi', country: 'Türkiye', statusLabel: 'New', tone: 'info', date: '2026-11-28' },
+  { id: 'd3', customer: 'Nordwerk Dairy GmbH', country: 'Germany', statusLabel: 'Won', tone: 'success', date: '2026-10-19' },
+];
+
+export const RENEWALS: PartnerRenewal[] = [
+  { id: 'r1', packageName: 'Pro package, 12 months', codeHint: '7KA1', endsAt: '2027-01-20' },
+  { id: 'r2', packageName: 'Starter package, 12 months', codeHint: 'M4QX', endsAt: '2027-02-24' },
 ];
