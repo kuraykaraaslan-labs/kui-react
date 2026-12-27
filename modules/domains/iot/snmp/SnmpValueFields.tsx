@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Input } from '@/modules/ui/Input';
 import { Select } from '@/modules/ui/Select';
 import { Textarea } from '@/modules/ui/Textarea';
@@ -27,11 +27,17 @@ export type SnmpValueFieldsProps = {
   errors?: Record<string, string | undefined>;
   sample?: SnmpTestPollVarbind;
   disabled?: boolean;
+  /**
+   * Told whether a field holds typed text the row cannot take (a scale that is not a number, an enum line that is not "n=word"): the row
+   * keeps its last good value, so its own checks pass, and the drawer's Done would apply the row without what was typed (next-boilerplate
+   * e2e, 2026-12-27: "abc" as the scale, or a bad enum line, was dropped on Done without a word). The drawer holds Done while it is true.
+   */
+  onTypedProblem?: (bad: boolean) => void;
 };
 
 const COUNTERS: readonly SnmpValueType[] = ['counter32', 'counter64', 'auto'];
 
-export function SnmpValueFields({ idPrefix, value, onChange, m, withKind, column, errors = {}, sample, disabled }: SnmpValueFieldsProps) {
+export function SnmpValueFields({ idPrefix, value, onChange, m, withKind, column, errors = {}, sample, disabled, onTypedProblem }: SnmpValueFieldsProps) {
   const [enumText, setEnumText] = useState(enumMapText(value.enumMap));
   const [scaleText, setScaleText] = useState(value.scale === undefined ? '' : String(value.scale));
   const type = value.type ?? 'auto';
@@ -43,6 +49,8 @@ export function SnmpValueFields({ idPrefix, value, onChange, m, withKind, column
     onChange(next);
   };
   const badEnum = parseEnumMap(enumText).bad;
+  const typedProblem = (scaleText.trim() !== '' && !Number.isFinite(Number(scaleText))) || (type === 'enum' && badEnum.length > 0);
+  useEffect(() => { onTypedProblem?.(typedProblem); }, [typedProblem, onTypedProblem]);
   const preview = sample ? mappedPreview(value, sample) : null;
   return (
     <div className="space-y-4">

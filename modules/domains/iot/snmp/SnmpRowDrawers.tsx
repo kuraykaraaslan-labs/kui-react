@@ -63,6 +63,8 @@ export type SnmpScalarDrawerProps = {
 
 export function SnmpScalarDrawer({ index, initial, block, limits, serverIssues, samples, readOnly, m, onClose, onApply, onRemove }: SnmpScalarDrawerProps) {
   const [row, setRow] = useState<SnmpScalarRow>(initial);
+  // a scale or enum line typed that the row cannot take yet (SnmpValueFields onTypedProblem): Done waits for it
+  const [typedBad, setTypedBad] = useState(false);
   const at = index ?? (block.mapping ?? []).length;
   const trial = useMemo(() => {
     const rows = [...(block.mapping ?? [])];
@@ -74,9 +76,9 @@ export function SnmpScalarDrawer({ index, initial, block, limits, serverIssues, 
   const bad = Object.keys(rowIssues(snmpMappingIssues(trial, limits), `mapping.${at}`)).length > 0;
   return (
     <Drawer open onClose={onClose} title={index === null ? m.row.addValue : fillSnmp(m.row.editValue, { key: initial.key })} closeLabel={m.common.close} className="w-[32rem]"
-      footer={<Footer m={m} readOnly={readOnly} onCancel={onClose} doneDisabled={bad} onDone={() => onApply({ ...row, oid: normaliseOid(row.oid) })}
+      footer={<Footer m={m} readOnly={readOnly} onCancel={onClose} doneDisabled={bad || typedBad} onDone={() => onApply({ ...row, oid: normaliseOid(row.oid) })}
         onRemove={onRemove && (() => { void ask(m, fillSnmp(m.scalars.removeTitle, { key: initial.key }), m.scalars.removeHint).then((ok) => { if (ok) onRemove(); }); })} />}>
-      <SnmpValueFields idPrefix="snmp-scalar" value={row} onChange={setRow} m={m} withKind errors={errors} disabled={readOnly} sample={samples?.get(normaliseOid(row.oid))} />
+      <SnmpValueFields idPrefix="snmp-scalar" value={row} onChange={setRow} m={m} withKind errors={errors} disabled={readOnly} sample={samples?.get(normaliseOid(row.oid))} onTypedProblem={setTypedBad} />
     </Drawer>
   );
 }
@@ -103,6 +105,7 @@ export function SnmpTableDrawer({ index, initial, block, limits, serverIssues, r
   // the column being edited in this drawer (its index, or the new one at the end), with its working copy
   const [column, setColumn] = useState<{ i: number; row: SnmpValueRow; isNew: boolean } | null>(null);
   const [maxRowsText, setMaxRowsText] = useState(table.maxRows === undefined ? '' : String(table.maxRows));
+  const [columnTypedBad, setColumnTypedBad] = useState(false);
   const at = index ?? (block.tables ?? []).length;
   const withTable = (t: SnmpTableMapping) => { const tables = [...(block.tables ?? [])]; tables[at] = t; return { ...block, tables }; };
   const unchanged = JSON.stringify(table) === JSON.stringify(initial);
@@ -134,7 +137,7 @@ export function SnmpTableDrawer({ index, initial, block, limits, serverIssues, r
             )}</div>
             <div className="flex gap-2">
               <Button variant="ghost" size="sm" onClick={back}>{m.common.back}</Button>
-              <Button variant="primary" size="sm" disabled={Object.keys(colErrors).length > 0} onClick={() => {
+              <Button variant="primary" size="sm" disabled={Object.keys(colErrors).length > 0 || columnTypedBad} onClick={() => {
                 const next = [...table.columns];
                 next[column.i] = { ...column.row, oid: normaliseOid(column.row.oid) };
                 setTable({ ...table, columns: next });
@@ -143,7 +146,7 @@ export function SnmpTableDrawer({ index, initial, block, limits, serverIssues, r
             </div>
           </div>
         )}>
-        <SnmpValueFields idPrefix="snmp-column" value={column.row} onChange={(row) => setColumn({ ...column, row })} m={m} column errors={shown} disabled={readOnly} />
+        <SnmpValueFields idPrefix="snmp-column" value={column.row} onChange={(row) => setColumn({ ...column, row })} m={m} column errors={shown} disabled={readOnly} onTypedProblem={setColumnTypedBad} />
       </Drawer>
     );
   }

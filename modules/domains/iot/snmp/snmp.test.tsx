@@ -77,6 +77,38 @@ describe('SnmpMappingEditor', () => {
     fireEvent.click(within(dialog).getByText('Done'));
     expect(onChange.mock.calls[0][0].mapping[3]).toMatchObject({ oid: '1.3.6.1.2.1.33.1.2.1.0', key: 'battery.status' });
   });
+  it('holds Done while a typed scale is not a number or an enum line is not "n=word", instead of dropping it (NB e2e 2026-12-27)', () => {
+    const onChange = vi.fn();
+    render(<SnmpMappingEditor value={UPS} onChange={onChange} />);
+    fireEvent.click(screen.getByText('Add value'));
+    const dialog = screen.getByRole('dialog', { name: 'Add a value' });
+    const done = () => within(dialog).getByText('Done').closest('button') as HTMLButtonElement;
+    fireEvent.change(within(dialog).getByLabelText(/^OID/), { target: { value: '1.3.6.1.2.1.33.1.2.1.0' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Key/), { target: { value: 'battery.status' } });
+    expect(done().disabled).toBe(false);
+    fireEvent.change(within(dialog).getByLabelText(/^Scale/), { target: { value: 'abc' } });
+    expect(done().disabled).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText(/^Scale/), { target: { value: '0.5' } });
+    expect(done().disabled).toBe(false);
+    fireEvent.change(within(dialog).getByLabelText(/^Type/), { target: { value: 'enum' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Values and their words/), { target: { value: '1=up\nnot a pair' } });
+    expect(done().disabled).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText(/^Values and their words/), { target: { value: '1=up\n2=down' } });
+    fireEvent.click(done());
+    expect(onChange.mock.calls[0][0].mapping[3]).toMatchObject({ scale: 0.5, enumMap: { 1: 'up', 2: 'down' } });
+  });
+  it('a table column holds its Done the same way', () => {
+    render(<SnmpMappingEditor value={UPS} onChange={() => undefined} />);
+    fireEvent.click(screen.getByText('ifTable'));
+    fireEvent.click(screen.getByText('Add column'));
+    const dialog = screen.getByRole('dialog', { name: 'Add a column' });
+    const done = () => within(dialog).getByText('Done').closest('button') as HTMLButtonElement;
+    fireEvent.change(within(dialog).getByLabelText(/^Column OID/), { target: { value: '1.3.6.1.2.1.31.1.1.1.10' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Key/), { target: { value: 'if.out_bps' } });
+    expect(done().disabled).toBe(false);
+    fireEvent.change(within(dialog).getByLabelText(/^Scale/), { target: { value: 'x8' } });
+    expect(done().disabled).toBe(true);
+  });
   it('shows the server\'s refusal on the row it names', () => {
     render(<SnmpMappingEditor value={UPS} onChange={() => undefined} serverIssues={[{ path: 'mapping.1.key', message: 'duplicate_key' }]} />);
     fireEvent.click(screen.getByText('battery.charge'));
