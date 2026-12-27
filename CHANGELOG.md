@@ -5,6 +5,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- PhoneInput (`domains/common/location`): a phone number with its country in front, a searchable list of countries with their calling codes, and
+  one field that keeps the whole international number; `country` for the visitor's country (GeoIP). `libs/utils/phone`: `internationalPhone`,
+  `countryOfPhone`. RequestForm's `tel` fields use it (new prop `country`).
 - Partner domain, a dashboard (ported from the WordPress partner portal, `kui-partners`): `PartnerCompanyHeader` (logo or initial, type, status,
   country, website; the partner admin saves or removes the logo), `PartnerFigures` (completed projects, renewals, estimated gain per
   currency, open projects, discount, partner since), `PartnerProjectList` and `PartnerRenewalList`. `/theme/partner` opens with them.
