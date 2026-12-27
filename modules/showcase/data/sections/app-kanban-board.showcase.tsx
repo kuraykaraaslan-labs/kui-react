@@ -131,6 +131,45 @@ function PipelineDemo() {
   );
 }
 
+/** The board filling a height: columns scroll, fold and are edited from their menu; quick add in a column. */
+function EditableBoardDemo() {
+  const [columns, setColumns] = useState<KanbanColumn[]>([
+    ...COLUMNS_3,
+    { id: 'archive', title: 'Archive', locked: true, addable: false, collapsed: true },
+  ]);
+  const [cards, setCards] = useState<KanbanCard[]>(INITIAL_CARDS_3);
+  return (
+    <div className="w-full">
+      <KanbanBoard
+        variant="board"
+        height={420}
+        columns={columns}
+        cards={cards}
+        ariaLabel="Editable board"
+        moveControl
+        onCardMove={(card, _from, to) => setCards((all) => all.map((c) => (c.id === card.id ? { ...c, columnId: to } : c)))}
+        onCardAdd={(column, { title }) => {
+          if (!title) throw new Error('Give the card a title.');
+          setCards((all) => [{ id: `n${all.length}`, columnId: column.id, title }, ...all]);
+        }}
+        onColumnReorder={(ids) => setColumns((all) => ids.map((id) => all.find((c) => c.id === id)!))}
+        onColumnRename={(column, name) => {
+          if (!name) throw new Error('Give the column a name.');
+          setColumns((all) => all.map((c) => (c.id === column.id ? { ...c, title: name } : c)));
+        }}
+        onColumnRemove={(column) => {
+          if (cards.some((c) => c.columnId === column.id)) throw new Error(`Move the cards out of ${column.title} first.`);
+          setColumns((all) => all.filter((c) => c.id !== column.id));
+        }}
+        onColumnAdd={(name) => {
+          if (!name) throw new Error('Give the column a name.');
+          setColumns((all) => [...all.slice(0, -1), { id: `col${all.length}`, title: name }, ...all.slice(-1)]);
+        }}
+      />
+    </div>
+  );
+}
+
 export function buildAppKanbanBoardData(): ShowcaseComponent[] {
   return [
     {
@@ -139,7 +178,7 @@ export function buildAppKanbanBoardData(): ShowcaseComponent[] {
       category: 'App',
       abbr: 'KB',
       description:
-        'Trello / Linear-style kanban board. M1 ships HTML5-native drag and drop between columns with an inline drop-position indicator (thin line between cards) and full optimistic-UI rewind on rejected onCardMove. Use the canMove hook to gate transitions client-side, or return false (or a promise of false) or throw from onCardMove to revert; `reorderWithinColumn={false}` limits moves to between columns. Future milestones: column reorder + collapse + WIP limits (M2), swimlanes + filters + search (M3), inline edit + bulk select + card detail panel (M4), keyboard nav + ARIA announcements (M5), virtualization + auto-archive + dependencies (M6). Pixel-identical EJS sibling at modules/app/KanbanBoard/KanbanBoard.ejs.',
+        'Trello / Linear-style kanban board. M1 ships HTML5-native drag and drop between columns with an inline drop-position indicator (thin line between cards) and full optimistic-UI rewind on rejected onCardMove. Use the canMove hook to gate transitions client-side, or return false (or a promise of false) or throw from onCardMove to revert; `reorderWithinColumn={false}` limits moves to between columns. `variant="board"` with `height` fills the screen: columns scroll under their headers, snap on a phone and fold from their menu; quick add, column add / rename / reorder / remove and a touch "Move to" each come with their callback. Future milestones: swimlanes + filters + search (M3), bulk select + card detail panel (M4), virtualization + auto-archive + dependencies (M6). EJS sibling at modules/app/KanbanBoard/KanbanBoard.ejs (the default variant).',
       filePath: 'modules/app/KanbanBoard/index.tsx',
       sourceCode: `import { useState } from 'react';
 import { KanbanBoard, type KanbanCard, type KanbanColumn } from '@/modules/app/KanbanBoard';
@@ -178,7 +217,7 @@ function Board() {
 }`,
       since: '2026-05',
       status: 'beta',
-      composes: ['badge', 'avatar'],
+      composes: ['badge', 'avatar', 'button', 'input', 'dropdown-menu', 'inline-alert'],
       designTokens: [
         '--surface-base',
         '--surface-raised',
@@ -202,10 +241,12 @@ function Board() {
         keyboardInteractions: [
           { keys: 'Tab',         action: 'Move focus across cards / columns' },
           { keys: 'Drag (mouse)', action: 'Pick up a card and drop on any column slot' },
-          // TODO M5: Cmd/Ctrl + Arrow keys for keyboard moves.
+          { keys: 'Alt + Arrow keys', action: 'Move the focused card to the neighbouring column, or up / down in its own' },
+          { keys: 'Enter / Space', action: 'Open the focused card (onCardClick)' },
+          { keys: 'Escape', action: 'Close a quick add or name form; focus returns to its button' },
         ],
         notes:
-          'M1 uses HTML5 drag-and-drop; each column is role="region" with aria-label, the list is role="list", cards are role="listitem". aria-grabbed (deprecated but still announced by some screen readers) flips on the active card; aria-dropeffect="move" is set on all columns while a drag is in flight. Full keyboard parity ships in M5.',
+          'M1 uses HTML5 drag-and-drop; each column is role="region" with aria-label, the list is role="list", cards are role="listitem". aria-grabbed (deprecated but still announced by some screen readers) flips on the active card; aria-dropeffect="move" is set on all columns while a drag is in flight. Moves with Alt + arrows, from the "Move to" menu and of columns are announced in a polite live region, and focus stays on what moved. Columns also move from their menu, not only by dragging the header.',
       },
       variants: [
         {
@@ -283,6 +324,24 @@ const [cards, setCards] = useState(initialCards);
     if (!allowed(from, to)) return false;   // false, a promise of false, or a throw reverts the card
     return api.setStage(card.id, to);
   }}
+/>`,
+        },
+        {
+          title: 'Fills a height: scrolling columns, column menu, quick add',
+          layout: 'stack' as const,
+          preview: <EditableBoardDemo />,
+          code: `<KanbanBoard
+  variant="board"
+  height="calc(100dvh - 12rem)"
+  columns={[…columns, { id: 'archive', title: 'Archive', locked: true, addable: false, collapsed: true }]}
+  cards={cards}
+  moveControl                                  // "Move to" on touch screens
+  onCardMove={persist}
+  onCardAdd={(column, { title }) => api.add(column.id, title)}   // throw to show a message in the form
+  onColumnReorder={(ids) => api.order(ids)}    // header drag, and Move left / right in the menu
+  onColumnRename={(column, name) => api.rename(column.id, name)}
+  onColumnRemove={(column) => api.remove(column.id)}
+  onColumnAdd={(name) => api.addColumn(name)}
 />`,
         },
       ],

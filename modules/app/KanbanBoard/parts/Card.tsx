@@ -3,12 +3,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGripVertical } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { isRtlElement } from '@/modules/ui/_shared/dom';
-import type { KanbanCard, KanbanPriority } from '../types';
+import type { KanbanCard, KanbanCardSlots, KanbanPriority, KanbanVariant } from '../types';
 
 type CardProps<T> = {
   card: KanbanCard<T>;
   isDragging: boolean;
-  renderCard?: (card: KanbanCard<T>) => React.ReactNode;
+  variant: KanbanVariant;
+  renderCard?: (card: KanbanCard<T>, slots: KanbanCardSlots) => React.ReactNode;
+  moveControl: React.ReactNode;
   onClick?: (card: KanbanCard<T>) => void;
   /** Alt + arrow keys: move to the neighbouring column or one slot up / down. Left and right follow the reading
    *  direction: in a right-to-left board Alt + Left moves to the next column. */
@@ -34,10 +36,20 @@ const LABEL_TONE: Record<NonNullable<KanbanCard['labels']>[number]['tone'] & str
   neutral: 'bg-surface-overlay text-text-secondary',
 };
 
+const CARD_TONE: Record<NonNullable<KanbanCard['tone']>, string> = {
+  primary: 'border-s-[3px] border-s-primary',
+  success: 'border-s-[3px] border-s-success',
+  warning: 'border-s-[3px] border-s-warning',
+  error: 'border-s-[3px] border-s-error',
+  info: 'border-s-[3px] border-s-info',
+};
+
 export function Card<T>({
   card,
   isDragging,
+  variant,
   renderCard,
+  moveControl,
   onClick,
   onKeyMove,
   keyboardHint,
@@ -75,16 +87,17 @@ export function Card<T>({
       }}
       className={cn(
         'group select-none cursor-grab active:cursor-grabbing',
-        'rounded-md border border-border bg-surface-base shadow-sm',
-        'px-3 py-2 transition-opacity',
+        'border border-border bg-surface-base shadow-sm',
+        variant === 'board' ? 'shrink-0 rounded-lg p-3 transition hover:shadow-md' : 'rounded-md px-3 py-2 transition-opacity',
         'hover:border-border-strong',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+        card.tone && CARD_TONE[card.tone],
         isDragging && 'opacity-50',
       )}
       tabIndex={0}
     >
       {renderCard ? (
-        renderCard(card)
+        renderCard(card, { moveControl })
       ) : (
         <div className="flex items-start gap-2">
           <FontAwesomeIcon
@@ -153,6 +166,7 @@ export function Card<T>({
                 )}
               </div>
             )}
+            {moveControl}
           </div>
         </div>
       )}
