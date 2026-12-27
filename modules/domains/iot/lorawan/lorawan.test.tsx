@@ -36,6 +36,13 @@ describe('LoRaWAN components (NB iot_lorawan 13)', () => {
     expect(loraLnsPort('wss://lns.example.com:8887/router-info')).toBe(8887);
     expect(loraLnsPort('wss://lns.example.com:0')).toBe(8887);
   });
+  it('a refusal under a form is an alert, announced (NB IoT e2e 2026-12-28)', () => {
+    const { unmount } = render(<LoraGatewayForm onSubmit={() => undefined} error="That EUI is taken." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('That EUI is taken.');
+    unmount();
+    render(<LoraDeviceForm onSubmit={() => undefined} error="That DevEUI is taken." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('That DevEUI is taken.');
+  });
   it('the forms refuse bad identifiers and hand normalised values on', () => {
     const onGw = vi.fn();
     render(<LoraGatewayForm onSubmit={onGw} />);

@@ -28,6 +28,9 @@ All notable changes to this project will be documented here. Format follows [Kee
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- Callout: its default heading ("Note", "Tip", "Info", "Warning", "Danger") comes from the UI messages, so a host translates it
+  with `UiMessagesProvider` (new keys `calloutNote` … `calloutDanger`); it was English in every language.
+- LoRaWAN forms: a refusal under the gateway or device form is an alert, announced by a screen reader.
 - KanbanBoard: a keyboard move that the host refuses keeps focus on the card, and folding a column keeps it on the column.
 - PipelineBoard: the question for the lost reason no longer puts the card back in its old stage while it is open.
 - SNMP mapping: Escape and the close button in a table's column go back to the table, as Back does; they closed the whole drawer

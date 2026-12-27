@@ -69,7 +69,7 @@ export function LoraGatewayForm({ onSubmit, onCancel, busy, error, messages, idP
         </>
       )}
       {udp ? <Callout variant="warning">{m.udpNote}</Callout> : <Callout variant="note">{cert ? m.certNote : m.note}</Callout>}
-      {error && <Callout variant="danger">{error}</Callout>}
+      {error && <Callout variant="danger" role="alert">{error}</Callout>}
       <div className="flex justify-end gap-2">
         {onCancel && <Button type="button" variant="ghost" onClick={onCancel}>{mergeLoraMessages(messages).common.cancel}</Button>}
         <Button type="submit" loading={busy}>{m.submit}</Button>
@@ -118,7 +118,7 @@ export function LoraDeviceForm({ onSubmit, onCancel, busy, error, messages, idPr
         <Select id={`${idPrefix}-mac`} label={m.macVersion} options={['1.0.2', '1.0.3', '1.0.4'].map((x) => ({ value: x, label: x }))} value={v.macVersion} onChange={(e) => setV((s) => ({ ...s, macVersion: e.target.value as LoraDeviceInput['macVersion'] }))} />
         <Select id={`${idPrefix}-class`} label={m.class} options={[{ value: 'A', label: m.classA }, { value: 'C', label: m.classC }]} value={v.class} onChange={(e) => setV((s) => ({ ...s, class: e.target.value as LoraDeviceInput['class'] }))} />
       </div>
-      {error && <Callout variant="danger">{error}</Callout>}
+      {error && <Callout variant="danger" role="alert">{error}</Callout>}
       <div className="flex justify-end gap-2">
         {onCancel && <Button type="button" variant="ghost" onClick={onCancel}>{mergeLoraMessages(messages).common.cancel}</Button>}
         <Button type="submit" loading={busy}>{m.submit}</Button>

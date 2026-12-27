@@ -1,5 +1,6 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
+import { useUiMessages, type UiMessages } from './UiMessages';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCircleInfo,
@@ -19,17 +20,18 @@ export type CalloutVariant = 'note' | 'tip' | 'info' | 'warning' | 'danger';
 
 export const CALLOUT_VARIANTS: CalloutVariant[] = ['note', 'tip', 'info', 'warning', 'danger'];
 
-const variantMap: Record<CalloutVariant, { container: string; icon: typeof faCircleInfo; label: string }> = {
-  note:    { container: 'bg-surface-sunken border-border-strong text-text-primary', icon: faNoteSticky,          label: 'Note' },
-  tip:     { container: 'bg-success-subtle border-success text-success-fg',        icon: faLightbulb,           label: 'Tip' },
-  info:    { container: 'bg-info-subtle border-info text-info-fg',                 icon: faCircleInfo,          label: 'Info' },
-  warning: { container: 'bg-warning-subtle border-warning text-warning-fg',        icon: faTriangleExclamation, label: 'Warning' },
-  danger:  { container: 'bg-error-subtle border-error text-error-fg',              icon: faCircleExclamation,   label: 'Danger' },
+/** `label`: the key of its heading in the UI messages (`<UiMessagesProvider>`), English without one. */
+const variantMap: Record<CalloutVariant, { container: string; icon: typeof faCircleInfo; label: keyof UiMessages }> = {
+  note:    { container: 'bg-surface-sunken border-border-strong text-text-primary', icon: faNoteSticky,          label: 'calloutNote' },
+  tip:     { container: 'bg-success-subtle border-success text-success-fg',        icon: faLightbulb,           label: 'calloutTip' },
+  info:    { container: 'bg-info-subtle border-info text-info-fg',                 icon: faCircleInfo,          label: 'calloutInfo' },
+  warning: { container: 'bg-warning-subtle border-warning text-warning-fg',        icon: faTriangleExclamation, label: 'calloutWarning' },
+  danger:  { container: 'bg-error-subtle border-error text-error-fg',              icon: faCircleExclamation,   label: 'calloutDanger' },
 };
 
 type CalloutProps = {
   variant?: CalloutVariant;
-  /** Heading text. Defaults to the variant's label ("Note", "Tip", ...); pass `null` for no heading. */
+  /** Heading text. Defaults to the variant's label ("Note", "Tip", ... in the `UiMessagesProvider`'s words); pass `null` for no heading. */
   title?: React.ReactNode | null;
   /** Replaces the variant's default icon; pass `null` for no icon. */
   icon?: React.ReactNode | null;
@@ -39,13 +41,15 @@ type CalloutProps = {
 
 export function Callout({ variant = 'note', title, icon, children, className, ...rest }: CalloutProps) {
   const v = variantMap[variant];
-  const heading = title === undefined ? v.label : title;
+  // the default heading in the host's words (NB IoT e2e, 2026-12-28: "Danger" over a refusal in a Turkish form)
+  const label = useUiMessages()[v.label];
+  const heading = title === undefined ? label : title;
   const glyph = icon === undefined ? <FontAwesomeIcon icon={v.icon} className="w-3.5 h-3.5" /> : icon;
 
   return (
     <aside
       data-callout={variant}
-      aria-label={typeof heading === 'string' ? heading : v.label}
+      aria-label={typeof heading === 'string' ? heading : label}
       className={cn('my-4 rounded-lg border border-s-4 px-4 py-3 text-sm', v.container, className)}
       {...rest}
     >

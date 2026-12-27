@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Callout } from './Callout';
+import { UiMessagesProvider } from './UiMessages';
 
 describe('Callout', () => {
   it('is a labelled complementary landmark, never an alert', () => {
@@ -31,5 +32,16 @@ describe('Callout', () => {
   it('keeps the thick start-side accent (border-s-4 must survive tailwind-merge after `border`)', () => {
     const { container } = render(<Callout>x</Callout>);
     expect(container.querySelector('aside')!.className).toMatch(/\bborder-s-4\b/);
+  });
+
+  it('words its default heading through the UI messages, and a role given makes it announced (NB IoT e2e 2026-12-28)', () => {
+    render(
+      <UiMessagesProvider messages={{ calloutDanger: 'Tehlike' }}>
+        <Callout variant="danger" role="alert">Refused.</Callout>
+      </UiMessagesProvider>,
+    );
+    expect(screen.getByText('Tehlike')).toBeInTheDocument();
+    expect(screen.queryByText('Danger')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Refused.');
   });
 });
