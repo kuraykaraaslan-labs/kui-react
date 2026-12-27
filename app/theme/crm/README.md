@@ -8,7 +8,7 @@ CRM admin demo: the screens a sales and service team uses, and the partner porta
 ```
 layout.tsx            side menu (staff screens, then the partner portal) + <main id="main-content">
 page.tsx              Reports: KPI row, pipeline by stage, lead funnel, revenue by source, lead response SLA
-pipeline/             PipelineBoard (drag or Alt + arrows; a lost move asks for the reason) and the weighted forecast
+pipeline/             PipelineBoard `variant="board"` (drag or Alt + arrows; next activities, quick add, stage editing) and the forecast
 leads/                LeadCards with the SLA, Convert, and Disqualify through the ConfirmDialog with a reason
 record/               RecordHeader (with the staff "removed by partner" badge), ActivityComposer, ActivityTimeline,
                       ConsentList and the MergeDialog behind "Merge duplicates"

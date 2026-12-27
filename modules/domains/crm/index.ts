@@ -10,8 +10,11 @@ export {
   CRM_ACTIVITY_ICON, CRM_ACTIVITY_TONE, DEFAULT_CRM_ACTIVITY_KIND_LABELS,
 } from './activity/activityKinds';
 export type { CrmActivityKindLabels } from './activity/activityKinds';
-export { pipelineTotals, weightedForecast, isRotting } from './pipeline/pipeline';
-export type { CrmStageTotals } from './pipeline/pipeline';
+export {
+  pipelineTotals, weightedForecast, isRotting, dealActivityState, formatDealDay, matchesDeal, CRM_DEAL_ACTIVITY_STATES,
+  CRM_QUOTE_STATUS_VARIANT, DEFAULT_CRM_QUOTE_STATUS_LABELS,
+} from './pipeline/pipeline';
+export type { CrmStageTotals, CrmDealActivityState, CrmQuoteStatusLabels } from './pipeline/pipeline';
 export { defaultMergeChoice, mergePreview, mergeConflicts, isSameValue } from './merge/merge';
 export type { CrmMergeChoice } from './merge/merge';
 export {
@@ -34,8 +37,8 @@ export { DueCalendar, DEFAULT_DUE_CALENDAR_MESSAGES } from './activity/DueCalend
 export type { DueCalendarMessages, DueCalendarProps, DueCalendarView } from './activity/DueCalendar';
 export { DealCard, DEFAULT_DEAL_CARD_MESSAGES } from './pipeline/DealCard';
 export type { DealCardMessages, DealCardProps } from './pipeline/DealCard';
-export { PipelineBoard, DEFAULT_PIPELINE_BOARD_MESSAGES } from './pipeline/PipelineBoard';
-export type { PipelineBoardMessages, PipelineBoardProps, PipelineMoveExtra } from './pipeline/PipelineBoard';
+export { PipelineBoard, DEFAULT_PIPELINE_BOARD_MESSAGES, DEFAULT_QUICK_ADD_FIELDS } from './pipeline/PipelineBoard';
+export type { PipelineBoardMessages, PipelineBoardProps, PipelineMoveExtra, PipelineQuickAddField, PipelineQuickAddValues } from './pipeline/PipelineBoard';
 export { LeadCard, DEFAULT_LEAD_CARD_MESSAGES, CRM_LEAD_STATUS_VARIANT, leadSla } from './lead/LeadCard';
 export type { LeadCardMessages, LeadCardProps, CrmLeadSla } from './lead/LeadCard';
 export { MergeDialog, DEFAULT_MERGE_DIALOG_MESSAGES } from './merge/MergeDialog';

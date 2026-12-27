@@ -69,7 +69,7 @@ export default function CrmThemeLayout({ children }: { children: React.ReactNode
             </div>
           </nav>
 
-          <main id="main-content" className="flex-1 min-w-0 space-y-6">
+          <main id="main-content" className="w-full min-w-0 flex-1 space-y-6">
             {children}
           </main>
         </div>
