@@ -31,6 +31,8 @@ export { StatCard } from './StatCard';
 export { Statistic } from './Statistic';
 export { Textarea } from './Textarea';
 export { Toggle } from './Toggle';
+export { TypingText } from './TypingText';
+export type { TypingTextProps } from './TypingText';
 export { TimeWindowPicker, DEFAULT_TIME_WINDOW_MESSAGES } from './TimeWindowPicker';
 export type { TimeWindowValue, TimeWindowMessages } from './TimeWindowPicker';
 export {
@@ -56,6 +58,12 @@ export { Card } from './Card';
 export { CheckboxGroup } from './CheckboxGroup';
 export { ComboBox, DEFAULT_COMBOBOX_MESSAGES } from './ComboBox';
 export type { ComboBoxOption, ComboBoxMessages } from './ComboBox';
+export { FlipTiles } from './FlipTiles';
+export type { FlipTilesProps, FlipTileItem, FlipTileTone, FlipTilesSize } from './FlipTiles';
+export { Terminal, DEFAULT_TERMINAL_MESSAGES } from './Terminal';
+export type {
+  TerminalProps, TerminalSeed, TerminalCommand, TerminalContext, TerminalMessages, TerminalOutput, TerminalTone,
+} from './Terminal';
 export { ContentScoreBar } from './ContentScoreBar';
 export type { ScoreRule } from './ContentScoreBar';
 export { DataTable } from './DataTable';

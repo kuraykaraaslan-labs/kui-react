@@ -392,6 +392,48 @@
         "KUInative"
       ],
       "reason": "IoT typed relations editor (next-boilerplate iot-dashboard 09 §9.5, W8bV-1): the IoT vertical exists only in kui-react (checked 2026-11-22: neither repo has an IoT domain or the asset relations section it extends); not created there, per the rule that absent components are not created."
+    },
+    {
+      "id": "typing-text",
+      "name": "TypingText",
+      "layer": "ui",
+      "path": "modules/ui/TypingText.tsx",
+      "presentIn": [
+        "kui-react"
+      ],
+      "absentIn": [
+        "kui-ejs",
+        "KUInative"
+      ],
+      "reason": "New for personal and marketing pages (2026-12). Its WordPress counterpart is the kui-personal theme in kui-wordpress-saas; not created in kui-ejs or KUInative, per the rule that absent components are not created there unless asked."
+    },
+    {
+      "id": "flip-tiles",
+      "name": "FlipTiles",
+      "layer": "ui",
+      "path": "modules/ui/FlipTiles.tsx",
+      "presentIn": [
+        "kui-react"
+      ],
+      "absentIn": [
+        "kui-ejs",
+        "KUInative"
+      ],
+      "reason": "New for personal and marketing pages (2026-12). Its WordPress counterpart is the kui-personal theme in kui-wordpress-saas; not created in kui-ejs or KUInative, per the rule that absent components are not created there unless asked."
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "layer": "ui",
+      "path": "modules/ui/Terminal",
+      "presentIn": [
+        "kui-react"
+      ],
+      "absentIn": [
+        "kui-ejs",
+        "KUInative"
+      ],
+      "reason": "New for personal and marketing pages (2026-12). Its WordPress counterpart is the kui-personal theme in kui-wordpress-saas; not created in kui-ejs or KUInative, per the rule that absent components are not created there unless asked."
     }
   ]
 }

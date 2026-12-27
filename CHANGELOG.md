@@ -54,6 +54,15 @@ All notable changes to this project will be documented here. Format follows [Kee
   icon needs 3:1).
 
 ### Added
+- `TypingText`, `FlipTiles` and `Terminal` (modules/ui), first made for the kuray.dev WordPress theme (kui-personal):
+  - `TypingText`: a line whose last words are typed, held, erased and replaced. The line keeps the height of its longest
+    phrase without measuring; the server, screen readers and reduced motion get the first phrase. `paused`, `loop`.
+  - `FlipTiles`: tiles that turn from an icon to their words on hover, focus or a tap, in three sizes; they turn once, one
+    after another, when first seen (`introduce`).
+  - `Terminal`: a small shell for a page. The app gives the commands; help, clear, echo, date and history are built in, and
+    `files` adds an in-memory tree with ls, cd, pwd, cat, mkdir, touch and rm. History, Tab completion, Ctrl+L.
+  - `libs/hooks/usePrefersReducedMotion`. The caret needs the `kui-caret` keyframes from styles/index.css; an app that
+    copies the component without them gets a caret that does not blink.
 - Right to left. Every component, theme page and the showcase take logical sides, so a page (or a part of one) with
   `dir="rtl"` mirrors: 1,228 physical Tailwind classes in 467 files became `ms-`/`me-`, `ps-`/`pe-`,
   `inset-s-`/`inset-e-`, `text-start`/`text-end`, `border-s`/`border-e`, `rounded-s`/`rounded-e`, `float-start`, and

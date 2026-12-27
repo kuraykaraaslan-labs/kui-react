@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-24T06:58:19.740Z",
+  "generatedAt": "2026-12-27T17:46:19.095Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -1978,6 +1978,152 @@
       ],
       "usedBy": [
         "widget-kit"
+      ]
+    },
+    {
+      "id": "typing-text",
+      "name": "TypingText",
+      "layer": "ui",
+      "category": "Atom",
+      "filePath": "modules/ui/TypingText.tsx",
+      "abbr": "Ty",
+      "description": "A line whose last words are typed, held, erased and replaced by the next phrase. The line keeps room for its longest phrase, so nothing below moves. The server renders the first phrase as plain text; screen readers and reduced motion keep it. Pointing at the line or `paused` stops it; `loop={false}` ends on the last phrase.",
+      "source": "'use client';\nimport { TypingText } from '@/modules/ui/TypingText';\n\n<TypingText as=\"h1\" before=\"I build \" words={['SaaS platforms', 'IoT systems', 'BIM automation']} />",
+      "variants": [
+        {
+          "title": "Headline",
+          "code": "<TypingText as=\"h1\" className=\"text-3xl font-bold\" before=\"I build \" words={['SaaS platforms', 'IoT systems', 'BIM automation']} />"
+        },
+        {
+          "title": "Once, with its own colour",
+          "code": "<TypingText as=\"p\" before=\"Ready for \" words={['a sketch', 'a prototype', 'production']} after=\".\" loop={false} wordClassName=\"text-secondary\" />"
+        },
+        {
+          "title": "Paused",
+          "code": "<TypingText as=\"p\" before=\"I build \" words={words} paused={paused} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "whenToUse": "One headline of a personal or marketing page that names several things one after another.",
+      "whenNotToUse": "Text people must read in full (list the phrases instead), more than one line on a page, or streamed answers (ChatThread `pending`).",
+      "relatedTo": [
+        "flip-tiles",
+        "terminal",
+        "countdown"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "Decorative motion (aria-hidden) beside steady text"
+        ],
+        "notes": "Screen readers get the first phrase only. Reduced motion shows it without typing. It moves for longer than 5 seconds, so WCAG 2.2.2 wants a way to stop it: wire `paused` to a visible pause control, or use `loop={false}` with few phrases."
+      },
+      "designTokens": [
+        "--primary"
+      ]
+    },
+    {
+      "id": "flip-tiles",
+      "name": "FlipTiles",
+      "layer": "ui",
+      "category": "Molecule",
+      "filePath": "modules/ui/FlipTiles.tsx",
+      "abbr": "Fl",
+      "description": "A grid of tiles that turn from an icon to their words on hover, keyboard focus or a tap. Columns follow the width of the group's own place. Three sizes: `lg` marks, `sm` marks six to a row, and `card` with the title in front and the text behind. The first time the group comes into view its tiles turn once, one after another (`introduce`).",
+      "source": "'use client';\nimport { FlipTiles } from '@/modules/ui/FlipTiles';\nimport { faReact } from '@fortawesome/free-brands-svg-icons';\n\n<FlipTiles items={[{ icon: faReact, title: 'React', text: 'Interfaces' }]} />",
+      "variants": [
+        {
+          "title": "Large marks",
+          "code": "<FlipTiles items={[{ icon: faReact, title: 'React', text: 'Interfaces' }, …]} />"
+        },
+        {
+          "title": "Small marks",
+          "code": "<FlipTiles items={skills} size=\"sm\" introduce={false} />"
+        },
+        {
+          "title": "Cards, one colour each",
+          "code": "<FlipTiles size=\"card\" items={[{ icon: faServer, title: 'Operations', text: '…', tone: 'secondary' }, …]} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "whenToUse": "Technologies, skills or services where the icon carries the page and the words are a detail.",
+      "whenNotToUse": "Content people must compare or read at once (Card, DescriptionList), or tiles that lead somewhere (Card with a link).",
+      "relatedTo": [
+        "card",
+        "typing-text",
+        "terminal"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "List with focusable items"
+        ],
+        "notes": "The words are ordinary text in a list whichever side shows; the icon side is hidden from screen readers. Each tile takes keyboard focus and turns with it. Reduced motion: no introduction, and a tile changes sides without the turn."
+      },
+      "designTokens": [
+        "--primary",
+        "--primary-hover",
+        "--primary-fg",
+        "--primary-subtle",
+        "--secondary-hover",
+        "--secondary-fg",
+        "--accent-hover",
+        "--accent-fg",
+        "--surface-base",
+        "--surface-sunken",
+        "--text-primary"
+      ]
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "layer": "ui",
+      "category": "Organism",
+      "filePath": "modules/ui/Terminal/Terminal.tsx",
+      "abbr": "Tm",
+      "description": "A small shell for a page. The app gives its own commands (text, lines, a tone, or a promise); built in are help, clear, echo, date and history, and with `files` a made-up tree in memory with ls, cd, pwd, cat, mkdir, touch and rm. Arrow keys recall lines, Tab completes, Ctrl+L clears. It runs nothing on a machine. Always dark, from the theme's dark tokens.",
+      "source": "'use client';\nimport { Terminal } from '@/modules/ui/Terminal';\n\n<Terminal\n  title=\"about.sh\"\n  seed={[{ command: 'whoami', output: 'ada lovelace, engineer' }]}\n  commands={[{ name: 'whoami', description: 'show who you are talking to', run: () => 'ada lovelace, engineer' }]}\n  files={{ 'projects/engine.md': 'The analytical engine.', 'about.md': 'Notes and numbers.' }}\n/>",
+      "variants": [
+        {
+          "title": "Own commands and files",
+          "code": "<Terminal\n  title=\"about.sh\"\n  commands={[\n    { name: 'whoami', description: 'show who you are talking to', run: () => 'ada lovelace, engineer' },\n    { name: 'status', description: 'current availability', run: () => ({ text: '✓ Open to new projects', tone: 'success' }) },\n  ]}\n  seed={[{ command: 'whoami', output: 'ada lovelace, engineer' }]}\n  files={{ 'projects/engine.md': 'The analytical engine.', 'about.md': 'Notes and numbers.' }}\n/>"
+        },
+        {
+          "title": "Built-in commands only, lower",
+          "code": "<Terminal bodyClassName=\"h-40\" prompt=\">\" seed={[{ command: 'echo hello', output: 'hello' }]} />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "whenToUse": "A playful introduction on a personal or developer page, or a small command surface the app answers itself.",
+      "whenNotToUse": "Code to copy (CodeBlock), logs (LogViewer), a real remote shell, or the only way to reach something: say it on the page too.",
+      "relatedTo": [
+        "code-block",
+        "log-viewer",
+        "typing-text",
+        "flip-tiles"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "Log (role=\"log\")",
+          "Labelled text field"
+        ],
+        "notes": "New output is announced politely by the log. Tab completes only when something is typed, so an empty prompt never traps the keyboard; Shift+Tab always leaves. The frame shows the focus. Hide it on phones where a keyboard would cover it."
+      },
+      "designTokens": [
+        "--surface-base",
+        "--surface-raised",
+        "--border",
+        "--border-focus",
+        "--text-primary",
+        "--text-secondary",
+        "--primary",
+        "--success",
+        "--warning",
+        "--error"
       ]
     },
     {

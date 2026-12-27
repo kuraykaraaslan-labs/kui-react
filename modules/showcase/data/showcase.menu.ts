@@ -37,6 +37,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'progress',     title: 'Progress',        category: 'Atom',     abbr: 'Pr', since: '2026-09' },
       { id: 'statistic',    title: 'Statistic',       category: 'Atom',     abbr: 'St', since: '2026-09' },
       { id: 'countdown',    title: 'Countdown',       category: 'Atom',     abbr: 'Cd', since: '2026-11' },
+      { id: 'typing-text',  title: 'TypingText',      category: 'Atom',     abbr: 'Ty', since: '2026-12' },
     ],
   },
   {
@@ -75,6 +76,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'time-window-picker', title: 'TimeWindowPicker', category: 'Molecule', abbr: 'Tw', since: '2026-10' },
       { id: 'time-window-select', title: 'TimeWindowSelect', category: 'Molecule', abbr: 'TW', since: '2026-10' },
       { id: 'control-tile',      title: 'ControlTile',     category: 'Molecule', abbr: 'Ct', since: '2026-10' },
+      { id: 'flip-tiles',        title: 'FlipTiles',       category: 'Molecule', abbr: 'Fl', since: '2026-12' },
       { id: 'use-async-control', title: 'useAsyncControl (hook)', category: 'Molecule', abbr: 'Ua', since: '2026-10' },
     ],
   },
@@ -125,6 +127,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'tab-button',          title: 'TabButton',         category: 'Organism', abbr: 'TB', since: '2026-05' },
       { id: 'view-toggle',         title: 'ViewToggle',        category: 'Organism', abbr: 'VT', since: '2026-05' },
       { id: 'image-gallery',       title: 'ImageGallery',      category: 'Organism', abbr: 'IG', since: '2026-05' },
+      { id: 'terminal',            title: 'Terminal',          category: 'Organism', abbr: 'Tm', since: '2026-12' },
     ],
   },
   {

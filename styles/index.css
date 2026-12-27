@@ -191,3 +191,6 @@
   }
   [dir="rtl"] [dir="ltr"] .svg-inline--fa { scale: none; }
 }
+
+/* The caret of TypingText. */
+@keyframes kui-caret { 50% { opacity: 0; } }

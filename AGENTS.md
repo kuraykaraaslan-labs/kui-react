@@ -108,6 +108,7 @@ Stateless or locally-stateful primitive components. No business logic, no extern
 | StarRating | `StarRating.tsx` | `value` (0–5), `readonly`, `onChange`, `size` |
 | Statistic | `Statistic.tsx` | `label`, `value`, `precision`, `prefix`, `suffix`, `trend`, `loading` |
 | Countdown | `Countdown/` | `endsAt`, `now` (server time), `showSeconds`, `variant` (compact\|boxed), `size` (sm\|md), `locale`, `labels`, `endedLabel`, `onEnd` |
+| TypingText | `TypingText.tsx` | `words`, `before`, `after`, `as`, `typeMs`, `eraseMs`, `holdMs`, `loop`, `paused`, `wordClassName` — typed phrases; keeps the height of the longest, reduced motion shows the first |
 
 ### Molecules — composed from atoms
 
@@ -162,6 +163,8 @@ Stateless or locally-stateful primitive components. No business logic, no extern
 | ChatThread | `ChatThread/` | Controlled chat thread: `items` (`author`, `side` own\|other\|system, `body`, `at`, `status`, `attachments`, `actions`, `extras` under the bubble), oldest first, sticks to the bottom + "New messages" jump, `hasOlder`/`loadingOlder`/`onLoadOlder` (keeps position), `pending` (streamed last message), `typing`, `daySeparators`, `showOtherAuthor`, `composer` slot, `messages`. Parts: `ChatBubble`, `ChatTypingIndicator` |
 | AssistantLauncher | `AssistantLauncher/` | Floating AI-assistant chat for marketing sites (launcher fixed bottom right, teaser, 380px panel; full screen under 640px), controlled: `open`/`onOpenChange`, `title`, `subtitle`, `greeting`, `items` (ChatThread messages), `pending`, `onSend`, `maxLength`, `consent` gate, `teaser`, `offline`, `renderAfter`, `showTimes`, `onRestart` (header Restart while there are items), `sound`/`onSoundChange` (header toggle, two-note Web Audio chime per new reply), `inputProps` (a step's autocomplete/inputmode/placeholder), `messages`, `threadMessages`. Parts: `AssistantSources`, `AssistantCard`, `AssistantQuickReplies` (answer chips), `AssistantQuote` (text read back) |
 | ViewToggle | `ViewToggle.tsx` | `value` (horizontal\|vertical), `onChange`, `labels` |
+| FlipTiles | `FlipTiles.tsx` | `items` (`icon`, `title`, `text`, `tone` primary\|secondary\|accent), `size` (sm\|lg\|card), `introduce` (turn once when first seen) — turn on hover, focus or tap |
+| Terminal | `Terminal/` | `commands` (`name`, `description`, `aliases`, `run(args, { raw, history })` returning text, lines, `{ text, tone }` or a promise), `seed`, `files` (in-memory tree: ls, cd, cat …), `title`, `prompt`, `messages`, `bodyClassName`; always dark through the `dark` class |
 
 ---
 

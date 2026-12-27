@@ -239,6 +239,24 @@
     "category": "Molecule",
     "file": "control-tile.md"
   },
+  "typing-text": {
+    "name": "TypingText",
+    "layer": "ui",
+    "category": "Atom",
+    "file": "typing-text.md"
+  },
+  "flip-tiles": {
+    "name": "FlipTiles",
+    "layer": "ui",
+    "category": "Molecule",
+    "file": "flip-tiles.md"
+  },
+  "terminal": {
+    "name": "Terminal",
+    "layer": "ui",
+    "category": "Organism",
+    "file": "terminal.md"
+  },
   "time-window-picker": {
     "name": "TimeWindowPicker",
     "layer": "ui",
