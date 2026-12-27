@@ -1,5 +1,5 @@
 // ── FormBuilder shared types (M1) ─────────────────────────────────────
-// Pixel-identical to modules/app/FormBuilder/* in 02_EJS_Components.
+// Pixel-identical to modules/app/FormBuilder/* in kui-ejs.
 //
 // TODO M2: extend Field with `validation?: { minLength?: number; maxLength?: number;
 //          regex?: string; fileMaxSizeKb?: number; fileTypes?: string[] }`.

@@ -26,7 +26,7 @@ types.ts
 
 ## Parity
 
-Shared with EJS. Counterpart: `/home/kuray/02_EJS_Components/modules/domain/api-doc/` and `views/theme/api-doc/`.
+Shared with EJS. Counterpart: `$KUIEJS_ROOT/modules/domain/api-doc/` and `views/theme/api-doc/`.
 
 ## Conventions
 

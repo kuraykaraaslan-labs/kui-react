@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-26T13:45:38.403Z",
+  "generatedAt": "2026-12-27T10:35:37.269Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -2764,7 +2764,7 @@
       "category": "Organism",
       "filePath": "modules/ui/Breadcrumb.tsx",
       "abbr": "Bc",
-      "description": "Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default \"Breadcrumb\"). Last item marked with aria-current=\"page\" and aria-hidden separators. renderLink renders linked items through a router Link for client-side navigation. Items take an icon, a chip (pill) style and a status tone dot; `leading` puts a node (a page-menu button) first, never collapsed by maxItems.",
+      "description": "Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default \"Breadcrumb\"). Last item marked with aria-current=\"page\" and aria-hidden separators. renderLink renders linked items through a router Link for client-side navigation. Items take an icon, a chip (pill) style and a status tone dot; `leading` puts a node (a page-menu button) first, never collapsed by maxItems. `compact` shows only the levels between home and the page (one level reads as a back link, none renders nothing).",
       "source": "import { cn } from '@/libs/utils/cn';\nimport { FontAwesomeIcon } from '@fortawesome/react-fontawesome';\nimport { faChevronRight } from '@fortawesome/free-solid-svg-icons';\n\nexport function Breadcrumb({ items, className, renderLink, ariaLabel = 'Breadcrumb' }) {\n  const linkClass = 'text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded';\n  return (\n    <nav aria-label={ariaLabel} className={className}>\n      <ol className=\"flex flex-wrap items-center gap-1 text-sm\">\n        {items.map((item, i) => {\n          const isLast = i === items.length - 1;\n          return (\n            <li key={i} className=\"flex items-center gap-1\">\n              {!isLast && item.href ? (\n                <>{renderLink ? renderLink({ ...item, href: item.href }, linkClass) : <a href={item.href} className={linkClass}>{item.label}</a>}<FontAwesomeIcon icon={faChevronRight} className=\"w-2.5 h-2.5 text-text-disabled\" aria-hidden=\"true\" /></>\n              ) : (\n                <span className={isLast ? 'text-text-primary font-medium' : 'text-text-secondary'} aria-current={isLast ? 'page' : undefined}>{item.label}</span>\n              )}\n            </li>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}",
       "variants": [
         {
@@ -2778,6 +2778,10 @@
         {
           "title": "Custom separator",
           "code": "<Breadcrumb items={[...]} separator={<span>/</span>} />"
+        },
+        {
+          "title": "Compact (the way back up)",
+          "code": "<Breadcrumb compact items={[\n  { label: 'Home', href: '/' },\n  { label: 'Docs', href: '/docs' },\n  { label: 'Getting started' },\n]} />"
         },
         {
           "title": "Overflow / ellipsis",

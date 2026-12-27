@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { NO_CAPABILITIES, type IotAdapter, type IotCapabilities } from './adapter';
 import { POLL_FALLBACK_MS, type IotLive, type IotLiveState, type IotLiveSubscription } from './live';
 import { mergeIotMessages, type IotMessages, type IotMessagesInput } from '../messages';
+import { AlarmTextProvider } from '../../common/alarm/AlarmText';
+import { ALARM_MESSAGE_GROUPS, type AlarmMessagesInput } from '../../common/alarm/messages';
 
 /*
  * IotAdapterProvider (docs/concepts/iot-platform/phases/00 §0.4): gives the IoT views their adapter, live source,
@@ -91,7 +93,21 @@ export function IotAdapterProvider({ adapter, live, capabilities, notify, messag
     };
   }, [adapter, asked, askFailed, capabilities, live, locale, messages, needsAsk, notify, parent, retryCapabilities, timeZone]);
 
-  return <IotContext.Provider value={value}>{children}</IotContext.Provider>;
+  // the platform's alarm components (badges, the timeline, assignment) read the IoT texts as given: the kit's own English wording and the
+  // host's translations of its alarm groups, unchanged (NB docs/concepts/alarm 03)
+  const alarmTexts = useMemo(() => alarmGroupsOf(mergeIotMessages(value.messages)), [value.messages]);
+  return (
+    <IotContext.Provider value={value}>
+      <AlarmTextProvider messages={alarmTexts} locale={value.locale} timeZone={value.timeZone}>{children}</AlarmTextProvider>
+    </IotContext.Provider>
+  );
+}
+
+/** The alarm groups of the IoT texts (`severity`, `status`, `common`, `alarm`, `event`, `alarms`, `bell`): the same keys as the platform's. */
+function alarmGroupsOf(m: IotMessages): AlarmMessagesInput {
+  const out: Record<string, unknown> = {};
+  for (const group of ALARM_MESSAGE_GROUPS) out[group] = (m as unknown as Record<string, unknown>)[group];
+  return out as AlarmMessagesInput;
 }
 
 function mergeLayers(a: IotMessagesInput | undefined, b: IotMessagesInput): IotMessagesInput {

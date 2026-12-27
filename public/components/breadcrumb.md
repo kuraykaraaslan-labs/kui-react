@@ -7,7 +7,7 @@
 - **status:** stable
 - **since:** 2025-02
 
-Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default "Breadcrumb"). Last item marked with aria-current="page" and aria-hidden separators. renderLink renders linked items through a router Link for client-side navigation. Items take an icon, a chip (pill) style and a status tone dot; `leading` puts a node (a page-menu button) first, never collapsed by maxItems.
+Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default "Breadcrumb"). Last item marked with aria-current="page" and aria-hidden separators. renderLink renders linked items through a router Link for client-side navigation. Items take an icon, a chip (pill) style and a status tone dot; `leading` puts a node (a page-menu button) first, never collapsed by maxItems. `compact` shows only the levels between home and the page (one level reads as a back link, none renders nothing).
 
 ## Design tokens consumed
 
@@ -46,6 +46,16 @@ Hierarchical navigation trail wrapped in a nav landmark (ariaLabel, default "Bre
 
 ```tsx
 <Breadcrumb items={[...]} separator={<span>/</span>} />
+```
+
+### Compact (the way back up)
+
+```tsx
+<Breadcrumb compact items={[
+  { label: 'Home', href: '/' },
+  { label: 'Docs', href: '/docs' },
+  { label: 'Getting started' },
+]} />
 ```
 
 ### Overflow / ellipsis
