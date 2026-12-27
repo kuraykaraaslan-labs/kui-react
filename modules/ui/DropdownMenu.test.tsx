@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
-import { DropdownMenu, arrangeMenuItems, mergeMenuItems, type DropdownItem } from './DropdownMenu';
+import { DropdownMenu, MENU_PORTAL_HOST_ATTR, arrangeMenuItems, mergeMenuItems, type DropdownItem } from './DropdownMenu';
 
 const ITEMS: DropdownItem[] = [
   { label: 'Edit', onClick: vi.fn() },
@@ -191,6 +191,34 @@ describe('DropdownMenu', () => {
       // A click inside the portalled menu is not an outside click.
       await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
       expect(onClick).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('portal host', () => {
+    it('a portalled menu opened inside a marked host is drawn in it, so a modal that holds pointer and focus keeps it reachable', async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      render(
+        <div data-testid="host" {...{ [MENU_PORTAL_HOST_ATTR]: '' }}>
+          <div data-testid="table">
+            <DropdownMenu portal trigger={<button>Options</button>} items={[{ label: 'Delete', onClick }]} />
+          </div>
+        </div>,
+      );
+      await user.click(screen.getByText('Options'));
+      const menu = screen.getByRole('menu');
+      expect(screen.getByTestId('host').contains(menu)).toBe(true);
+      expect(screen.getByTestId('table').contains(menu)).toBe(false);
+      expect(menu.className).toContain('fixed');
+      await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('without a marked host it is drawn in document.body', async () => {
+      const user = userEvent.setup();
+      render(<DropdownMenu portal trigger={<button>Options</button>} items={[{ label: 'Delete' }]} />);
+      await user.click(screen.getByText('Options'));
+      expect(screen.getByRole('menu').parentElement).toBe(document.body);
     });
   });
 

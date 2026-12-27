@@ -148,7 +148,16 @@ export function mergeMenuItems(base: readonly DropdownItem[], extra: readonly Dr
 }
 
 /** The trigger's viewport rect, and whether it reads right to left (then `align` mirrors). */
-type Anchor = { top: number; bottom: number; left: number; right: number; rtl: boolean };
+/**
+ * Marks the element a portalled menu opened inside it is drawn in, in place of `document.body`. For a host overlay that holds the
+ * page's pointer and focus to itself (a Radix modal dialog sets `pointer-events: none` on the body, closes on a press outside its
+ * content and pulls focus back into it): a menu drawn in the body behind its back could be seen but not pressed, and its keyboard
+ * focus was taken back (next-boilerplate e2e, 2026-12-27: Delete in a modal's DataTable row menu was unreachable). The host must not
+ * be a containing block for `fixed` (no `transform`, `filter` or `contain`), so the menu still sits where its trigger is.
+ */
+export const MENU_PORTAL_HOST_ATTR = 'data-kui-portal';
+
+type Anchor = { top: number; bottom: number; left: number; right: number; rtl: boolean; host: Element | null };
 
 /** Gap between the trigger and the open menu (px), and the margin kept to the viewport edge when a menu is capped to the space it has. */
 const MENU_GAP = 4;
@@ -255,7 +264,7 @@ export function DropdownMenu({
   const place = useCallback(() => {
     const el = containerRef.current;
     const rect = el?.getBoundingClientRect();
-    if (rect) setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, rtl: isRtlElement(el) });
+    if (rect) setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, rtl: isRtlElement(el), host: el.closest(`[${MENU_PORTAL_HOST_ATTR}]`) });
   }, []);
 
   // A menu opened from outside (controlled `open`) measures its trigger before it paints.
@@ -526,7 +535,7 @@ export function DropdownMenu({
       <div onClick={React.isValidElement(trigger) ? undefined : toggle}>
         {triggerNode}
       </div>
-      {menu && floating && portalTarget ? createPortal(menu, portalTarget) : menu}
+      {menu && floating && portalTarget ? createPortal(menu, anchor?.host ?? portalTarget) : menu}
     </div>
   );
 }

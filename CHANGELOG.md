@@ -15,6 +15,9 @@ All notable changes to this project will be documented here. Format follows [Kee
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- DropdownMenu: a portalled menu opened inside an element marked `data-kui-portal` (`MENU_PORTAL_HOST_ATTR`) is drawn in that element
+  instead of `document.body`. A host modal that holds the page's pointer and focus to itself (a Radix dialog) marks its content with
+  it, so the menu's items can be pressed and reached by keyboard there.
 - `/theme/partner`: on a phone the content column no longer grows wider than the screen, and the programme steps stand below each
   other, so their texts no longer overlap.
 
