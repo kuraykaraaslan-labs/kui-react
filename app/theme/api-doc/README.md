@@ -13,7 +13,7 @@ page.tsx
 
 ## Parity
 
-Shared with EJS. Counterpart: `/home/kuray/02_EJS_Components/views/theme/api-doc/`. Keep navigation and section structure aligned with the EJS version.
+Shared with EJS. Counterpart: `$KUIEJS_ROOT/views/theme/api-doc/`. Keep navigation and section structure aligned with the EJS version.
 
 ## Conventions
 
