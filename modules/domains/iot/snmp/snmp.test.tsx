@@ -109,6 +109,19 @@ describe('SnmpMappingEditor', () => {
     fireEvent.change(within(dialog).getByLabelText(/^Scale/), { target: { value: 'x8' } });
     expect(done().disabled).toBe(true);
   });
+  it('Escape in a table\'s column goes back to the table, which keeps what was typed (NB e2e 2026-12-27)', () => {
+    const onChange = vi.fn();
+    render(<SnmpMappingEditor value={UPS} onChange={onChange} />);
+    fireEvent.click(screen.getByText('Add table'));
+    const table = screen.getByRole('dialog', { name: 'Add a table' });
+    fireEvent.change(within(table).getByLabelText(/^Name/), { target: { value: 'hrStorage' } });
+    fireEvent.click(within(table).getByText('Add column'));
+    const column = screen.getByRole('dialog', { name: 'Add a column' });
+    fireEvent.keyDown(column, { key: 'Escape' });
+    const back = screen.getByRole('dialog', { name: 'Add a table' });
+    expect((within(back).getByLabelText(/^Name/) as HTMLInputElement).value).toBe('hrStorage');
+    expect(onChange).not.toHaveBeenCalled();
+  });
   it('shows the server\'s refusal on the row it names', () => {
     render(<SnmpMappingEditor value={UPS} onChange={() => undefined} serverIssues={[{ path: 'mapping.1.key', message: 'duplicate_key' }]} />);
     fireEvent.click(screen.getByText('battery.charge'));

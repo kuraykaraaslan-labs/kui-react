@@ -15,6 +15,8 @@ All notable changes to this project will be documented here. Format follows [Kee
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- SNMP mapping: Escape and the close button in a table's column go back to the table, as Back does; they closed the whole drawer
+  and dropped the table being added.
 - SNMP mapping: a value's or a table column's Done is held while its scale is not a number or an enum line is not "n=word".
   Before, the row kept its last good value and Done applied it without what was typed.
 - DropdownMenu: a portalled menu opened inside an element marked `data-kui-portal` (`MENU_PORTAL_HOST_ATTR`) is drawn in that element

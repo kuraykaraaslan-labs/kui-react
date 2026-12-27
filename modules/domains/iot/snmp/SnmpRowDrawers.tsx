@@ -123,7 +123,9 @@ export function SnmpTableDrawer({ index, initial, block, limits, serverIssues, r
     const shown = { ...(column.isNew ? {} : rowIssues(serverIssues, prefix)), ...colErrors };
     const back = () => setColumn(null);
     return (
-      <Drawer open onClose={onClose} title={column.isNew ? m.row.addColumn : fillSnmp(m.row.editColumn, { key: table.columns[column.i]?.key ?? '' })} closeLabel={m.common.close} className="w-[32rem]"
+      // the column is a view of the table's drawer: Escape and the close button go back to the table, as Back does; they closed the whole
+      // drawer and dropped the table being added without a word (next-boilerplate e2e, 2026-12-27)
+      <Drawer open onClose={back} title={column.isNew ? m.row.addColumn : fillSnmp(m.row.editColumn, { key: table.columns[column.i]?.key ?? '' })} closeLabel={m.common.back} className="w-[32rem]"
         footer={readOnly ? <div className="flex justify-end"><Button variant="ghost" size="sm" onClick={back}>{m.common.back}</Button></div> : (
           <div className="flex items-center justify-between gap-2">
             <div>{!column.isNew && (
