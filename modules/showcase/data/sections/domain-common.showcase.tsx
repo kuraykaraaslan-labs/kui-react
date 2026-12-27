@@ -30,6 +30,7 @@ import { GeoPointDisplay } from '@/modules/domains/common/location/GeoPointDispl
 import { ProcessingStatusIndicator } from '@/modules/domains/common/status/ProcessingStatusIndicator';
 import { CurrencySelector } from '@/modules/domains/common/money/CurrencySelector';
 import { CountrySelector } from '@/modules/domains/common/location/CountrySelector';
+import { PhoneInput } from '@/modules/domains/common/location/PhoneInput';
 import { DirectionProvider } from '@/modules/domains/common/i18n/DirectionProvider';
 import type { ProcessingStatus } from '@/modules/domains/common/BaseTypes';
 import { UserProfileCard } from '@/modules/domains/common/user/UserProfileCard';
@@ -1285,6 +1286,20 @@ import { PaymentSummaryCard } from '@/modules/domains/common/payment/PaymentSumm
       ],
     },
     {
+      id: 'common-phone-input',
+      title: 'PhoneInput',
+      category: 'Domain',
+      abbr: 'Pni',
+      description: 'Phone number with its country in front: flag button, searchable country list with calling codes, one field that keeps the whole international number. National numbers get the country code on leaving the field; a number typed with + moves the flag. `country` sets where an empty field starts, for example from the server\'s GeoIP.',
+      filePath: 'modules/domains/common/location/PhoneInput.tsx',
+      sourceCode: `const [phone, setPhone] = useState('');\n\n<PhoneInput label="Phone" value={phone} onChange={setPhone} country={visitorCountry} />`,
+      variants: [
+        { title: 'Default', preview: <PhoneInputDemo />, code: `<PhoneInput label="Phone" value={phone} onChange={setPhone} country="TR" />` },
+        { title: 'With hint & error', preview: <PhoneInputStatesDemo />, code: `<PhoneInput label="Mobile" country="DE" hint="For delivery questions only." />\n<PhoneInput label="Mobile" value="+90 532" error="This number is too short." required />\n<PhoneInput label="Mobile" value="+44 7400 123456" disabled />` },
+        { title: 'Country names in another language', preview: <PhoneInputTurkishDemo />, code: `<PhoneInput label="Telefon" country="TR" locale="tr"\n  messages={{ country: 'Ülke', search: 'Ara…', noResults: 'Sonuç yok.' }} />` },
+      ],
+    },
+    {
       id: 'common-direction-provider',
       title: 'DirectionProvider',
       category: 'Domain',
@@ -2326,6 +2341,37 @@ function CountrySelectorNoLabelDemo() {
   return (
     <div className="w-full max-w-xs mx-auto p-4">
       <CountrySelector value={country} onChange={setCountry} label="" />
+    </div>
+  );
+}
+
+/* ─── PhoneInput demos ─── */
+
+function PhoneInputDemo() {
+  const [phone, setPhone] = useState('');
+  return (
+    <div className="w-full max-w-xs mx-auto p-4">
+      <PhoneInput label="Phone" value={phone} onChange={setPhone} country="TR" />
+      <p className="text-xs text-text-secondary mt-2">Value: <span className="font-mono">{phone || '–'}</span></p>
+    </div>
+  );
+}
+
+function PhoneInputStatesDemo() {
+  const [phone, setPhone] = useState('+90 532');
+  return (
+    <div className="w-full max-w-xs mx-auto p-4 space-y-4">
+      <PhoneInput label="Mobile" country="DE" hint="For delivery questions only." />
+      <PhoneInput label="Mobile" value={phone} onChange={setPhone} error="This number is too short." required />
+      <PhoneInput label="Mobile" value="+44 7400 123456" disabled />
+    </div>
+  );
+}
+
+function PhoneInputTurkishDemo() {
+  return (
+    <div className="w-full max-w-xs mx-auto p-4">
+      <PhoneInput label="Telefon" country="TR" locale="tr" messages={{ country: 'Ülke', search: 'Ara…', noResults: 'Sonuç yok.' }} />
     </div>
   );
 }

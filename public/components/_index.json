@@ -989,6 +989,12 @@
     "category": "Domain",
     "file": "common-country-selector.md"
   },
+  "common-phone-input": {
+    "name": "PhoneInput",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "common-phone-input.md"
+  },
   "common-direction-provider": {
     "name": "DirectionProvider",
     "layer": "domain",

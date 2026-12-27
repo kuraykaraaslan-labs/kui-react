@@ -28,6 +28,8 @@ export { DiscountBadge } from './discount/DiscountBadge';
 export { DirectionProvider, useDirection } from './i18n/DirectionProvider';
 export { LanguageSwitcher } from './i18n/LanguageSwitcher';
 export { CountrySelector } from './location/CountrySelector';
+export { PhoneInput, DEFAULT_PHONE_INPUT_MESSAGES } from './location/PhoneInput';
+export type { PhoneInputMessages } from './location/PhoneInput';
 export { GeoPointDisplay } from './location/GeoPointDisplay';
 export { LocationPicker } from './location/LocationPicker';
 export { CurrencySelector } from './money/CurrencySelector';

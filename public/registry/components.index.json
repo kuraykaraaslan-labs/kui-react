@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-27T21:13:04.095Z",
+  "generatedAt": "2026-12-27T21:36:35.280Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -3920,6 +3920,19 @@
       "description": "Country dropdown built from countries-list. Shows flag + full name + ISO2 code. Supports search by name or code, error/hint states.",
       "status": "stable",
       "since": "2026-05",
+      "designTokens": [],
+      "variantCount": 3
+    },
+    {
+      "id": "common-phone-input",
+      "name": "PhoneInput",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/common/location/PhoneInput.tsx",
+      "abbr": "Pni",
+      "description": "Phone number with its country in front: flag button, searchable country list with calling codes, one field that keeps the whole international number. National numbers get the country code on leaving the field; a number typed with + moves the flag. `country` sets where an empty field starts, for example from the server's GeoIP.",
+      "status": "stable",
+      "since": "2026-12",
       "designTokens": [],
       "variantCount": 3
     },

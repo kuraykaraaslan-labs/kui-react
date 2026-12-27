@@ -7,6 +7,7 @@ import { Checkbox } from '@/modules/ui/Checkbox';
 import { Input } from '@/modules/ui/Input';
 import { Textarea } from '@/modules/ui/Textarea';
 import { CountrySelector } from '@/modules/domains/common/location/CountrySelector';
+import { PhoneInput } from '@/modules/domains/common/location/PhoneInput';
 import { fillRequestText } from './requestStatus';
 import type { RequestField, RequestFormValues } from './types';
 import { DEFAULT_REQUEST_VALIDATION_MESSAGES, validateRequest, type RequestValidationMessages } from './validateRequest';
@@ -45,6 +46,8 @@ type RequestFormProps = {
   errors?: Record<string, string>;
   onSubmit?: (value: RequestFormSubmit) => void | Promise<void>;
   submitting?: boolean;
+  /** Where phone fields start (ISO 3166-1 alpha-2), for example the visitor's country. */
+  country?: string;
   messages?: Partial<RequestFormMessages>;
   className?: string;
 } & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'>;
@@ -57,6 +60,7 @@ export function RequestForm({
   errors: serverErrors,
   onSubmit,
   submitting = false,
+  country,
   messages,
   className,
   ...rest
@@ -136,12 +140,15 @@ export function RequestForm({
               <CountrySelector key={f.key} {...common} placeholder={m.chooseCountry} value={v} onChange={(iso2) => set(f.key, iso2)} />
             );
           }
+          if (f.type === 'tel') {
+            return <PhoneInput key={f.key} {...common} country={country} maxLength={40} value={v} onChange={(phone) => set(f.key, phone)} />;
+          }
           return (
             <div key={f.key}>
               <Input
                 {...common}
-                type={f.type === 'email' || f.type === 'number' || f.type === 'tel' ? f.type : 'text'}
-                maxLength={f.type === 'tel' ? 40 : 300}
+                type={f.type === 'email' || f.type === 'number' ? f.type : 'text'}
+                maxLength={300}
                 value={v}
                 onChange={(e) => set(f.key, e.target.value)}
               />
