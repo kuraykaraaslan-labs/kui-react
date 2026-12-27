@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import type { RuleDefinition, RuleItem, RuleMode, RuleScope } from '../types/rules';
 import { ModeSwitch } from './ModeSwitch';
 import { PlaceCommands } from './PlaceCommands';
@@ -11,7 +12,7 @@ import { RuleStatusChip } from './RuleStatusChip';
 import { countdown, ruleState, when } from './rule-format';
 import { READY_KEYS, readyLabel, readyRule } from './rule-ready';
 import { draftProblems, firstEquipmentAction, stepWords } from './rule-draft';
-import { severityLabel } from './RuleRows';
+import { ActionList, severityLabel } from './RuleRows';
 import { IOT_MESSAGES } from '../messages';
 
 /** The Rules card's components (docs/concepts/iot-rules 05): sentences by name, Manual / Auto, the list, the commands. */
@@ -768,5 +769,49 @@ describe('the device that triggered it (RL-E13)', () => {
     const step = { id: 'a', kind: 'command' as const, target: { trigger: true as const }, command: 'fan.set' };
     expect(stepWords(step, scope, [], m, [{ id: 't1', kind: 'status', target: { device: 'd2' }, to: 'offline' }])).toBe('The device that triggered it: Fan on');
     expect(stepWords({ id: 'a', kind: 'setting', target: { trigger: true }, key: 'eco', value: false }, scope, [], m)).toBe('The device that triggered it: eco to Off');
+  });
+});
+
+describe('the wait step: its unit is the person\'s choice', () => {
+  // next-boilerplate e2e 2026-12-27: on a new wait (60 s) choosing seconds snapped back to minutes, and the 20 typed next became 20 minutes
+  function Waits({ initial, seen }: { initial: RuleDefinition['then']; seen: (v: RuleDefinition['then']) => void }) {
+    const [items, setItems] = useState(initial);
+    return <ActionList items={items} path={['then']} ctx={{ scope, m: IOT_MESSAGES.rules, problems: [] }} takenIds={new Set(['w'])} onChange={(v) => { setItems(v); seen(v); }} />;
+  }
+  const secOf = (v: RuleDefinition['then'] | undefined) => (v?.[0] as { sec: number } | undefined)?.sec;
+
+  it('a new wait shows 1 minute; seconds then 20 stores 20 s; minutes then stores 20 min', async () => {
+    const user = userEvent.setup();
+    let last: RuleDefinition['then'] | undefined;
+    const { container } = render(<Waits initial={[{ id: 'w', kind: 'wait', sec: 60 }]} seen={(v) => { last = v; }} />);
+    const num = container.querySelector('#action-w-sec') as HTMLInputElement;
+    const unit = container.querySelector('#action-w-unit') as HTMLSelectElement;
+    expect(num.value).toBe('1');
+    expect(unit.value).toBe('min');
+    await user.selectOptions(unit, 'sec');
+    expect(unit.value).toBe('sec');
+    expect(secOf(last)).toBe(1);
+    await user.clear(num);
+    await user.type(num, '60');
+    expect(secOf(last)).toBe(60);
+    // a whole minute typed in seconds stays seconds
+    expect(unit.value).toBe('sec');
+    expect(num.value).toBe('60');
+    await user.clear(num);
+    await user.type(num, '20');
+    expect(secOf(last)).toBe(20);
+    await user.selectOptions(unit, 'min');
+    expect(secOf(last)).toBe(1200);
+    expect(num.value).toBe('20');
+  });
+
+  it('a stored wait opens in minutes when it is whole minutes, else in seconds', () => {
+    const { container, unmount } = render(<Waits initial={[{ id: 'w', kind: 'wait', sec: 300 }]} seen={() => {}} />);
+    expect((container.querySelector('#action-w-sec') as HTMLInputElement).value).toBe('5');
+    expect((container.querySelector('#action-w-unit') as HTMLSelectElement).value).toBe('min');
+    unmount();
+    const again = render(<Waits initial={[{ id: 'w', kind: 'wait', sec: 90 }]} seen={() => {}} />);
+    expect((again.container.querySelector('#action-w-sec') as HTMLInputElement).value).toBe('90');
+    expect((again.container.querySelector('#action-w-unit') as HTMLSelectElement).value).toBe('sec');
   });
 });

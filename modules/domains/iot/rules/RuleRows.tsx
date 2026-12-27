@@ -416,6 +416,28 @@ export function ConditionGroup({ value, path, ctx, onChange, root = false, depth
 
 /* ------------------------------------------------------------------------------------------------------------ actions */
 
+/**
+ * A wait's number and unit. The unit is the person's choice, kept here: it used to be read back from the stored seconds (a whole number of
+ * minutes showed as minutes), so on a new wait (60 s, "1 minute") choosing seconds snapped back to minutes, and the 20 typed next was
+ * stored as 20 minutes (next-boilerplate e2e, 2026-12-27). Changing the unit keeps the number and changes what it means; a stored wait
+ * opens in minutes when it is a whole number of them. A value set from outside that is not whole minutes shows in seconds.
+ */
+function WaitFields({ id, sec, m, onChange }: { id: string; sec: number; m: M; onChange: (sec: number) => void }) {
+  const [chosen, setChosen] = useState<'sec' | 'min'>(() => (sec >= 60 && sec % 60 === 0 ? 'min' : 'sec'));
+  const unit = chosen === 'min' && sec % 60 !== 0 ? 'sec' : chosen;
+  const factor = unit === 'min' ? 60 : 1;
+  const shown = sec / factor;
+  return (
+    <>
+      <Num id={`${id}-sec`} label={m.waitLabel} min={1} value={sec ? shown : undefined} onChange={(v) => onChange((v ?? 0) * factor)} />
+      <Pick
+        id={`${id}-unit`} label={m.waitLabel} value={unit} options={[{ value: 'sec', label: m.waitSeconds }, { value: 'min', label: m.waitMinutes }]}
+        onChange={(u) => { const next = u === 'min' ? 'min' : 'sec'; setChosen(next); onChange(shown * (next === 'min' ? 60 : 1)); }}
+      />
+    </>
+  );
+}
+
 const actionKindLabel = (m: M, k: ActionKind) => ({ command: m.aCommand, setting: m.aSetting, notify: m.aNotify, alarm: m.aAlarm, wait: m.aWait, wait_until: m.aWaitUntil, choose: m.aChoose, rule: m.aRule })[k];
 
 function ActionRow({ a, path, ctx, onChange, takenIds }: { a: RuleAction; path: Array<string | number>; ctx: Ctx; onChange: (a: RuleAction) => void; takenIds: Set<string> }) {
@@ -473,8 +495,7 @@ function ActionRow({ a, path, ctx, onChange, takenIds }: { a: RuleAction; path: 
         {a.kind === 'wait' ? (
           <>
             <span className="self-center text-sm text-text-secondary">{m.waitLabel}</span>
-            <Num id={`${id}-sec`} label={m.waitLabel} min={1} value={a.sec % 60 === 0 ? a.sec / 60 : a.sec} onChange={(v) => onChange({ ...a, sec: (v ?? 0) * (a.sec % 60 === 0 ? 60 : 1) })} />
-            <Pick id={`${id}-unit`} label={m.waitLabel} value={a.sec % 60 === 0 ? 'min' : 'sec'} options={[{ value: 'sec', label: m.waitSeconds }, { value: 'min', label: m.waitMinutes }]} onChange={(u) => onChange({ ...a, sec: u === 'min' ? Math.max(60, Math.round(a.sec / 60) * 60) : a.sec })} />
+            <WaitFields id={id} sec={a.sec} m={m} onChange={(sec) => onChange({ ...a, sec })} />
           </>
         ) : null}
         {a.kind === 'rule' ? (
