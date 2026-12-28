@@ -65,17 +65,19 @@ export {
   COMPARISON_COLOR, TRAFFIC_COMPARE_MODES, TRAFFIC_PERIOD_DAYS, TRAFFIC_MAX_DAYS, comparisonPoints, coverageStart, hasComparison,
   trafficDelta, shareOf, withShares, channelShares, sortedSources, sourceTrend, pageFlow, heatGrid, heatLevel, contentRows,
   contentGroups, crawlerTotals, countryValues, trafficVitalsFormFactors, hasTraffic, trafficLabel, trafficFormat,
+  trafficPeople, visitTech, visitSource,
   DRIVER_DIMS, CHANGE_RULES, changeDrivers, driverRows, changeGroups, campaignLabel,
   CHECK_ERRORS, CHECK_WARNINGS, CHECK_UNKNOWN, trafficCheckState, checkProblemText, vsCompare,
 } from './traffic/trafficReport';
 export type {
   ShareMeasure, WithShare, ChannelShare, SourceTrend, FlowStep, PageFlow, HeatGrid, TrafficFormat, ComparisonPoint, ChangeInput, ChangeRules,
-  DriverInputRow, ChangeGroup, ChangeGroupRow,
+  DriverInputRow, ChangeGroup, ChangeGroupRow, TrafficPerson,
 } from './traffic/trafficReport';
 export { DEFAULT_SITE_TRAFFIC_MESSAGES } from './traffic/messages';
 export type { SiteTrafficMessages } from './traffic/messages';
 export { TrafficCountryFlag, TrafficChannelBadge } from './traffic/parts';
 export { TrafficHeatmap } from './traffic/TrafficHeatmap';
+export { TrafficVisitorsCard } from './traffic/TrafficVisitors';
 export { TrafficChangeCard } from './traffic/TrafficChange';
 export { TrafficCheckCallout, checkCacheText } from './traffic/TrafficCheck';
 export { SiteTrafficView, reportPeriod } from './traffic/SiteTrafficView';

@@ -1,7 +1,7 @@
 /**
  * The words of the site traffic view, English by default. A host passes `messages` (any subset) to translate them.
  * `{start}`, `{end}`, `{prevStart}`, `{prevEnd}`, `{days}`, `{date}`, `{count}`, `{minutes}`, `{months}`, `{value}`,
- * `{expected}`, `{page}`, `{language}`, `{delta}`, `{change}`, `{share}`, `{problem}`, `{cached}`, `{code}` and
+ * `{expected}`, `{duration}`, `{site}`, `{campaign}`, `{page}`, `{language}`, `{delta}`, `{change}`, `{share}`, `{problem}`, `{cached}`, `{code}` and
  * `{blocker}` are filled in (`fillInsights`). Keys `channel_*`, `device_*`, `goal_*`, `group_*`, `crawler_*`, `alert_*`,
  * `compare_*`, `driver_*`, `check_*` (a self-test problem) and `blocker_*` (a firewall or plugin) name the contract's enum
  * values; an unknown goal or device key prints as it is.
@@ -70,6 +70,30 @@ export const DEFAULT_SITE_TRAFFIC_MESSAGES = {
   livePages: 'Pages being read',
   liveCountries: 'Where they are',
   liveSources: 'Where they came from',
+  // Live: visitors one by one
+  visitsTitle: 'Visitors one by one',
+  visitsHint: 'The latest visitors of the past 24 hours: where each came from, the page they entered by and the page they left by or are on now. Click a visitor to see their pages in order. No name or IP address is stored.',
+  visitsEmpty: 'No visit in the past 24 hours.',
+  visitor: 'Visitor',
+  cameFrom: 'Came from',
+  entryPage: 'Entry page',
+  exitPage: 'Exit or current page',
+  pagesOpened: 'Pages opened',
+  activeTime: 'Active time',
+  lastSeen: 'Last seen',
+  visitNow: 'On the site now',
+  visitOnPage: 'on this page for {duration}',
+  wentTo: 'went on to {site}',
+  visitCount: 'Visits: {count}',
+  visitArrived: 'Arrived {date}',
+  visitCampaign: 'Campaign: {campaign}',
+  visitReturning: 'Returning visitor',
+  visitActive: 'active for {duration}',
+  visitScroll: '{share} of the page seen',
+  visitHere: 'here now',
+  visitMissing: 'page not found (404)',
+  visitSteps: 'Pages of this visit, in order',
+  visitEarlier: 'Earlier pages of this visit are not listed.',
   // Metrics
   visitors: 'Visitors',
   sessions: 'Sessions',

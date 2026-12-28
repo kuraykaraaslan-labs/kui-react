@@ -129,6 +129,17 @@ describe('DataTable selection', () => {
 describe('DataTable expandable rows', () => {
   const renderExpanded = (r: Row) => (r.status === 'active' ? <p>Details of {r.name}</p> : null);
 
+  it('expandOnRowClick: a click on the row opens and closes its details; a row without details ignores it', async () => {
+    const user = userEvent.setup();
+    render(<DataTable columns={COLUMNS} rows={ROWS} mode="static" searchable={false} renderExpanded={renderExpanded} expandOnRowClick />);
+    await user.click(within(rowOf('Acme')).getByText('Acme'));
+    expect(screen.getByText('Details of Acme')).toBeInTheDocument();
+    await user.click(within(rowOf('Acme')).getByRole('button', { name: 'Collapse row' }));
+    expect(screen.queryByText('Details of Acme')).toBeNull();
+    await user.click(within(rowOf('Globex')).getByText('Globex'));
+    expect(screen.queryByText(/^Details of/)).toBeNull();
+  });
+
   it('gives a toggle only to rows with details and opens a full-width detail row', async () => {
     const user = userEvent.setup();
     const onRowClick = vi.fn();

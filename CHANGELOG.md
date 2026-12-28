@@ -99,6 +99,12 @@ All notable changes to this project will be documented here. Format follows [Kee
   icon needs 3:1).
 
 ### Added
+- Site traffic, Live tab: "Visitors one by one", the latest visitors of the past 24 hours as a table, a row per person:
+  country and device, source and channel, entry page, exit page (with the other site they went on to) or the page they are
+  on now and for how long, pages opened, active time, last seen. A row opens on a click to the person's visits and their
+  pages in order. `SiteTrafficReport.live.visits` (`TrafficVisitSchema`, optional: a host that leaves it out shows no
+  table); new `TrafficVisitorsCard`, `trafficPeople`, `visitSource`, `visitTech`. Same as kui-insights 0.6.0.
+- DataTable `expandOnRowClick`: with `renderExpanded`, a click anywhere on a row opens or closes its details.
 - Breadcrumb `compact`: only the levels between home and the current page, for a page whose logo leads home and whose title
   already names it. One level alone reads as a back link ("‹ Docs"), a top-level page renders nothing. The default is
   unchanged. kui-ejs and KUInative have the same prop.

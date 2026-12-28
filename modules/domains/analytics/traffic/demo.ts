@@ -1,4 +1,4 @@
-import type { SiteTrafficReport, TrafficChannel, TrafficCheck, TrafficCompare, TrafficCrawlerKind, TrafficSourceRow } from './types'
+import type { SiteTrafficReport, TrafficChannel, TrafficCheck, TrafficCompare, TrafficCrawlerKind, TrafficSourceRow, TrafficVisit } from './types'
 import { changeDrivers, contentGaps, type DriverInputRow } from './trafficReport'
 
 /** A deterministic 0..1 wobble (no Math.random, so the showcase and tests are stable). */
@@ -67,6 +67,30 @@ const PREV_CAMPAIGN: Readonly<Record<string, number>> = { 'november-digest': 1.3
 /** The demo's counting self-test: it passed early that morning, the home page came from the page cache. */
 export const DEMO_TRAFFIC_CHECK: TrafficCheck = { at: '2026-11-30T00:01:00Z', state: 'ok', problems: [], cached: true, fast: false, beaconMs: 84, code: 204, blocker: '' }
 
+/** The latest visitors of the demo's Live tab: one with two visits, one who went on to another site. */
+const DEMO_VISITS: TrafficVisit[] = [
+  { id: 6, active: true, startedAt: '2026-11-30T17:37:40Z', lastAt: '2026-11-30T17:44:20Z', country: 'tr', device: 'desktop', browser: 'chrome', os: 'windows', returning: false, source: 'google.com', channel: 'search', refPath: '/', campaign: '', landing: '/blog/lorawan-vs-nb-iot/', page: '/docs/modbus-gateway/', onPageSeconds: 250, engagedSeconds: 140, views: 2, pages: [
+      { at: '2026-11-30T17:37:40Z', path: '/blog/lorawan-vs-nb-iot/', notFound: false, engagedSeconds: 140, scroll: 85, leftTo: '' },
+      { at: '2026-11-30T17:40:20Z', path: '/docs/modbus-gateway/', notFound: false, engagedSeconds: 0, scroll: 0, leftTo: '' },
+    ], person: 2 },
+  { id: 5, active: true, startedAt: '2026-11-30T17:42:55Z', lastAt: '2026-11-30T17:44:05Z', country: 'de', device: 'phone', browser: 'safari', os: 'ios', returning: false, source: 'chatgpt.com', channel: 'ai', refPath: '/', campaign: '', landing: '/pricing/', page: '/pricing/', onPageSeconds: 95, engagedSeconds: 0, views: 1, pages: [
+      { at: '2026-11-30T17:42:55Z', path: '/pricing/', notFound: false, engagedSeconds: 0, scroll: 0, leftTo: '' },
+    ], person: 5 },
+  { id: 4, active: true, startedAt: '2026-11-30T17:32:50Z', lastAt: '2026-11-30T17:43:30Z', country: 'us', device: 'desktop', browser: 'firefox', os: 'macos', returning: true, source: '', channel: 'direct', refPath: '', campaign: '', landing: '/', page: '/contact/', onPageSeconds: 290, engagedSeconds: 340, views: 3, pages: [
+      { at: '2026-11-30T17:32:50Z', path: '/', notFound: false, engagedSeconds: 30, scroll: 40, leftTo: '' },
+      { at: '2026-11-30T17:33:50Z', path: '/docs/api/', notFound: false, engagedSeconds: 310, scroll: 95, leftTo: '' },
+      { at: '2026-11-30T17:39:40Z', path: '/contact/', notFound: false, engagedSeconds: 0, scroll: 0, leftTo: '' },
+    ], person: 4 },
+  { id: 3, active: false, startedAt: '2026-11-30T17:01:10Z', lastAt: '2026-11-30T17:04:30Z', country: 'tr', device: 'phone', browser: 'chrome', os: 'android', returning: false, source: 'linkedin.com', channel: 'social', refPath: '/feed/', campaign: 'spring-launch', landing: '/', page: '/pricing/', onPageSeconds: 0, engagedSeconds: 101, views: 3, pages: [
+      { at: '2026-11-30T17:01:10Z', path: '/', notFound: false, engagedSeconds: 22, scroll: 35, leftTo: '' },
+      { at: '2026-11-30T17:02:10Z', path: '/old-page/', notFound: true, engagedSeconds: 4, scroll: 100, leftTo: '' },
+      { at: '2026-11-30T17:02:30Z', path: '/pricing/', notFound: false, engagedSeconds: 75, scroll: 70, leftTo: 'github.com' },
+    ], person: 3 },
+  { id: 2, active: false, startedAt: '2026-11-30T12:10:00Z', lastAt: '2026-11-30T12:11:00Z', country: 'tr', device: 'desktop', browser: 'chrome', os: 'windows', returning: false, source: '', channel: 'direct', refPath: '/', campaign: '', landing: '/', page: '/', onPageSeconds: 0, engagedSeconds: 35, views: 1, pages: [
+      { at: '2026-11-30T12:10:00Z', path: '/', notFound: false, engagedSeconds: 35, scroll: 60, leftTo: '' },
+    ], person: 2 },
+]
+
 /**
  * A deterministic demo report (showcase and tests): 28 days ending 2026-11-30 (or `days`) of a small industrial-IoT
  * vendor's site — Turkey first, then Germany, the US, the UK and the Netherlands; search, AI assistants (ChatGPT,
@@ -105,7 +129,7 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
       ...base,
       totals: { visitors: 0, sessions: 0, views: 0, bounceRate: 0, avgEngagedSeconds: 0, viewsPerSession: 0, returningShare: null },
       days: dates.map((date) => ({ date, visitors: 0, sessions: 0, views: 0 })),
-      live: opts.live === false ? undefined : { at: generatedAt, windowMinutes: 5, visitors: 0, pages: [], countries: [], sources: [] },
+      live: opts.live === false ? undefined : { at: generatedAt, windowMinutes: 5, visitors: 0, pages: [], countries: [], sources: [], visits: [] },
     }
   }
 
@@ -293,6 +317,7 @@ export function demoTrafficReport(opts: { days?: number; empty?: boolean; cookie
     pages: [{ key: '/docs/modbus-gateway/', visitors: 4 }, { key: '/pricing/', visitors: 3 }, { key: '/', visitors: 3 }, { key: '/blog/lorawan-vs-nb-iot/', visitors: 2 }, { key: '/contact/', visitors: 1 }, { key: '/docs/api/', visitors: 1 }],
     countries: [{ key: 'tr', visitors: 7 }, { key: 'de', visitors: 3 }, { key: 'us', visitors: 2 }, { key: 'nl', visitors: 1 }, { key: '', visitors: 1 }],
     sources: [{ key: 'google.com', channel: 'search' as const, visitors: 5 }, { key: '(direct)', channel: 'direct' as const, visitors: 4 }, { key: 'chatgpt.com', channel: 'ai' as const, visitors: 2 }, { key: 'linkedin.com', channel: 'social' as const, visitors: 2 }, { key: 'github.com', channel: 'referral' as const, visitors: 1 }],
+    visits: DEMO_VISITS,
   }
 
   const campaigns = [

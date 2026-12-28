@@ -187,6 +187,11 @@ export type DataTableProps<T extends Record<string, unknown>> = {
    * Return `null` / `undefined` for rows without details; they get no toggle.
    */
   renderExpanded?: (row: T) => React.ReactNode;
+  /**
+   * With `renderExpanded` and no `onRowClick`: a click anywhere on a row (not on a control inside it, nor while text is
+   * selected) opens or closes its details, as its toggle button does. The button stays the keyboard's way.
+   */
+  expandOnRowClick?: boolean;
   /** Keeps the header visible while the body scrolls; the table is capped at 20rem high. */
   stickyHeader?: boolean;
   /**
@@ -686,6 +691,15 @@ function useRowExtras<T extends Record<string, unknown>>(
     row,
     card,
     summary,
+    /** The row click of `expandOnRowClick`; undefined for a row without details. */
+    rowClick: (s: ShownRow<T>) => {
+      if (!props.expandOnRowClick || !expandable) return undefined;
+      const content = renderExpanded?.(s.row);
+      if (content === null || content === undefined || content === false) return undefined;
+      return () => {
+        if (!window.getSelection()?.toString()) expansion.toggle(s.id);
+      };
+    },
     /** Columns added before the data columns. */
     leadingCount: (selectable ? 1 : 0) + (expandable ? 1 : 0),
   };
@@ -1028,7 +1042,7 @@ function TableFrame<T extends Record<string, unknown>>({
                       rowKey={String(s.id)}
                       row={s.row}
                       columns={columns}
-                      onClick={onRowClick}
+                      onClick={onRowClick ?? extras.rowClick(s)}
                       onDoubleClick={onRowDoubleClick}
                       actions={actions.cell(s.row)}
                       state={rowState?.(s.row)}

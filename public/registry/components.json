@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-28T08:06:38.119Z",
+  "generatedAt": "2026-12-28T10:43:34.678Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -10144,7 +10144,7 @@
       "category": "Domain",
       "filePath": "modules/domains/analytics/traffic/SiteTrafficView.tsx",
       "abbr": "ST",
-      "description": "The site's own visitor analytics, counted on the site with no third party (a self-hosted, GA-like screen). Live: who is on the site right now, their pages, countries and sources (polled while shown). Overview: visitors, sessions, page views, views per session, bounce rate (lower is better), active time and returning visitors against the previous period, a daily chart, a weekday × hour heat map and alerts. Sources: channels in fixed colours, AI assistants on their own, every source with sessions against the previous period whose row opens to its landing and referring pages, the top-five trend and campaigns. Pages: reading signals, page flow, missing pages, content groups and decaying pages. Audience: a world map and country table, languages and the languages asked for with no version, devices, browsers and systems. Goals & forms, crawlers (AI, search, other) and real-user Web Vitals with script errors. Every chart has its numbers in a table.",
+      "description": "The site's own visitor analytics, counted on the site with no third party (a self-hosted, GA-like screen). Live: who is on the site right now, their pages, countries and sources (polled while shown), and the latest visitors as a table, a row per person (source, entry page, exit or current page) that opens to their pages in order. Overview: visitors, sessions, page views, views per session, bounce rate (lower is better), active time and returning visitors against the previous period, a daily chart, a weekday × hour heat map and alerts. Sources: channels in fixed colours, AI assistants on their own, every source with sessions against the previous period whose row opens to its landing and referring pages, the top-five trend and campaigns. Pages: reading signals, page flow, missing pages, content groups and decaying pages. Audience: a world map and country table, languages and the languages asked for with no version, devices, browsers and systems. Goals & forms, crawlers (AI, search, other) and real-user Web Vitals with script errors. Every chart has its numbers in a table.",
       "source": "import { SiteTrafficView } from '@/modules/domains/analytics';\n<SiteTrafficView report={report} locale=\"en-US\" siteUrl=\"https://example.com\" onRefresh={refresh} onLiveRefresh={pollLive} />",
       "variants": [
         {
@@ -10154,6 +10154,10 @@
         {
           "title": "Period picker: ranges, a custom range and the comparison (previous period, same weekdays, a year earlier, none)",
           "code": "<SiteTrafficView report={report} period={period} onPeriodChange={(p) => { setPeriod(p); load(p); }} />"
+        },
+        {
+          "title": "Live: visitors one by one (click a row for their pages)",
+          "code": "<SiteTrafficView report={report} defaultTab=\"live\" onLiveRefresh={pollLive} />"
         },
         {
           "title": "Sources: channels, AI assistants and every referring site (open a row for its pages)",

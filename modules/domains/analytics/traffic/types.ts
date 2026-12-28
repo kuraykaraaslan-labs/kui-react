@@ -257,6 +257,46 @@ export const TrafficCampaignRowSchema = z.object({
  */
 export const TrafficGoalRowSchema = z.object({ key: z.string(), conversions: n, sessions: n, rate: n })
 
+/** One page view of a visit. `leftTo`: the other site whose link was clicked last on it ('' = none). */
+export const TrafficVisitPageSchema = z.object({
+  at: z.string(),
+  path: z.string(),
+  notFound: z.boolean().default(false),
+  engagedSeconds: n,
+  /** How much of the page was seen, 0–100. */
+  scroll: z.number().min(0).max(100).default(0),
+  leftTo: z.string().default(''),
+})
+
+/**
+ * One visit (session). `person`: the same number for the visits of one visitor, never their key; `active`: on the site
+ * now, the visitor's latest visit. `source`: the referring host or campaign source ('' = direct), `refPath` its page.
+ * `landing`: the entry page; `page`: the page the visitor is on now, or left by. `pages`: its page views in order (the
+ * latest ones; `views` counts all).
+ */
+export const TrafficVisitSchema = z.object({
+  id: z.number().int(),
+  person: z.number().int(),
+  active: z.boolean().default(false),
+  startedAt: z.string(),
+  lastAt: z.string(),
+  country: z.string().default(''),
+  device: z.string().default(''),
+  browser: z.string().default(''),
+  os: z.string().default(''),
+  returning: z.boolean().default(false),
+  source: z.string().default(''),
+  channel: TrafficChannelEnum,
+  refPath: z.string().default(''),
+  campaign: z.string().default(''),
+  landing: z.string().default(''),
+  page: z.string().default(''),
+  onPageSeconds: n,
+  engagedSeconds: n,
+  views: n,
+  pages: z.array(TrafficVisitPageSchema).default([]),
+})
+
 /** Who is on the site now: sessions active in the last `windowMinutes`, and where they are. */
 export const TrafficLiveSchema = z.object({
   at: z.string(),
@@ -265,6 +305,8 @@ export const TrafficLiveSchema = z.object({
   pages: z.array(z.object({ key: z.string(), visitors: n })).default([]),
   countries: z.array(z.object({ key: z.string(), visitors: n })).default([]),
   sources: z.array(z.object({ key: z.string(), channel: TrafficChannelEnum, visitors: n })).default([]),
+  /** The latest visits of the past 24 hours, newest activity first; left out by a host that does not list them. */
+  visits: z.array(TrafficVisitSchema).optional(),
 })
 
 /**
@@ -438,6 +480,8 @@ export type TrafficSourceRow = z.infer<typeof TrafficSourceRowSchema>
 export type TrafficSourceDay = z.infer<typeof TrafficSourceDaySchema>
 export type TrafficCampaignRow = z.infer<typeof TrafficCampaignRowSchema>
 export type TrafficGoalRow = z.infer<typeof TrafficGoalRowSchema>
+export type TrafficVisitPage = z.infer<typeof TrafficVisitPageSchema>
+export type TrafficVisit = z.infer<typeof TrafficVisitSchema>
 export type TrafficLive = z.infer<typeof TrafficLiveSchema>
 export type TrafficFlowRow = z.infer<typeof TrafficFlowRowSchema>
 export type TrafficContentGroup = z.infer<typeof TrafficContentGroupEnum>

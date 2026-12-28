@@ -6,7 +6,7 @@ import { VITAL_FORM_FACTORS, hasVitals } from '../insights/vitals'
 import type {
   SiteTrafficReport, TrafficChange, TrafficChannel, TrafficCheck, TrafficCheckProblem, TrafficCheckState, TrafficCompare, TrafficContentGapRow, TrafficContentGaps, TrafficContentGroup, TrafficContentRow,
   TrafficCrawlerKind, TrafficCrawlers, TrafficDay, TrafficDevice, TrafficDriver, TrafficDriverDim, TrafficFlowRow, TrafficShareRow, TrafficSourceDay,
-  TrafficSourceRow, TrafficToday, TrafficVitals,
+  TrafficSourceRow, TrafficToday, TrafficVisit, TrafficVitals,
 } from './types'
 import type { SiteTrafficMessages } from './messages'
 
@@ -503,6 +503,38 @@ export function checkProblemText(m: SiteTrafficMessages, check: Partial<Pick<Tra
 export function hasTraffic(r: SiteTrafficReport): boolean {
   return num(r.totals?.sessions) > 0 || num(r.totals?.views) > 0 || r.days.some((d) => num(d.views) > 0) || num(r.live?.visitors) > 0
     || (r.crawlers?.bots ?? []).some((b) => num(b.hits) > 0)
+}
+
+/** One visitor of the Live tab: their visits, newest first; pages and active time add up over them. */
+export type TrafficPerson = { person: number; latest: TrafficVisit; visits: TrafficVisit[]; views: number; engagedSeconds: number; leftTo: string }
+
+/** The visits grouped by person, in the order they came (newest activity first). `leftTo`: '' while they are here. */
+export function trafficPeople(visits: readonly TrafficVisit[]): TrafficPerson[] {
+  const by = new Map<number, TrafficVisit[]>()
+  for (const v of visits) by.set(v.person, [...(by.get(v.person) ?? []), v])
+  return [...by].map(([person, list]) => ({
+    person,
+    latest: list[0],
+    visits: list,
+    views: list.reduce((a, v) => a + v.views, 0),
+    engagedSeconds: list.reduce((a, v) => a + v.engagedSeconds, 0),
+    leftTo: list[0].active ? '' : list[0].pages.at(-1)?.leftTo ?? '',
+  }))
+}
+
+const TECH: Readonly<Record<string, string>> = {
+  edge: 'Edge', opera: 'Opera', samsung: 'Samsung Internet', yandex: 'Yandex', firefox: 'Firefox', chrome: 'Chrome', safari: 'Safari',
+  ios: 'iOS', android: 'Android', windows: 'Windows', chromeos: 'ChromeOS', macos: 'macOS', linux: 'Linux',
+}
+
+/** "Phone · Chrome · Android": what is known of a visit's device, browser and system. */
+export function visitTech(m: SiteTrafficMessages, v: Pick<TrafficVisit, 'device' | 'browser' | 'os'>): string {
+  return [v.device && trafficLabel(m, 'device', v.device), TECH[v.browser], TECH[v.os]].filter(Boolean).join(' · ')
+}
+
+/** A visit's source in words: its host or tag, the channel's name for a direct visit. */
+export function visitSource(m: SiteTrafficMessages, v: Pick<TrafficVisit, 'source' | 'channel'>): string {
+  return v.channel === 'direct' || !v.source ? trafficLabel(m, 'channel', v.channel) : v.source
 }
 
 /** A word from `messages` by prefix and key (`channel_ai`), the key itself when there is none. */

@@ -14,10 +14,11 @@ import { fillInsights } from '../insights/messages';
 import type { TrafficAlertRow } from './types';
 import { CountryName, KpiTiles, Muted, NumbersTable, PagePath, ShareBars, TableToggle, type TrafficCtx, type TrafficKpi } from './parts';
 import { TrafficHeatmap } from './TrafficHeatmap';
+import { TrafficVisitorsCard } from './TrafficVisitors';
 import { TrafficChangeCard, driverText, signedInt } from './TrafficChange';
 import { CHANNEL_COLOR, COMPARISON_COLOR, TRAFFIC_SERIES_COLOR, checkProblemText, comparisonPoints, coverageStart, hasComparison, shareOf, todayProjection, trafficLabel, vsCompare } from './trafficReport';
 
-/** Live: who is on the site in the last `windowMinutes`, their pages, countries and sources. */
+/** Live: who is on the site in the last `windowMinutes`, their pages, countries and sources, and the latest visitors one by one. */
 export function TrafficLiveTab({ r, fmt, m, siteUrl, onLiveRefresh, refreshing }: TrafficCtx & { onLiveRefresh?: () => void; refreshing?: boolean }) {
   const live = r.live;
   if (!live) return <EmptyState icon={<FontAwesomeIcon icon={faSatelliteDish} aria-hidden="true" />} title={m.liveOff} description={m.liveOffDescription} />;
@@ -67,6 +68,7 @@ export function TrafficLiveTab({ r, fmt, m, siteUrl, onLiveRefresh, refreshing }
           </Card>
         </div>
       )}
+      {live.visits && <TrafficVisitorsCard visits={live.visits} fmt={fmt} m={m} siteUrl={siteUrl} />}
       <p className="text-xs text-text-secondary">{m.liveHint}</p>
     </div>
   );

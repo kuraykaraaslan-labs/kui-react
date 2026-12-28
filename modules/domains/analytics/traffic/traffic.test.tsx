@@ -59,7 +59,7 @@ describe('SiteTrafficView', () => {
     expect(screen.getByText('14')).toBeTruthy();
     expect(screen.getByText('active in the last 5 minutes')).toBeTruthy();
     expect(screen.getAllByText('Germany').length).toBeGreaterThan(0);
-    expect(screen.getByText('chatgpt.com')).toBeTruthy();
+    expect(screen.getAllByText('chatgpt.com').length).toBeGreaterThan(0);
     act(() => { vi.advanceTimersByTime(20000); });
     expect(poll).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole('button', { name: /Refresh/ }));
@@ -67,6 +67,31 @@ describe('SiteTrafficView', () => {
     openTab('Overview');
     act(() => { vi.advanceTimersByTime(30000); });
     expect(poll).toHaveBeenCalledTimes(3);
+  });
+
+  it('live: a row per visitor (source, entry, exit or current page) that opens on a click and stays open on a refresh', () => {
+    const report = demoTrafficReport();
+    const view = (r = report) => <SiteTrafficView report={r} locale="en-US" defaultTab="live" siteUrl="https://example.com" />;
+    const { rerender } = render(view());
+    const table = screen.getByRole('table', { name: 'Visitors one by one' });
+    expect(within(table).getAllByRole('button', { name: 'Expand row' })).toHaveLength(4);
+    expect(within(table).getByText('went on to github.com')).toBeTruthy();
+    expect(within(table).getByText('Visits: 2')).toBeTruthy();
+    expect(within(table).queryByText(/here now/)).toBeNull();
+    fireEvent.click(within(table).getByText('Desktop · Chrome · Windows'));
+    expect(within(table).getAllByRole('list', { name: 'Pages of this visit, in order' })).toHaveLength(2);
+    expect(within(table).getByText(/here now/)).toBeTruthy();
+    const live = report.live!;
+    rerender(view({ ...report, live: { ...live, visits: live.visits!.map((v) => ({ ...v })) } }));
+    expect(within(screen.getByRole('table', { name: 'Visitors one by one' })).getByText(/here now/)).toBeTruthy();
+  });
+
+  it('live: no visitor table from a host that does not send visits, a line when there were none', () => {
+    const report = demoTrafficReport();
+    const { rerender } = render(<SiteTrafficView report={{ ...report, live: { ...report.live!, visits: undefined } }} locale="en-US" defaultTab="live" />);
+    expect(screen.queryByText('Visitors one by one')).toBeNull();
+    rerender(<SiteTrafficView report={{ ...report, live: { ...report.live!, visits: [] } }} locale="en-US" defaultTab="live" />);
+    expect(screen.getByText('No visit in the past 24 hours.')).toBeTruthy();
   });
 
   it('live without a live block says so', () => {
