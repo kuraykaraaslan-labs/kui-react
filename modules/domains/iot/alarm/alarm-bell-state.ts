@@ -1,5 +1,8 @@
 import { IotApiError, type AlarmLiveEvent, type IotAlarmsApi } from '../api/adapter';
 import type { Alarm, AlarmCounts, AlarmSeverity, AlarmStatus } from '../types/alarm';
+import { compareMarks, markOf, type AlarmMark } from '../../common/alarm/alarm-marks';
+
+export { compareMarks, type AlarmMark } from '../../common/alarm/alarm-marks';
 
 /*
  * The bell's alarms, kept from the live events (NB phase 40, D40-9): the counts of the alarms not resolved and the latest of
@@ -11,8 +14,6 @@ import type { Alarm, AlarmCounts, AlarmSeverity, AlarmStatus } from '../types/al
  * event older than what the bell holds for that alarm (a late delivery, or one the answer of a refresh already contains) is
  * ignored.
  */
-
-export type AlarmMark = { status: AlarmStatus; severity: AlarmSeverity; occurrences: number };
 
 export type AlarmBellState = {
   /** Null until the first answer. */
@@ -32,15 +33,6 @@ export const EMPTY_ALARM_BELL: AlarmBellState = { counts: null, items: [], seen:
 
 /** How many alarms the bell remembers to judge late events (more than any list it shows). */
 export const SEEN_MAX = 500;
-
-const RANK: Record<AlarmStatus, number> = { OPEN: 0, ACKNOWLEDGED: 1, RESOLVED: 2 };
-
-const markOf = (a: Alarm): AlarmMark => ({ status: a.status, severity: a.severity, occurrences: a.occurrences ?? 1 });
-
-/** < 0: `a` is an older state of the alarm than `b`; 0: the same; > 0: newer. */
-export function compareMarks(a: AlarmMark, b: AlarmMark): number {
-  return RANK[a.status] - RANK[b.status] || a.occurrences - b.occurrences;
-}
 
 const time = (v: Date | string | number) => new Date(v).getTime() || 0;
 

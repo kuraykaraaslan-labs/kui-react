@@ -1,38 +1,13 @@
 /*
- * The IoT live contract (docs/concepts/iot-platform/phases/00 §0.3). It says nothing about the wire: NB maps it onto its
- * Socket.IO `/iot` namespace (`IotLiveClient`), the demo onto an in-memory source. Events are not replayed; after a
- * reconnect each subscription gets a new snapshot, which is how a view catches up.
- *
- * Phase 9.11's generic `LiveSource` is not built yet; this narrow interface is what the IoT views need and maps onto it
- * when it lands.
+ * The IoT live contract (docs/concepts/iot-platform/phases/00 §0.3) is the domain views' live contract (`domains/common/live/live.ts`),
+ * under the names the kit has always used, with the IoT topics. NB maps it onto its Socket.IO `/iot` namespace (`IotLiveClient`), the demo
+ * onto an in-memory source.
  */
+import type { LiveSource, LiveState, LiveSubscription } from '../../common/live/live';
 
-export type IotLiveState = 'idle' | 'connecting' | 'live' | 'polling' | 'closed';
-
-export interface IotLiveSubscription<L = unknown, S = unknown> {
-  kind: string;
-  params: Record<string, unknown>;
-  onLive(payload: L): void;
-  onSnapshot?(payload: S): void;
-  /**
-   * The source refused this subscription (`forbidden`, `not_found`, `limit`, `unavailable`, …). A view then polls for it, whatever the
-   * connection's state, until the subscription delivers again (`useLiveOrPoll`): a source that retries a passing refusal (`limit`,
-   * `unavailable`) keeps it and sends its snapshot when it is taken; a lasting one ends it (NB 41-ui-fixes/23 1.10).
-   */
-  onError?(code: string): void;
-  /**
-   * The source took the subscription (NB: the gateway's `subscribed`). A topic without a snapshot (`deviceState('*')`, `rpc('*')`) sends
-   * nothing else when it is taken again after a refusal, so this is how a view learns it is live again (NB 41-ui-fixes/23 C6).
-   */
-  onSubscribed?(): void;
-}
-
-export interface IotLive {
-  readonly state: IotLiveState;
-  /** Subscribe; returns the unsubscribe. */
-  subscribe<L = unknown, S = unknown>(sub: IotLiveSubscription<L, S>): () => void;
-  onState(listener: (state: IotLiveState) => void): () => void;
-}
+export type IotLiveState = LiveState;
+export type IotLiveSubscription<L = unknown, S = unknown> = LiveSubscription<L, S>;
+export type IotLive = LiveSource;
 
 /** Topic helpers: `{ kind, params }` for `subscribe`. */
 export const iotTopics = {
@@ -54,5 +29,4 @@ export const iotTopics = {
   }),
 };
 
-/** How often a view re-reads over HTTP while no live source delivers (00 §0.3, NB 05 §5.4). */
-export const POLL_FALLBACK_MS = 30_000;
+export { POLL_FALLBACK_MS } from '../../common/live/live';

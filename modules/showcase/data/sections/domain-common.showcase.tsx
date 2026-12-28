@@ -50,6 +50,7 @@ import { CheckoutSuccessState } from '@/modules/domains/common/payment/CheckoutS
 import { NotFoundPage } from '@/modules/app/NotFoundPage';
 import { ChatBox } from '@/modules/domains/common/chat/ChatBox';
 import { NotificationMenu, type NotificationItem } from '@/modules/domains/common/notification/NotificationMenu';
+import { buildCommonAlarmEntries } from './domain-common-alarm.showcase';
 import { SubscriptionPlanCard, type SubscriptionPlan } from '@/modules/domains/common/subscription/SubscriptionPlanCard';
 import {
   RevenueBarChart,
@@ -1698,6 +1699,7 @@ import { SubscriptionPlanCard } from '@/modules/domains/common/subscription/Subs
         },
       ],
     },
+    ...buildCommonAlarmEntries(),
   ];
 }
 

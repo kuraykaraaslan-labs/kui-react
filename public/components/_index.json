@@ -1073,6 +1073,18 @@
     "category": "Domain",
     "file": "common-checkout-success-state.md"
   },
+  "common-alarm-list-view": {
+    "name": "AlarmListView (all sources)",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "common-alarm-list-view.md"
+  },
+  "common-alarm-detail-view": {
+    "name": "AlarmDetailView (all sources)",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "common-alarm-detail-view.md"
+  },
   "blog-post-status-badge": {
     "name": "PostStatusBadge",
     "layer": "domain",

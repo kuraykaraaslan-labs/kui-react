@@ -1,10 +1,11 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { NO_CAPABILITIES, type IotAdapter, type IotCapabilities } from './adapter';
-import { POLL_FALLBACK_MS, type IotLive, type IotLiveState, type IotLiveSubscription } from './live';
+import type { IotLive, IotLiveState } from './live';
+import { useLiveOrPoll as useLiveOrPollOn, useLiveState, type LiveOrPollOptions } from '../../common/live/useLiveOrPoll';
 import { mergeIotMessages, type IotMessages, type IotMessagesInput } from '../messages';
 import { AlarmTextProvider } from '../../common/alarm/AlarmText';
-import { ALARM_MESSAGE_GROUPS, type AlarmMessagesInput } from '../../common/alarm/messages';
+import { alarmTextsFromIot } from '../alarm/iot-alarm-bridge';
 
 /*
  * IotAdapterProvider (docs/concepts/iot-platform/phases/00 §0.4): gives the IoT views their adapter, live source,
@@ -93,21 +94,14 @@ export function IotAdapterProvider({ adapter, live, capabilities, notify, messag
     };
   }, [adapter, asked, askFailed, capabilities, live, locale, messages, needsAsk, notify, parent, retryCapabilities, timeZone]);
 
-  // the platform's alarm components (badges, the timeline, assignment) read the IoT texts as given: the kit's own English wording and the
-  // host's translations of its alarm groups, unchanged (NB docs/concepts/alarm 03)
-  const alarmTexts = useMemo(() => alarmGroupsOf(mergeIotMessages(value.messages)), [value.messages]);
+  // the platform's alarm components (the views, badges, the timeline, assignment) read the IoT texts as given: the kit's own English
+  // wording and the host's translations of its alarm groups, its device words where they name the source (NB docs/concepts/alarm 03)
+  const alarmTexts = useMemo(() => alarmTextsFromIot(mergeIotMessages(value.messages)), [value.messages]);
   return (
     <IotContext.Provider value={value}>
       <AlarmTextProvider messages={alarmTexts} locale={value.locale} timeZone={value.timeZone}>{children}</AlarmTextProvider>
     </IotContext.Provider>
   );
-}
-
-/** The alarm groups of the IoT texts (`severity`, `status`, `common`, `alarm`, `event`, `alarms`, `bell`): the same keys as the platform's. */
-function alarmGroupsOf(m: IotMessages): AlarmMessagesInput {
-  const out: Record<string, unknown> = {};
-  for (const group of ALARM_MESSAGE_GROUPS) out[group] = (m as unknown as Record<string, unknown>)[group];
-  return out as AlarmMessagesInput;
 }
 
 function mergeLayers(a: IotMessagesInput | undefined, b: IotMessagesInput): IotMessagesInput {
@@ -165,81 +159,13 @@ export function useIotNotify(): IotNotify {
 
 /** The live source's state, kept current (`idle` without a source). */
 export function useIotLiveState(live: IotLive | null): IotLiveState | 'none' {
-  const subscribe = useCallback((cb: () => void) => (live ? live.onState(cb) : () => undefined), [live]);
-  const read = useCallback(() => (live ? live.state : 'none'), [live]);
-  return useSyncExternalStore(subscribe, read, read);
+  return useLiveState(live);
 }
 
 /**
- * Live with a polling fallback (NB 05 §5.4): `subscribe` runs while there is a live source; `poll` runs every
- * `intervalMs` (30 s) whenever the source is absent or not `live` (connecting, reconnecting, refused). The latest
- * callbacks are used without re-subscribing.
- *
- * A subscription the source refuses (its `onError`) is polled too, though the connection is live: the view would otherwise sit under
- * "Live" with nothing arriving. It goes back to live when the subscription delivers again (a snapshot or an event: a source retries a
- * passing refusal), and a new `key` starts afresh. The answer is then `polling`, so an indicator tells the truth (NB 41-ui-fixes/23 1.10).
- * The source saying it took the subscription (`onSubscribed`) ends the refusal too, and a subscription that ends forgets its refusal, so
- * a key subscribed again later (A → B → A) starts live (C6).
+ * Live with a polling fallback (NB 05 §5.4) on the provider's live source: the domain views' `useLiveOrPoll`
+ * (`domains/common/live/useLiveOrPoll.ts`), which says how a refused subscription is polled and when it reads as live again.
  */
-export function useLiveOrPoll(opts: {
-  subscribe?: (live: IotLive) => () => void;
-  poll: () => void;
-  enabled?: boolean;
-  intervalMs?: number;
-  /** Re-subscribe when this changes (the topic's params). */
-  key?: string;
-}): IotLiveState | 'none' {
-  const live = useIotLive();
-  const state = useIotLiveState(live);
-  const pollRef = useRef(opts.poll);
-  const subRef = useRef(opts.subscribe);
-  useEffect(() => {
-    pollRef.current = opts.poll;
-    subRef.current = opts.subscribe;
-  });
-  const enabled = opts.enabled ?? true;
-  const intervalMs = opts.intervalMs ?? POLL_FALLBACK_MS;
-  const hasSubscribe = typeof opts.subscribe === 'function';
-  const key = opts.key ?? '';
-  // the key whose subscription the source refused (null: none); a delivery clears it, another key is not refused
-  const [refusedKey, setRefusedKey] = useState<string | null>(null);
-  // the same, for the callbacks: a delivery re-renders the view only when it ends a refusal
-  const refusedRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!enabled || !live || !hasSubscribe) return;
-    let active = true;
-    const refuse = (k: string | null) => { refusedRef.current = k; setRefusedKey(k); };
-    const delivered = () => { if (active && refusedRef.current === key) refuse(null); };
-    // the views' own callbacks, with the refusal and the deliveries noted on the way
-    const watched: IotLive = {
-      get state() { return live.state; },
-      onState: (listener) => live.onState(listener),
-      subscribe: <L, S>(sub: IotLiveSubscription<L, S>) => live.subscribe<L, S>({
-        ...sub,
-        onLive: (payload: L) => { delivered(); sub.onLive(payload); },
-        onSnapshot: (payload: S) => { delivered(); sub.onSnapshot?.(payload); },
-        onSubscribed: () => { delivered(); sub.onSubscribed?.(); },
-        onError: (code: string) => { if (active) refuse(key); sub.onError?.(code); },
-      }),
-    };
-    const off = subRef.current!(watched);
-    return () => {
-      active = false;
-      off();
-      // this subscription's refusal goes with it: the next one of the key starts afresh
-      if (refusedRef.current === key) refuse(null);
-    };
-  }, [enabled, live, hasSubscribe, key]);
-
-  const refused = hasSubscribe && refusedKey === key;
-  const polling = enabled && (state !== 'live' || !hasSubscribe || refused);
-  const tick = useCallback(() => pollRef.current(), []);
-  useEffect(() => {
-    if (!polling) return;
-    const id = setInterval(tick, intervalMs);
-    return () => clearInterval(id);
-  }, [polling, intervalMs, tick]);
-
-  return refused && state === 'live' ? 'polling' : state;
+export function useLiveOrPoll(opts: LiveOrPollOptions): IotLiveState | 'none' {
+  return useLiveOrPollOn(useIotLive(), opts);
 }

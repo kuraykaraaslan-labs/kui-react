@@ -10,7 +10,14 @@ as its first source). Shared across verticals, so it lives in `domains/common` (
 | `AlarmText.tsx` | `AlarmTextProvider` / `useAlarmText`: texts, locale, time zone; nests; works without a provider |
 | `alarm-severity.ts`, `AlarmSeverityBadge.tsx`, `AlarmStatusPill.tsx` | The five severities and three statuses |
 | `AlarmEventTimeline.tsx`, `AlarmAssigneeControl.tsx`, `alarm-results.ts` | The timeline with its note box, the assignee control, the words of an action's outcome |
+| `adapter.ts` | The alarm adapter (`AlarmApi`: list, get, events, acknowledge, clear, comment, counts, assignment, export, `sources`, `sortKeys`, `liveTopic`, `parseLive`), the list query (`sourceType` filter, `sourceId` scope), capabilities, `matchesAlarm` |
+| `AlarmAdapterProvider.tsx` | Gives the views their adapter, live source (`domains/common/live`), capabilities, `notify` and texts |
+| `AlarmListView.tsx` | Every alarm the viewer may see: the Source column (the source's name and link, its kind when there are several) and Source filter, count chips, status / severity / assignee filters, search, the host's sortable columns, paging, bulk actions, "Acknowledge all", live arrivals or a 30 s re-read; `scope` for one item's alarms |
+| `AlarmDetailHeader.tsx`, `AlarmDetailView.tsx` | One alarm: header and actions, assignee, timeline, the Related panel (the source and its facts), the runbook when the source keeps one |
+| `acknowledgeAll.ts`, `alarm-marks.ts` | "Acknowledge all" through the per-id acknowledge; an alarm only moves forward (late live events are ignored) |
 
-The IoT kit (`domains/iot/alarm/`) re-exports these at their old paths, and `IotAdapterProvider` hands its texts (the kit's English and the
-host's translations of its alarm groups) to `AlarmTextProvider`, so the IoT screens read as before. The list, detail and bell views move here
-next (NB alarm 03.2, 03.3), the IoT ones becoming those views over the IoT sources.
+The IoT kit (`domains/iot/alarm/`) re-exports the leaf components at their old paths, and its `AlarmListView`, `AlarmDetailView` and
+`AlarmDetailHeader` are these over the IoT adapter (`iot-alarm-bridge.ts`, `IotAlarmScope.tsx`): a device is the source, the IoT texts (its device
+words where these name the source) come through `IotAdapterProvider`, so the IoT screens read and behave as before. A host of the platform's alarms
+(NB's `alarm` module) maps its API onto `AlarmApi` and renders the views inside `AlarmAdapterProvider`. The showcase runs them on an in-memory
+adapter with two sources (`modules/showcase/data/sections/domain-common-alarm.showcase.tsx`). The bell moves here next (NB alarm 03.3).

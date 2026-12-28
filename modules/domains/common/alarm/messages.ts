@@ -1,6 +1,6 @@
 /*
  * Every text of the platform's alarm components (NB docs/concepts/alarm), in English, grouped by area. The groups and keys are the IoT kit's
- * alarm groups (`domains/iot/messages.ts`: `severity`, `status`, `common`, `alarm`, `event`, `alarms`, `bell`), so the IoT kit hands its own, translated
+ * alarm groups (`domains/iot/messages.ts`: `severity`, `status`, `common`, `alarm`, `event`, `alarms`, `runbook`, `related`, `bell`), so the IoT kit hands its own, translated
  * texts to these components unchanged (`IotAdapterProvider` → `AlarmTextProvider`); where the IoT words name a device, the platform's name
  * the source. A host passes translations as `AlarmMessagesInput` (a group may be partial) to `AlarmTextProvider` or a component's
  * `messages`; `{name}` placeholders are filled by the component (`fill`).
@@ -9,7 +9,18 @@
 export const ALARM_MESSAGES = {
   severity: { CRITICAL: 'Critical', MAJOR: 'Major', MINOR: 'Minor', WARNING: 'Warning', INFO: 'Info' },
   status: { OPEN: 'Open', ACKNOWLEDGED: 'Acknowledged', RESOLVED: 'Resolved' },
-  common: { close: 'Close', cancel: 'Cancel' },
+  common: {
+    close: 'Close',
+    cancel: 'Cancel',
+    loading: 'Loading…',
+    retry: 'Retry',
+    capabilitiesError: 'What you may change here could not be read, so nothing can be changed yet.',
+    staleRead: 'This may be out of date: reading it again failed. It shows what was read at {time}.',
+    live: 'Live',
+    polling: 'Updates every 30 s',
+    selectAll: 'Select all rows on this page',
+    selectRow: 'Select {name}',
+  },
   alarm: {
     source: 'Source',
     opened: 'Opened {time}',
@@ -139,6 +150,15 @@ export const ALARM_MESSAGES = {
     bulkUnassign: 'Unassign ({n})',
     assignFailed: 'The alarms could not be assigned.',
     export: 'Export CSV',
+  },
+
+  runbook: {
+    title: 'Runbook',
+    generic: 'No runbook text is set for this alarm. Look at what it is about and what it reported last, fix the cause, then clear the alarm with a note.',
+  },
+
+  related: {
+    title: 'Related',
   },
 
   bell: {

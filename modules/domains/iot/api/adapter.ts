@@ -14,6 +14,7 @@ import type {
   DeviceProfile, DeviceProfileInput, DeviceProfileUsage, IssuedProvisionKey, OnlineRule, ProfileKeyUsage, ProfileTemplate, ProfileTransport, ProfileTransportOption, ProvisionKey, ProvisioningInfo,
   ProvisioningSettings, ProvisionStrategy, TemplateUpdate,
 } from '../types/profile';
+import type { ListSort } from '../../common/list-table';
 import type { AlarmRuleDefinition, AlarmRuleRecord } from '../types/alarm-rule';
 import type {
   AssetInput, AssetNode, AssetRecord, AssetRow, AssetSummary, AssetRelation, AssetRelationInput, AssetWatchHandlers, DevicePlacement, PlacedDevice, RelationEntityType,
@@ -64,7 +65,7 @@ export function errorMessage(e: unknown, fallback: string): string {
  * order (devices by name, profiles the default first, alarms newest first). A host maps the key onto its own sort field and
  * refuses a key it cannot sort by.
  */
-export type IotListSort<K extends string = string> = { key: K; dir: 'asc' | 'desc' };
+export type IotListSort<K extends string = string> = ListSort<K>;
 
 // ── devices ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 

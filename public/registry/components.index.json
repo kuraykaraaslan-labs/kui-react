@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-27T21:36:35.280Z",
+  "generatedAt": "2026-12-28T06:50:13.231Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -4104,6 +4104,32 @@
       "since": "2026-05",
       "designTokens": [],
       "variantCount": 1
+    },
+    {
+      "id": "common-alarm-list-view",
+      "name": "AlarmListView (all sources)",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/common/alarm/AlarmListView.tsx",
+      "abbr": "Aq",
+      "description": "Every alarm the viewer may see, whatever raised it (the platform's `alarm` module): the source of each alarm named and linked, with its kind when there are several and a Source filter; count chips, the status choice, severity and assignee filters, search, the columns the host sorts by, server paging, bulk acknowledge / assign / clear sharing one note, \"Acknowledge all\", live arrivals on the adapter's live topic or a 30 s re-read without one. With `scope` it is one item's alarms. The IoT kit's AlarmListView is this view over the IoT adapter.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 3
+    },
+    {
+      "id": "common-alarm-detail-view",
+      "name": "AlarmDetailView (all sources)",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/common/alarm/AlarmDetailView.tsx",
+      "abbr": "Az",
+      "description": "One alarm, whatever raised it: the header with acknowledge and clear (optimistic, rolled back with a toast on refusal), its assignee, the timeline with a note box, and a Related panel with what it is about and the source's own facts (linked where they name a page, identifiers as code). A runbook drawer shows when the source keeps runbooks. The IoT kit's AlarmDetailView is this view over the IoT adapter.",
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": [],
+      "variantCount": 3
     },
     {
       "id": "blog-post-status-badge",

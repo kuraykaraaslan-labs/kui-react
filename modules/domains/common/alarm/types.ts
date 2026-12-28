@@ -20,8 +20,17 @@ export const ALARM_STATUSES = ['OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as const;
 export const AlarmStatusEnum = z.enum(ALARM_STATUSES);
 export type AlarmStatus = z.infer<typeof AlarmStatusEnum>;
 
-/** One fact a source adds to an alarm's detail (the rule that raised it, its runbook), already in words. */
-export type AlarmFact = { label: string; value: string; href?: string | null };
+/** One fact a source adds to an alarm's detail (the rule that raised it, the topic it came on), already in words. */
+export type AlarmFact = {
+  /** A stable name of the fact (`raisedBy`, `topic`), when the source gives one: a host may place a known fact elsewhere. */
+  id?: string;
+  label: string;
+  value: string;
+  /** The page the fact names, in the host's address space. */
+  href?: string | null;
+  /** An identifier (a topic, a key): shown as code. */
+  code?: boolean;
+};
 
 export const AlarmSchema = z.object({
   alarmId: z.string().min(1),
@@ -56,6 +65,11 @@ export const AlarmSchema = z.object({
 export type Alarm = z.infer<typeof AlarmSchema> & {
   /** The source's own facts for the detail page (the rule that raised it, a flow), already in words. */
   facts?: AlarmFact[];
+  /**
+   * What to do about it (plain text), when the source keeps one (an IoT rule's runbook). Present, even null, the detail page offers the
+   * runbook (null: the general steps); absent, it offers none.
+   */
+  runbook?: string | null;
 };
 
 /**
