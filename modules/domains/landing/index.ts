@@ -54,4 +54,6 @@ export { PromoTicket, TICKET_PATTERNS, noWidow } from './promo/PromoTicket';
 export type { PromoTicketProps } from './promo/PromoTicket';
 export { PromoTicketDialog } from './promo/PromoTicketDialog';
 export type { PromoTicketDialogProps } from './promo/PromoTicketDialog';
+export { PromoImageDialog } from './promo/PromoImageDialog';
+export type { PromoImageDialogProps } from './promo/PromoImageDialog';
 export { ticketCalendar, downloadTicketCalendar } from './promo/ticketCalendar';

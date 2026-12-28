@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-27T17:46:19.095Z",
+  "generatedAt": "2026-12-28T18:44:32.115Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -232,6 +232,7 @@
         "form-builder",
         "gantt",
         "landing-promo-banner",
+        "landing-promo-image-dialog",
         "landing-promo-ticket",
         "locale-switcher",
         "onboarding-wizard",
@@ -5313,6 +5314,7 @@
       ],
       "relatedTo": [
         "landing-promo-ticket",
+        "landing-promo-image-dialog",
         "modal"
       ],
       "a11y": {
@@ -5328,6 +5330,42 @@
         "--primary-active",
         "--primary-fg",
         "--surface-raised"
+      ],
+      "variantCount": 2
+    },
+    {
+      "id": "landing-promo-image-dialog",
+      "name": "PromoImageDialog",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/landing/promo/PromoImageDialog.tsx",
+      "abbr": "Pi",
+      "description": "A picture as a popup, as large as the screen allows, on the same overlay as PromoTicketDialog. A second picture for phones (`image.mobileSrc`). With a body or a button, the headline, text and buttons stand under it; without, the picture is alone, and `link` makes it the link. It opens once the picture has loaded and stays shut when it cannot be (`onImageError`). When to open it is the host's decision.",
+      "status": "stable",
+      "since": "2026-12",
+      "whenToUse": "A poster, an announcement or a message that is a finished picture, over a public site.",
+      "whenNotToUse": "Looking at photos (ImageGallery), an event with details and a calendar entry (PromoTicketDialog), text that must be read (Modal).",
+      "composes": [
+        "button"
+      ],
+      "relatedTo": [
+        "landing-promo-ticket-dialog",
+        "landing-promo-banner",
+        "modal"
+      ],
+      "a11y": {
+        "wcagLevel": "AA",
+        "ariaPatterns": [
+          "Dialog (modal), named by the headline and described by the body",
+          "Focus trap with Escape"
+        ],
+        "notes": "The headline describes the picture unless `image.alt` says otherwise: words drawn in the picture belong there. The focus starts on the panel and returns to where it was on close."
+      },
+      "designTokens": [
+        "--surface-raised",
+        "--text-primary",
+        "--text-secondary",
+        "--border-focus"
       ],
       "variantCount": 2
     },

@@ -2,10 +2,11 @@
 import { useState } from 'react';
 import { PromoBanner } from '@/modules/domains/landing/promo/PromoBanner';
 import { PromoTicket } from '@/modules/domains/landing/promo/PromoTicket';
+import { PromoImageDialog } from '@/modules/domains/landing/promo/PromoImageDialog';
 import { PromoTicketDialog } from '@/modules/domains/landing/promo/PromoTicketDialog';
 import { Button } from '@/modules/ui/Button';
 import { PricingPlanCard } from '@/modules/domains/landing/pricing/PricingPlanCard';
-import type { Promo, TicketPromo } from '@/modules/domains/landing/types';
+import type { ImagePromo, Promo, TicketPromo } from '@/modules/domains/landing/types';
 import type { ShowcaseComponent } from '../showcase.types';
 
 // A fixed end date keeps the server and client renders equal; the countdown ticks on the client.
@@ -66,6 +67,16 @@ function TicketDialogDemo({ ticket = EXPO, label = 'Open the ticket popup', clos
     <>
       <Button onClick={() => setOpen(true)}>{label}</Button>
       <PromoTicketDialog open={open} onClose={() => setOpen(false)} ticket={ticket} logo={LOGO} closeLabel={closeLabel} />
+    </>
+  );
+}
+
+function ImageDialogDemo({ promo, label }: { promo: ImagePromo; label: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{label}</Button>
+      <PromoImageDialog open={open} onClose={() => setOpen(false)} promo={promo} />
     </>
   );
 }
@@ -226,7 +237,7 @@ export function buildLandingPromoData(): ShowcaseComponent[] {
       whenToUse: 'A one-time invitation over a public site (a trade show stand), opened by the host after consent.',
       whenNotToUse: 'Anything the visitor must read before going on (use a Modal or ConfirmDialog), or repeated on every page view.',
       composes: ['landing-promo-ticket'],
-      relatedTo: ['landing-promo-ticket', 'modal'],
+      relatedTo: ['landing-promo-ticket', 'landing-promo-image-dialog', 'modal'],
       a11y: {
         wcagLevel: 'AA',
         ariaPatterns: ['Dialog (modal), named by the headline and described by the body', 'Focus trap with Escape'],
@@ -246,6 +257,45 @@ export function buildLandingPromoData(): ShowcaseComponent[] {
           title: 'Plain, Turkish, no points',
           preview: <TicketDialogDemo ticket={FUAR} label="Bilet penceresini aç" closeLabel="Kapat" />,
           code: `<PromoTicketDialog open={open} onClose={close} ticket={{ ...fuar, pattern: 'plain' }} closeLabel="Kapat" />`,
+        },
+      ],
+    },
+    {
+      id: 'landing-promo-image-dialog',
+      title: 'PromoImageDialog',
+      category: 'Domain',
+      abbr: 'Pi',
+      description:
+        'A picture as a popup, as large as the screen allows, on the same overlay as PromoTicketDialog. A second picture for phones (`image.mobileSrc`). With a body or a button, the headline, text and buttons stand under it; without, the picture is alone, and `link` makes it the link. It opens once the picture has loaded and stays shut when it cannot be (`onImageError`). When to open it is the host\'s decision.',
+      filePath: 'modules/domains/landing/promo/PromoImageDialog.tsx',
+      since: '2026-12',
+      whenToUse: 'A poster, an announcement or a message that is a finished picture, over a public site.',
+      whenNotToUse: 'Looking at photos (ImageGallery), an event with details and a calendar entry (PromoTicketDialog), text that must be read (Modal).',
+      composes: ['button'],
+      relatedTo: ['landing-promo-ticket-dialog', 'landing-promo-banner', 'modal'],
+      a11y: {
+        wcagLevel: 'AA',
+        ariaPatterns: ['Dialog (modal), named by the headline and described by the body', 'Focus trap with Escape'],
+        notes: 'The headline describes the picture unless `image.alt` says otherwise: words drawn in the picture belong there. The focus starts on the panel and returns to where it was on close.',
+      },
+      designTokens: ['--surface-raised', '--text-primary', '--text-secondary', '--border-focus'],
+      sourceCode: `import { PromoImageDialog } from '@/modules/domains/landing';
+
+<PromoImageDialog
+  open={open}
+  onClose={() => { setOpen(false); remember(promo.id); }}
+  promo={{ headline: 'The new office opens at 9', image: { src: '/poster.png', mobileSrc: '/poster-phone.png' } }}
+/>`,
+      variants: [
+        {
+          title: 'The picture alone',
+          preview: <ImageDialogDemo label="Open the picture" promo={{ headline: 'The platform on every screen', image: { src: IMAGE } }} />,
+          code: `<PromoImageDialog open={open} onClose={close} promo={{ headline: 'The platform on every screen', image: { src: '/poster.png' } }} />`,
+        },
+        {
+          title: 'With text and buttons',
+          preview: <ImageDialogDemo label="Open the picture with text" promo={{ headline: 'The platform on every screen', body: 'New dashboards for phones and wall displays.', image: { src: IMAGE }, cta: { label: 'See what is new', href: '#new' }, secondaryCta: { label: 'Release notes', href: 'https://example.org/notes', external: true } }} />,
+          code: `<PromoImageDialog open={open} onClose={close} promo={{ headline: '…', body: '…', image: { src: '/poster.png' }, cta: { label: 'See what is new', href: '/new' } }} />`,
         },
       ],
     },

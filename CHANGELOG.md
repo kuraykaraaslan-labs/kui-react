@@ -54,6 +54,10 @@ All notable changes to this project will be documented here. Format follows [Kee
   icon needs 3:1).
 
 ### Added
+- PromoImageDialog (landing/promo): a picture as a popup, as large as the screen allows, with a second picture for phones and
+  the headline, text and buttons under it when there are any; alone, the picture can be the link. It opens once the picture
+  has loaded, not at all when it cannot be. The same overlay as PromoTicketDialog (now shared, `PromoDialogFrame`). KUI
+  WordPress has it as the "Image" look of kui-campaigns' popup.
 - `TypingText`, `FlipTiles` and `Terminal` (modules/ui), first made for the kuray.dev WordPress theme (kui-personal):
   - `TypingText`: a line whose last words are typed, held, erased and replaced. The line keeps the height of its longest
     phrase without measuring; the server, screen readers and reduced motion get the first phrase. `paused`, `loop`.

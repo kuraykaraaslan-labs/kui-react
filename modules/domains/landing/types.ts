@@ -162,6 +162,15 @@ export const TicketPromoSchema = PromoSchema.extend({
   pattern: TicketPatternEnum.optional(),
 })
 
+/** A picture shown as a popup (PromoImageDialog), with the text and buttons under it when there are any. */
+export const ImagePromoSchema = PromoSchema.pick({ id: true, headline: true, body: true, cta: true }).extend({
+  /** Without an `alt` the headline describes it. */
+  image: PromoImageSchema,
+  /** Where the picture itself leads, when there is no `cta`. */
+  link: z.object({ href: z.string(), external: z.boolean().optional() }).optional(),
+  secondaryCta: CtaButtonSchema.optional(),
+})
+
 /* =========================================================
    TESTIMONIAL
 ========================================================= */
@@ -269,3 +278,4 @@ export type TicketDetail = z.infer<typeof TicketDetailSchema>
 export type TicketStub = z.infer<typeof TicketStubSchema>
 export type TicketEvent = z.infer<typeof TicketEventSchema>
 export type TicketPromo = z.infer<typeof TicketPromoSchema>
+export type ImagePromo = z.infer<typeof ImagePromoSchema>

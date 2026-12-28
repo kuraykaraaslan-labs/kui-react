@@ -292,6 +292,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'landing-promo-banner', title: 'PromoBanner', category: 'Domain', abbr: 'Pm', since: '2026-11' },
       { id: 'landing-promo-ticket', title: 'PromoTicket', category: 'Domain', abbr: 'Pt', since: '2026-12' },
       { id: 'landing-promo-ticket-dialog', title: 'PromoTicketDialog', category: 'Domain', abbr: 'Td', since: '2026-12' },
+      { id: 'landing-promo-image-dialog', title: 'PromoImageDialog', category: 'Domain', abbr: 'Pi', since: '2026-12' },
     ],
   },
   {
