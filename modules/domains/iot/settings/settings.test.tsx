@@ -390,6 +390,33 @@ describe('BaselineEditorDrawer sealed passwords (W8bS-6)', () => {
   });
 });
 
+describe('BaselineEditorDrawer a sealed password at the top of its section', () => {
+  const schema = { hash: 'h2', model: 'roltek-420', fw: '1.4.2', released: '2026-10-01', verified: true, sections: {
+    broker: { title: { en: 'Broker' }, schema: { type: 'object', 'x-roltek': { class: 'admin' }, properties: {
+      host: { type: 'string', maxLength: 64 }, password: { type: 'string', minLength: 8, maxLength: 63, 'x-roltek': { sensitive: true } },
+    } } },
+  } } as unknown as DeviceSettingsSchema;
+  const b: SettingsBaseline = {
+    baselineId: 'b1', name: 'Broker', description: null, models: ['roltek-420'], sections: { broker: { host: 'mqtt.example' } },
+    driftPolicy: 'REPORT', offlineExpiryDays: 7, createdBy: null, createdAt: '', updatedAt: '', secrets: [{ section: 'broker', path: 'password', updatedAt: '2026-11-22T00:00:00Z' }],
+  };
+
+  it('reopened, the password is still part of the baseline, and a save without touching it keeps it', async () => {
+    const fleet = fleetOf({ modelSchema: vi.fn(async () => structuredClone(schema)) });
+    render(<BaselineEditorDrawer open adapter={fleet} baseline={b} canManage onClose={() => undefined} onSaved={() => undefined} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Broker' });
+    const include = await within(drawer).findByLabelText(/Include: Password/);
+    expect((include as HTMLInputElement).checked).toBe(true);
+    await userEvent.clear(within(drawer).getByLabelText(/^Name/));
+    await userEvent.type(within(drawer).getByLabelText(/^Name/), 'Broker 2');
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(fleet.baselines.update).toHaveBeenCalled());
+    const sent = (fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    expect(sent.sections).toEqual({ broker: { host: 'mqtt.example' } });
+    expect(sent.secrets).toBeUndefined();
+  });
+});
+
 describe('BaselineEditorDrawer drift policy', () => {
   it('offers Only show it / Send the baseline again and saves the choice', async () => {
     const b: SettingsBaseline = {

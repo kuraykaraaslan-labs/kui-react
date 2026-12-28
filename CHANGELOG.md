@@ -5,6 +5,8 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- BaselineEditorDrawer: a sealed password at the top of its section (`broker.password`, not inside a list) opens as part of the
+  baseline again. It opened as not included, so the next save of the baseline (a rename) removed the password without a word.
 - SectionEditorDrawer (device settings): a change the device refused or undid says why in words ("The device refused this change (it
   cannot use one of the values)."), never the device's raw code; a code with no words gives the sentence without a reason. New message
   group `refusals` (the mgmt/1 setValue codes) and `editor.rejectedNoReason`, `editor.revertedNoReason`.

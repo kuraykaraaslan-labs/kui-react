@@ -41,6 +41,17 @@ function withKeptSecrets(sections: Patches, secrets: SettingsBaseline['secrets']
   return out;
 }
 
+/**
+ * What a baseline includes when it opens: each section's top-level keys, and the key a sealed password sits under. A password is taken
+ * out of the patch when saved, so one at the top of its section (`broker.password`) is in no key of the patch: without its own key it
+ * would open as not included, and the next save would remove it.
+ */
+function includedOf(baseline: SettingsBaseline | null | undefined): Record<string, Set<string>> {
+  const out: Record<string, Set<string>> = Object.fromEntries(Object.entries(baseline?.sections ?? {}).map(([s, p]) => [s, new Set(Object.keys(p))]));
+  for (const s of baseline?.secrets ?? []) (out[s.section] ??= new Set()).add(String(pathOf(s.path)[0]));
+  return out;
+}
+
 /** Takes the passwords out of one section's part: typed ones become sealed values, kept ones stay as they are, none stays in the patch. */
 function takeSecrets(section: string, schema: SettingsSchemaNode | undefined, part: Record<string, unknown>, out: Array<{ section: string; path: string; value: string | null }>): void {
   if (!schema) return;
@@ -71,7 +82,7 @@ export function BaselineEditorDrawer({ open, onClose, adapter, baseline, canMana
   const [policy, setPolicy] = useState<'REPORT' | 'ENFORCE'>(baseline?.driftPolicy ?? 'REPORT');
   const [patches, setPatches] = useState<Patches>(() => withKeptSecrets(baseline?.sections ?? {}, baseline?.secrets));
   const [dropped, setDropped] = useState<{ saved: SettingsBaseline; paths: string[] } | null>(null);
-  const [included, setIncluded] = useState<Record<string, Set<string>>>(() => Object.fromEntries(Object.entries(baseline?.sections ?? {}).map(([s, p]) => [s, new Set(Object.keys(p))])));
+  const [included, setIncluded] = useState<Record<string, Set<string>>>(() => includedOf(baseline));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; lines: string[] } | null>(null);
 
