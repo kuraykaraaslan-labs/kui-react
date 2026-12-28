@@ -291,6 +291,47 @@ function fleetOf(o: Partial<SettingsFleetAdapter> = {}): SettingsFleetAdapter {
   } as SettingsFleetAdapter;
 }
 
+const MODE_LABEL = new RegExp(`^${SETTINGS_MESSAGES.fields['lte.mode']}`);
+describe('SectionEditorDrawer unsaved values', () => {
+  it('asks before Close, Escape or the backdrop drop a typed value, and asks the browser before the page goes', async () => {
+    render(<DeviceSettingsView adapter={adapterOf(settings())} deviceId="d1" pollMs={0} />);
+    await userEvent.click(await screen.findByText('LTE'));
+    const drawer = await screen.findByRole('dialog', { name: 'LTE settings' });
+    const unload = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+    // nothing typed: Close closes at once
+    expect(unload()).toBe(false);
+    await userEvent.selectOptions(within(drawer).getByLabelText(MODE_LABEL), '5g');
+    expect(unload()).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    const ask = await screen.findByRole('dialog', { name: 'Discard your changes?' });
+    await userEvent.click(within(ask).getByRole('button', { name: 'Keep editing' }));
+    expect(screen.getByRole('dialog', { name: 'LTE settings' })).toBeTruthy();
+    // the footer's Close (the header's corner button is named Close too)
+    await userEvent.click(within(drawer).getAllByRole('button', { name: 'Close' }).at(-1)!);
+    const again = await screen.findByRole('dialog', { name: 'Discard your changes?' });
+    await userEvent.click(within(again).getByRole('button', { name: 'Discard changes' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'LTE settings' })).toBeNull());
+    expect(unload()).toBe(false);
+  });
+
+  it('Load again after a conflict replaces the typed values with the section as it now is', async () => {
+    const first = settings();
+    const newer = settings();
+    newer.sections[3] = section('lte', { desiredRev: 4, desired: { ...DOCS.lte, mode: '4g' } });
+    let reads = 0;
+    const a = adapterOf(first, async () => { throw new SettingsApiError('changed', 412, { reason: 'rev_mismatch', desiredRev: 4 }); });
+    a.read = vi.fn(async () => structuredClone(reads++ === 0 ? first : newer));
+    render(<DeviceSettingsView adapter={a} deviceId="d1" pollMs={0} />);
+    await userEvent.click(await screen.findByText('LTE'));
+    const drawer = await screen.findByRole('dialog', { name: 'LTE settings' });
+    const mode = within(drawer).getByLabelText(MODE_LABEL) as HTMLSelectElement;
+    await userEvent.selectOptions(mode, '5g');
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Save' }));
+    await userEvent.click(await within(drawer).findByRole('button', { name: 'Load again' }));
+    await waitFor(() => expect((within(screen.getByRole('dialog', { name: 'LTE settings' })).getByLabelText(MODE_LABEL) as HTMLSelectElement).value).toBe('4g'));
+  });
+});
+
 describe('BaselineEditorDrawer', () => {
   it('keeps only what is included, never a password', async () => {
     const b: SettingsBaseline = {

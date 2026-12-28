@@ -5,6 +5,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- SectionEditorDrawer (device settings): typed values are no longer dropped silently. Close, Escape and the backdrop ask "Discard your
+  changes?" first, closing or reloading the page asks the browser, and "Load again" after a conflict replaces the typed values with the
+  section as it now is (a later Save no longer overwrites the other change unseen). New messages `editor.discardTitle`, `discardBody`,
+  `discard`, `keepEditing`.
 - LoraCodecEditor: `onDirtyChange` (the id or the table differs from what the editor opened with), and closing or reloading the page
   with unsaved changes asks first (`beforeunload`). The host asks before its drawer closes or Cancel goes back.
 - PhoneInput (`domains/common/location`): a phone number with its country in front, a searchable list of countries with their calling codes, and

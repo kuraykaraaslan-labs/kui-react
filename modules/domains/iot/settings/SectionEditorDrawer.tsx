@@ -58,6 +58,8 @@ type Pending = { kind: 'write'; values: Record<string, unknown>; dry: SettingsDr
  * and LTE hints), what saving restarts or may cut, and "History" in place of the editor. Mount it per section (`key`): it starts from
  * the section it is given. Saving checks on the client, then asks the server
  * for a dry run and shows what changes in the one ConfirmDialog; a change that can cut the device off asks for the section's name typed.
+ * Typed values are never dropped silently: closing the drawer (Close, Escape, the backdrop) asks first, and so does closing or reloading
+ * the page (`beforeunload`).
  */
 export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings, section, manifest, onReload, messages, locale }: SectionEditorDrawerProps) {
   const { m, locale: lang } = useSettingsText(messages, locale);
@@ -75,6 +77,16 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
   const [pending, setPending] = useState<Pending | null>(null);
   const [review, setReview] = useState<SettingsHistoryEntry | null>(null);
   const dirty = !sameValues(values, initial);
+  const [leaving, setLeaving] = useState(false);
+  const guarded = dirty && open;
+  // typed values are dropped only after a question: the drawer's close asks here, the browser asks before the page goes
+  const close = () => { if (guarded) setLeaving(true); else onClose(); };
+  useEffect(() => {
+    if (!guarded) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [guarded]);
   const classes = useMemo<ReadonlySet<SettingClass> | null>(() => (settings.viewer ? new Set(settings.viewer.classes) : null), [settings.viewer]);
   // the per-section allow-list: a workspace policy may keep the viewer off this section whatever their classes
   const sectionDenied = !!settings.viewer?.deniedSections?.includes(section.section);
@@ -87,11 +99,13 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
     setLines([]);
     setFormKey((k) => k + 1);
   };
-  // a newer document from the server (a save, someone else's change) replaces an editor nobody has typed in
+  // a newer document from the server (a save, someone else's change) replaces an editor nobody has typed in, and one whose person chose
+  // "Load again" after a conflict (keeping the typed values there would let the next Save overwrite the other change unseen)
   const [seenRev, setSeenRev] = useState(section.desiredRev);
+  const [reloading, setReloading] = useState(false);
   if (seenRev !== section.desiredRev) {
     setSeenRev(section.desiredRev);
-    if (!dirty) reset();
+    if (!dirty || reloading) { reset(); setReloading(false); }
   }
 
   // a section to check after a firmware update: what the update could not carry over, from the history
@@ -200,7 +214,7 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
   return (
     <Drawer
       open={open}
-      onClose={onClose}
+      onClose={close}
       title={fill(m.editor.title, { section: title })}
       closeLabel={m.common.close}
       className="w-full sm:max-w-2xl"
@@ -208,7 +222,7 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button variant="ghost" onClick={() => setView('history')}>{m.editor.history}</Button>
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={onClose}>{m.common.close}</Button>
+            <Button variant="ghost" onClick={close}>{m.common.close}</Button>
             {canChange && (
               <Button onClick={() => void save()} loading={busy} disabled={busy || (!dirty && !needsReview && section.manifestCurrent)}>
                 {needsReview ? m.editor.confirmValues : m.common.save}
@@ -266,7 +280,7 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
               <Callout variant={banner.tone} role={banner.tone === 'danger' ? 'alert' : 'status'}>
                 <p>{banner.text}</p>
                 {lines.length > 0 && <ul className="mt-1 list-disc ps-5">{lines.slice(0, 20).map((l, i) => <li key={i}>{l}</li>)}</ul>}
-                {banner.conflict && <Button className="mt-2" size="sm" variant="outline" onClick={() => { onReload(); setBanner(null); }}>{m.common.reload}</Button>}
+                {banner.conflict && <Button className="mt-2" size="sm" variant="outline" onClick={() => { setReloading(true); onReload(); setBanner(null); }}>{m.common.reload}</Button>}
               </Callout>
             )}
             <SettingsForm
@@ -289,6 +303,16 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
           </>
         )}
       </div>
+      <ConfirmDialog
+        open={leaving}
+        tone="warning"
+        title={m.editor.discardTitle}
+        message={m.editor.discardBody}
+        confirmLabel={m.editor.discard}
+        cancelLabel={m.editor.keepEditing}
+        onCancel={() => setLeaving(false)}
+        onConfirm={() => { setLeaving(false); onClose(); }}
+      />
       <ConfirmDialog
         open={!!pending}
         tone={dangerous ? 'danger' : 'default'}
