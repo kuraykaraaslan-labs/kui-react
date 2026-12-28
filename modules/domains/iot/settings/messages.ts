@@ -321,6 +321,8 @@ export const SETTINGS_MESSAGES = {
     wavesDefault: '1 %, then 10 %, then the rest (recommended)',
     wavesCustom: 'My own sizes in percent',
     wavesCustomHint: 'For example 5, 25: 5 %, then 25 %, then the rest.',
+    wavesInvalid: 'Use whole numbers from 1 to 100, separated by commas (at most 10).',
+    gateRange: 'Use a number from 0 to 100.',
     gateApplied: 'Each wave needs at least this share applied (%)',
     gateReverted: 'Stop when more than this share is undone (%)',
     conflict: 'When another job is changing the same device',

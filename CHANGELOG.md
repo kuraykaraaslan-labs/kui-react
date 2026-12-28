@@ -5,6 +5,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- NewJobDrawer and BaselineEditorDrawer (device settings): closing them after a change (Cancel, Close, Escape, the backdrop) asks
+  "Discard your changes?" first, and the browser asks before the page goes; untouched, they close at once. New job's own wave sizes and
+  gates out of range ("10,abc", 150 %) are refused under their fields and keep Check closed, instead of being trimmed and clamped
+  silently. New messages `fleet.wavesInvalid`, `fleet.gateRange`.
 - BaselineEditorDrawer: a sealed password at the top of its section (`broker.password`, not inside a list) opens as part of the
   baseline again. It opened as not included, so the next save of the baseline (a rename) removed the password without a word.
 - SectionEditorDrawer (device settings): a change the device refused or undid says why in words ("The device refused this change (it

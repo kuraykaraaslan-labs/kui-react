@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { DeviceSettings, DeviceSettingsSchema, SettingsSchemaNode, SettingsSection } from '../types/settings';
 import { DeviceSettingsView } from './DeviceSettingsView';
 import { BaselineEditorDrawer } from './BaselineEditorDrawer';
+import { NewJobDrawer } from './NewJobDrawer';
 import { AssignmentsDrawer } from './AssignmentsDrawer';
 import { JobsView } from './JobsView';
 import { JobDetailView } from './JobDetailView';
@@ -414,6 +415,73 @@ describe('BaselineEditorDrawer a sealed password at the top of its section', () 
     const sent = (fleet.baselines.update as ReturnType<typeof vi.fn>).mock.calls[0][1];
     expect(sent.sections).toEqual({ broker: { host: 'mqtt.example' } });
     expect(sent.secrets).toBeUndefined();
+  });
+});
+
+describe('the fleet drawers keep what was typed', () => {
+  const b: SettingsBaseline = {
+    baselineId: 'b1', name: 'Shop Wi-Fi', description: null, models: ['roltek-420'], sections: { wifi: { ssids: [{ ssid: 'Shop', band: '2g', security: 'open' }] } },
+    driftPolicy: 'REPORT', offlineExpiryDays: 7, createdBy: null, createdAt: '', updatedAt: '',
+  };
+  const fleetWith = () => {
+    const f = fleetOf();
+    (f.baselines.list as ReturnType<typeof vi.fn>).mockResolvedValue({ data: [b], total: 1, canManage: true });
+    return f;
+  };
+
+  it('New job: closes at once untouched; after a change Escape and Cancel ask first', async () => {
+    const onClose = vi.fn();
+    const { unmount } = render(<NewJobDrawer open adapter={fleetWith()} onClose={onClose} onCreated={() => undefined} />);
+    let drawer = await screen.findByRole('dialog', { name: 'New job' });
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+    render(<NewJobDrawer open adapter={fleetWith()} onClose={onClose} onCreated={() => undefined} />);
+    drawer = await screen.findByRole('dialog', { name: 'New job' });
+    await waitFor(() => expect(within(drawer).getAllByRole('option').length).toBeGreaterThan(1));
+    await userEvent.selectOptions(within(drawer).getByLabelText('Baseline'), 'b1');
+    await userEvent.keyboard('{Escape}');
+    const ask = await screen.findByRole('dialog', { name: 'Discard your changes?' });
+    await userEvent.click(within(ask).getByRole('button', { name: 'Keep editing' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(within(await screen.findByRole('dialog', { name: 'Discard your changes?' })).getByRole('button', { name: 'Discard changes' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('New job: wave sizes "10,abc" and a 150 % gate are refused under their fields and Check stays closed', async () => {
+    render(<NewJobDrawer open adapter={fleetWith()} baselineId="b1" onClose={() => undefined} onCreated={() => undefined} />);
+    const drawer = await screen.findByRole('dialog', { name: 'New job' });
+    await waitFor(() => expect((within(drawer).getByLabelText(/^Job name/) as HTMLInputElement).value).toBe('Shop Wi-Fi'));
+    const check = within(drawer).getByRole('button', { name: 'Check' });
+    await waitFor(() => expect((check as HTMLButtonElement).disabled).toBe(false));
+    await userEvent.click(within(drawer).getByLabelText('My own sizes in percent', { selector: 'input[type="radio"]' }));
+    const sizes = within(drawer).getByLabelText('My own sizes in percent', { selector: 'input:not([type="radio"])' });
+    await userEvent.clear(sizes);
+    await userEvent.type(sizes, '10,abc');
+    expect(within(drawer).getByText('Use whole numbers from 1 to 100, separated by commas (at most 10).')).toBeTruthy();
+    expect((check as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.clear(sizes);
+    await userEvent.type(sizes, '10, 50');
+    expect((check as HTMLButtonElement).disabled).toBe(false);
+    const gate = within(drawer).getByLabelText(/at least this share applied/);
+    await userEvent.clear(gate);
+    await userEvent.type(gate, '150');
+    expect(within(drawer).getByText('Use a number from 0 to 100.')).toBeTruthy();
+    expect((check as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('Baseline editor: after typing, Escape asks first; untouched, Cancel closes at once', async () => {
+    const onClose = vi.fn();
+    render(<BaselineEditorDrawer open adapter={fleetWith()} baseline={b} canManage onClose={onClose} onSaved={() => undefined} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Shop Wi-Fi' });
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await userEvent.type(within(drawer).getByLabelText(/^Description/), 'typed');
+    await userEvent.keyboard('{Escape}');
+    const ask = await screen.findByRole('dialog', { name: 'Discard your changes?' });
+    await userEvent.click(within(ask).getByRole('button', { name: 'Discard changes' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
 

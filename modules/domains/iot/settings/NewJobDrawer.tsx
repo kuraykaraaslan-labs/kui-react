@@ -37,7 +37,8 @@ const newKey = () => `job-${Date.now().toString(36)}-${Math.random().toString(36
  * DataTable), the waves (1 %, 10 %, the rest by default) and their checks, and what to do when another job is changing the same device.
  * "Check" asks the server for the plan (devices, waves, models that lack a section and are skipped, whether it can cut devices off) and
  * stores nothing; "Start the job" asks through the one ConfirmDialog (with START typed when the job can cut devices off). One key per
- * opening makes a double click start one job. Mount it when it opens: it starts empty (or on `baselineId`).
+ * opening makes a double click start one job. Mount it when it opens: it starts empty (or on `baselineId`). Closing it after a change
+ * asks first; wave sizes and gates out of range are refused under their fields.
  */
 export function NewJobDrawer({ open, onClose, adapter, baselineId, onCreated, messages, locale }: NewJobDrawerProps) {
   const { m } = useSettingsText(messages, locale);
@@ -60,6 +61,22 @@ export function NewJobDrawer({ open, onClose, adapter, baselineId, onCreated, me
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [key] = useState(newKey);
+  // what the person chose is dropped only after a question: any change inside the drawer counts, the deep link's own filling does not
+  const [touched, setTouched] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const guarded = touched && open;
+  const close = () => { if (guarded) setLeaving(true); else onClose(); };
+  useEffect(() => {
+    if (!guarded) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [guarded]);
+  // the wave sizes and the gates are refused in words, never trimmed or clamped silently
+  const waveTokens = waves.split(/[,\s]+/).filter(Boolean);
+  const wavesBad = customWaves && (waveTokens.length === 0 || waveTokens.length > 10 || waveTokens.some((t) => !/^\d+$/.test(t) || Number(t) < 1 || Number(t) > 100));
+  const gateBad = (n: number) => !Number.isFinite(n) || n < 0 || n > 100;
+  const invalid = wavesBad || gateBad(minApplied) || gateBad(maxReverted);
 
   /** A baseline picked: the job takes its name and its models unless the person already chose them. */
   const pick = (id: string) => {
@@ -84,7 +101,7 @@ export function NewJobDrawer({ open, onClose, adapter, baselineId, onCreated, me
   }, [open, adapter, baselineId, m]);
 
   const input = useMemo((): NewSettingsJob | null => {
-    if (!baseline || !name.trim()) return null;
+    if (!baseline || !name.trim() || invalid) return null;
     const selector = target === 'models' ? (chosenModels.length ? { models: chosenModels } : null)
       : target === 'profile' ? (profile ? { profileId: profile } : null)
         : (devices.length ? { deviceIds: devices.map(String) } : null);
@@ -95,7 +112,7 @@ export function NewJobDrawer({ open, onClose, adapter, baselineId, onCreated, me
       ...(customWaves && percents.length ? { waves: { percent: percents.slice(0, 10) } } : {}),
       gates: { minApplied: Math.min(100, Math.max(0, minApplied)) / 100, maxReverted: Math.min(100, Math.max(0, maxReverted)) / 100 },
     };
-  }, [baseline, name, target, chosenModels, profile, devices, waves, customWaves, minApplied, maxReverted, onConflict]);
+  }, [baseline, name, target, chosenModels, profile, devices, waves, customWaves, minApplied, maxReverted, onConflict, invalid]);
   // a plan is shown only for the choices it was made for; a change to them asks for a new check
   const inputKey = JSON.stringify(input);
   const plan = checked && checked.for === inputKey ? checked.plan : null;
@@ -148,20 +165,20 @@ export function NewJobDrawer({ open, onClose, adapter, baselineId, onCreated, me
   return (
     <Drawer
       open={open}
-      onClose={onClose}
+      onClose={close}
       title={m.fleet.newJob}
       closeLabel={m.common.close}
       className="w-full sm:max-w-2xl"
       footer={(
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>{m.common.cancel}</Button>
+          <Button variant="ghost" onClick={close}>{m.common.cancel}</Button>
           {!plan
             ? <Button onClick={() => void check()} loading={busy} disabled={busy || !input}>{m.fleet.check}</Button>
             : <Button onClick={() => setAsking(true)} disabled={busy || plan.devices === 0}>{m.fleet.start}</Button>}
         </div>
       )}
     >
-      <div className="space-y-4" data-new-job="">
+      <div className="space-y-4" data-new-job="" onChangeCapture={() => setTouched(true)}>
         {error && <Callout variant="danger" role="alert">{error}</Callout>}
         <div>
           <label htmlFor="job-baseline" className="mb-1.5 block text-xs font-medium text-text-secondary">{m.fleet.baseline}</label>
@@ -229,10 +246,10 @@ export function NewJobDrawer({ open, onClose, adapter, baselineId, onCreated, me
           <label className="flex min-h-11 items-center gap-2 text-sm text-text-primary sm:min-h-0">
             <input type="radio" name="job-waves" checked={customWaves} onChange={() => setCustomWaves(true)} className="h-4 w-4 accent-primary" />{m.fleet.wavesCustom}
           </label>
-          {customWaves && <Input id="job-wave-sizes" label={m.fleet.wavesCustom} hint={m.fleet.wavesCustomHint} value={waves} onChange={(e) => setWaves(e.target.value)} />}
+          {customWaves && <Input id="job-wave-sizes" label={m.fleet.wavesCustom} hint={m.fleet.wavesCustomHint} error={wavesBad ? m.fleet.wavesInvalid : undefined} value={waves} onChange={(e) => setWaves(e.target.value)} />}
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input id="job-min-applied" type="number" min={0} max={100} label={m.fleet.gateApplied} value={String(minApplied)} onChange={(e) => setMinApplied(Number(e.target.value))} />
-            <Input id="job-max-reverted" type="number" min={0} max={100} label={m.fleet.gateReverted} value={String(maxReverted)} onChange={(e) => setMaxReverted(Number(e.target.value))} />
+            <Input id="job-min-applied" type="number" min={0} max={100} label={m.fleet.gateApplied} error={gateBad(minApplied) ? m.fleet.gateRange : undefined} value={String(minApplied)} onChange={(e) => setMinApplied(Number(e.target.value))} />
+            <Input id="job-max-reverted" type="number" min={0} max={100} label={m.fleet.gateReverted} error={gateBad(maxReverted) ? m.fleet.gateRange : undefined} value={String(maxReverted)} onChange={(e) => setMaxReverted(Number(e.target.value))} />
           </div>
           <div>
             <label htmlFor="job-conflict" className="mb-1.5 block text-xs font-medium text-text-secondary">{m.fleet.conflict}</label>
@@ -256,6 +273,16 @@ export function NewJobDrawer({ open, onClose, adapter, baselineId, onCreated, me
         busy={busy}
         onCancel={() => setAsking(false)}
         onConfirm={() => void start()}
+      />
+      <ConfirmDialog
+        open={leaving}
+        tone="warning"
+        title={m.editor.discardTitle}
+        message={m.editor.discardBody}
+        confirmLabel={m.editor.discard}
+        cancelLabel={m.editor.keepEditing}
+        onCancel={() => setLeaving(false)}
+        onConfirm={() => { setLeaving(false); onClose(); }}
       />
     </Drawer>
   );

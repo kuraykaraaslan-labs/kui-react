@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/modules/ui/Button';
 import { Callout } from '@/modules/ui/Callout';
+import { ConfirmDialog } from '@/modules/ui/ConfirmDialog';
 import { Drawer } from '@/modules/ui/Drawer';
 import { Input } from '@/modules/ui/Input';
 import { Spinner } from '@/modules/ui/Spinner';
@@ -69,7 +70,7 @@ function takeSecrets(section: string, schema: SettingsSchemaNode | undefined, pa
  * BaselineEditorDrawer — a baseline: its name, the models it is for, and the part of each section it sets. The sections offered are those
  * of the newest settings list of the chosen models (schema forms restricted to the chosen models); a section one of them does not have
  * says so. Only what is included is part of the baseline (a JSON merge patch: everything else stays as each device has it); what only
-  * the device can change is never part of one, and passwords and keys are taken out of the patch and sent as sealed values (`secrets`). Mount it per baseline (`key`): it starts from the baseline it is given.
+  * the device can change is never part of one, and passwords and keys are taken out of the patch and sent as sealed values (`secrets`). Mount it per baseline (`key`): it starts from the baseline it is given. Closing it after a change asks first.
  */
 export function BaselineEditorDrawer({ open, onClose, adapter, baseline, canManage, onSaved, messages, locale }: BaselineEditorDrawerProps) {
   const { m, locale: lang } = useSettingsText(messages, locale);
@@ -85,6 +86,17 @@ export function BaselineEditorDrawer({ open, onClose, adapter, baseline, canMana
   const [included, setIncluded] = useState<Record<string, Set<string>>>(() => includedOf(baseline));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; lines: string[] } | null>(null);
+  // what the person typed is dropped only after a question (any change inside the drawer counts)
+  const [touched, setTouched] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const guarded = touched && open && canManage && !dropped;
+  const close = () => { if (guarded) setLeaving(true); else onClose(); };
+  useEffect(() => {
+    if (!guarded) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [guarded]);
 
   useEffect(() => {
     if (!open) return;
@@ -174,18 +186,18 @@ export function BaselineEditorDrawer({ open, onClose, adapter, baseline, canMana
   return (
     <Drawer
       open={open}
-      onClose={() => { if (dropped) onSaved(dropped.saved); else onClose(); }}
+      onClose={() => { if (dropped) onSaved(dropped.saved); else close(); }}
       title={baseline ? baseline.name : m.fleet.newBaseline}
       closeLabel={m.common.close}
       className="w-full sm:max-w-2xl"
       footer={(
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>{readOnly ? m.common.close : m.common.cancel}</Button>
+          <Button variant="ghost" onClick={close}>{readOnly ? m.common.close : m.common.cancel}</Button>
           {!readOnly && <Button onClick={() => void save()} loading={busy} disabled={busy || !valid}>{m.common.save}</Button>}
         </div>
       )}
     >
-      <div className="space-y-4" data-baseline-editor="">
+      <div className="space-y-4" data-baseline-editor="" onChangeCapture={() => setTouched(true)}>
         {readOnly && <Callout variant="info">{m.fleet.canView}</Callout>}
         {dropped && <Callout variant="warning" role="status" data-secrets-dropped="">{fill(m.fleet.secretsDropped, { paths: dropped.paths.join(', ') })}</Callout>}
         {error && (
@@ -261,6 +273,16 @@ export function BaselineEditorDrawer({ open, onClose, adapter, baseline, canMana
           })}
         </div>
       </div>
+      <ConfirmDialog
+        open={leaving}
+        tone="warning"
+        title={m.editor.discardTitle}
+        message={m.editor.discardBody}
+        confirmLabel={m.editor.discard}
+        cancelLabel={m.editor.keepEditing}
+        onCancel={() => setLeaving(false)}
+        onConfirm={() => { setLeaving(false); onClose(); }}
+      />
     </Drawer>
   );
 }
