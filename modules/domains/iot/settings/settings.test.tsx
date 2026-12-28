@@ -554,6 +554,28 @@ describe('AssignmentsDrawer', () => {
     expect(api.create.mock.calls[1][0]).toEqual({ baselineId: 'b1', target: { type: 'ALL' }, confirmCount: 25 });
     expect(await within(drawer).findByText(/Devices that join later get the baseline/)).toBeTruthy();
   });
+
+  it('every device with no device in it yet still asks, by name, with the number typed back (0)', async () => {
+    const api = assignments();
+    api.create.mockImplementation(async (_i: unknown, o: { dryRun?: boolean }) => (o.dryRun ? { dryRun: true as const, plan: null } : { assignment: { assignmentId: 'a2' }, job: null }) as never);
+    const fleet = fleetOf({ assignments: api });
+    (fleet.baselines.list as ReturnType<typeof vi.fn>).mockResolvedValue(baselines);
+    render(<AssignmentsDrawer open adapter={fleet} onClose={() => undefined} />);
+    const drawer = await screen.findByRole('dialog', { name: 'Baseline assignments' });
+    await within(drawer).findByRole('option', { name: 'Shop Wi-Fi' });
+    await userEvent.selectOptions(within(drawer).getByLabelText('Baseline'), 'b1');
+    await userEvent.click(within(drawer).getByLabelText('Every device'));
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Check' }));
+    await within(drawer).findByText(/No device is in this group yet/);
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Assign' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Assign this baseline?' });
+    const go = within(confirm).getByRole('button', { name: 'Assign' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    await userEvent.type(within(confirm).getByRole('textbox'), '0');
+    await userEvent.click(go);
+    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
+    expect(api.create.mock.calls[1][0]).toEqual({ baselineId: 'b1', target: { type: 'ALL' }, confirmCount: 0 });
+  });
 });
 
 describe('Support by model', () => {

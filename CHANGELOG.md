@@ -5,6 +5,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- AssignmentsDrawer: assigning a baseline to every device asks for the number of devices typed back also when none is in it yet
+  (0). With no device in it the check gave no plan, and Assign stored an assignment that holds every device that joins later with one
+  press.
 - NewJobDrawer and BaselineEditorDrawer (device settings): closing them after a change (Cancel, Close, Escape, the backdrop) asks
   "Discard your changes?" first, and the browser asks before the page goes; untouched, they close at once. New job's own wave sizes and
   gates out of range ("10,abc", 150 %) are refused under their fields and keep Check closed, instead of being trimmed and clamped

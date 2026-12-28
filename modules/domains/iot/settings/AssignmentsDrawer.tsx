@@ -149,7 +149,8 @@ export function AssignmentsDrawer({ open, onClose, adapter, messages, locale }: 
   );
   const needsConfirm = !!plan?.plan?.needsConfirm;
   const ready = !!plan && (!needsConfirm || confirmDangerous);
-  const allPhrase = input?.target.type === 'ALL' && plan?.plan ? String(plan.plan.devices) : undefined;
+  // every device is asked with the number typed back, also when none is in it yet (0): the assignment holds every device that joins later
+  const allPhrase = input?.target.type === 'ALL' && plan ? String(plan.plan?.devices ?? 0) : undefined;
 
   const dialog = asking === 'assign'
     ? {
