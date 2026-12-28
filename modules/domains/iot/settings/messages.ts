@@ -89,6 +89,8 @@ export const SETTINGS_MESSAGES = {
     confirming: 'The device is trying this change. It undoes it by itself if it cannot reach the cloud again.',
     reverted: 'The device undid this change ({reason}).',
     rejected: 'The device refused this change ({reason}).',
+    revertedNoReason: 'The device undid this change.',
+    rejectedNoReason: 'The device refused this change.',
     expired: 'The device was offline too long; the change was withdrawn.',
     tryAgain: 'Send again',
     drift: 'Someone changed these settings on the device itself. Here is what differs:',
@@ -160,6 +162,15 @@ export const SETTINGS_MESSAGES = {
     points_unsupported: 'This device does not take point writes.',
     too_many_keys: 'Too many values in one write.',
     no_values: 'Pick a value to write.',
+  },
+  /** What a device answered a settings write with (mgmt/1 setValue, 14.3), as the reason in "The device refused this change (…)". */
+  refusals: {
+    bad_params: 'it cannot use one of the values',
+    remote_forbidden: 'some of these values can only be changed on the device itself',
+    secret_unavailable: 'it could not fetch the password: type it again and save',
+    forbidden: 'it does not let the cloud change these settings',
+    payload_too_large: 'the change is more than it can take in one go',
+    unsupported_method: 'its firmware cannot take settings this way',
   },
   issues: {
     required: '{field}: required',

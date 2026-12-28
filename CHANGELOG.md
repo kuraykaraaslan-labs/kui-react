@@ -5,6 +5,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- SectionEditorDrawer (device settings): a change the device refused or undid says why in words ("The device refused this change (it
+  cannot use one of the values)."), never the device's raw code; a code with no words gives the sentence without a reason. New message
+  group `refusals` (the mgmt/1 setValue codes) and `editor.rejectedNoReason`, `editor.revertedNoReason`.
 - SectionEditorDrawer (device settings): typed values are no longer dropped silently. Close, Escape and the backdrop ask "Discard your
   changes?" first, closing or reloading the page asks the browser, and "Load again" after a conflict replaces the typed values with the
   section as it now is (a later Save no longer overwrites the other change unseen). New messages `editor.discardTitle`, `discardBody`,

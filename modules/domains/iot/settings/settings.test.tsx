@@ -330,6 +330,19 @@ describe('SectionEditorDrawer unsaved values', () => {
     await userEvent.click(await within(drawer).findByRole('button', { name: 'Load again' }));
     await waitFor(() => expect((within(screen.getByRole('dialog', { name: 'LTE settings' })).getByLabelText(MODE_LABEL) as HTMLSelectElement).value).toBe('4g'));
   });
+
+  it('says why the device refused a change in words, never its raw code', async () => {
+    for (const [code, words] of [['bad_params', 'The device refused this change (it cannot use one of the values).'], ['not_a_known_code', 'The device refused this change.']]) {
+      const doc = settings();
+      doc.sections[3] = section('lte', { state: 'rejected', error: { code } });
+      const { unmount } = render(<DeviceSettingsView adapter={adapterOf(doc)} deviceId="d1" pollMs={0} />);
+      await userEvent.click(await screen.findByText('LTE'));
+      const drawer = await screen.findByRole('dialog', { name: 'LTE settings' });
+      expect(within(drawer).getByText(words)).toBeTruthy();
+      expect(drawer.textContent).not.toContain(code);
+      unmount();
+    }
+  });
 });
 
 describe('BaselineEditorDrawer', () => {

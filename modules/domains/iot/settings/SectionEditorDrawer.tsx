@@ -202,7 +202,8 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
     }
   }
 
-  const reason = section.error?.code ? ((m.errors as Record<string, string>)[section.error.code] ?? section.error.code) : m.common.none;
+  // the device's refusal in words; a code with no words (or none at all) is left out rather than shown raw
+  const reason = section.error?.code ? (m.refusals as Record<string, string>)[section.error.code] : undefined;
   const impact = impactLines(m, manifest);
   const needsReview = section.state === 'needs_review';
   const reviewIssues = needsReview && Array.isArray(review?.detail?.issues) ? (review!.detail.issues as Array<{ path: string; code: string }>) : [];
@@ -248,7 +249,9 @@ export function SectionEditorDrawer({ open, onClose, adapter, deviceId, settings
             {section.state === 'confirming' && <Callout variant="info">{m.editor.confirming}</Callout>}
             {(section.state === 'reverted' || section.state === 'rejected' || section.state === 'expired') && (
               <Callout variant="warning">
-                <p>{section.state === 'expired' ? m.editor.expired : fill(section.state === 'reverted' ? m.editor.reverted : m.editor.rejected, { reason })}</p>
+                <p>{section.state === 'expired' ? m.editor.expired
+                  : reason ? fill(section.state === 'reverted' ? m.editor.reverted : m.editor.rejected, { reason })
+                    : section.state === 'reverted' ? m.editor.revertedNoReason : m.editor.rejectedNoReason}</p>
                 {canChange && <Button className="mt-2" size="sm" variant="outline" onClick={() => void reapply()} disabled={busy}>{m.editor.tryAgain}</Button>}
               </Callout>
             )}
