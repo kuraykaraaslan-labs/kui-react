@@ -141,6 +141,25 @@ describe('codec library (10.7)', () => {
     expect(loraRefusalText(LORA_MESSAGES.editor, { code: 'codec_format_not_supported' })).toMatch(/JavaScript decoder/);
     expect(loraRefusalText(LORA_MESSAGES.editor, { code: 'unheard_of' })).toMatch(/unheard_of/);
   });
+
+  it('the editor tells the host about unsaved changes and asks before the page closes', () => {
+    const onDirtyChange = vi.fn();
+    const { unmount } = render(<LoraCodecEditor initial={{ id: 't.my-sensor', title: 'T' }} onCheck={vi.fn()} onSave={vi.fn()} onDirtyChange={onDirtyChange} />);
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+    const unload = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+    expect(unload()).toBe(false);
+    const doc = screen.getByLabelText(/Codec table/) as HTMLTextAreaElement;
+    const opened = doc.value;
+    fireEvent.change(doc, { target: { value: opened.replace('"T"', '"Room"') } });
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+    expect(unload()).toBe(true);
+    fireEvent.change(doc, { target: { value: opened } });
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+    fireEvent.change(screen.getByLabelText(/^Id/), { target: { value: 't.room' } });
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+    unmount();
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+  });
 });
 
 const frames: LoraFrameRow[] = [

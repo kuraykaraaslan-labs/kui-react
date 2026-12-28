@@ -5,6 +5,8 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- LoraCodecEditor: `onDirtyChange` (the id or the table differs from what the editor opened with), and closing or reloading the page
+  with unsaved changes asks first (`beforeunload`). The host asks before its drawer closes or Cancel goes back.
 - PhoneInput (`domains/common/location`): a phone number with its country in front, a searchable list of countries with their calling codes, and
   one field that keeps the whole international number; `country` for the visitor's country (GeoIP). `libs/utils/phone`: `internationalPhone`,
   `countryOfPhone`. RequestForm's `tel` fields use it (new prop `country`).

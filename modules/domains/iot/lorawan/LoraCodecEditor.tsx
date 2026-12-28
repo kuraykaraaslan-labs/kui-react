@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/modules/ui/Badge';
 import { Button } from '@/modules/ui/Button';
 import { Callout } from '@/modules/ui/Callout';
@@ -16,7 +16,8 @@ import type { LoraBenchFrame, LoraCodecCheck, LoraCodecRefusal } from './types';
  * one: it never changes, D33), the table as JSON in the roltek-lns format (no JavaScript decoder, OD-83), "Check" (the host's unsaved
  * test: the publish verdict, every own test vector with pass / fail and what differs, one frame on the bench) and "Publish". A refusal of
  * the host is shown in plain words (`loraRefusalText`), the keys or models it names included. The id inside the table follows the id
- * field, so a person never has to keep the two in step.
+ * field, so a person never has to keep the two in step. Unsaved changes are never dropped silently: `onDirtyChange` tells the host (which asks
+ * before its drawer closes or Cancel goes back), and closing or reloading the page asks first (`beforeunload`).
  */
 export type LoraCodecEditorProps = {
   /** The id of the codec changed; absent: a new codec. */
@@ -26,6 +27,8 @@ export type LoraCodecEditorProps = {
   onCheck: (document: Record<string, unknown> | string, frame?: { fport: number; hex: string }) => Promise<LoraCodecCheck>;
   onSave: (document: Record<string, unknown> | string) => Promise<void>;
   onCancel?: () => void;
+  /** Whether the id or the table differs from what the editor opened with (the host asks before it drops them). */
+  onDirtyChange?: (dirty: boolean) => void;
   /** A refusal of the last save (shown under the buttons). */
   refusal?: LoraCodecRefusal | null;
   error?: string | null;
@@ -56,10 +59,22 @@ export function loraRefusalText(m: LoraMessages['editor'], r: LoraCodecRefusal):
 
 type VectorRow = LoraCodecCheck['vectors'][number];
 
-export function LoraCodecEditor({ codecId, initial, onCheck, onSave, onCancel, refusal, error, busy = false, messages }: LoraCodecEditorProps) {
+export function LoraCodecEditor({ codecId, initial, onCheck, onSave, onCancel, onDirtyChange, refusal, error, busy = false, messages }: LoraCodecEditorProps) {
   const m = mergeLoraMessages(messages).editor;
   const [id, setId] = useState(codecId ?? String(initial.id ?? ''));
-  const [text, setText] = useState(() => JSON.stringify({ ...initial, ...(codecId ? {} : { id: initial.id }) }, null, 2));
+  const [start] = useState(() => ({ id: codecId ?? String(initial.id ?? ''), text: JSON.stringify({ ...initial, ...(codecId ? {} : { id: initial.id }) }, null, 2) }));
+  const [text, setText] = useState(start.text);
+  const dirty = id !== start.id || text !== start.text;
+  const onDirtyRef = useRef(onDirtyChange);
+  useEffect(() => { onDirtyRef.current = onDirtyChange; });
+  useEffect(() => { onDirtyRef.current?.(dirty); }, [dirty]);
+  useEffect(() => () => onDirtyRef.current?.(false), []);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
   const [check, setCheck] = useState<LoraCodecCheck | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
