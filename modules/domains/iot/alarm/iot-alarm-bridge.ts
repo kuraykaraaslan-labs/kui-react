@@ -40,7 +40,7 @@ export function iotAlarmFacts(a: IotAlarm, { m, hrefs }: IotAlarmBridgeOptions):
   ];
 }
 
-/** An IoT alarm as the platform's: its device is the source; what raised it and its topic are facts; its rule's runbook comes along. */
+/** An IoT alarm as the platform's: its device is the source (its site where it sits); what raised it and its topic are facts; its rule's runbook comes along. */
 export function alarmFromIot(a: IotAlarm, o: IotAlarmBridgeOptions): Alarm {
   return {
     alarmId: a.alarmId,
@@ -54,6 +54,7 @@ export function alarmFromIot(a: IotAlarm, o: IotAlarmBridgeOptions): Alarm {
     sourceId: a.deviceId,
     sourceName: a.deviceName,
     sourceHref: a.deviceId && o.hrefs.device ? o.hrefs.device(a.deviceId) : null,
+    sourceContext: a.siteName ?? null,
     openedAt: a.openedAt,
     acknowledgedAt: a.acknowledgedAt,
     resolvedAt: a.resolvedAt,
@@ -99,7 +100,12 @@ export function alarmApiFromIot(api: IotAlarmsApi, options: () => IotAlarmBridge
     acknowledge: (alarmIds: string[], ...rest: [string?]) => api.acknowledge(alarmIds, ...rest),
     clear: (alarmIds: string[], ...rest: [string?]) => api.clear(alarmIds, ...rest),
     comment: (alarmId, text) => api.comment(alarmId, text),
-    counts: (scope?: AlarmScope, ...rest: [AbortSignal?]) => api.counts(scope ? { deviceId: scope.sourceId } : undefined, ...rest),
+    // the bell asks for the counts with no argument at all, a list with its scope (or none): each is passed on as asked
+    counts: (...args: [AlarmScope?, AbortSignal?]) => {
+      if (args.length === 0) return api.counts();
+      const [scope, ...rest] = args;
+      return api.counts(scope ? { deviceId: scope.sourceId } : undefined, ...rest);
+    },
     sortKeys: ALARM_SORT_KEYS,
     liveTopic: (scope) => iotTopics.alarms(scope ? { deviceId: scope.sourceId } : 'tenant'),
   };

@@ -195,6 +195,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'common-notification-menu',           title: 'NotificationMenu',         category: 'Domain', abbr: 'NM', since: '2025-05' },
       { id: 'common-alarm-list-view',             title: 'AlarmListView (all sources)', category: 'Domain', abbr: 'Aq', since: '2026-12' },
       { id: 'common-alarm-detail-view',           title: 'AlarmDetailView (all sources)', category: 'Domain', abbr: 'Az', since: '2026-12' },
+      { id: 'common-alarm-bell-menu',             title: 'AlarmBellMenu (all sources)', category: 'Domain', abbr: 'Bq', since: '2026-12' },
       { id: 'common-subscription-plan-card',      title: 'SubscriptionPlanCard',     category: 'Domain', abbr: 'CU', since: '2025-05' },
       { id: 'common-charts',                      title: 'Charts',                   category: 'Domain', abbr: 'Cr', since: '2025-05', status: 'beta' },
       { id: 'common-checkout-success-state',      title: 'CheckoutSuccessState',     category: 'Domain', abbr: 'CK', since: '2026-05' },

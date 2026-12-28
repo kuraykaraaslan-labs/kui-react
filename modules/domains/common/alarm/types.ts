@@ -47,6 +47,8 @@ export const AlarmSchema = z.object({
   sourceId: z.string().nullable(),
   sourceName: z.string().nullable(),
   sourceHref: z.string().nullable().optional(),
+  /** Where the source sits (a site, a plant), when the host knows it: the bell shows it after the source's name. */
+  sourceContext: z.string().nullable().optional(),
   openedAt: z.coerce.date(),
   acknowledgedAt: z.coerce.date().nullable().optional(),
   resolvedAt: z.coerce.date().nullable().optional(),

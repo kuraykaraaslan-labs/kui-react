@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-28T06:50:13.231Z",
+  "generatedAt": "2026-12-28T08:06:38.119Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -6823,6 +6823,29 @@
         {
           "title": "Not readable",
           "code": "<AlarmDetailView alarmId=\"missing\" />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "designTokens": []
+    },
+    {
+      "id": "common-alarm-bell-menu",
+      "name": "AlarmBellMenu (all sources)",
+      "layer": "domain",
+      "category": "Domain",
+      "filePath": "modules/domains/common/alarm/AlarmBellMenu.tsx",
+      "abbr": "Bq",
+      "description": "The platform's alarm bell over every alarm the viewer may see: the count of OPEN alarms (its dot in the colour of the worst one), the latest alarms with their source and where it sits, inline Acknowledge, Acknowledge all (behind a confirmation with an optional note) and View all. Counts and list follow the adapter's live topic without asking the host again, or re-read every 60 s without one; nothing shows for a viewer without `canRead`. In a host that already has a bell, useAlarmBellSource puts the alarms into its NotificationMenu's one list. The IoT kit's AlarmBellMenu is this bell over the IoT adapter.",
+      "source": "<AlarmAdapterProvider api={alarmApi} capabilities={{ canRead, canAcknowledge }}>\n  <AlarmBellMenu hrefs={{ alarms: '/alarms', alarm: (id) => `/alarms/${id}` }} onNavigate={router.push} />\n</AlarmAdapterProvider>",
+      "variants": [
+        {
+          "title": "Two sources",
+          "code": "<AlarmBellMenu hrefs={hrefs} />"
+        },
+        {
+          "title": "One bell, one list: the alarms are items of the notification menu",
+          "code": "const alarms = useAlarmBellSource({ hrefs, onNavigate: router.push });\n<NotificationMenu items={notifications} sources={alarms ? [alarms] : []} />"
         }
       ],
       "status": "stable",

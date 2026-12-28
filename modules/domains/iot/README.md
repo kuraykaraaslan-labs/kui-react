@@ -33,11 +33,12 @@ click, its device kept in the host's URL through `onQueryChange(query, how)` / `
 (`modules/iot_device_profile/ui/kui/iot/`), so they import generic pieces from `modules/ui` only and never the vertical's
 `types.ts` barrel (it pulls the rule editor in).
 
-The alarm list, detail page and header are the platform's (`domains/common/alarm`, NB docs/concepts/alarm 03) over the IoT adapter: `alarm/iot-alarm-bridge.ts`
-maps the IoT alarm API onto the platform's alarm adapter (a device is the source; what raised an alarm and its topic are its facts; queries go both
+The alarm list, detail page, header and bell (with its state, `alarm-bell-state.ts`) are the platform's (`domains/common/alarm`, NB docs/concepts/alarm 03) over the IoT adapter: `alarm/iot-alarm-bridge.ts`
+maps the IoT alarm API onto the platform's alarm adapter (a device is the source, its site where the source sits; what raised an alarm and its topic are its facts; queries go both
 ways, `deviceId` ↔ the scope, the `device` sort ↔ `source`) and the IoT texts onto the platform's (its device words where the platform names the
-source), and `alarm/IotAlarmScope.tsx` gives the platform's `AlarmAdapterProvider` what the nearest `IotAdapterProvider` has. The IoT views keep their
-props, table ids and words. The live contract (`IotLive` = `domains/common/live`) and the list-table helpers (`domains/common/list-table.ts`) live in
+source), and `alarm/IotAlarmScope.tsx` gives the platform's `AlarmAdapterProvider` what the nearest
+`IotAdapterProvider` has (`useIotAlarmDeps` hands the same to the bell's hooks). The IoT views keep their
+props, table and test ids and words. The live contract (`IotLive` = `domains/common/live`) and the list-table helpers (`domains/common/list-table.ts`) live in
 `domains/common` too, so a copy of the kit takes `domains/common/{alarm,live,list-table.ts,format.ts}` with it.
 
 The list views (`DeviceListView`, `DeviceProfileListView`, `AlarmListView`, `AssetsView`, the asset drawer's devices, `PlaceDevicesDialog`) draw their search,

@@ -1085,6 +1085,12 @@
     "category": "Domain",
     "file": "common-alarm-detail-view.md"
   },
+  "common-alarm-bell-menu": {
+    "name": "AlarmBellMenu (all sources)",
+    "layer": "domain",
+    "category": "Domain",
+    "file": "common-alarm-bell-menu.md"
+  },
   "blog-post-status-badge": {
     "name": "PostStatusBadge",
     "layer": "domain",

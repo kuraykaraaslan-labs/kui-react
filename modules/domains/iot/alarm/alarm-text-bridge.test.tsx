@@ -71,9 +71,9 @@ describe('the IoT alarms as the platform\'s', () => {
   it('an IoT alarm: its device is the source, what raised it and its topic are facts, its runbook comes along', () => {
     const a = alarmFromIot({
       alarmId: 'a1', type: 't', severity: 'MAJOR', status: 'OPEN', title: 'Hot', deviceId: 'd1', deviceName: 'Pump 4', openedAt: new Date(0),
-      occurrences: 2, flapping: false, origin: { kind: 'profileRule', profileId: 'p1', ruleId: 'r1', ruleName: 'Too hot' }, topic: 'v1/x', runbook: undefined,
+      occurrences: 2, flapping: false, origin: { kind: 'profileRule', profileId: 'p1', ruleId: 'r1', ruleName: 'Too hot' }, topic: 'v1/x', runbook: undefined, siteName: 'Hall A',
     }, { m, hrefs: { device: (id) => `/d/${id}`, rule: (p, r) => `/p/${p}/r/${r}` } });
-    expect(a).toEqual(expect.objectContaining({ sourceType: IOT_DEVICE_SOURCE, sourceId: 'd1', sourceName: 'Pump 4', sourceHref: '/d/d1', runbook: null, occurrences: 2 }));
+    expect(a).toEqual(expect.objectContaining({ sourceType: IOT_DEVICE_SOURCE, sourceId: 'd1', sourceName: 'Pump 4', sourceHref: '/d/d1', sourceContext: 'Hall A', runbook: null, occurrences: 2 }));
     expect(a.facts).toEqual([
       { id: 'raisedBy', label: 'Raised by', value: 'Profile rule Too hot (default flow, alarm evaluation)', href: '/p/p1/r/r1' },
       { id: 'topic', label: 'Topic', value: 'v1/x', code: true },

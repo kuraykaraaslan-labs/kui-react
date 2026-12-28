@@ -92,13 +92,15 @@ export interface AlarmApi {
 
 /** What the person looking may do to alarms. A host that cannot tell per source says what its own permissions allow; refusals come per id. */
 export type AlarmCapabilities = {
+  /** The viewer may read alarms (the bell shows only then; a page that lists them is already guarded by its route). */
+  canRead: boolean;
   canAcknowledge: boolean;
   canClear: boolean;
   canComment: boolean;
 };
 
 /** Fail closed: nothing until the host says so. */
-export const NO_ALARM_CAPABILITIES: AlarmCapabilities = { canAcknowledge: false, canClear: false, canComment: false };
+export const NO_ALARM_CAPABILITIES: AlarmCapabilities = { canRead: false, canAcknowledge: false, canClear: false, canComment: false };
 
 export type AlarmNotice = { tone: 'success' | 'error' | 'info'; message: string };
 export type AlarmNotify = (notice: AlarmNotice) => void;

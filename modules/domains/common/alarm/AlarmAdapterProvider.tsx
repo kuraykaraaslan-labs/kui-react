@@ -15,7 +15,12 @@ import type { AlarmMessagesInput } from './messages';
 /** The viewer's capabilities, `ready` once known; `failed`: they could not be read, so every action is off because it is unknown, not denied. */
 export type AlarmCapabilitiesState = AlarmCapabilities & { ready: boolean; failed: boolean; retry: () => void };
 
-type AlarmContextValue = { api: AlarmApi; live: LiveSource | null; capabilities: AlarmCapabilitiesState; notify: AlarmNotify };
+/**
+ * What the views read from the provider. A kit whose own provider already holds these (the IoT kit) can hand them to the bell's hooks
+ * directly (`useAlarmBell(limit, deps)`), since a hook cannot render a provider.
+ */
+export type AlarmDeps = { api: AlarmApi; live: LiveSource | null; capabilities: AlarmCapabilitiesState; notify: AlarmNotify };
+type AlarmContextValue = AlarmDeps;
 
 const AlarmContext = createContext<AlarmContextValue | null>(null);
 
@@ -42,11 +47,12 @@ export type AlarmAdapterProviderProps = {
 };
 
 export function AlarmAdapterProvider({ api, live, capabilities, notify, messages, locale, timeZone, children }: AlarmAdapterProviderProps) {
-  const { canAcknowledge, canClear, canComment, ready, failed, retry } = capabilities ?? {};
+  const { canRead, canAcknowledge, canClear, canComment, ready, failed, retry } = capabilities ?? {};
   const value = useMemo<AlarmContextValue>(() => ({
     api,
     live: live ?? null,
     capabilities: {
+      canRead: canRead ?? NO_ALARM_CAPABILITIES.canRead,
       canAcknowledge: canAcknowledge ?? NO_ALARM_CAPABILITIES.canAcknowledge,
       canClear: canClear ?? NO_ALARM_CAPABILITIES.canClear,
       canComment: canComment ?? NO_ALARM_CAPABILITIES.canComment,
@@ -55,7 +61,7 @@ export function AlarmAdapterProvider({ api, live, capabilities, notify, messages
       retry: retry ?? noRetry,
     },
     notify: notify ?? silent,
-  }), [api, live, canAcknowledge, canClear, canComment, ready, failed, retry, notify]);
+  }), [api, live, canRead, canAcknowledge, canClear, canComment, ready, failed, retry, notify]);
   return (
     <AlarmContext.Provider value={value}>
       <AlarmTextProvider messages={messages} locale={locale} timeZone={timeZone}>{children}</AlarmTextProvider>
@@ -67,6 +73,11 @@ function useAlarmContext(): AlarmContextValue {
   const ctx = useContext(AlarmContext);
   if (!ctx) throw new Error('An alarm view was rendered without an <AlarmAdapterProvider>: wrap it in one with the host adapter.');
   return ctx;
+}
+
+/** The provider's dependencies, or null outside one. */
+export function useAlarmDeps(): AlarmDeps | null {
+  return useContext(AlarmContext);
 }
 
 export function useAlarmApi(): AlarmApi {
