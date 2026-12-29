@@ -886,7 +886,7 @@ export function ShareBar({
       title: 'CookieConsent',
       category: 'Molecule',
       abbr: 'Cn',
-      description: 'Cookie consent for KVKK and GDPR: a banner until the visitor decides, with Reject all as prominent as Accept all, and a settings window with one switch per category. The choice is kept per policy version in a first-party cookie; other code checks hasConsent() or listens for the kui:consent event before loading analytics.',
+      description: 'Cookie consent for KVKK and GDPR: a banner until the visitor decides, with an outlined Reject all beside a coloured Accept all, and a settings window with one switch per category. The choice is kept per policy version in a first-party cookie; other code checks hasConsent() or listens for the kui:consent event before loading analytics.',
       filePath: 'modules/ui/CookieConsent.tsx',
       sourceCode: `'use client';
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
@@ -910,7 +910,7 @@ import {
 } from './CookieConsent.store';
 
 // Cookie consent (KVKK / GDPR): a banner until the visitor decides, and a settings window with one switch per
-// category. "Reject all" is as prominent as "Accept all"; optional categories start off; the choice is kept for
+// category. "Reject all" is outlined beside a coloured "Accept all"; optional categories start off; the choice is kept for
 // a policy version and asked again when the version changes. Nothing is loaded here: other code reads the
 // choice with hasConsent() or listens for the \`kui:consent\` event before it loads analytics or marketing tags.
 
@@ -1030,8 +1030,8 @@ export function CookieConsent({
           </p>
           <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
             <Button variant="ghost" onClick={openSettings} className="sm:me-auto">{t.settings}</Button>
-            {/* Reject and accept carry the same weight: refusing must be as easy as accepting. */}
-            <Button variant="primary" onClick={() => decide(allChoices(categories, false))}>{t.rejectAll}</Button>
+            {/* Only accept is coloured. Reject stays beside it, outlined: one click, same size. */}
+            <Button variant="outline" onClick={() => decide(allChoices(categories, false))}>{t.rejectAll}</Button>
             <Button variant="primary" onClick={() => decide(allChoices(categories, true))}>{t.acceptAll}</Button>
           </div>
         </section>
