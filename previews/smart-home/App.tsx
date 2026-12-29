@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBolt, faCube, faExpand, faForwardStep, faHouse, faLightbulb, faPause, faPlay, faRotateLeft, faShieldHalved, faTemperatureHalf,
+  faArrowLeft, faBolt, faCube, faExpand, faForwardStep, faHouse, faLightbulb, faPause, faPlay, faRotateLeft, faShieldHalved, faTemperatureHalf,
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/libs/utils/cn';
@@ -10,7 +10,7 @@ import { AppShell } from '@/modules/app/AppShell';
 import { AppSidebar } from '@/modules/app/AppSidebar';
 import { AppTopBar } from '@/modules/app/AppTopBar';
 import { Button } from '@/modules/ui/Button';
-import { confirmDialog } from '@/modules/ui/ConfirmDialog';
+import { confirmDialog, ConfirmHost } from '@/modules/ui/ConfirmDialog';
 import { WidgetBoard } from '@/modules/app/WidgetKit/WidgetBoard';
 import { WidgetKitProvider } from '@/modules/app/WidgetKit/WidgetKitContext';
 import { exportBoard, type BoardDocument, type BoardPlacement } from '@/modules/app/WidgetKit/settings/board';
@@ -31,7 +31,7 @@ const bindingOf = (p: BoardPlacement) => (p.binding ?? {}) as Record<string, str
 /** The command a control card sends: the value it is bound to, or what its button runs. */
 const commandOf = (p: BoardPlacement) => (p.type === 'control.button' ? bindingOf(p).run : bindingOf(p).value);
 
-export function App({ lang, model, texts }: { lang: Lang; model?: string; texts?: Pick<WidgetKitHost, 'messages' | 'templateText' | 'kindText'> }) {
+export function App({ lang, model, back, texts }: { lang: Lang; /** Paths on the site around the frame: the 3D house, and the page to go back to. */ model?: string; back?: string; texts?: Pick<WidgetKitHost, 'messages' | 'templateText' | 'kindText'> }) {
   const w = W[lang];
   const [house, setHouse] = useState<House>(newHouse);
   const [playing, setPlaying] = useState(true);
@@ -56,7 +56,7 @@ export function App({ lang, model, texts }: { lang: Lang; model?: string; texts?
     saveBoards(lang, next, store);
   };
   const reset = async () => {
-    const yes = await confirmDialog({ title: w.resetTitle, message: w.resetText, tone: 'warning', confirmLabel: w.reset, cancelLabel: w.resetNo });
+    const yes = await confirmDialog({ title: w.resetTitle, message: w.resetText, tone: 'warning', confirmLabel: w.reset, cancelLabel: w.resetNo, closeLabel: w.closeQuestion });
     if (!yes) return;
     forgetBoards(lang, store);
     setChanged({});
@@ -78,7 +78,7 @@ export function App({ lang, model, texts }: { lang: Lang; model?: string; texts?
     const key = card && commandOf(card);
     if (!key) throw new Error(w.notSet);
     if (key === 'locks.front' && request.value === false) {
-      const yes = await confirmDialog({ title: w.unlockTitle, message: w.unlockText, tone: 'warning', confirmLabel: w.unlockYes, cancelLabel: w.resetNo });
+      const yes = await confirmDialog({ title: w.unlockTitle, message: w.unlockText, tone: 'warning', confirmLabel: w.unlockYes, cancelLabel: w.resetNo, closeLabel: w.closeQuestion });
       if (!yes) throw new DOMException('cancelled', 'AbortError');
     }
     setHouse((h) => command(h, key, request.value));
@@ -134,7 +134,16 @@ export function App({ lang, model, texts }: { lang: Lang; model?: string; texts?
         }
         topbar={
           <AppTopBar
-            start={<span className="ps-1 text-sm tabular-nums text-text-primary"><span className="sr-only">{w.time}: </span><strong className="font-semibold">{time}</strong></span>}
+            start={
+              <>
+                {back && (
+                  <a href={back} target="_top" aria-label={w.back} title={w.back} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-surface-overlay hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+                    <FontAwesomeIcon icon={faArrowLeft} className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
+                <span className="ps-1 text-sm tabular-nums text-text-primary"><span className="sr-only">{w.time}: </span><strong className="font-semibold">{time}</strong></span>
+              </>
+            }
             end={
               <>
                 <Button size="sm" variant="ghost" onClick={() => setPlaying((p) => !p)} disabled={over} aria-label={playing ? w.pause : w.play} iconOnly>
@@ -170,6 +179,7 @@ export function App({ lang, model, texts }: { lang: Lang; model?: string; texts?
           renderDataEditor={(p, update) => <DataEditor placement={p} update={update} list={list} lang={lang} />}
         />
       </AppShell>
+      <ConfirmHost />
     </WidgetKitProvider>
   );
 }
