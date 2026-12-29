@@ -63,12 +63,14 @@ describe('CookieConsent store', () => {
 describe('CookieConsent', () => {
   beforeEach(() => clearCookies());
 
-  it('shows the banner until the visitor decides, with reject as prominent as accept', () => {
+  it('shows the banner until the visitor decides, with only accept coloured and reject outlined beside it', () => {
     render(<CookieConsent version="1" policyUrl="/cookie-policy/" />);
     expect(screen.getByRole('region', { name: 'Cookies on this site' })).toBeInTheDocument();
     const reject = screen.getByRole('button', { name: 'Reject all' });
     const accept = screen.getByRole('button', { name: 'Accept all' });
-    expect(reject.className).toBe(accept.className);
+    expect(accept.className).toContain('bg-primary');
+    expect(reject.className).not.toContain('bg-primary');
+    expect(reject.className).toContain('border-border');
     expect(screen.getByRole('link', { name: 'Cookie policy' })).toHaveAttribute('href', '/cookie-policy/');
   });
 
