@@ -49,6 +49,7 @@
     "build:preview-dashboard": "vite build -c previews/smart-home/vite.config.mts",
     "build:preview-tickets": "vite build -c previews/event-tickets/vite.config.mts",
     "build:preview-builder": "vite build -c previews/page-builder/vite.config.mts",
+    "build:preview-themes": "vite build -c previews/theme-switcher/vite.config.mts",
     "build:preview-city": "vite build -c previews/city-map/vite.config.mts",
     "start": "next start",
     "lint": "eslint",

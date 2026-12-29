@@ -1,0 +1,92 @@
+@import "tailwindcss" source(none);
+@import "../../styles/index.css";
+@source "./";
+@source "../../modules/ui/{Button,Card,StatCard,Badge,Avatar,Progress,Input,Label,Select,Toggle,Checkbox,RadioGroup,RangeSlider,AlertBanner,UiMessages,Skeleton,Spinner,Tooltip}.tsx";
+@source "../../modules/ui/{Chart,ChatThread,_shared}";
+@source "../../modules/app/AppTopBar.tsx";
+@source "../../modules/domains/landing/pricing";
+@source "../../modules/domains/event/TicketCard.tsx";
+@source "../../libs/utils";
+@source not "../../modules/**/*.test.*";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The colour names and the native controls as in app/globals.css (the library's styles hold only the tokens). */
+@theme inline {
+
+  --color-primary:         var(--primary);
+  --color-primary-hover:   var(--primary-hover);
+  --color-primary-active:  var(--primary-active);
+  --color-primary-subtle:  var(--primary-subtle);
+  --color-primary-fg:      var(--primary-fg);
+
+  --color-secondary:        var(--secondary);
+  --color-secondary-hover:  var(--secondary-hover);
+  --color-secondary-fg:     var(--secondary-fg);
+  --color-secondary-active: var(--secondary-active);
+  --color-secondary-subtle: var(--secondary-subtle);
+
+  --color-accent:           var(--accent);
+  --color-accent-hover:     var(--accent-hover);
+  --color-accent-fg:        var(--accent-fg);
+
+  --color-surface-base:    var(--surface-base);
+  --color-surface-raised:  var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-sunken:  var(--surface-sunken);
+
+  --color-text-primary:    var(--text-primary);
+  --color-text-secondary:  var(--text-secondary);
+  --color-text-disabled:   var(--text-disabled);
+  --color-text-inverse:    var(--text-inverse);
+
+  --color-border:          var(--border);
+  --color-border-strong:   var(--border-strong);
+  --color-border-focus:    var(--border-focus);
+
+  --color-success:         var(--success);
+  --color-success-subtle:  var(--success-subtle);
+  --color-success-fg:      var(--success-fg);
+
+  --color-warning:         var(--warning);
+  --color-warning-subtle:  var(--warning-subtle);
+  --color-warning-fg:      var(--warning-fg);
+
+  --color-error:           var(--error);
+  --color-error-subtle:    var(--error-subtle);
+  --color-error-fg:        var(--error-fg);
+
+  --color-info:            var(--info);
+  --color-info-subtle:     var(--info-subtle);
+  --color-info-fg:         var(--info-fg);
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
+  input[type="checkbox"][aria-invalid="true"],
+  input[type="radio"][aria-invalid="true"] {
+    accent-color: var(--error);
+    outline: 1px solid var(--error);
+    outline-offset: 1px;
+  }
+}
+
+/* A theme's corners come from one length, --corner, and its room from --spacing. The page around the frame lends its own corner and font to the
+   frame; an element that sets --corner (styleOf in theme.ts) has its own from there on. */
+@theme inline {
+  --radius-sm: calc(var(--corner) * 0.5);
+  --radius-md: calc(var(--corner) * 0.75);
+  --radius-lg: var(--corner);
+  --radius-xl: calc(var(--corner) * 1.5);
+  --radius-2xl: calc(var(--corner) * 2);
+  --radius-3xl: calc(var(--corner) * 2);
+  --font-sans: var(--kui-font, ui-sans-serif, system-ui, sans-serif);
+}
+:root { --corner: var(--kui-corner, 0.5rem); }
+
+body { margin: 0; background: var(--surface-base); color: var(--text-primary); font-family: var(--kui-font, ui-sans-serif, system-ui, sans-serif); }
