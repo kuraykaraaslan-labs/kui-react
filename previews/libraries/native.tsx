@@ -30,7 +30,7 @@ function Device({ name, lang, width, height, set }: { name: string; lang: Lang; 
   return (
     <div ref={box} className="flex min-h-[34rem] min-w-0 flex-1 items-center justify-center lg:min-h-0">
       <div style={{ width: (width + 20) * scale, height: (height + 20) * scale }}>
-        <div className="origin-top-left overflow-hidden rounded-[2.75rem] border-[10px] border-neutral-900 bg-neutral-900 shadow-xl rtl:origin-top-right" style={{ width: width + 20, height: height + 20, transform: `scale(${scale})` }}>
+        <div className="origin-top-left overflow-hidden rounded-[2.75rem] border-[10px] border-neutral-900 bg-neutral-900 shadow-xl outline-1 outline-border-strong rtl:origin-top-right" style={{ width: width + 20, height: height + 20, transform: `scale(${scale})` }}>
           <iframe ref={frame} title={name} src={`native/index.html?lang=${lang}&dark=${d0 ? 1 : 0}&colour=${c0}#${t0}`} onLoad={tell} className="block rounded-[2.1rem] border-0" style={{ width, height }} />
         </div>
       </div>

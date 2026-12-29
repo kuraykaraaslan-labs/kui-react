@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { faRotateLeft, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import '@/libs/config/fontawesome';
@@ -20,6 +20,9 @@ function Site({ lang, back, look }: { lang: Lang; back?: string; look: Look<'gan
   const [change, setChange] = useState<Change>(() => changeFor(look));
   const [base, setBase] = useState(look === 'late');
   const [note, setNote] = useState('');
+  // Where the whole plan would not fit it opens by the month; after that the scale is the visitor's.
+  const [scale, setScale] = useState<'month' | undefined>(() => (window.innerWidth < 1500 ? 'month' : undefined));
+  useEffect(() => { const id = requestAnimationFrame(() => setScale(undefined)); return () => cancelAnimationFrame(id); }, []);
   useLook('gantt', (to) => { setChange(changeFor(to)); setBase(to === 'late'); setNote(''); });
   const first = useMemo(() => schedule(today, NO_CHANGE, g), [today, g]);
   const plan = useMemo(() => schedule(today, change, g), [today, change, g]);
@@ -43,7 +46,7 @@ function Site({ lang, back, look }: { lang: Lang; back?: string; look: Look<'gan
       </>}>
       <h2 className="mb-3 text-lg font-semibold">{g.project}</h2>
       <Gantt
-        tasks={plan.tasks} dependencies={plan.links} baselines={baselines} criticalPath workingDays={[1, 2, 3, 4, 5]} messages={g.messages} locale={lang === 'tr' ? 'tr-TR' : 'en-GB'} exportFormats={['csv', 'png']}
+        scale={scale} tasks={plan.tasks} dependencies={plan.links} baselines={baselines} criticalPath workingDays={[1, 2, 3, 4, 5]} messages={g.messages} locale={lang === 'tr' ? 'tr-TR' : 'en-GB'} exportFormats={['csv', 'png']}
         onTaskUpdate={(t) => { const before = plan.tasks.find((x) => x.id === t.id); if (before && !before.isGroup && t.id !== END) setChange((c) => dragged(c, before, { ...before, start: t.start, end: t.end, progress: t.progress ?? before.progress })); }}
         onDependencyCreate={(d) => { if (loops(change, d.from, d.to)) { setNote(g.loop); setChange((c) => ({ ...c })); } else { setNote(''); setChange((c) => ({ ...c, links: [...c.links, { id: d.id, from: d.from, to: d.to, type: 'FS' }] })); } }}
       />
