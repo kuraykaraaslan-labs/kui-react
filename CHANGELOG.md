@@ -9,6 +9,7 @@ All notable changes to this project will be documented here. Format follows [Kee
   AppSidebar, with a simulated evening in a made-up house, in English and Turkish. kui-wordpress-saas shows it on a page.
 - AppSidebar: its remaining fixed texts (collapse, expand, search, the navigation's name) can be translated through `messages`; AppShell:
   `openSidebarLabel` and `closeSidebarLabel`. The defaults are unchanged.
+- WidgetBoard: `defaultEditing` opens it in the edit mode.
 - AppShell: `activeView`, for a sidebar that switches the view without a route; the mobile drawer closes when it changes.
 - AssignmentsDrawer: assigning a baseline to every device asks for the number of devices typed back also when none is in it yet
   (0). With no device in it the check gave no plan, and Assign stored an assignment that holds every device that joins later with one

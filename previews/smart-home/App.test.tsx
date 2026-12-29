@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
@@ -39,5 +39,18 @@ describe('the dashboard', () => {
     const alarm = screen.getByRole('alert');
     await user.click(within(alarm).getAllByRole('button')[0]);
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('opens at the view the page asks for, and goes to another one later', async () => {
+    render(<App lang="en" look="edit" />);
+    expect(button('Done')).toBeInTheDocument();
+    const ask = (look: string) => act(() => { window.dispatchEvent(new CustomEvent('kui:look', { detail: look })); });
+    ask('alarm');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(button('Edit')).toBeInTheDocument();
+    ask('energy');
+    expect(screen.getByRole('heading', { name: 'Energy' })).toBeInTheDocument();
+    ask('nonsense');
+    expect(screen.getByRole('heading', { name: 'Energy' })).toBeInTheDocument();
   });
 });

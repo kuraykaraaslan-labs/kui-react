@@ -41,6 +41,8 @@ export interface WidgetBoardProps {
   /** Shown when a placement cannot be controlled (e.g. a demo board). */
   controlDisabledReason?: (placement: BoardPlacement) => string | undefined;
   now?: number;
+  /** Opens in the edit mode (needs `onChange`). */
+  defaultEditing?: boolean;
   className?: string;
 }
 
@@ -85,9 +87,9 @@ export function WidgetBoard(props: WidgetBoardProps) {
 }
 
 function BoardGrid({
-  doc, onChange, data = {}, kinds, views, onControl, renderDataEditor, controlDisabledReason, now, className,
+  doc, onChange, data = {}, kinds, views, onControl, renderDataEditor, controlDisabledReason, now, className, defaultEditing = false,
 }: WidgetBoardProps) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(defaultEditing);
   const [selected, setSelected] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);

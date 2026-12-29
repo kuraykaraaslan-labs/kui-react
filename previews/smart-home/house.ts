@@ -217,6 +217,13 @@ export function toNextStep(h: House): House {
   return out;
 }
 
+/** The evening as far as `step`; a house already there or further stays as it is. */
+export function atLeast(h: House, step: Step): House {
+  let out = h;
+  while (STEPS.indexOf(out.step) < STEPS.indexOf(step) && out.at < END && !(out.alarm && out.valve)) out = minute(out);
+  return out;
+}
+
 /** Everything a control can set or run. An unknown key or value changes nothing and says so. */
 export function command(h: House, key: string, value: unknown): House {
   const [kind, id, part] = key.split('.');

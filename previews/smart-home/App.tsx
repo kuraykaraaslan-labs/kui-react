@@ -16,7 +16,7 @@ import { WidgetKitProvider } from '@/modules/app/WidgetKit/WidgetKitContext';
 import { exportBoard, type BoardDocument, type BoardPlacement } from '@/modules/app/WidgetKit/settings/board';
 import type { ControlRequest, SlotData } from '@/modules/app/WidgetKit/kind';
 import { BOARD_IDS, forgetBoards, loadBoards, sampleBoards, saveBoards, type BoardId } from './boards';
-import { clockOf, command, END, newHouse, pass, RUNS, sources, STEPS, toNextStep, type House, type Source } from './house';
+import { clockOf, command, END, atLeast, newHouse, pass, RUNS, sources, STEPS, toNextStep, type House, type Source } from './house';
 import { renderIcon } from './icons';
 import { KINDS, VIEWS } from './kinds';
 import { W, type Lang } from './words';
@@ -27,21 +27,42 @@ const BOARD_ICONS: Record<BoardId, IconDefinition> = { home: faHouse, rooms: faT
 const BEAT = 1000;
 
 const store = (() => { try { return window.localStorage; } catch { return null; } })();
+/** What a link on the page around the frame can ask for: a board, the evening's lights, the alarm, or the cards being set up. */
+export const LOOKS = ['home', 'rooms', 'lights', 'energy', 'safety', 'alarm', 'edit'] as const;
+export type Look = (typeof LOOKS)[number];
+export const isLook = (name: unknown): name is Look => LOOKS.includes(name as Look);
+const boardOf = (look: Look): BoardId => (look === 'alarm' || look === 'edit' ? 'home' : look);
+const houseFor = (look: Look, h: House): House => (look === 'alarm' ? atLeast(newHouse(), 'leak') : look === 'lights' ? atLeast(h, 'dinner') : h);
+
 const bindingOf = (p: BoardPlacement) => (p.binding ?? {}) as Record<string, string>;
 /** The command a control card sends: the value it is bound to, or what its button runs. */
 const commandOf = (p: BoardPlacement) => (p.type === 'control.button' ? bindingOf(p).run : bindingOf(p).value);
 
-export function App({ lang, model, back, texts }: { lang: Lang; /** Paths on the site around the frame: the 3D house, and the page to go back to. */ model?: string; back?: string; texts?: Pick<WidgetKitHost, 'messages' | 'templateText' | 'kindText'> }) {
+export function App({ lang, model, back, look = 'home', texts }: { lang: Lang; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; /** Paths on the site around the frame: the 3D house, and the page to go back to. */ model?: string; back?: string; texts?: Pick<WidgetKitHost, 'messages' | 'templateText' | 'kindText'> }) {
   const w = W[lang];
-  const [house, setHouse] = useState<House>(newHouse);
+  const [house, setHouse] = useState<House>(() => houseFor(look, newHouse()));
   const [playing, setPlaying] = useState(true);
-  const [board, setBoard] = useState<BoardId>('home');
+  const [board, setBoard] = useState<BoardId>(boardOf(look));
+  // One more for each view that was asked for, so the board starts again in its edit mode, or out of it.
+  const [asked, setAsked] = useState({ look, times: 0 });
   const [boards, setBoards] = useState(() => loadBoards(lang, KINDS, store));
   const [changed, setChanged] = useState<Partial<Record<BoardId, BoardDocument>>>(() => {
     const sample = sampleBoards(lang);
     return Object.fromEntries(BOARD_IDS.filter((id) => JSON.stringify(exportBoard(sample[id], KINDS)) !== JSON.stringify(exportBoard(boards[id], KINDS))).map((id) => [id, boards[id]]));
   });
   const over = house.at >= END;
+
+  useEffect(() => {
+    const show = (e: Event) => {
+      const next: unknown = (e as CustomEvent).detail;
+      if (!isLook(next)) return;
+      setBoard(boardOf(next));
+      setHouse((h) => houseFor(next, h));
+      setAsked((a) => ({ look: next, times: a.times + 1 }));
+    };
+    window.addEventListener('kui:look', show);
+    return () => window.removeEventListener('kui:look', show);
+  }, []);
 
   useEffect(() => {
     if (!playing || over) return;
@@ -120,7 +141,7 @@ export function App({ lang, model, back, texts }: { lang: Lang; /** Paths on the
             activeId={board}
             searchable={false}
             messages={{ navigation: w.nav, collapseSidebar: w.closeNav, expandSidebar: w.openNav }}
-            onSelect={(id) => setBoard(id as BoardId)}
+            onSelect={(id) => { setBoard(id as BoardId); setAsked((a) => ({ ...a, look: id as BoardId })); }}
             footer={({ collapsed }) => (collapsed ? null : (
               <div className="space-y-2 p-3 text-xs text-text-secondary">
                 {model && (
@@ -168,7 +189,8 @@ export function App({ lang, model, back, texts }: { lang: Lang; /** Paths on the
       >
         <Story house={house} lang={lang} onClose={closeWater} onLook={board === 'safety' ? undefined : () => setBoard('safety')} />
         <WidgetBoard
-          key={board}
+          key={`${board}:${asked.times}`}
+          defaultEditing={asked.look === 'edit' && board === 'home'}
           doc={doc}
           onChange={change}
           data={data}
