@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cssOf, PAIRS, PRESETS, readings, styleOf, surprise, TONES, tokensOf, type Theme } from './theme';
 
@@ -28,5 +29,12 @@ describe('a theme from one colour', () => {
     expect(css).toContain(`--primary: ${dark.primary};`);
     expect(css).toContain('--radius-lg: 22px;');
     expect(styleOf(PRESETS.candy, 'dark')['--primary']).toBe(dark.primary);
+  });
+  it('brings the library\'s own state colours for its mode', () => {
+    const css = readFileSync('app/globals.css', 'utf8'), at = css.indexOf('\n.dark {');
+    for (const [mode, part] of [['light', css.slice(0, at)], ['dark', css.slice(at)]] as const) {
+      const style = styleOf(PRESETS.kui, mode);
+      for (const name of ['success', 'warning', 'error', 'info'].flatMap((n) => [n, `${n}-subtle`, `${n}-fg`])) expect(style[`--${name}`], `${mode} ${name}`).toBe(part.match(new RegExp(`--${name}:\\s*(#\\w+)`))?.[1]);
+    }
   });
 });

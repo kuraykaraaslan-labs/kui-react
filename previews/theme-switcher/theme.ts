@@ -70,9 +70,15 @@ const LETTER = { page: undefined, serif: '"Iowan Old Style", "Palatino Linotype"
 /** What is not a colour. Without a font the page's own stays. */
 export const shapeOf = (theme: Theme): Tokens => ({ corner: `${theme.corner}px`, spacing: ROOM[theme.room], ...(LETTER[theme.letters] ? { letters: LETTER[theme.letters]! } : {}) });
 
+/** The library's own colours for success, warning, error and info. A theme leaves them alone, but samples in the other mode than the page need the right set. */
+const STATE: Record<Mode, Tokens> = {
+  light: { success: '#22c55e', 'success-subtle': '#f0fdf4', 'success-fg': '#14532d', warning: '#f59e0b', 'warning-subtle': '#fffbeb', 'warning-fg': '#78350f', error: '#ef4444', 'error-subtle': '#fef2f2', 'error-fg': '#7f1d1d', info: '#06b6d4', 'info-subtle': '#ecfeff', 'info-fg': '#164e63' },
+  dark: { success: '#4ade80', 'success-subtle': '#052e16', 'success-fg': '#bbf7d0', warning: '#fbbf24', 'warning-subtle': '#451a03', 'warning-fg': '#fef3c7', error: '#f87171', 'error-subtle': '#450a0a', 'error-fg': '#fee2e2', info: '#22d3ee', 'info-subtle': '#083344', 'info-fg': '#cffafe' },
+};
+
 /** The theme as a style for any element: everything inside it wears the theme. */
 export const styleOf = (theme: Theme, mode: Mode): Record<string, string> => ({
-  ...Object.fromEntries(Object.entries({ ...tokensOf(theme, mode), ...shapeOf(theme) }).map(([k, v]) => [`--${k}`, v])),
+  ...Object.fromEntries(Object.entries({ ...STATE[mode], ...tokensOf(theme, mode), ...shapeOf(theme) }).map(([k, v]) => [`--${k}`, v])),
   colorScheme: mode, background: 'var(--surface-base)', color: 'var(--text-primary)', ...(LETTER[theme.letters] ? { fontFamily: LETTER[theme.letters]! } : {}),
 });
 
