@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { cn } from '@/libs/utils/cn';
-import { PricingPlanCard } from './PricingPlanCard';
+import { PricingPlanCard, type PricingLabels } from './PricingPlanCard';
 import type { PricingPlan, PlanInterval } from '../types';
 
 type PricingGridProps = {
@@ -10,6 +10,10 @@ type PricingGridProps = {
   subtitle?: string;
   plans: PricingPlan[];
   showIntervalToggle?: boolean;
+  /** Visible words, for another language; English by default. The cards' words, and the switch between monthly and yearly. */
+  labels?: Partial<PricingLabels & { showMonthly: string; showYearly: string; toggle: string; save: string }>;
+  /** How the prices are written ("tr-TR"); "en-US" by default. */
+  locale?: string;
   className?: string;
 };
 
@@ -19,6 +23,8 @@ export function PricingGrid({
   subtitle,
   plans,
   showIntervalToggle = true,
+  labels,
+  locale,
   className,
 }: PricingGridProps) {
   const [interval, setInterval] = useState<PlanInterval>('MONTHLY');
@@ -53,13 +59,13 @@ export function PricingGrid({
         {showToggle && (
           <div className="flex items-center justify-center gap-3 mb-10">
             <span className={cn('text-sm font-medium', interval === 'MONTHLY' ? 'text-text-primary' : 'text-text-secondary')}>
-              Monthly
+              {labels?.showMonthly ?? 'Monthly'}
             </span>
             <button
               type="button"
               role="switch"
               aria-checked={interval === 'YEARLY'}
-              aria-label="Toggle yearly billing"
+              aria-label={labels?.toggle ?? 'Toggle yearly billing'}
               onClick={() => setInterval((prev) => prev === 'MONTHLY' ? 'YEARLY' : 'MONTHLY')}
               className={cn(
                 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
@@ -75,9 +81,9 @@ export function PricingGrid({
               />
             </button>
             <span className={cn('text-sm font-medium', interval === 'YEARLY' ? 'text-text-primary' : 'text-text-secondary')}>
-              Yearly
+              {labels?.showYearly ?? 'Yearly'}
               <span className="ms-1.5 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-fg">
-                Save 20%
+                {labels?.save ?? 'Save 20%'}
               </span>
             </span>
           </div>
@@ -90,9 +96,9 @@ export function PricingGrid({
           gridPlans.length >= 4 && 'sm:grid-cols-2 lg:grid-cols-4',
         )}>
           {gridPlans.map((plan) => (
-            <PricingPlanCard key={plan.planId} plan={plan} />
+            <PricingPlanCard key={plan.planId} plan={plan} labels={labels} locale={locale} />
           ))}
-          {bandPlan && <PricingPlanCard plan={bandPlan} variant="band" className="sm:col-span-full" />}
+          {bandPlan && <PricingPlanCard plan={bandPlan} labels={labels} locale={locale} variant="band" className="sm:col-span-full" />}
         </div>
       </div>
     </section>

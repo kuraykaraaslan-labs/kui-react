@@ -4,8 +4,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faStar } from '@fortawesome/free-solid-svg-icons';
 import type { PricingPlan } from '../types';
 
+export type PricingLabels = { popular: string; custom: string; monthly: string; yearly: string; once: string };
+
 type PricingPlanCardProps = {
   plan: PricingPlan;
+  /** Visible words, for another language; English by default. `monthly`, `yearly` and `once` stand after the price. */
+  labels?: Partial<PricingLabels>;
+  /** How the price is written ("tr-TR"); "en-US" by default. */
+  locale?: string;
   /**
    * 'card' (default): a column card. 'band': a full-width card for a plan below a full row of cards, with the name and
    * price on the left, the features in two columns and the button on the right; it stacks like a card on small screens.
@@ -14,18 +20,13 @@ type PricingPlanCardProps = {
   className?: string;
 };
 
-const INTERVAL_LABEL: Record<string, string> = {
-  MONTHLY: '/ mo',
-  YEARLY: '/ yr',
-  ONCE: 'one-time',
-};
-
-export function PricingPlanCard({ plan, variant = 'card', className }: PricingPlanCardProps) {
+export function PricingPlanCard({ plan, variant = 'card', labels, locale = 'en-US', className }: PricingPlanCardProps) {
   const interval = plan.interval ?? 'MONTHLY';
   const currency = plan.currency ?? 'USD';
   const band = variant === 'band';
+  const after = { MONTHLY: labels?.monthly ?? '/ mo', YEARLY: labels?.yearly ?? '/ yr', ONCE: labels?.once ?? 'one-time' }[interval];
 
-  const formattedPrice = new Intl.NumberFormat('en-US', {
+  const formattedPrice = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     minimumFractionDigits: 0,
@@ -47,7 +48,7 @@ export function PricingPlanCard({ plan, variant = 'card', className }: PricingPl
       {plan.isPopular && (
         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1 text-xs font-semibold text-primary-fg">
           <FontAwesomeIcon icon={faStar} className="w-2.5 h-2.5" aria-hidden="true" />
-          Most Popular
+          {labels?.popular ?? 'Most Popular'}
         </span>
       )}
 
@@ -61,11 +62,11 @@ export function PricingPlanCard({ plan, variant = 'card', className }: PricingPl
 
         <div className={cn('mb-6 flex items-baseline gap-1.5', band && 'sm:mb-0')}>
           {plan.contactSales ? (
-            <span className="text-4xl font-extrabold text-text-primary tracking-tight">Custom</span>
+            <span className="text-4xl font-extrabold text-text-primary tracking-tight">{labels?.custom ?? 'Custom'}</span>
           ) : (
             <>
               <span className="text-4xl font-extrabold text-text-primary tracking-tight">{formattedPrice}</span>
-              <span className="text-sm text-text-secondary">{INTERVAL_LABEL[interval]}</span>
+              <span className="text-sm text-text-secondary">{after}</span>
             </>
           )}
         </div>

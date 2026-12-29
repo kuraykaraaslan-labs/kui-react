@@ -34,4 +34,13 @@ describe('PricingGrid', () => {
     expect(cardOf('d')).toHaveAttribute('data-variant', 'card');
     expect(cardOf('e')).toHaveAttribute('data-variant', 'card');
   });
+
+  it('speaks another language and writes its prices', () => {
+    render(<PricingGrid title="Fiyatlar" locale="tr-TR" labels={{ popular: 'En çok seçilen', monthly: '/ ay', custom: 'Teklif' }}
+      plans={[plan('a', { isPopular: true, currency: 'TRY', price: 1200 }), plan('b', { contactSales: true })]} />);
+    expect(screen.getByText('En çok seçilen')).toBeInTheDocument();
+    expect(screen.getByText('/ ay')).toBeInTheDocument();
+    expect(screen.getByText('Teklif')).toBeInTheDocument();
+    expect(screen.getByText('₺1.200')).toBeInTheDocument();
+  });
 });

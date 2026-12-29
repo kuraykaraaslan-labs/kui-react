@@ -5,6 +5,11 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `previews/page-builder`: a page builder as static files (`npm run build:preview-builder`): twelve kinds of block, most of them the landing
+  sections of this library, dragged onto a page that is drawn at the width of a desktop, a tablet or a phone; settings from SchemaForm, undo and
+  redo, the page as JSON to read and change, and two sample sites, in English and Turkish. It works by keyboard and touch, and keeps and sends nothing.
+- PricingGrid and PricingPlanCard: `labels` (popular, custom, monthly, yearly, once, the switch and the saving) and `locale` for the prices.
+  The defaults are unchanged.
 - `previews/city-map`: a made-up city in 3D as static files (`npm run build:preview-city`): eleven layers of city data, four
   measures as heat map, 3D columns, dots, bubbles or districts, the buses, trams and metro of a simulated day in motion with how full and how late
   they are, where people are at any hour from the counts of 36 phone masts, walking time to metro and school, a new station with its before and
