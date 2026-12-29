@@ -2,7 +2,7 @@
 import { PARKS, RIVER, riverAt, type City, type DistrictId, type P } from './city';
 
 export const LINE_LAYERS = ['metro', 'tram', 'bus', 'bike', 'traffic'] as const;
-export const PLACE_LAYERS = ['school', 'health', 'mall', 'culture', 'sport'] as const;
+export const PLACE_LAYERS = ['school', 'health', 'mall', 'culture', 'sport', 'mast'] as const;
 export type LineLayer = (typeof LINE_LAYERS)[number];
 export type PlaceLayer = (typeof PLACE_LAYERS)[number];
 export type Layer = LineLayer | PlaceLayer;
@@ -97,11 +97,28 @@ export function along(path: P[], step: number): P[] {
   return out;
 }
 
-const PLACES: Record<Exclude<PlaceLayer, 'school'>, DistrictId[]> = {
+const PLACES: Record<Exclude<PlaceLayer, 'school' | 'mast'>, DistrictId[]> = {
   health: ['station', 'south', 'west', 'east'], mall: ['market', 'docks', 'north', 'mills', 'campus'],
   culture: ['quay', 'market', 'campus', 'south', 'hill'], sport: ['docks', 'gardens', 'north', 'west', 'east'],
 };
 export const districtAt = (city: City, p: P): DistrictId => city.districts.reduce((best, d) => (away(d.at, p) < away(best.at, p) ? d : best)).id;
+
+export const MASTS = 36;
+/** Phone masts where the people are: the city in as many parts, each around its own middle, with the mast on a tall building near it. */
+function masts(city: City, taken: Set<string>): City['buildings'] {
+  const list = city.buildings, weight = list.map((b) => Math.sqrt(b.people + b.jobs));
+  let middles = Array.from({ length: MASTS }, (_, i) => list[Math.floor(((i + 0.5) / MASTS) * list.length)].at);
+  for (let round = 0; round < 14; round++) {
+    const sum = middles.map(() => [0, 0, 0]);
+    list.forEach((b, k) => { let best = 0; middles.forEach((m, i) => { if (away(m, b.at) < away(middles[best], b.at)) best = i; }); const s = sum[best], w = weight[k]; s[0] += b.at[0] * w; s[1] += b.at[1] * w; s[2] += w; });
+    middles = middles.map((m, i): P => (sum[i][2] ? [sum[i][0] / sum[i][2], sum[i][1] / sum[i][2]] : m));
+  }
+  return middles.sort((a, b) => b[1] - a[1]).map((m) => {
+    const b = list.filter((x) => !taken.has(x.at.join())).reduce((best, x) => (x.height / 3 - away(x.at, m) < best.height / 3 - away(best.at, m) ? best : x));
+    taken.add(b.at.join());
+    return b;
+  });
+}
 
 export function buildData(city: City): Data {
   const free = streets(city);
@@ -124,6 +141,7 @@ export function buildData(city: City): Data {
     taken.add(b.at.join());
     places.push({ kind, at: b.at, height: b.height, district: id });
   }));
+  for (const b of masts(city, taken)) places.push({ kind: 'mast', at: b.at, height: b.height, district: b.district });
   const bridges = BRIDGES.map((x): P[] => { const y = riverAt(x), h = RIVER + 20; return [[x - 14, y - h], [x + 14, y - h], [x + 14, y + h], [x - 14, y + h]]; });
   return { lines, traffic, places, bridges };
 }

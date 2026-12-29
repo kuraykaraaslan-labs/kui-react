@@ -20,11 +20,13 @@ const KINDS: Kind[] = [
 ];
 export const DISTRICTS = KINDS.map((k) => k.id);
 
-const RX = 1950, RY = 1560;
+export const RX = 1950, RY = 1560;
+/** Where the city ends. */
+export const EDGE: P[] = Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return [Math.cos(a) * RX, Math.sin(a) * RY]; });
 export const RIVER = 58;
 /** The middle of the river at x. */
 export const riverAt = (x: number) => -110 + 170 * Math.sin(x / 640) + 60 * Math.sin(x / 270 + 1);
-const toRiver = ([x, y]: P) => { const slope = (riverAt(x + 5) - riverAt(x - 5)) / 10; return Math.abs(y - riverAt(x)) / Math.hypot(1, slope); };
+export const toRiver = ([x, y]: P) => { const slope = (riverAt(x + 5) - riverAt(x - 5)) / 10; return Math.abs(y - riverAt(x)) / Math.hypot(1, slope); };
 export const PARKS: { at: P; r: number }[] = [{ at: [-190, 560], r: 125 }, { at: [1010, 800], r: 120 }, { at: [-520, -960], r: 165 }, { at: [330, -930], r: 95 }, { at: [-1050, 830], r: 95 }];
 export const LINES: { id: 'a' | 'b'; stops: P[] }[] = [
   { id: 'a', stops: [[-1230, 330], [-700, 330], [-60, 260], [520, 400], [1060, 520]] },
@@ -39,7 +41,7 @@ export const walk = (a: P, b: P) => (away(a, b) * 1.33) / 80;
 const nearest = (at: P, all: P[]) => all.reduce((min, p) => Math.min(min, walk(at, p)), 99);
 
 /** The part of a polygon where nx·x + ny·y >= d. */
-function cut(poly: P[], nx: number, ny: number, d: number): P[] {
+export function cut(poly: P[], nx: number, ny: number, d: number): P[] {
   const side = (p: P) => nx * p[0] + ny * p[1] - d;
   return poly.flatMap((p, i) => {
     const q = poly[(i + 1) % poly.length];
@@ -49,7 +51,7 @@ function cut(poly: P[], nx: number, ny: number, d: number): P[] {
     return out;
   });
 }
-const area = (poly: P[]) => Math.abs(poly.reduce((sum, p, i) => { const q = poly[(i + 1) % poly.length]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+export const area = (poly: P[]) => Math.abs(poly.reduce((sum, p, i) => { const q = poly[(i + 1) % poly.length]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 const middle = (poly: P[]): P => [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length];
 /** A convex polygon (counter-clockwise) cut to another one, kept `gap` away from its edges. */
 const within = (poly: P[], frame: P[], gap: number) => frame.reduce((left, a, i) => {
@@ -68,7 +70,6 @@ export type City = { districts: District[]; blocks: P[][]; buildings: Building[]
 export function buildCity(seed = 11): City {
   let s = seed;
   const dice = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const edge: P[] = Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return [Math.cos(a) * RX, Math.sin(a) * RY]; });
   const out = ([x, y]: P) => Math.hypot(x / RX, y / RY);
   const inPark = (p: P, gap: number) => PARKS.some((k) => away(p, k.at) < k.r * 1.06 + gap);
   const districts = KINDS.map((k): District => {
@@ -76,7 +77,7 @@ export function buildCity(seed = 11): City {
       if (o === k) return poly;
       const nx = k.at[0] - o.at[0], ny = k.at[1] - o.at[1];
       return cut(poly, nx, ny, (nx * (k.at[0] + o.at[0]) + ny * (k.at[1] + o.at[1])) / 2);
-    }, edge);
+    }, EDGE);
     return { id: k.id, at: k.at, shape, hectares: area(shape) / 10000 };
   });
 

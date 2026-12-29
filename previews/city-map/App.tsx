@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faBagShopping, faBan, faBraille, faBuilding, faChartSimple, faCity, faCircle, faDrawPolygon, faFire, faBicycle, faBus, faCar, faExpand, faFutbol, faGraduationCap, faHouse, faLandmark, faLayerGroup, faLocationDot, faMinus, faPlus, faRotateLeft, faRotateRight, faSquarePlus, faTrainSubway, faTrainTram, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faBagShopping, faBan, faBraille, faBuilding, faChartSimple, faCity, faCircle, faDrawPolygon, faFire, faBicycle, faBus, faCar, faExpand, faFutbol, faGraduationCap, faHouse, faLandmark, faLayerGroup, faLocationDot, faMinus, faPlus, faRotateLeft, faRotateRight, faRoute, faSquarePlus, faTowerCell, faTrainSubway, faTrainTram, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/libs/utils/cn';
 import { AppShell } from '@/modules/app/AppShell';
@@ -11,26 +11,34 @@ import { Button } from '@/modules/ui/Button';
 import { bestPlace, buildCity, canStand, cardOf, metroWith, DIMENSIONS, DISTRICTS, MAX_STATIONS, reached, residents, type DistrictId, type P } from './city';
 import { buildData, countOf, LAYERS, LINE_LAYERS, PLACE_LAYERS, type Layer, type PlaceLayer } from './layers';
 import { DISPLAYS, MEASURES, PER_DOT, perHectare, RAMP, topOf, type Display, type Measure } from './measures';
-import { TINT, type CityView, type Colours, type MapModule, type Mode, type Show } from './view';
+import { Phones } from './Phones';
+import { buildPhones, countsAt, QUARTER } from './phones';
+import { Transit } from './Transit';
+import { calls, hour, nextStop, PLACES, roadsOf, stopNames } from './transit';
+import { TINT, type CityView, type Colours, type MapModule, type Mode, type Pick, type Run, type Show, type Signal } from './view';
 import { PAGES, W, type Lang, type Page } from './words';
 
 /** What a link on the page around the frame can ask for. */
-export const LOOKS = ['city', 'layers', 'heat', 'columns', 'metro', 'scenario', 'district'] as const;
+export const LOOKS = ['city', 'layers', 'heat', 'columns', 'transit', 'phones', 'metro', 'scenario', 'district'] as const;
 export type Look = (typeof LOOKS)[number];
 export const isLook = (name: unknown): name is Look => LOOKS.includes(name as Look);
 /** The page of the menu a look opens on. */
-const PAGE_OF: Record<Look, Page> = { city: 'buildings', layers: 'data', heat: 'show', columns: 'show', metro: 'buildings', scenario: 'scenario', district: 'district' };
-const PAGE_ICON: Record<Page, IconDefinition> = { buildings: faBuilding, data: faLayerGroup, show: faFire, scenario: faTrainSubway, district: faDrawPolygon };
+const PAGE_OF: Record<Look, Page> = { city: 'buildings', layers: 'data', heat: 'show', columns: 'show', transit: 'transit', phones: 'phones', metro: 'buildings', scenario: 'scenario', district: 'district' };
+const PAGE_ICON: Record<Page, IconDefinition> = { buildings: faBuilding, data: faLayerGroup, show: faFire, transit: faRoute, phones: faTowerCell, scenario: faTrainSubway, district: faDrawPolygon };
 const USES = ['home', 'work', 'public'] as const;
 const legendSteps = (mode: Mode): number[] => Array.from({ length: mode === 'uses' ? 3 : 4 }, () => 0);
 const MODES: Mode[] = ['uses', 'metro', 'school', 'density'];
-const ICON: Record<Layer, IconDefinition> = { metro: faTrainSubway, tram: faTrainTram, bus: faBus, bike: faBicycle, traffic: faCar, school: faGraduationCap, health: faSquarePlus, mall: faBagShopping, culture: faLandmark, sport: faFutbol };
+const ICON: Record<Layer, IconDefinition> = { metro: faTrainSubway, tram: faTrainTram, bus: faBus, bike: faBicycle, traffic: faCar, school: faGraduationCap, health: faSquarePlus, mall: faBagShopping, culture: faLandmark, sport: faFutbol, mast: faTowerCell };
 const glyph = (k: PlaceLayer) => { const [width, height, , , path] = ICON[k].icon; return { width, height, path: Array.isArray(path) ? path.join(' ') : path }; };
 const SIGNS = Object.fromEntries(PLACE_LAYERS.map((k) => [k, glyph(k)])) as Record<PlaceLayer, ReturnType<typeof glyph>>;
 const GROUPS = [['move', LINE_LAYERS], ['places', PLACE_LAYERS]] as const;
+/** The places people go to: not the masts. */
+const VISITED = PLACE_LAYERS.filter((k) => k !== 'mast');
 /** On at the start of a view; walking times and scores are read best with little on top. */
-const START: Record<Look, Layer[]> = { city: ['metro', 'tram', 'bus', 'school', 'mall'], layers: ['metro', 'tram', 'bus', 'bike', ...PLACE_LAYERS], heat: [], columns: [], metro: ['metro'], scenario: ['metro'], district: ['metro', 'tram', 'bus', ...PLACE_LAYERS] };
+const START: Record<Look, Layer[]> = { city: ['metro', 'tram', 'bus', 'school', 'mall'], layers: ['metro', 'tram', 'bus', 'bike', ...VISITED], heat: [], columns: [], transit: ['metro', 'tram', 'bus', 'school', 'mall'], phones: ['metro', 'tram', 'bus', 'school', 'mall'], metro: ['metro'], scenario: ['metro'], district: ['metro', 'tram', 'bus', ...VISITED] };
 const DISPLAY_ICON: Record<Display, IconDefinition> = { heat: faFire, columns: faChartSimple, dots: faBraille, bubbles: faCircle, areas: faDrawPolygon };
+/** While the vehicles move, only their lines lie on the map. */
+const MOVING: Layer[] = ['metro', 'tram', 'bus'], HEARD: Layer[] = ['mast'];
 type State = { page: Page; layers: Layer[]; show?: Show; mode: Mode; stations: P[]; district?: DistrictId };
 const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 const iconLink = `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-surface-overlay hover:text-text-primary ${ring}`;
@@ -50,8 +58,24 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
   const [asked, setAsked] = useState(0);
   const holder = useRef<HTMLDivElement>(null);
   const view = useRef<CityView | null>(null);
-  const now = useRef({ state, placing });
-  useEffect(() => { now.current = { state, placing }; });
+  const run = useRef<Run>(undefined);
+  const heard = useRef<Signal>(undefined);
+  /** The line, vehicle or stop that is looked at, and the mast. */
+  const [pick, setPick] = useState<Pick>();
+  const [mast, setMast] = useState<number>();
+  const panel = useRef<HTMLDivElement>(null);
+  /** Where the time bar lies, over the map. */
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  const moving = state.page === 'transit', hearing = state.page === 'phones', timed = moving || hearing;
+  const layers = moving ? MOVING : hearing ? HEARD : state.layers, show = timed ? undefined : state.show;
+  const drive = useCallback((next?: Run) => { run.current = next; view.current?.setTransit(next); }, []);
+  const listen = useCallback((next?: Signal) => { heard.current = next; view.current?.setSignal(next); }, []);
+  const phones = useMemo(() => buildPhones(city, data), [city, data]);
+  const stops = useMemo(() => Object.fromEntries(roadsOf(data).map((r) => [r.id, stopNames(city, r, w.names)])), [city, data, w]);
+  // What is pressed on the map opens at the top of the panel beside it.
+  useEffect(() => { if (panel.current) panel.current.scrollTop = 0; }, [pick, mast, state.district]);
+  const now = useRef({ state, placing, layers, show });
+  useEffect(() => { now.current = { state, placing, layers, show }; });
   const number = useMemo(() => new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-GB'), [lang]);
 
   const add = (at: P, move = false) => {
@@ -71,26 +95,43 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
       if (gone || !holder.current) return;
       view.current = m.openMap(holder.current, city, {
         title: w.map, names: w.names, data, icons: SIGNS,
-        say: ({ layer, name, stop, district }) => {
-          if (layer in w.one) return `${w.one[layer as PlaceLayer]}${district ? `, ${w.names[district]}` : ''}`;
-          const line = name ? `${w.layers[layer]} ${name}` : w.layers[layer];
-          return stop ? w.stopOf(line) : line;
+        say: ({ layer, name, district, index = 0 }) => {
+          if (layer === 'mast') return { title: w.mast(index + 1, w.names[district!]), press: w.press.mast };
+          if (layer in w.one) return { title: w.one[layer as PlaceLayer], lines: district && [w.names[district]], press: w.press.place };
+          return { title: name ? `${w.layers[layer]} ${name}` : w.layers[layer], press: layer === 'bike' || layer === 'traffic' ? undefined : w.press.line };
         }, onReady: () => setMap('open'), onFail: fail, onColours: () => setColours(m.legendColours()),
-        sayValue: (value, { measure: m, as }, district) => `${district ? `${w.names[district]}: ` : ''}${number.format(Math.round(value))} ${as === 'areas' ? w.hectare(w.units[m]) : w.units[m]}`,
+        sayValue: (value, { measure: m, as }, district) => { const text = `${number.format(Math.round(value))} ${as === 'areas' ? w.hectare(w.units[m]) : w.units[m]}`; return district ? { title: w.names[district], lines: [text], press: w.press.place } : { title: text }; },
+        sayVehicle: (v, day, minute) => {
+          const { id, kind } = day.lines[v.line], names = v.way ? [...stops[id]].reverse() : stops[id], trip = day.trips[v.trip], next = nextStop(trip, minute);
+          return { title: `${w.kinds[kind]} ${id} · ${w.towards(names[names.length - 1])}`, press: w.press.vehicle, lines: [
+            w.filled(Math.round(v.full * 100), number.format(v.load), number.format(PLACES[kind])), w.behind(Math.round(v.late)),
+            ...(next === undefined ? [] : [minute >= trip.arrive[next] ? w.standsAt(names[next]) : w.nextAt(names[next], w.wait(Math.round(trip.arrive[next] - minute)))]),
+          ] };
+        },
+        sayStop: (halt, now) => {
+          const road = roadsOf(data).find((r) => r.id === halt.line)!;
+          const next = now ? calls(now.day, halt, now.minute).slice(0, 3) : [];
+          return { title: stops[halt.line][halt.stop], press: w.press.stop, lines: [
+            `${w.stopNames[road.kind]} · ${halt.line}`, ...next.map((c) => { const { id } = now!.day.lines[c.line], names = stops[id]; return w.leaves(id, c.way ? names[0] : names[names.length - 1], w.wait(Math.round(c.wait))); }),
+          ] };
+        },
+        sayMast: (i, all, minute) => ({ title: w.mast(i + 1, w.names[all.masts[i].district]), lines: [w.connected(number.format(Math.round(countsAt(all, minute)[i]))), `${w.busiestAt}: ${hour(all.most[i] * QUARTER)}`], press: w.press.mast }),
+        onPick: (next) => { setPick(next); if (next) setState((s) => ({ ...s, page: 'transit' })); },
+        onMast: (next) => { setMast(next); if (next !== undefined) setState((s) => ({ ...s, page: 'phones' })); },
         onDistrict: (district) => setState((s) => ({ ...s, page: 'district', district })), onPlace: (at) => place.current(at),
       });
       const { state: s, placing: p } = now.current;
-      view.current.setMode(s.mode); view.current.setLayers(s.layers); view.current.setShow(s.show); view.current.setStations(s.stations); view.current.setPlacing(p); if (s.district) view.current.choose(s.district);
+      view.current.setMode(s.mode); view.current.setLayers(now.current.layers); view.current.setShow(now.current.show); view.current.setTransit(run.current); view.current.setSignal(heard.current); view.current.setStations(s.stations); view.current.setPlacing(p); if (s.district) view.current.choose(s.district);
     }).catch(fail);
     return () => { gone = true; view.current?.close(); view.current = null; };
-  }, [engine, city, data, number, w]);
+  }, [engine, city, data, number, stops, w]);
   useEffect(() => { view.current?.setMode(state.mode); }, [state.mode]);
-  useEffect(() => { view.current?.setLayers(state.layers); }, [state.layers]);
-  useEffect(() => { view.current?.setShow(state.show); }, [state.show]);
+  useEffect(() => { view.current?.setLayers(layers); }, [layers]);
+  useEffect(() => { view.current?.setShow(show); }, [show]);
   useEffect(() => { view.current?.setStations(state.stations); }, [state.stations]);
   useEffect(() => { view.current?.choose(state.district); }, [state.district, asked]);
   useEffect(() => { view.current?.setPlacing(placing); }, [placing]);
-  const start = (l: Look) => { setMeasure('people'); setState(stateFor(l)); setPlacing(false); setRefused(false); setAsked((n) => n + 1); if (l !== 'district') view.current?.home(); };
+  const start = (l: Look) => { setMeasure('people'); setPick(undefined); setMast(undefined); setState(stateFor(l)); setPlacing(false); setRefused(false); setAsked((n) => n + 1); if (l !== 'district') view.current?.home(); };
   const begin = useRef(start);
   useEffect(() => { begin.current = start; });
   useEffect(() => {
@@ -196,7 +237,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
                 <Tool icon={faRotateRight} label={w.turn} press={() => view.current?.turn(45)} />
                 <Tool icon={faHouse} label={w.whole} press={() => view.current?.home()} />
               </div>
-              {state.show ? (
+              {timed ? <div ref={setBar} className="pointer-events-none absolute inset-x-3 bottom-3" /> : state.show ? (
                 <div className="pointer-events-none absolute bottom-3 start-3 w-44 rounded-lg border border-border bg-surface-raised/90 px-3 py-2 text-xs text-text-primary">
                   <p className="font-medium">{w.measures[state.show.measure]}</p>
                   {state.show.as === 'dots'
@@ -216,7 +257,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
             </>
           )}
         </div>
-        <div className="p-4 lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-e lg:border-border lg:bg-surface-raised xl:w-80">
+        <div ref={panel} className="p-4 lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-e lg:border-border lg:bg-surface-raised xl:w-80">
           {state.page === 'buildings' && <fieldset className={box}>
             <legend className="sr-only">{w.colour}</legend>
             <p className="text-sm font-semibold" aria-hidden="true">{w.colour}</p>
@@ -252,6 +293,10 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
               {ranking.map(([id, n]) => <Bar key={id} label={w.names[id]} value={Math.round((100 * n) / ranking[0][1])} shown={number.format(Math.round(n))} />)}
             </div>
           </section>}
+
+          {moving && <Transit w={w} city={city} data={data} number={number} bar={bar} drive={drive} stops={stops} pick={pick} onPick={setPick} />}
+
+          {hearing && <Phones w={w} phones={phones} number={number} bar={bar} listen={listen} mast={mast} onMast={setMast} />}
 
           {state.page === 'data' && <section className={box} aria-labelledby="data">
             <div className="flex items-center gap-1">
@@ -334,7 +379,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
 }
 
 /** A value from 0 to 100, with the city's own value as a mark on it. */
-function Bar({ label, hint, value, tone = 'bg-primary', colour, shown, mark, markLabel, plain }: { label: string; hint?: string; value: number; tone?: string; /** A colour of the map instead of a token. */ colour?: string; /** What to write in place of the share. */ shown?: string; mark?: number; markLabel?: string; /** A score, not a share: no percent sign. */ plain?: boolean }) {
+export function Bar({ label, hint, value, tone = 'bg-primary', colour, shown, mark, markLabel, plain }: { label: string; hint?: string; value: number; tone?: string; /** A colour of the map instead of a token. */ colour?: string; /** What to write in place of the share. */ shown?: string; mark?: number; markLabel?: string; /** A score, not a share: no percent sign. */ plain?: boolean }) {
   return (
     <div>
       <p className="flex justify-between gap-2 text-sm"><span>{label}</span><span className="font-medium tabular-nums">{shown ?? `${value}${plain ? '' : '%'}`}{mark !== undefined && <span className="sr-only"> ({markLabel} {mark})</span>}</span></p>

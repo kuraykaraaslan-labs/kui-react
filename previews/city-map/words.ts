@@ -2,18 +2,19 @@
 import type { Dimension, DistrictId, Use } from './city';
 import type { Layer, PlaceLayer } from './layers';
 import type { Display, Measure } from './measures';
-import type { Mode } from './view';
+import type { Kind } from './transit';
+import type { Mode, Tint } from './view';
 
 export type Lang = 'en' | 'tr';
 /** The menu: what the application is asked for, in two groups. */
-export type Page = 'buildings' | 'data' | 'show' | 'scenario' | 'district';
-export const PAGES: ['map' | 'plan', Page[]][] = [['map', ['buildings', 'data', 'show']], ['plan', ['scenario', 'district']]];
+export type Page = 'buildings' | 'data' | 'show' | 'transit' | 'phones' | 'scenario' | 'district';
+export const PAGES: ['map' | 'plan', Page[]][] = [['map', ['buildings', 'data', 'show', 'transit', 'phones']], ['plan', ['scenario', 'district']]];
 
 const en = {
   title: 'City map', city: 'Sample City', about: (n: string, p: string) => `${n} buildings, ${p} residents`,
   sample: 'A made-up city. Every score is computed from what stands on the map.',
   made: 'Interface: KUIreact. Map: KUIviewer.', nav: 'Menu', openNav: 'Open the menu', closeNav: 'Close the menu',
-  menu: { map: 'Map', plan: 'Planning' }, pages: { buildings: 'Buildings', data: 'City data', show: 'Data on the map', scenario: 'New station', district: 'Districts' } as Record<Page, string>,
+  menu: { map: 'Map', plan: 'Planning' }, pages: { buildings: 'Buildings', data: 'City data', show: 'Data on the map', transit: 'Transit in motion', phones: 'People by hour', scenario: 'New station', district: 'Districts' } as Record<Page, string>,
   back: 'Back to the page', reset: 'Start again', full: 'Full screen', map: 'Map of the city in 3D', opening: 'Building the city…', failed: 'This browser cannot draw the map (WebGL is off). The figures beside it still work.',
   closer: 'Closer', farther: 'Farther', turn: 'Turn', whole: 'The whole city',
   colour: 'Colour the buildings by',
@@ -27,14 +28,33 @@ const en = {
   measures: { people: 'Population', jobs: 'Jobs', energy: 'Energy use', trips: 'Daily journeys' } as Record<Measure, string>,
   units: { people: 'residents', jobs: 'jobs', energy: 'MWh a year', trips: 'journeys a day' } as Record<Measure, string>,
   dot: (n: string, unit: string) => `1 dot = ${n} ${unit}`, hectare: (unit: string) => `${unit} per hectare`,
-  data: 'City data', dataText: 'Turn layers on and off. Press a line, a stop or a sign on the map for its name.', all: 'All', none: 'None',
+  data: 'City data', dataText: 'Turn layers on and off. Point at a line, a stop or a sign on the map for its name, press it for its details.', all: 'All', none: 'None',
   groups: { move: 'Getting around', places: 'Places' },
-  layers: { metro: 'Metro', tram: 'Tram', bus: 'Bus', bike: 'Cycle routes', traffic: 'Traffic', school: 'Schools', health: 'Health', mall: 'Shopping centres', culture: 'Culture', sport: 'Sports' } as Record<Layer, string>,
-  one: { school: 'School', health: 'Health centre', mall: 'Shopping centre', culture: 'Culture centre', sport: 'Sports centre' } as Record<PlaceLayer, string>,
-  stopOf: (line: string) => `${line} stop`, has: 'In this district', stops: 'Tram and bus stops',
+  layers: { metro: 'Metro', tram: 'Tram', bus: 'Bus', bike: 'Cycle routes', traffic: 'Traffic', school: 'Schools', health: 'Health', mall: 'Shopping centres', culture: 'Culture', sport: 'Sports', mast: 'Phone masts' } as Record<Layer, string>,
+  one: { school: 'School', health: 'Health centre', mall: 'Shopping centre', culture: 'Culture centre', sport: 'Sports centre', mast: 'Phone mast' } as Record<PlaceLayer, string>,
+  has: 'In this district', stops: 'Tram and bus stops',
   scenario: 'What if there were a new station?', scenarioText: 'Residents within 10 minutes on foot of the metro',
   place: 'Place a station', placing: 'Press a place on the map', stop: 'Cancel', best: 'Find the best place', undo: 'Remove the last', noPlace: 'A station cannot stand there. Choose a place on land, inside the city.',
   now: 'Today', then: (n: number) => (n === 1 ? 'With 1 new station' : `With ${n} new stations`), more: (n: string) => `${n} more residents reach it`, enough: 'Three new stations are the most this demo takes.',
+  transit: 'Buses, trams and metro through the day', transitText: 'A simulated weekday. Point at a vehicle or a stop for a short note, press it for its details.',
+  play: 'Play', pause: 'Pause', time: 'Time of day', pace: 'Speed', paces: ['Slow', 'Normal', 'Fast'], aboardAt: (n: string) => `${n} passengers on their way`,
+  running: 'Vehicles in service', aboard: 'Passengers on their way', speed: 'Average speed', kmh: 'km/h', onTime: 'On time',
+  tint: 'Colour the vehicles by', tints: { line: 'Line', full: 'How full', late: 'Lateness' } as Record<Tint, string>,
+  steps: { full: ['Under half full', 'Half full or more', '85% full or more'], late: ['Up to 3 min late', '3 to 6 min late', 'Over 6 min late'] },
+  kinds: { metro: 'Metro', tram: 'Tram', bus: 'Bus' } as Record<Kind, string>,
+  linesNow: 'How full the lines are now', count: (n: number) => (n === 1 ? '1 vehicle' : `${n} vehicles`), nothing: 'None on the road',
+  ends: (a: string, b: string) => `${a} – ${b}`, every: 'A departure every', minutesShort: 'min', lateBy: 'Average delay', caught: 'Caught up with the one in front', closeLine: 'Close the line',
+  diagram: 'Where its vehicles are, and when', diagramText: 'Each trace is one vehicle. Where it runs flat, it stands. Traces that meet are vehicles that have caught up with each other.', towards: (a: string) => `To ${a}`, nowMark: 'Now',
+  filled: (full: number, load?: string, places?: string) => (load ? `${load} of ${places} places taken, ${full}% full` : `${full}% full`), behind: (late: number) => (late < 1 ? 'On time' : `${late} min late`), wait: (n: number) => (n < 1 ? 'now' : `in ${n} min`),
+  nextAt: (stop: string, wait: string) => `Next stop: ${stop}, ${wait}`, standsAt: (stop: string) => `At the stop ${stop}`, leaves: (line: string, to: string, wait: string) => `${line} to ${to} ${wait}`,
+  stopNames: { metro: 'Metro station', tram: 'Tram stop', bus: 'Bus stop' } as Record<Kind, string>, noMore: 'No more departures today',
+  press: { vehicle: 'Press for its journey', stop: 'Press for its departures', line: 'Press for its vehicles', place: 'Press for the district', mast: 'Press for its day' },
+  passengers: 'Passengers', of: (n: string, all: string) => `${n} of ${all}`, delay: 'Delay', next: 'Next stop', journey: 'Its journey', wholeLine: 'The whole line', closeVehicle: 'Close the vehicle', closeStop: 'Close the stop',
+  departures: 'Next departures', walkPeople: 'Residents within a short walk', walkJobs: 'Jobs within a short walk', hereNow: 'It is here now',
+  phones: 'Where people are, hour by hour', phonesText: 'Each mast counts the phones connected to it. The map is drawn from these counts alone. Point at the map for the nearest mast, press for its day.',
+  phonesCity: 'Phones connected now', masts: 'Phone masts', mastAreas: 'By mast', mast: (n: number, district: string) => `Mast ${n}, ${district}`, connected: (n: string) => `${n} phones`, phonesNow: 'phones connected now', perHectare: 'Phones per hectare', sameScale: 'One scale for the whole day',
+  covers: (n: string) => `Nearest mast for ${n} hectares`, busiestAt: 'Busiest', quietestAt: 'Quietest', mastDay: 'Phones at this mast through the day', closeMast: 'Close the mast', densest: 'Most crowded now, by phones per hectare',
+  onlyCounts: 'Only totals for each mast are used: no numbers, no names, nobody is followed. All of it is made up.',
   district: 'District', choose: 'Choose a district', pick: 'Press a district on the map, or choose one here, to see its scores.', total: 'Overall', average: 'City', close: 'Close the scores',
   dimensions: { structure: 'Urban structure', transport: 'Transport', livelihood: 'Livelihood', education: 'Education', community: 'Community' } as Record<Dimension, string>,
   means: {
@@ -49,7 +69,7 @@ const tr: typeof en = {
   title: 'Şehir haritası', city: 'Örnek Şehir', about: (n, p) => `${n} bina, ${p} kişi`,
   sample: 'Kurgu bir şehir. Her puan haritada duranlardan hesaplanır.',
   made: 'Arayüz: KUIreact. Harita: KUIviewer.', nav: 'Menü', openNav: 'Menüyü aç', closeNav: 'Menüyü kapat',
-  menu: { map: 'Harita', plan: 'Planlama' }, pages: { buildings: 'Binalar', data: 'Şehir verileri', show: 'Harita üzerinde veri', scenario: 'Yeni istasyon', district: 'Bölgeler' },
+  menu: { map: 'Harita', plan: 'Planlama' }, pages: { buildings: 'Binalar', data: 'Şehir verileri', show: 'Harita üzerinde veri', transit: 'Hareketli ulaşım', phones: 'Saatlik yoğunluk', scenario: 'Yeni istasyon', district: 'Bölgeler' },
   back: 'Sayfaya dön', reset: 'Baştan başla', full: 'Tam ekran', map: 'Şehrin 3B haritası', opening: 'Şehir kuruluyor…', failed: 'Bu tarayıcı haritayı çizemiyor (WebGL kapalı). Yanındaki değerler yine de çalışır.',
   closer: 'Yakınlaştır', farther: 'Uzaklaştır', turn: 'Döndür', whole: 'Bütün şehir',
   colour: 'Binaları şuna göre renklendir',
@@ -63,14 +83,33 @@ const tr: typeof en = {
   measures: { people: 'Nüfus', jobs: 'İş', energy: 'Enerji tüketimi', trips: 'Günlük yolculuk' },
   units: { people: 'kişi', jobs: 'iş', energy: 'MWh/yıl', trips: 'yolculuk/gün' },
   dot: (n, unit) => `1 nokta = ${n} ${unit}`, hectare: (unit) => `hektarda ${unit}`,
-  data: 'Şehir verileri', dataText: 'Katmanları açıp kapatın. Adını görmek için haritada bir hatta, durağa ya da işarete basın.', all: 'Tümü', none: 'Hiçbiri',
+  data: 'Şehir verileri', dataText: 'Katmanları açıp kapatın. Haritada bir hattın, durağın ya da işaretin üzerine gelince adı görünür, basınca ayrıntısı açılır.', all: 'Tümü', none: 'Hiçbiri',
   groups: { move: 'Ulaşım', places: 'Yerler' },
-  layers: { metro: 'Metro', tram: 'Tramvay', bus: 'Otobüs', bike: 'Bisiklet yolu', traffic: 'Trafik', school: 'Okullar', health: 'Sağlık', mall: 'AVM’ler', culture: 'Kültür', sport: 'Spor' },
-  one: { school: 'Okul', health: 'Sağlık merkezi', mall: 'Alışveriş merkezi', culture: 'Kültür merkezi', sport: 'Spor merkezi' },
-  stopOf: (line) => `${line} durağı`, has: 'Bu bölgede', stops: 'Tramvay ve otobüs durağı',
+  layers: { metro: 'Metro', tram: 'Tramvay', bus: 'Otobüs', bike: 'Bisiklet yolu', traffic: 'Trafik', school: 'Okullar', health: 'Sağlık', mall: 'AVM’ler', culture: 'Kültür', sport: 'Spor', mast: 'Baz istasyonları' },
+  one: { school: 'Okul', health: 'Sağlık merkezi', mall: 'Alışveriş merkezi', culture: 'Kültür merkezi', sport: 'Spor merkezi', mast: 'Baz istasyonu' },
+  has: 'Bu bölgede', stops: 'Tramvay ve otobüs durağı',
   scenario: 'Yeni bir istasyon olsaydı?', scenarioText: 'Metroya yürüyerek 10 dakika içinde ulaşan kişiler',
   place: 'İstasyon yerleştir', placing: 'Haritada bir yere basın', stop: 'Vazgeç', best: 'En iyi yeri bul', undo: 'Son ekleneni kaldır', noPlace: 'İstasyon oraya kurulamaz. Şehrin içinde, karada bir yer seçin.',
   now: 'Bugün', then: (n) => `${n} yeni istasyonla`, more: (n) => `${n} kişi daha ulaşıyor`, enough: 'Bu demo en fazla üç yeni istasyon alır.',
+  transit: 'Gün boyunca otobüs, tramvay ve metro', transitText: 'Benzetimi yapılmış bir hafta içi günü. Bir aracın ya da durağın üzerine gelince kısa bilgi, basınca ayrıntı açılır.',
+  play: 'Oynat', pause: 'Duraklat', time: 'Günün saati', pace: 'Hız', paces: ['Yavaş', 'Normal', 'Hızlı'], aboardAt: (n) => `${n} yolcu yolda`,
+  running: 'Seferdeki araç', aboard: 'Yoldaki yolcu', speed: 'Ortalama hız', kmh: 'km/sa', onTime: 'Zamanında',
+  tint: 'Araçları şuna göre renklendir', tints: { line: 'Hat', full: 'Doluluk', late: 'Gecikme' },
+  steps: { full: ['Yarıdan az dolu', 'En az yarısı dolu', '%85 ve üstü dolu'], late: ['En çok 3 dk gecikme', '3-6 dk gecikme', '6 dk üstü gecikme'] },
+  kinds: { metro: 'Metro', tram: 'Tramvay', bus: 'Otobüs' },
+  linesNow: 'Hatlar şu an ne kadar dolu', count: (n) => `${n} araç`, nothing: 'Yolda araç yok',
+  ends: (a, b) => `${a} – ${b}`, every: 'Sefer aralığı', minutesShort: 'dk', lateBy: 'Ortalama gecikme', caught: 'Öndekine yetişen', closeLine: 'Hattı kapat',
+  diagram: 'Araçları ne zaman, nerede', diagramText: 'Her çizgi bir araçtır. Yatay gittiği yerde araç duruyordur. Birleşen çizgiler, birbirine yetişen araçlardır.', towards: (a) => `${a} yönü`, nowMark: 'Şimdi',
+  filled: (full, load, places) => (load ? `${places} yerin ${load} dolu, %${full}` : `%${full} dolu`), behind: (late) => (late < 1 ? 'Zamanında' : `${late} dk geç`), wait: (n) => (n < 1 ? 'şimdi' : `${n} dk sonra`),
+  nextAt: (stop, wait) => `Sonraki durak: ${stop}, ${wait}`, standsAt: (stop) => `Şu an durakta: ${stop}`, leaves: (line, to, wait) => `${line}, ${to} yönü: ${wait}`,
+  stopNames: { metro: 'Metro istasyonu', tram: 'Tramvay durağı', bus: 'Otobüs durağı' }, noMore: 'Bugün başka sefer yok',
+  press: { vehicle: 'Yolculuğu için basın', stop: 'Seferleri için basın', line: 'Araçları için basın', place: 'Bölgesi için basın', mast: 'Bütün günü için basın' },
+  passengers: 'Yolcu', of: (n, all) => `${n} / ${all}`, delay: 'Gecikme', next: 'Sonraki durak', journey: 'Yolculuğu', wholeLine: 'Hattın tamamı', closeVehicle: 'Aracı kapat', closeStop: 'Durağı kapat',
+  departures: 'Sıradaki seferler', walkPeople: 'Kısa yürüme mesafesinde nüfus', walkJobs: 'Kısa yürüme mesafesinde iş', hereNow: 'Şu an burada',
+  phones: 'İnsanlar saat saat nerede', phonesText: 'Her baz istasyonu kendisine bağlı telefonları sayar. Harita yalnızca bu sayılardan çizilir. En yakın istasyon için haritanın üzerine gelin, bütün günü için basın.',
+  phonesCity: 'Şu an bağlı telefon', masts: 'Baz istasyonu', mastAreas: 'İstasyona göre', mast: (n, district) => `Baz ${n}, ${district}`, connected: (n) => `${n} telefon`, phonesNow: 'telefon şu an bağlı', perHectare: 'Hektarda telefon', sameScale: 'Bütün gün aynı ölçek',
+  covers: (n) => `${n} hektarın en yakın istasyonu`, busiestAt: 'En yoğun', quietestAt: 'En sakin', mastDay: 'Bu istasyonda gün boyunca telefon', closeMast: 'İstasyonu kapat', densest: 'Şu an en kalabalık yerler, hektar başına',
+  onlyCounts: 'Yalnızca istasyon toplamları kullanılır: numara yok, ad yok, kimse izlenmez. Hepsi kurgudur.',
   district: 'Bölge', choose: 'Bölge seçin', pick: 'Puanlarını görmek için haritada bir bölgeye basın ya da buradan seçin.', total: 'Genel', average: 'Şehir', close: 'Puanları kapat',
   dimensions: { structure: 'Kentsel doku', transport: 'Ulaşım', livelihood: 'Geçim', education: 'Eğitim', community: 'Ortak yaşam' },
   means: {

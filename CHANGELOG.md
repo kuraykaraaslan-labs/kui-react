@@ -5,9 +5,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
-- `previews/city-map`: a made-up city in 3D as static files (`npm run build:preview-city`): ten layers of city data, four
-  measures as heat map, 3D columns, dots, bubbles or districts, walking
-  time to metro and school, a new station with its before and after, and district scores, in English and Turkish.
+- `previews/city-map`: a made-up city in 3D as static files (`npm run build:preview-city`): eleven layers of city data, four
+  measures as heat map, 3D columns, dots, bubbles or districts, the buses, trams and metro of a simulated day in motion with how full and how late
+  they are, where people are at any hour from the counts of 36 phone masts, walking time to metro and school, a new station with its before and
+  after, and district scores, in English and Turkish. Pointing at a vehicle, stop, place or mast shows a small card, pressing it its details.
   The frame and its menu are AppShell, AppSidebar and AppTopBar; the map is drawn by KUIviewer, built from a checkout beside this repo (`KUIVIEWER_ROOT`).
 - `previews/event-tickets`: buying a seat as static files (`npm run build:preview-tickets`), from the seat map to the check at the door, with
   simulated other buyers, in English and Turkish. It asks for no data and sends nothing.
