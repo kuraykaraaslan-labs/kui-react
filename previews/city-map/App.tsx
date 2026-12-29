@@ -186,7 +186,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
       }
     >
         <div className="relative h-[56vh] min-h-72 shrink-0 bg-surface-sunken lg:order-2 lg:h-auto lg:min-w-0 lg:flex-1 lg:shrink">
-          <div ref={holder} className="relative h-full w-full overflow-hidden" />
+          <div ref={holder} className="relative isolate h-full w-full overflow-hidden" />
           {map !== 'open' && <p role="status" className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-text-secondary">{map === 'failed' ? w.failed : w.opening}</p>}
           {map === 'open' && (
             <>
