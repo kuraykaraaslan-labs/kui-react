@@ -6,10 +6,10 @@ import type { BlockType, Problem, Props, Registry } from './page';
 
 export type Lang = 'en' | 'tr';
 export const ICONS = ['bread-slice', 'mug-hot', 'cake-candles', 'wheat-awn', 'clock', 'truck', 'leaf', 'heart', 'bicycle', 'wrench', 'bolt', 'star', 'store', 'phone', 'calendar-check', 'hand-holding-heart'] as const;
-export const PICTURES = ['shop', 'bread', 'harbour', 'bike'] as const;
+export const PICTURES = ['shop', 'bread', 'harbour', 'bike', 'mask'] as const;
 export const DEVICES = { desktop: 1200, tablet: 768, phone: 390 } as const;
 export type Device = keyof typeof DEVICES;
-export type Start = 'bakery' | 'workshop' | 'empty';
+export type Start = 'bakery' | 'workshop' | 'solidarity' | 'empty';
 
 const field = {
   text: (label: string, more: Partial<FieldSchema> = {}): FieldSchema => ({ label, type: 'text', maxLength: 160, ...more }),
@@ -87,13 +87,17 @@ export const STARTS: Record<Lang, Record<Start, Content>> = {
     { type: 'steps', props: { small: '', title: 'How a repair goes', text: '', layout: 'horizontal', items: [{ title: 'We look at it together', text: 'You hear the price before we start.' }, { title: 'We repair it', text: 'With parts we have on the shelf.' }, { title: 'You try it out', text: 'Once around the block, then you pay.' }] } },
     { type: 'prices', props: { small: '', title: 'Fixed prices', text: 'Parts are extra, and we say how much first.', items: [{ name: 'Flat tyre', text: 'While you wait', price: 15, every: 'ONCE', points: 'New tube\nTyre checked', button: 'Book', popular: false }, { name: 'Big service', text: 'Once a year', price: 79, every: 'ONCE', points: 'Brakes and gears set\nWheels trued\nChain cleaned', button: 'Book', popular: true }] } },
     { type: 'hours', props: { title: 'When we are here', from: '09:00', to: '19:00', sunday: false, status: true, note: 'Late? Use the key box beside the door.' } },
-    { type: 'call', props: { title: 'Is something rattling?', text: 'Tell us what it does and we tell you what it takes.', button: 'Ask us', tone: 'quiet' } }] },
+    { type: 'call', props: { title: 'Is something rattling?', text: 'Tell us what it does and we tell you what it takes.', button: 'Ask us', tone: 'quiet' } }], solidarity: [
+    { type: 'hero', props: { small: 'East Turkestan', title: 'The Uyghur Turks are not alone', text: 'A hand over the mouth does not end a voice. We hear it, and we pass it on.', button: '', second: '', picture: 'mask' } },
+    { type: 'call', props: { title: 'East Turkestan is not alone', text: 'Not today, not tomorrow.', button: '', tone: 'brand' } }] },
   tr: { bakery: bakery(firstTr), empty: [], workshop: [
     { type: 'hero', props: { small: 'Bisiklet atölyesi', title: 'Bu akşam yine yoldasınız', text: 'Sabah ondan önce bırakın, iş çıkışı binip gidin. Küçük onarımlar için randevu gerekmez.', button: 'Onarım randevusu al', second: '', picture: 'bike' } },
     { type: 'steps', props: { small: '', title: 'Onarım nasıl ilerler', text: '', layout: 'horizontal', items: [{ title: 'Birlikte bakarız', text: 'Fiyatı işe başlamadan söyleriz.' }, { title: 'Onarırız', text: 'Raftaki parçalarımızla.' }, { title: 'Siz denersiniz', text: 'Bir tur atın, sonra ödeyin.' }] } },
     { type: 'prices', props: { small: '', title: 'Sabit fiyatlar', text: 'Parça ücreti ayrıdır, tutarını önceden söyleriz.', items: [{ name: 'Patlak lastik', text: 'Siz beklerken', price: 350, every: 'ONCE', points: 'Yeni iç lastik\nDış lastik kontrolü', button: 'Randevu al', popular: false }, { name: 'Büyük bakım', text: 'Yılda bir kez', price: 1900, every: 'ONCE', points: 'Fren ve vites ayarı\nJant ayarı\nZincir temizliği', button: 'Randevu al', popular: true }] } },
     { type: 'hours', props: { title: 'Ne zaman buradayız', from: '09:00', to: '19:00', sunday: false, status: true, note: 'Geç mi kaldınız? Kapının yanındaki anahtar kutusunu kullanın.' } },
-    { type: 'call', props: { title: 'Bir yerden ses mi geliyor?', text: 'Nasıl bir ses olduğunu anlatın, ne gerektiğini söyleyelim.', button: 'Bize sorun', tone: 'quiet' } }] },
+    { type: 'call', props: { title: 'Bir yerden ses mi geliyor?', text: 'Nasıl bir ses olduğunu anlatın, ne gerektiğini söyleyelim.', button: 'Bize sorun', tone: 'quiet' } }], solidarity: [
+    { type: 'hero', props: { small: 'Doğu Türkistan', title: 'Uygur Türkleri yalnız değildir', text: 'Ağzı kapatan bir el, sesi susturamaz. Duyuyoruz ve duyuruyoruz.', button: '', second: '', picture: 'mask' } },
+    { type: 'call', props: { title: 'Doğu Türkistan yalnız değildir', text: 'Bugün de, yarın da.', button: '', tone: 'brand' } }] },
 };
 
 /** The week the hours block shows: weekdays as set, Saturday until two, Sunday when asked for. */
@@ -104,7 +108,7 @@ export const week = (from: string, to: string, sunday: boolean): OpeningHoursRow
 const kinds = (schema: Record<BlockType, Record<string, FieldSchema>>, first: Record<BlockType, Props>) =>
   Object.fromEntries(Object.entries(schema).map(([t, s]) => [t, { schema: s, start: first[t as BlockType] }])) as Registry;
 
-const picturesEn = ['The shop', 'Fresh bread', 'The harbour', 'A bicycle'];
+const picturesEn = ['The shop', 'Fresh bread', 'The harbour', 'A bicycle', 'Uyghur mask'];
 const en = {
   title: 'Page builder', back: 'Back to the page', full: 'Full screen', undo: 'Undo', redo: 'Redo', preview: 'Preview', editAgain: 'Back to editing',
   sample: 'A demo: the businesses are made up, and nothing is saved or sent.',
@@ -113,7 +117,7 @@ const en = {
   types: { hero: 'Opening', text: 'Text', image: 'Picture', features: 'Features', steps: 'Steps', stats: 'Figures', voices: 'Voices', prices: 'Prices', questions: 'Questions', hours: 'Opening hours', call: 'Call to action', newsletter: 'Newsletter' } as Record<BlockType, string>,
   kinds: kinds(schemas(f.en, picturesEn), firstEn), pictures: picturesEn,
   devices: { desktop: 'Computer', tablet: 'Tablet', phone: 'Phone' } as Record<Device, string>, screen: 'Screen size', size: (w: number, p: number) => `${w} px wide, shown at ${p}%`,
-  starts: { bakery: 'Bakery', workshop: 'Bicycle workshop', empty: 'Empty page' } as Record<Start, string>, startFrom: 'Start from', choosePage: 'Choose a page…',
+  starts: { bakery: 'Bakery', workshop: 'Bicycle workshop', solidarity: 'Solidarity page', empty: 'Empty page' } as Record<Start, string>, startFrom: 'Start from', choosePage: 'Choose a page…',
   page: 'The page', drag: 'Drag', up: 'Move up', down: 'Move down', copy: 'Duplicate', remove: 'Remove', of: (name: string, tool: string) => `${tool}: ${name}`,
   nothing: 'Nothing chosen', nothingText: 'Press a block on the page. Press one of its texts to go straight to its field.', emptyPage: 'The page is empty. Drag a block here.', emptyList: 'No blocks yet.',
   settings: (n: number) => (n === 1 ? '1 setting' : `${n} settings`),
@@ -123,7 +127,7 @@ const en = {
   draw: { locale: 'en-GB', currency: 'EUR', popular: 'Most chosen', monthly: '/ month', once: 'once', hours: {}, news: { success: 'Thank you! This is a demo, so nothing was sent.' } as Record<string, string> },
   form: {} as Partial<SchemaFormMessages>, broken: 'This block could not be drawn.',
 };
-const picturesTr = ['Dükkân', 'Taze ekmek', 'Liman', 'Bisiklet'];
+const picturesTr = ['Dükkân', 'Taze ekmek', 'Liman', 'Bisiklet', 'Uygur maskesi'];
 const tr: typeof en = {
   title: 'Sayfa oluşturucu', back: 'Sayfaya dön', full: 'Tam ekran', undo: 'Geri al', redo: 'Yinele', preview: 'Önizle', editAgain: 'Düzenlemeye dön',
   sample: 'Bu bir demo: işletmeler kurgudur, hiçbir şey kaydedilmez ve gönderilmez.',
@@ -132,7 +136,7 @@ const tr: typeof en = {
   types: { hero: 'Açılış', text: 'Metin', image: 'Resim', features: 'Özellikler', steps: 'Adımlar', stats: 'Rakamlar', voices: 'Yorumlar', prices: 'Fiyatlar', questions: 'Sorular', hours: 'Çalışma saatleri', call: 'Çağrı', newsletter: 'Bülten' },
   kinds: kinds(schemas(f.tr, picturesTr), firstTr), pictures: picturesTr,
   devices: { desktop: 'Bilgisayar', tablet: 'Tablet', phone: 'Telefon' }, screen: 'Ekran boyutu', size: (w, p) => `${w} px genişlik, %${p} ölçekte`,
-  starts: { bakery: 'Fırın', workshop: 'Bisiklet atölyesi', empty: 'Boş sayfa' }, startFrom: 'Hazır sayfa', choosePage: 'Sayfa seçin…',
+  starts: { bakery: 'Fırın', workshop: 'Bisiklet atölyesi', solidarity: 'Dayanışma sayfası', empty: 'Boş sayfa' }, startFrom: 'Hazır sayfa', choosePage: 'Sayfa seçin…',
   page: 'Sayfa', drag: 'Sürükle', up: 'Yukarı taşı', down: 'Aşağı taşı', copy: 'Çoğalt', remove: 'Kaldır', of: (name, tool) => `${tool}: ${name}`,
   nothing: 'Seçili blok yok', nothingText: 'Sayfada bir bloğa basın. Bir metnin üzerine basarsanız doğrudan alanı açılır.', emptyPage: 'Sayfa boş. Bir bloğu buraya sürükleyin.', emptyList: 'Henüz blok yok.',
   settings: (n) => `${n} ayar`,

@@ -49,7 +49,7 @@ describe('the page', () => {
 
 describe('the stored data', () => {
   it('reads back what it wrote, in both languages and for every page', () => {
-    for (const lang of ['en', 'tr'] as const) for (const name of ['bakery', 'workshop', 'empty'] as const) {
+    for (const lang of ['en', 'tr'] as const) for (const name of ['bakery', 'workshop', 'solidarity', 'empty'] as const) {
       const e = open(STARTS[lang][name]);
       const back = read(write(e.page), W[lang].kinds);
       expect(back).toEqual({ blocks: e.page.map(({ type, props }) => ({ type, props })) });
