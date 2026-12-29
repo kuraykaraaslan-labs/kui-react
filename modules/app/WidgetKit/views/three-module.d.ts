@@ -109,7 +109,7 @@ declare module 'three' {
   export class InstancedMesh extends Mesh {
     constructor(geometry: BufferGeometry, material: Material, count: number);
     count: number;
-    instanceMatrix: { needsUpdate: boolean };
+    instanceMatrix: { needsUpdate: boolean; readonly version: number };
     instanceColor: { needsUpdate: boolean } | null;
     /** The bounds over the instances a raycast tests first; null = computed again on the next raycast. */
     boundingSphere: object | null;

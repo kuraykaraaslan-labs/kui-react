@@ -4,7 +4,7 @@
 // drop from the palette, zoom and pan) and a focusable stand-in per symbol, shape and connection for the keyboard.
 // The state lives in the shell (`SceneEditor.tsx`); every change goes through `apply`, so one drag is one undo step.
 
-import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
 import { cn } from '@/libs/utils/cn';
 import { isScadaSymbol } from './scada-logic';
 import type { SceneHit, SceneModel, SceneSettings, SceneShapeSetting, SceneSide } from './scada-scene-logic';
@@ -39,6 +39,8 @@ export interface CanvasHandle {
 }
 
 export interface SceneEditorCanvasProps {
+  /** Focus and drag control for the editor around it. */
+  handle?: Ref<CanvasHandle>;
   settings: SceneSettings;
   /** What is drawn (what-if applied, session-hidden symbols left out). */
   model: SceneModel;
@@ -115,7 +117,7 @@ const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFi
 const elementOf = (s: SceneSettings, id: string): Record<string, unknown> | undefined =>
   (Array.isArray(s.elements) ? s.elements : []).find((e): e is Record<string, unknown> => !!e && typeof e === 'object' && (e as { id?: unknown }).id === id);
 
-export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps>(function SceneEditorCanvas(p, ref) {
+export function SceneEditorCanvas(p: SceneEditorCanvasProps) {
   const { settings, model, geo, selection, setSelection, apply, tool, setTool, viewport, base, size, grid, guides, m, announce } = p;
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -197,7 +199,7 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
   const cancelRef = useRef(cancelGesture);
   useEffect(() => { cancelRef.current = cancelGesture; });
 
-  useImperativeHandle(ref, () => ({
+  useImperativeHandle(p.handle, () => ({
     focus: () => wrapRef.current?.focus({ preventScroll: true }),
     cancelDrag: () => cancelGesture(),
     isDragging: () => !!drag.current && drag.current.kind !== 'pinch',
@@ -738,7 +740,7 @@ export const SceneEditorCanvas = forwardRef<CanvasHandle, SceneEditorCanvasProps
       {p.renaming && <RenameBox {...p} vb={vb} />}
     </div>
   );
-});
+}
 
 function drawBox(kind: 'zone' | 'divider', a: Pt, b: Pt): Box {
   const box = normalizeRect({ x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y });

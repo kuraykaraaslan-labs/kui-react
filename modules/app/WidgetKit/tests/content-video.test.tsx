@@ -36,7 +36,7 @@ vi.mock('@kuraykaraaslan/kui-player/react', () => ({
 vi.mock('@kuraykaraaslan/kui-player', () => ({
   createHlsAdapter: (opts: unknown) => { h.adapterArgs.push(opts); return { name: 'hls' }; },
 }));
-vi.mock('hls.js', () => { h.hlsLoads += 1; return { default: class FakeHls {} }; });
+vi.mock('hls.js', () => { h.hlsLoads += 1; return { default: class FakeHls { static isSupported() { return true; } } }; });
 vi.mock('@kuraykaraaslan/kui-player/locales', () => ({ tr: { play: 'Oynat' }, de: {}, es: {}, fr: {}, ar: {} }));
 
 const props = (over: Partial<WidgetViewProps> & { settings?: Record<string, unknown> } = {}): WidgetViewProps => ({

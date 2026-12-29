@@ -29,7 +29,6 @@ export function ContentImageView({ settings, data, renderLink, resolveUrl }: Wid
   const picture = (
     <span className="group/img relative block h-full w-full overflow-hidden" style={m.pictureStyle as CSSProperties}>
       {/* A plain <img>: the source is an author-supplied address on any host. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={m.src} alt={m.alt} loading="lazy" referrerPolicy="no-referrer" className={m.imgClass} style={m.imgStyle as CSSProperties} />
       {m.overlay && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: m.overlay }} />}
       {caption?.onImage && captionEl}

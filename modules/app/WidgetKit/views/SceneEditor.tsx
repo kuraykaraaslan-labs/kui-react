@@ -105,7 +105,11 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
     const after = (selection.elements?.length ?? 0) + (selection.shapes?.length ?? 0) + (selection.links?.length ?? 0);
     if (after > 0 || before === after || typeof document === 'undefined') return;
     const id = (document.activeElement as Element | null)?.closest?.('[data-element]')?.getAttribute('data-element');
-    if (id) setSelection(only({ kind: 'element', id }));
+    if (!id) return;
+    // after this effect, still before the next key press
+    let live = true;
+    queueMicrotask(() => { if (live) setSelection(only({ kind: 'element', id })); });
+    return () => { live = false; };
   }, [rawSelection, selection]);
   const [tool, setTool] = useState<Tool>('select');
   const [grid, setGrid] = useState(true);
@@ -665,7 +669,7 @@ export function SceneEditor(props: SceneEditorProps): ReactNode {
 
         <div ref={canvasHost} className="relative order-1 h-[60vh] min-h-[20rem] min-w-0 shrink-0 lg:order-2 lg:h-auto lg:shrink lg:flex-1">
           <SceneEditorCanvas
-            ref={canvasRef}
+            handle={canvasRef}
             settings={settings} model={drawModel} geo={geo}
             selection={selection} setSelection={setSelection} apply={apply}
             tool={tool} setTool={setTool}

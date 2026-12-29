@@ -13,7 +13,7 @@ import { KUIViewer, ModelLoader, NavCube, useViewer, type KUIViewerProps } from 
 import { cn } from '@/libs/utils/cn';
 import { useKitMessages } from '../WidgetKitContext';
 import type { ModelSource } from './ViewerModelView';
-import { ViewerStatus } from './ViewerModelView';
+import { ViewerStatus } from './ViewerStatus';
 import {
   cameraForTarget, MAX_THING_LABELS, viewerViewKey, type Row, type SensorMarker, type ThingMarker, type ViewerModelSettings, type ViewerView,
 } from './viewer-model-logic';

@@ -10,7 +10,7 @@ import { STATE, STATE_KIND } from '../templates/state';
 
 /** A caption that only repeats the card's title drawn above it costs a line in a small card and says nothing new. */
 const NOW = Date.parse('2026-10-31T10:00:00.000Z');
-const value = (v: unknown, label?: string): SlotData => ({ shape: 'value', value: v, fetchedAt: '2026-10-31T09:59:00.000Z', ...(label ? { meta: { label } } : {}) } as SlotData);
+const value = (v: unknown, label?: string): SlotData => ({ shape: 'value', value: v, fetchedAt: '2026-10-31T09:59:00.000Z', ...(label ? { meta: { label } } : {}) } as unknown as SlotData);
 
 describe('captionOf', () => {
   it('leaves out a caption equal to the shown title, trimmed and without case', () => {
