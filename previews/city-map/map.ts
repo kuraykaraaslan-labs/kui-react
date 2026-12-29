@@ -4,7 +4,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { LINES, metroWith, PARKS, RIVER, riverAt, round, STATIONS, type City, type DistrictId, type P } from './city';
 import { PLACE_LAYERS, type Layer } from './layers';
-import { TINT, type CityView, type Mode, type ViewOptions } from './view';
+import { BUBBLE, cells, COLUMN, dots, perHectare, RAMP, valueOf, DISPLAYS, type Display } from './measures';
+import { TINT, type CityView, type Mode, type Show, type ViewOptions } from './view';
 
 setWorkerUrl(new URL(workerUrl, document.baseURI).href);
 
@@ -60,8 +61,10 @@ function sign({ width, height, path }: { width: number; height: number; path: st
   c.fillStyle = '#fff'; c.fill(new Path2D(path));
   return c.getImageData(0, 0, 52, 52);
 }
-/** From nothing to many: a heat map in one colour. */
-const heat = (colour: string): ExpressionSpecification => ['interpolate', ['linear'], ['heatmap-density'], 0, `${colour}00`, 0.15, `${colour}55`, 0.5, `${colour}aa`, 1, `${colour}ee`];
+const ramp = (value: ExpressionSpecification): ExpressionSpecification => ['interpolate', ['linear'], value, ...RAMP.flatMap((colour, i) => [i / (RAMP.length - 1), colour])] as never;
+const HEAT = ['interpolate', ['linear'], ['heatmap-density'], 0, `${RAMP[0]}00`, 0.08, `${RAMP[0]}88`, 0.3, `${RAMP[1]}cc`, 0.5, `${RAMP[2]}dd`, 0.75, `${RAMP[3]}ee`, 1, `${RAMP[4]}f5`] as unknown as ExpressionSpecification;
+/** How much of the buildings stays to be seen under a display. */
+const BUILDINGS: Record<Display, number> = { heat: 1, columns: 0.12, dots: 0.35, bubbles: 0.45, areas: 0.3 };
 
 const minutes = (key: string, ramp: string[]): ExpressionSpecification => ['step', ['get', key], ramp[0], 5, ramp[1], 10, ramp[2], 15, ramp[3]];
 const paint = (mode: Mode, c: ReturnType<typeof colours>): ExpressionSpecification =>
@@ -77,6 +80,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   const wire = (path: P[], properties: object) => feature({ type: 'LineString', coordinates: path.map(lngLat) }, properties);
   const dot = (at: P, properties: object) => feature({ type: 'Point', coordinates: lngLat(at) }, properties);
   let layers: Layer[] = [];
+  let show: Show | undefined;
   let added: P[] = [], mode: Mode = 'uses', chosen: DistrictId | undefined, placing = false;
   const buildings = () => all(city.buildings.map((b) => polygon(b.shape, { height: b.height, use: b.use, district: b.district, school: b.school, density: density.get(b.district), metro: metroWith(b, added) })));
   const bank = (side: number): P[] => Array.from({ length: 201 }, (_, i) => { const x = -6000 + i * 60; return [x, riverAt(x) + side * RIVER]; });
@@ -101,7 +105,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
         stops: { type: 'geojson', data: all(data.lines.flatMap((l) => l.stops.map((at) => dot(at, { layer: l.kind, name: l.name, stop: true })))) },
         roads: { type: 'geojson', data: all(data.traffic.map((t) => wire(t.path, { layer: 'traffic', load: t.load }))) },
         places: { type: 'geojson', data: all(data.places.map((p) => dot(p.at, { layer: p.kind, district: p.district }))) },
-        weight: { type: 'geojson', data: all(city.buildings.map((b) => dot(b.at, { people: b.people, jobs: b.jobs }))) },
+        ...Object.fromEntries((['weight', 'columns', 'dots', 'bubbles', 'areas'] as const).map((id) => [id, { type: 'geojson' as const, data: all([]) }])),
         trees: { type: 'geojson', data: all(city.trees.map((t) => polygon(round(t.at, t.r, 6), { height: t.height }))) },
       },
       layers: [
@@ -116,7 +120,11 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
         { id: 'lines', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'id'], 'a', c.lineA, c.lineB], 'line-width': 5 } },
         { id: 'trees', type: 'fill-extrusion', source: 'trees', paint: { 'fill-extrusion-color': c.tree, 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 2 } },
         { id: 'buildings', type: 'fill-extrusion', source: 'buildings', paint: { 'fill-extrusion-color': paint(mode, c), 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-vertical-gradient': true } },
-        ...(['people', 'jobs'] as const).map((k) => ({ id: k, type: 'heatmap' as const, source: 'weight', layout: { visibility: 'none' as const }, paint: { 'heatmap-weight': ['interpolate', ['linear'], ['get', k], 0, 0, k === 'people' ? 160 : 420, 1] as ExpressionSpecification, 'heatmap-intensity': 0.15, 'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 8, 14, 32, 17, 256] as ExpressionSpecification, 'heatmap-color': heat(TINT[k]), 'heatmap-opacity': 0.85 } })),
+        { id: 'areas', type: 'fill', source: 'areas', layout: { visibility: 'none' }, paint: { 'fill-color': ramp(['get', 't']), 'fill-opacity': 0.62, 'fill-outline-color': '#fff' } },
+        { id: 'heat', type: 'heatmap', source: 'weight', layout: { visibility: 'none' }, paint: { 'heatmap-weight': ['get', 't'], 'heatmap-intensity': 0.42, 'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 7, 17, 224], 'heatmap-color': HEAT, 'heatmap-opacity': 0.82 } },
+        { id: 'columns', type: 'fill-extrusion', source: 'columns', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': ramp(['get', 't']), 'fill-extrusion-height': ['+', 6, ['*', 330, ['get', 't']]], 'fill-extrusion-opacity': 0.94 } },
+        { id: 'dots', type: 'circle', source: 'dots', layout: { visibility: 'none' }, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 1.1, 15, 2.2, 17, 5], 'circle-color': RAMP[4], 'circle-opacity': 0.85 } },
+        { id: 'bubbles', type: 'circle', source: 'bubbles', layout: { visibility: 'none' }, paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, ['*', 8, ['sqrt', ['get', 't']]], 17, ['*', 256, ['sqrt', ['get', 't']]]], 'circle-color': ramp(['get', 't']), 'circle-opacity': 0.7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
         // Over the buildings, so a route can be followed through the city.
         { id: 'traffic', type: 'line', source: 'roads', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'load'], 2, '#dc2626', 1, '#f59e0b', '#16a34a'], 'line-width': 6, 'line-opacity': 0.85 } },
         ...(['bike', 'bus', 'tram'] as const).map((k) => ({ id: k, type: 'line' as const, source: 'routes', filter: ['==', ['get', 'layer'], k] as never, layout: { visibility: 'none' as const, 'line-cap': 'round' as const, 'line-join': 'round' as const }, paint: { 'line-color': TINT[k], 'line-width': k === 'tram' ? 4 : 3, 'line-offset': k === 'bus' ? 2.5 : 0, ...(k === 'bike' ? { 'line-dasharray': [2, 1.5] } : {}) } })),
@@ -155,14 +163,14 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
       map.addImage(k, sign(options.icons[k], TINT[k]), { pixelRatio: 2 });
       map.addLayer({ id: k, type: 'symbol', source: 'places', filter: ['==', ['get', 'layer'], k], layout: { visibility: 'none', 'icon-image': k, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': wide() ? 1 : 0.8 } });
     }
-    ready = true; showLayers();
+    ready = true; showLayers(); showData();
   });
   map.once('load', () => { dress(); spread(); options.onReady(); });
   map.on('error', (e) => { if (!ready) options.onFail(e.error); });
   map.on('click', (e) => {
     const at: P = [e.lngLat.lng * M, e.lngLat.lat * M];
     if (placing) { options.onPlace(at); return; }
-    if (tell(e.point)) return;
+    if (tell(e.point) && !show) return;
     const hit = map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] })[0];
     const id = hit?.properties.district ?? hit?.properties.id;
     if (id) options.onDistrict(id as DistrictId);
@@ -170,24 +178,44 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   const tip = new Popup({ closeButton: false, closeOnClick: false, className: 'city-tip', offset: 12, maxWidth: '16rem' });
   /** Says what is at this point, if a layer that is on has something there. */
   function tell(point: { x: number; y: number }): boolean {
-    const on = layers.flatMap((l) => (l === 'metro' ? ['lines'] : l === 'people' || l === 'jobs' ? [] : l === 'bus' || l === 'tram' ? [`${l}-stops`, l] : [l]));
+    const on = layers.flatMap((l) => (l === 'metro' ? ['lines'] : l === 'bus' || l === 'tram' ? [`${l}-stops`, l] : [l]));
+    if (show && show.as !== 'heat' && show.as !== 'dots') on.push(show.as);
     const hit = ready && on.length ? map.queryRenderedFeatures([[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]], { layers: on })[0] : undefined;
     if (!hit) { tip.remove(); return false; }
     const p = hit.properties;
     const at = hit.geometry.type === 'Point' ? (hit.geometry.coordinates as [number, number]) : map.unproject([point.x, point.y]);
-    tip.setLngLat(at).setText(options.say({ layer: (p.layer ?? 'metro') as Layer, name: p.name, stop: Boolean(p.stop), district: p.district })).addTo(map);
+    tip.setLngLat(at).setText(show && typeof p.value === 'number' ? options.sayValue(p.value, show, p.district) : options.say({ layer: (p.layer ?? 'metro') as Layer, name: p.name, stop: Boolean(p.stop), district: p.district })).addTo(map);
     return true;
+  }
+  /** The measure on the map in its display: only the shapes that are shown are made. */
+  function showData() {
+    if (!ready) return;
+    for (const id of DISPLAYS) map.setLayoutProperty(id, 'visibility', show?.as === id ? 'visible' : 'none');
+    map.setPaintProperty('buildings', 'fill-extrusion-opacity', show ? BUILDINGS[show.as] : 1);
+    map.setPaintProperty('buildings', 'fill-extrusion-color', skin(colours()));
+    if (!show) return;
+    const { measure, as } = show;
+    const send = (id: string, features: object[]) => (map.getSource(id) as GeoJSONSource).setData(all(features));
+    if (as === 'heat') { const top = city.buildings.map((b) => valueOf(b, measure)).sort((a, b) => b - a)[Math.round(city.buildings.length * 0.04)]; send('weight', city.buildings.map((b) => dot(b.at, { t: Math.min(1.6, (valueOf(b, measure) / top) ** 1.3) }))); }
+    if (as === 'dots') send('dots', dots(city, measure).map((at) => dot(at, {})));
+    if (as === 'columns' || as === 'bubbles') {
+      const list = cells(city, measure, as === 'columns' ? COLUMN : BUBBLE), top = Math.max(...list.map((x) => x.value));
+      send(as, list.map((x) => (as === 'columns' ? polygon(x.shape, { t: x.value / top, value: x.value }) : dot(x.at, { t: x.value / top, value: x.value }))));
+    }
+    if (as === 'areas') { const each = perHectare(city, measure), top = Math.max(...Object.values(each)); send('areas', city.districts.map((d) => polygon(d.shape, { t: each[d.id] / top, value: each[d.id], district: d.id }))); }
   }
   function showLayers() {
     if (!ready) return;
     const see = (id: string, on: boolean) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-    for (const k of ['traffic', 'bike', 'bus', 'tram', 'people', 'jobs', ...PLACE_LAYERS] as Layer[]) see(k, layers.includes(k));
+    for (const k of ['traffic', 'bike', 'bus', 'tram', ...PLACE_LAYERS] as Layer[]) see(k, layers.includes(k));
     see('bus-stops', layers.includes('bus')); see('tram-stops', layers.includes('tram'));
     see('lines', layers.includes('metro')); see('casing', layers.includes('metro'));
     metro.forEach((el) => { el.hidden = !layers.includes('metro'); });
   }
   map.on('mousemove', (e) => { if (!placing) tell(e.point); map.getCanvas().style.cursor = placing ? 'crosshair' : map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] }).length ? 'pointer' : ''; });
 
+  /** Under a display the buildings are plain, so only its colours speak. */
+  function skin(c: ReturnType<typeof colours>) { return show ? c.use.home : paint(mode, c); }
   function dress() {
     if (!ready) return;
     const c = colours();
@@ -195,7 +223,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
     set('ground', 'background-color', c.ground); set('blocks', 'fill-color', c.block); set('parks', 'fill-color', c.park); set('river', 'fill-color', c.water);
     set('bridges', 'fill-color', c.block); set('bridges', 'fill-outline-color', c.edge);
     set('chosen', 'line-color', c.primary); set('casing', 'line-color', c.base); set('lines', 'line-color', ['match', ['get', 'id'], 'a', c.lineA, c.lineB]);
-    set('trees', 'fill-extrusion-color', c.tree); set('buildings', 'fill-extrusion-color', paint(mode, c));
+    set('trees', 'fill-extrusion-color', c.tree); set('buildings', 'fill-extrusion-color', skin(c));
     options.onColours();
   }
   // The page around the frame changes the class and the tokens on this document's root.
@@ -206,6 +234,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   return {
     setMode(next) { mode = next; dress(); },
     setLayers(next) { layers = next; tip.remove(); showLayers(); },
+    setShow(next) { show = next; tip.remove(); showData(); },
     setPlacing(on) { placing = on; tip.remove(); map.getCanvas().style.cursor = on ? 'crosshair' : ''; },
     setStations(next) {
       added = next;

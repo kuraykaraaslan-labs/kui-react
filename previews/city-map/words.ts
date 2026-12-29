@@ -1,6 +1,7 @@
 // Every word of the preview, in both languages. The city and all its numbers are made up.
 import type { Dimension, DistrictId, Use } from './city';
 import type { Layer, PlaceLayer } from './layers';
+import type { Display, Measure } from './measures';
 import type { Mode } from './view';
 
 export type Lang = 'en' | 'tr';
@@ -15,9 +16,14 @@ const en = {
   use: { home: 'Homes', work: 'Offices and shops', public: 'Public' } as Record<Use, string>,
   minutes: ['Up to 5 min', '5 to 10 min', '10 to 15 min', 'Over 15 min'],
   people: ['Over 240 people per hectare', '180 to 240', '120 to 180', 'Up to 120'],
+  show: 'Data on the map', showAs: 'Show it as', off: 'Off', what: 'What to show', few: 'Few', many: 'Many',
+  displays: { heat: 'Heat map', columns: '3D columns', dots: 'Dots', bubbles: 'Bubbles', areas: 'Districts' } as Record<Display, string>,
+  measures: { people: 'Population', jobs: 'Jobs', energy: 'Energy use', trips: 'Daily journeys' } as Record<Measure, string>,
+  units: { people: 'residents', jobs: 'jobs', energy: 'MWh a year', trips: 'journeys a day' } as Record<Measure, string>,
+  dot: (n: string, unit: string) => `1 dot = ${n} ${unit}`, hectare: (unit: string) => `${unit} per hectare`,
   data: 'City data', dataText: 'Turn layers on and off. Press a line, a stop or a sign on the map for its name.', all: 'All', none: 'None',
-  groups: { move: 'Getting around', people: 'People', places: 'Places' },
-  layers: { metro: 'Metro', tram: 'Tram', bus: 'Bus', bike: 'Cycle routes', traffic: 'Traffic', people: 'Population', jobs: 'Jobs', school: 'Schools', health: 'Health', mall: 'Shopping centres', culture: 'Culture', sport: 'Sports' } as Record<Layer, string>,
+  groups: { move: 'Getting around', places: 'Places' },
+  layers: { metro: 'Metro', tram: 'Tram', bus: 'Bus', bike: 'Cycle routes', traffic: 'Traffic', school: 'Schools', health: 'Health', mall: 'Shopping centres', culture: 'Culture', sport: 'Sports' } as Record<Layer, string>,
   one: { school: 'School', health: 'Health centre', mall: 'Shopping centre', culture: 'Culture centre', sport: 'Sports centre' } as Record<PlaceLayer, string>,
   stopOf: (line: string) => `${line} stop`, has: 'In this district', stops: 'Tram and bus stops',
   scenario: 'What if there were a new station?', scenarioText: 'Residents within 10 minutes on foot of the metro',
@@ -43,9 +49,14 @@ const tr: typeof en = {
   use: { home: 'Konut', work: 'Ofis ve dükkân', public: 'Kamu' },
   minutes: ['En çok 5 dk', '5-10 dk', '10-15 dk', '15 dk üstü'],
   people: ['Hektarda 240 kişiden çok', '180-240', '120-180', 'En çok 120'],
+  show: 'Harita üzerinde veri', showAs: 'Gösterim', off: 'Kapalı', what: 'Gösterilecek veri', few: 'Az', many: 'Çok',
+  displays: { heat: 'Isı haritası', columns: '3B sütun', dots: 'Nokta', bubbles: 'Balon', areas: 'Bölge' },
+  measures: { people: 'Nüfus', jobs: 'İş', energy: 'Enerji tüketimi', trips: 'Günlük yolculuk' },
+  units: { people: 'kişi', jobs: 'iş', energy: 'MWh/yıl', trips: 'yolculuk/gün' },
+  dot: (n, unit) => `1 nokta = ${n} ${unit}`, hectare: (unit) => `hektarda ${unit}`,
   data: 'Şehir verileri', dataText: 'Katmanları açıp kapatın. Adını görmek için haritada bir hatta, durağa ya da işarete basın.', all: 'Tümü', none: 'Hiçbiri',
-  groups: { move: 'Ulaşım', people: 'İnsanlar', places: 'Yerler' },
-  layers: { metro: 'Metro', tram: 'Tramvay', bus: 'Otobüs', bike: 'Bisiklet yolu', traffic: 'Trafik', people: 'Nüfus dağılımı', jobs: 'İş yerleri', school: 'Okullar', health: 'Sağlık', mall: 'AVM’ler', culture: 'Kültür', sport: 'Spor' },
+  groups: { move: 'Ulaşım', places: 'Yerler' },
+  layers: { metro: 'Metro', tram: 'Tramvay', bus: 'Otobüs', bike: 'Bisiklet yolu', traffic: 'Trafik', school: 'Okullar', health: 'Sağlık', mall: 'AVM’ler', culture: 'Kültür', sport: 'Spor' },
   one: { school: 'Okul', health: 'Sağlık merkezi', mall: 'Alışveriş merkezi', culture: 'Kültür merkezi', sport: 'Spor merkezi' },
   stopOf: (line) => `${line} durağı`, has: 'Bu bölgede', stops: 'Tramvay ve otobüs durağı',
   scenario: 'Yeni bir istasyon olsaydı?', scenarioText: 'Metroya yürüyerek 10 dakika içinde ulaşan kişiler',

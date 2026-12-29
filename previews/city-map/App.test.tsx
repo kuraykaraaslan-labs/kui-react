@@ -6,7 +6,7 @@ import type { CityView, MapModule, ViewOptions } from './view';
 
 /** A map that draws nothing and remembers what it was asked. */
 function fake() {
-  const view = Object.fromEntries(['setMode', 'setLayers', 'setPlacing', 'setStations', 'choose', 'look', 'home', 'zoom', 'turn', 'close'].map((n) => [n, vi.fn()])) as unknown as { [K in keyof CityView]: ReturnType<typeof vi.fn> };
+  const view = Object.fromEntries(['setMode', 'setLayers', 'setShow', 'setPlacing', 'setStations', 'choose', 'look', 'home', 'zoom', 'turn', 'close'].map((n) => [n, vi.fn()])) as unknown as { [K in keyof CityView]: ReturnType<typeof vi.fn> };
   let options!: ViewOptions;
   const engine = async (): Promise<MapModule> => ({ openMap: (_box, _city, o) => { options = o; queueMicrotask(() => act(() => o.onReady())); return view as unknown as CityView; }, legendColours: () => ({ ramp: ['a', 'b', 'c', 'd'], use: { home: 'a', work: 'b', public: 'c' } }) });
   return { view, engine, options: () => options };
@@ -41,7 +41,7 @@ describe('the city map preview', () => {
     render(<App lang="tr" engine={f.engine} />);
     await waitFor(() => expect(button('İstasyon yerleştir')).toBeEnabled());
     act(() => f.options().onDistrict('docks'));
-    expect(screen.getByRole('combobox')).toHaveDisplayValue('Tersane');
+    expect(screen.getByRole('combobox', { name: 'Bölge' })).toHaveDisplayValue('Tersane');
     expect(screen.getByText('Kentsel doku')).toBeInTheDocument();
     act(() => { window.dispatchEvent(new CustomEvent('kui:look', { detail: 'scenario' })); });
     expect(screen.getByText('1 yeni istasyonla')).toBeInTheDocument();
@@ -56,9 +56,25 @@ describe('the city map preview', () => {
     await userEvent.click(button('None'));
     expect(f.view.setLayers).toHaveBeenLastCalledWith([]);
     await userEvent.click(button('All'));
-    expect(f.view.setLayers.mock.lastCall![0]).toHaveLength(12);
+    expect(f.view.setLayers.mock.lastCall![0]).toHaveLength(10);
     expect(f.options().say({ layer: 'tram', name: 'T1', stop: true })).toBe('Tram T1 stop');
     expect(f.options().say({ layer: 'mall', district: 'docks' })).toBe('Shopping centre, Docks');
+  });
+  it('shows a measure as heat, columns, dots, bubbles or districts, with its legend', async () => {
+    const f = fake();
+    render(<App lang="en" look="heat" engine={f.engine} />);
+    await waitFor(() => expect(button('Place a station')).toBeEnabled());
+    expect(f.view.setShow).toHaveBeenLastCalledWith({ measure: 'people', as: 'heat' });
+    expect(screen.getByText('Many')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'What to show' }), 'Energy use');
+    await userEvent.click(button('3D columns'));
+    expect(f.view.setShow).toHaveBeenLastCalledWith({ measure: 'energy', as: 'columns' });
+    await userEvent.click(button('Dots'));
+    expect(screen.getByText('1 dot = 100 MWh a year')).toBeInTheDocument();
+    expect(f.options().sayValue(204.6, { measure: 'people', as: 'areas' }, 'docks')).toBe('Docks: 205 residents per hectare');
+    // The buildings' own colours come back with the display off.
+    await userEvent.click(screen.getByRole('radio', { name: 'Density' }));
+    expect(f.view.setShow).toHaveBeenLastCalledWith(undefined);
   });
   it('without a map the figures still answer', async () => {
     render(<App lang="en" look="district" engine={() => Promise.reject(new Error('no WebGL'))} />);

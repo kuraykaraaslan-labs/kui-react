@@ -2,12 +2,11 @@
 import { PARKS, RIVER, riverAt, type City, type DistrictId, type P } from './city';
 
 export const LINE_LAYERS = ['metro', 'tram', 'bus', 'bike', 'traffic'] as const;
-export const HEAT_LAYERS = ['people', 'jobs'] as const;
 export const PLACE_LAYERS = ['school', 'health', 'mall', 'culture', 'sport'] as const;
 export type LineLayer = (typeof LINE_LAYERS)[number];
 export type PlaceLayer = (typeof PLACE_LAYERS)[number];
-export type Layer = LineLayer | (typeof HEAT_LAYERS)[number] | PlaceLayer;
-export const LAYERS: Layer[] = [...LINE_LAYERS, ...HEAT_LAYERS, ...PLACE_LAYERS];
+export type Layer = LineLayer | PlaceLayer;
+export const LAYERS: Layer[] = [...LINE_LAYERS, ...PLACE_LAYERS];
 
 /** Where a street crosses the river: x. */
 export const BRIDGES = [-950, -300, 400, 1080];
