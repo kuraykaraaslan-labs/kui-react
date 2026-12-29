@@ -156,7 +156,7 @@ export function Canvas({ page, lang, width, editing, chosen, gap, title, empty, 
       {light && gap === undefined && <div className="pointer-events-none absolute ring-1 ring-inset ring-primary/60" style={at(light)} />}
       {box && <div className="pointer-events-none absolute ring-2 ring-inset ring-primary" style={at(box)} />}
       {box && children?.(box, room)}
-      {line !== undefined && <div data-gap className="pointer-events-none absolute h-1 -translate-y-1/2 rounded-full bg-primary" style={{ top: Math.max(3, Math.min(line, room.height - 3)), left: Math.max(0, left), width: width * scale }} />}
+      {line !== undefined && <div data-gap className="pointer-events-none absolute h-1 -translate-y-1/2 rounded-full bg-primary ring-2 ring-surface-base" style={{ top: Math.max(3, Math.min(line, room.height - 3)), left: Math.max(0, left), width: width * scale }} />}
     </div>
   );
 }

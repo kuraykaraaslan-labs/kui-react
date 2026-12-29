@@ -90,10 +90,10 @@ function Tools({ lang, name, tools, at, last, full, className, onAct }: { lang: 
   return tools.map((tool) => <button key={tool} type="button" disabled={(tool === 'up' && at === 0) || (tool === 'down' && at === last) || (tool === 'copy' && full)} aria-label={w.of(name, w[tool])} title={w[tool]} onClick={() => onAct(tool)} className={className}><Icon icon={TOOL_ICON[tool]} className="h-3 w-3" /></button>);
 }
 
-export function App({ lang, look = 'build', back }: { lang: Lang; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; back?: string }) {
+export function App({ lang, start: first = 'solidarity', look = 'build', back }: { lang: Lang; /** The sample page it opens with. */ start?: Start; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; back?: string }) {
   const w = W[lang];
   const wide = useWide();
-  const [editor, setEditor] = useState<Editor>(() => { const e = open(STARTS[lang].bakery); return look === 'edit' ? choose(e, 'b1') : e; });
+  const [editor, setEditor] = useState<Editor>(() => { const e = open(STARTS[lang][first]); return look === 'edit' ? choose(e, 'b1') : e; });
   const [device, setDevice] = useState<Device>(look === 'phone' || !wide ? 'phone' : 'desktop');
   const [panel, setPanel] = useState<Panel>(look === 'data' ? 'data' : look === 'edit' ? 'edit' : 'blocks');
   const [editing, setEditing] = useState(look !== 'preview');
@@ -214,6 +214,16 @@ export function App({ lang, look = 'build', back }: { lang: Lang; /** The first 
   const tabs: Tab[] = [
     { id: 'blocks', label: w.tabs.blocks, content: (
       <>
+        <div role="group" aria-label={w.startFrom} className="mb-4 grid grid-cols-4 gap-1.5">
+          {(Object.keys(w.starts) as Start[]).map((s) => {
+            const picture = STARTS[lang][s][0]?.props.picture as keyof typeof PICTURE | undefined;
+            return (
+              <button key={s} type="button" onClick={() => start(s)} className={cn('flex flex-col gap-1 rounded-md border border-border bg-surface-base p-1 text-center text-[11px] leading-tight text-text-primary hover:border-primary hover:text-primary', ring)}>
+                {picture ? <img src={PICTURE[picture]} alt="" className="aspect-3/2 w-full rounded-sm object-cover" /> : <span className="aspect-3/2 w-full rounded-sm border border-dashed border-border-strong" />}{w.starts[s]}
+              </button>
+            );
+          })}
+        </div>
         <p className="mb-3 text-xs text-text-secondary">{full ? w.full24(MOST) : wide ? w.hint : w.hintTouch}</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-2">
           {TYPES.map((type) => (
@@ -265,9 +275,6 @@ export function App({ lang, look = 'build', back }: { lang: Lang; /** The first 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="flex h-[62vh] min-h-80 shrink-0 flex-col bg-surface-sunken lg:order-2 lg:h-auto lg:min-w-0 lg:flex-1 lg:shrink">
           <div className="flex shrink-0 items-center gap-3 border-b border-border bg-surface-base px-3 py-2">
-            {editing && <select aria-label={w.startFrom} value="" onChange={(e) => start(e.target.value as Start)} className={cn('min-w-0 max-w-44 rounded-md border border-border bg-surface-base px-2 py-1.5 text-xs text-text-primary', ring)}>
-              <option value="" disabled>{w.choosePage}</option>{(Object.keys(w.starts) as Start[]).map((s) => <option key={s} value={s}>{w.starts[s]}</option>)}
-            </select>}
             <p className="ms-auto hidden text-xs tabular-nums text-text-secondary sm:block">{w.size(DEVICES[device], Math.round(scale * 100))}</p>
             <div role="group" aria-label={w.screen} className="flex shrink-0 gap-0.5 rounded-lg border border-border p-0.5 max-sm:ms-auto">
               {(Object.keys(DEVICES) as Device[]).map((d) => <button key={d} type="button" aria-pressed={device === d} aria-label={w.devices[d]} title={w.devices[d]} onClick={() => setDevice(d)} className={cn('flex h-7 w-9 items-center justify-center rounded-md', ring, device === d ? 'bg-primary text-primary-fg' : 'text-text-secondary hover:text-text-primary')}><Icon icon={DEVICE_ICON[d]} /></button>)}
