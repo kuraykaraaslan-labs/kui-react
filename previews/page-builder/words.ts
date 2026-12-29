@@ -136,7 +136,7 @@ const tr: typeof en = {
   types: { hero: 'Açılış', text: 'Metin', image: 'Resim', features: 'Özellikler', steps: 'Adımlar', stats: 'Rakamlar', voices: 'Yorumlar', prices: 'Fiyatlar', questions: 'Sorular', hours: 'Çalışma saatleri', call: 'Çağrı', newsletter: 'Bülten' },
   kinds: kinds(schemas(f.tr, picturesTr), firstTr), pictures: picturesTr,
   devices: { desktop: 'Bilgisayar', tablet: 'Tablet', phone: 'Telefon' }, screen: 'Ekran boyutu', size: (w, p) => `${w} px genişlik, %${p} ölçekte`,
-  starts: { bakery: 'Fırın', workshop: 'Bisikletçi', solidarity: 'Uygur Türkleri', empty: 'Boş' }, startFrom: 'Hazır sayfa',
+  starts: { bakery: 'Fırın', workshop: 'Bisiklet', solidarity: 'Uygur Türkleri', empty: 'Boş' }, startFrom: 'Hazır sayfa',
   page: 'Sayfa', drag: 'Sürükle', up: 'Yukarı taşı', down: 'Aşağı taşı', copy: 'Çoğalt', remove: 'Kaldır', of: (name, tool) => `${tool}: ${name}`,
   nothing: 'Seçili blok yok', nothingText: 'Sayfada bir bloğa basın. Bir metnin üzerine basarsanız doğrudan alanı açılır.', emptyPage: 'Sayfa boş. Bir bloğu buraya sürükleyin.', emptyList: 'Henüz blok yok.',
   settings: (n) => `${n} ayar`,
