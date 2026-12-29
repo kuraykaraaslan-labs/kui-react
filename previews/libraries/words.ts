@@ -3,6 +3,7 @@ export const LOOKS = {
   player: ['film', 'dress', 'transcript', 'study'],
   calendar: ['month', 'week', 'day', 'agenda', 'resource'],
   gantt: ['plan', 'late', 'crew'],
+  native: ['today', 'orders', 'oven', 'chat'],
 } as const;
 export type Library = keyof typeof LOOKS;
 export type Look<L extends Library> = (typeof LOOKS)[L][number];
@@ -42,6 +43,12 @@ const en = {
     roles: { architect: 'Architect', ground: 'Ground crew', timber: 'Timber crew', second: 'Second crew', pipes: 'Installers', finish: 'Finishers' },
     messages: { today: 'Today', scaleDay: 'Day', scaleWeek: 'Week', scaleMonth: 'Month', scaleQuarter: 'Quarter', scaleYear: 'Year', taskColumn: 'Step', ownerColumn: 'Crew', progressColumn: '%', criticalPath: 'Critical path', export: 'Export', exportPng: 'PNG picture', exportPdf: 'PDF', exportCsv: 'CSV table' },
   },
+  native: {
+    title: 'KUInative', app: 'A bakery\'s app', sizes: 'Device', size: { phone: 'Phone', two: 'Light and dark', tablet: 'Tablet' },
+    about: 'An Expo app for iOS and Android, running here as its web version. The same screens fit the phone and the tablet.',
+    dark: 'Dark colours', rtl: 'Right to left', colour: 'Brand colour', colours: { clay: 'Clay', blue: 'Blue', green: 'Green', plum: 'Plum' },
+    tasks: 'Try this', hints: ['Orders: press one and move it a step on.', 'Take a new order with the plus.', 'Oven: change the temperature and watch it follow.', 'Messages: write to the café.'],
+  },
 };
 const tr: typeof en = {
   back: 'Geri', dark: 'Koyu renkler', light: 'Açık renkler', full: 'Tam ekran', reset: 'Baştan başla', controls: 'Ayarlar', made: 'Buradaki her şey uydurmadır. Hiçbir şey kaydedilmez, gönderilmez.',
@@ -76,6 +83,12 @@ const tr: typeof en = {
     steps: { prepare: 'Hazırlık', permit: 'Çizim ve ruhsat', clearing: 'Arsanın temizliği', shell: 'Kaba yapı', base: 'Temel', frame: 'Ahşap iskelet', roof: 'Çatı', windows: 'Pencere ve kapılar', inside: 'İç ve dış işler', pipes: 'Elektrik ve su', floors: 'Zemin ve boya', terrace: 'Teras', handover: 'Teslim' },
     roles: { architect: 'Mimar', ground: 'Zemin ekibi', timber: 'Ahşap ekibi', second: 'İkinci ekip', pipes: 'Tesisatçılar', finish: 'Boya ekibi' },
     messages: { today: 'Bugün', scaleDay: 'Gün', scaleWeek: 'Hafta', scaleMonth: 'Ay', scaleQuarter: 'Çeyrek', scaleYear: 'Yıl', taskColumn: 'İş', ownerColumn: 'Ekip', progressColumn: '%', criticalPath: 'Kritik yol', export: 'Dışa aktar', exportPng: 'PNG resmi', exportPdf: 'PDF', exportCsv: 'CSV tablosu' },
+  },
+  native: {
+    title: 'KUInative', app: 'Bir fırının uygulaması', sizes: 'Cihaz', size: { phone: 'Telefon', two: 'Açık ve koyu', tablet: 'Tablet' },
+    about: 'iOS ve Android için bir Expo uygulaması; burada web sürümü çalışıyor. Aynı ekranlar telefona da tablete de uyuyor.',
+    dark: 'Koyu renkler', rtl: 'Sağdan sola', colour: 'Marka rengi', colours: { clay: 'Kiremit', blue: 'Mavi', green: 'Yeşil', plum: 'Mor' },
+    tasks: 'Deneyin', hints: ['Siparişler: birine basın, bir adım ilerletin.', 'Artı ile yeni sipariş alın.', 'Fırın: sıcaklığı değiştirin, nasıl izlediğine bakın.', 'Mesajlar: kafeye yazın.'],
   },
 };
 export const W: Record<Lang, typeof en> = { en, tr };
