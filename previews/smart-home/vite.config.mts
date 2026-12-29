@@ -23,7 +23,7 @@ export default defineConfig({
     outDir: process.env.OUT ? resolve(process.env.OUT) : resolve(repo, 'dist-preview/smart-home'),
     emptyOutDir: true,
     assetsInlineLimit: 0,
-    license: { fileName: 'THIRD-PARTY.md' },
+    license: { fileName: 'THIRD-PARTY' },
     modulePreload: { polyfill: false },
   },
 });
