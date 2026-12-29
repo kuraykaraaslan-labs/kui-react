@@ -239,6 +239,12 @@
     "category": "Molecule",
     "file": "control-tile.md"
   },
+  "time-bar": {
+    "name": "TimeBar",
+    "layer": "ui",
+    "category": "Molecule",
+    "file": "time-bar.md"
+  },
   "time-window-picker": {
     "name": "TimeWindowPicker",
     "layer": "ui",

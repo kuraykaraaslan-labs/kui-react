@@ -72,6 +72,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'confirm-dialog',    title: 'ConfirmDialog',   category: 'Molecule', abbr: 'Cf', since: '2026-10' },
       { id: 'announcement-dialog', title: 'AnnouncementDialog', category: 'Molecule', abbr: 'Ao', since: '2026-10' },
       { id: 'time-picker',       title: 'TimePicker',      category: 'Molecule', abbr: 'Tp', since: '2026-09' },
+      { id: 'time-bar',          title: 'TimeBar',         category: 'Molecule', abbr: 'Tm', since: '2026-12' },
       { id: 'time-window-picker', title: 'TimeWindowPicker', category: 'Molecule', abbr: 'Tw', since: '2026-10' },
       { id: 'time-window-select', title: 'TimeWindowSelect', category: 'Molecule', abbr: 'TW', since: '2026-10' },
       { id: 'control-tile',      title: 'ControlTile',     category: 'Molecule', abbr: 'Ct', since: '2026-10' },
