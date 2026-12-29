@@ -16,6 +16,12 @@ Picture tiles a visitor recognises their own work in, each a link that filters t
 <TopicPicker topics={topics} activeId={current} more={smallTopics} />
 ```
 
+### Nothing chosen, three topics
+
+```tsx
+<TopicPicker topics={topics.slice(0, 3)} />
+```
+
 ## Full source
 
 ```tsx

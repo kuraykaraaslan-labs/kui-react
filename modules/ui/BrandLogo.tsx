@@ -36,10 +36,8 @@ export function BrandLogo({ children, size = 'md', className, logoLight, logoDar
     const img = cn('w-auto max-w-[12rem] object-contain', IMAGE_HEIGHT[size]);
     return (
       <span className={cn('flex items-center justify-center', className)}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- an app-supplied URL on any host, not a bundled asset */}
         <img src={light} alt={alt} className={cn(img, light !== dark && 'dark:hidden')} />
         {light !== dark && (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={dark} alt={alt} className={cn(img, 'hidden dark:block')} />
         )}
       </span>

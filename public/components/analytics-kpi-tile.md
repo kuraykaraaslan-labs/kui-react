@@ -3,7 +3,7 @@
 - **id:** `analytics-kpi-tile`
 - **layer:** domain
 - **category:** Domain
-- **filePath:** `modules/domains/analytics/insights/InsightsKpiTile.tsx`
+- **filePath:** `modules/domains/common/metrics/InsightsKpiTile.tsx`
 - **status:** stable
 - **since:** 2026-11
 

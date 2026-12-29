@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-29T15:24:15.809Z",
+  "generatedAt": "2026-12-29T16:18:08.863Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -1572,7 +1572,7 @@
         "--error",
         "--success"
       ],
-      "variantCount": 1
+      "variantCount": 2
     },
     {
       "id": "alert-banner",
@@ -1868,7 +1868,7 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/CodeBlock/CodeBlock.tsx",
-      "abbr": "Cb",
+      "abbr": "Kc",
       "description": "Read-only code with syntax colours on a dark panel: docs examples, API requests and responses. Copy button on hover, optional title bar (a file name) with the language. ts/js, json, bash, python, php, yaml, sql, css and html; other languages show plain. The tokenizer has no dependency and is shared rule for rule with the WordPress docs plugin.",
       "status": "stable",
       "designTokens": [
@@ -1883,14 +1883,14 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/CodeBlock/CodeTabs.tsx",
-      "abbr": "Ct",
+      "abbr": "Xt",
       "description": "The same example in several languages, one at a time, on the CodeBlock panel: language tabs in the title bar, Copy for the shown one. The choice is remembered (localStorage) and every CodeTabs on the page follows it, so a reader picks a language once. Keyboard: the tablist pattern (arrows, Home, End).",
       "status": "stable",
       "designTokens": [
         "--border",
         "--border-focus"
       ],
-      "variantCount": 1
+      "variantCount": 2
     },
     {
       "id": "share-bar",
@@ -2270,7 +2270,7 @@
       "description": "The assistant's composer on the page itself: a large box where a visitor describes the problem in plain words, with example questions that fill it. Sending calls `onAsk` with the text; the page hands it to its AssistantLauncher, which answers in the panel, so consent, limits and the quote flow stay in one place. Enter sends, Shift+Enter breaks the line; every string from `messages`.",
       "status": "stable",
       "designTokens": [],
-      "variantCount": 1
+      "variantCount": 2
     },
     {
       "id": "assistant-launcher",
@@ -5060,7 +5060,7 @@
       "description": "Two short lists side by side, how a job is done today (crosses, muted) and with the product (ticks, primary colour). Sells the result instead of the parts; stacks on a narrow container.",
       "status": "stable",
       "designTokens": [],
-      "variantCount": 1
+      "variantCount": 2
     },
     {
       "id": "landing-topic-picker",
@@ -5072,7 +5072,7 @@
       "description": "Picture tiles a visitor recognises their own work in, each a link that filters the list below; the chosen one is marked aria-current. Six in a row on a wide container, two on a phone; smaller topics follow as chips.",
       "status": "stable",
       "designTokens": [],
-      "variantCount": 1
+      "variantCount": 2
     },
     {
       "id": "landing-quote-calculator",
@@ -5881,7 +5881,7 @@
       "name": "InsightsKpiTile",
       "layer": "domain",
       "category": "Domain",
-      "filePath": "modules/domains/analytics/insights/InsightsKpiTile.tsx",
+      "filePath": "modules/domains/common/metrics/InsightsKpiTile.tsx",
       "abbr": "IK",
       "description": "A headline number with its change against the previous period: arrow for direction, colour for good or bad (flipped for lower-is-better metrics such as average position).",
       "status": "stable",
@@ -6225,7 +6225,7 @@
       "status": "stable",
       "since": "2026-05",
       "designTokens": [],
-      "variantCount": 1
+      "variantCount": 2
     },
     {
       "id": "fintech-card-action-menu",
@@ -7804,7 +7804,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/edge/SiteEndpointView.tsx",
-      "abbr": "SE",
+      "abbr": "SX",
       "description": "A site endpoint's Site tab (an Edge or a router that announces edge): attached units, field devices it manages for them and its local endpoint as cards, then one DataTable of everything managed through it: device with its model line, kind, connection, settings (Managed, Via the router, Awaiting confirmation with the countdown), firmware, own page and status; search, Kind and Status filters, sortable columns, columns, selection and pages.",
       "status": "beta",
       "since": "2026-12",
@@ -7817,7 +7817,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/edge/AttachToSiteEndpointDrawer.tsx",
-      "abbr": "SA",
+      "abbr": "Xs",
       "description": "Attach a unit to a site endpoint in a drawer, Endpoint → Trial → Permanent: the endpoints as radio cards (Router / Edge, site, address, attached units, Seen on the same network) and Platform directly, the address and port, and What will happen (accept list, reconnect, the revert after the window). The move then runs in the same drawer. AttachToEdgeDialog is its MQ8.7 name.",
       "status": "beta",
       "since": "2026-12",
@@ -7830,7 +7830,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/edge/SiteChildPanels.tsx",
-      "abbr": "SC",
+      "abbr": "Xc",
       "description": "A field device's page when its router manages it: the \"Managed by its router\" mark with a link to the router, the settings trial banner (countdown, what changed, Confirm / Revert when the host offers them) and the side cards (own page with Open remotely, firmware without an updater, recent changes).",
       "status": "beta",
       "since": "2026-12",
@@ -8311,7 +8311,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/settings/WriteValueForm.tsx",
-      "abbr": "WV",
+      "abbr": "Wv",
       "description": "\"Write a value\" for a device that manages itself over mgmt/1: its writable points (remote: true) and the scalar settings of its sections, searchable by key, with the current value when known. A point goes through the point writer, a setting is a desired change of its section (dry run, rev, the device's trial for a connectivity section), the same two paths the Settings tab and the RPC route use. Secrets and device-only values are left out; what the viewer may not write is disabled with the reason.",
       "status": "beta",
       "since": "2026-11",

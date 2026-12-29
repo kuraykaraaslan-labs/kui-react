@@ -1136,7 +1136,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-site-endpoint-view',
       title: 'SiteEndpointView',
-      abbr: 'SE',
+      abbr: 'SX',
       since: '2026-12',
       description: 'A site endpoint\'s Site tab (an Edge or a router that announces edge): attached units, field devices it manages for them and its local endpoint as cards, then one DataTable of everything managed through it: device with its model line, kind, connection, settings (Managed, Via the router, Awaiting confirmation with the countdown), firmware, own page and status; search, Kind and Status filters, sortable columns, columns, selection and pages.',
       filePath: 'modules/domains/iot/edge/SiteEndpointView.tsx',
@@ -1149,7 +1149,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-attach-to-site-endpoint-drawer',
       title: 'AttachToSiteEndpointDrawer',
-      abbr: 'SA',
+      abbr: 'Xs',
       since: '2026-12',
       description: 'Attach a unit to a site endpoint in a drawer, Endpoint → Trial → Permanent: the endpoints as radio cards (Router / Edge, site, address, attached units, Seen on the same network) and Platform directly, the address and port, and What will happen (accept list, reconnect, the revert after the window). The move then runs in the same drawer. AttachToEdgeDialog is its MQ8.7 name.',
       filePath: 'modules/domains/iot/edge/AttachToSiteEndpointDrawer.tsx',
@@ -1161,7 +1161,7 @@ export function buildIoTPlatformEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-agent-child-bits',
       title: 'ManagedByEndpointMark · SettingsTrialBanner · AgentChildCards',
-      abbr: 'SC',
+      abbr: 'Xc',
       since: '2026-12',
       description: 'A field device\'s page when its router manages it: the "Managed by its router" mark with a link to the router, the settings trial banner (countdown, what changed, Confirm / Revert when the host offers them) and the side cards (own page with Open remotely, firmware without an updater, recent changes).',
       filePath: 'modules/domains/iot/edge/SiteChildPanels.tsx',

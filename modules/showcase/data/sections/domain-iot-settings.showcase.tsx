@@ -97,7 +97,7 @@ export function buildIoTSettingsEntries(): ShowcaseComponent[] {
     entry({
       id: 'iot-write-value-form',
       title: 'WriteValueForm',
-      abbr: 'WV',
+      abbr: 'Wv',
       description: '"Write a value" for a device that manages itself over mgmt/1: its writable points (remote: true) and the scalar settings of its sections, searchable by key, with the current value when known. A point goes through the point writer, a setting is a desired change of its section (dry run, rev, the device\'s trial for a connectivity section), the same two paths the Settings tab and the RPC route use. Secrets and device-only values are left out; what the viewer may not write is disabled with the reason.',
       filePath: 'modules/domains/iot/settings/WriteValueForm.tsx',
       usage: `<RpcConsoleView deviceId={id} writeValue={({ onWritten }) => <WriteValueForm deviceId={id} adapter={settingsAdapter} readPoints={readStatusPoints} settingsHref={(s) => settingsUrl(s)} onWritten={onWritten} />} />`,

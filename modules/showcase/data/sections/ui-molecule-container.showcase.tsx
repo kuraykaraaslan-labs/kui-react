@@ -410,6 +410,18 @@ export function PageHeader({ title, subtitle, badge, actions, className }) {
 <StatCard label="Transferred" value={38}   accent="text-info" />
 <StatCard label="Cancelled"   value={12}   accent="text-error" />`,
         },
+        {
+          title: 'Values as text',
+          layout: 'stack' as const,
+          preview: (
+            <div className="grid grid-cols-2 gap-3">
+              <StatCard label="Uptime" value="99.98 %" accent="text-success" />
+              <StatCard label="Longest wait" value="2 min 14 s" />
+            </div>
+          ),
+          code: `<StatCard label="Uptime" value="99.98 %" accent="text-success" />
+<StatCard label="Longest wait" value="2 min 14 s" />`,
+        },
       ],
     },
   ];

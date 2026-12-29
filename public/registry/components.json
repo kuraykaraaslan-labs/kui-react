@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-29T15:24:15.809Z",
+  "generatedAt": "2026-12-29T16:18:08.863Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -2543,6 +2543,10 @@
         {
           "title": "Variants",
           "code": "<StatCard label=\"Total Users\" value={1284} />\n<StatCard label=\"Active\"      value={947}  accent=\"text-success\" />\n<StatCard label=\"Transferred\" value={38}   accent=\"text-info\" />\n<StatCard label=\"Cancelled\"   value={12}   accent=\"text-error\" />"
+        },
+        {
+          "title": "Values as text",
+          "code": "<StatCard label=\"Uptime\" value=\"99.98 %\" accent=\"text-success\" />\n<StatCard label=\"Longest wait\" value=\"2 min 14 s\" />"
         }
       ],
       "status": "stable",
@@ -3102,7 +3106,7 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/CodeBlock/CodeBlock.tsx",
-      "abbr": "Cb",
+      "abbr": "Kc",
       "description": "Read-only code with syntax colours on a dark panel: docs examples, API requests and responses. Copy button on hover, optional title bar (a file name) with the language. ts/js, json, bash, python, php, yaml, sql, css and html; other languages show plain. The tokenizer has no dependency and is shared rule for rule with the WordPress docs plugin.",
       "source": "'use client';\nimport { useMemo, useState } from 'react';\nimport { cn } from '@/libs/utils/cn';\nimport { tokenize } from './highlight';\n\n// Read-only code with syntax colours (a docs example, an API response). A dark panel in both themes, a Copy button\n// that shows on hover or focus, an optional title bar (a file name) with the language. Colours come from the\n// `.kui-tok-*` classes in app/globals.css; the tokenizer (./highlight) is shared, rule for rule, with\n// kui-wordpress-saas (kui-saas-core CodeHighlight) so WordPress docs look the same.\n// Languages: ts/js, json, bash, python, php, yaml, sql, css, html/xml; anything else is shown plain.\n\ntype CodeBlockProps = {\n  code: string;\n  /** e.g. 'ts', 'json', 'bash'; unknown or empty = plain text */\n  language?: string;\n  /** a title bar above the code, e.g. a file name */\n  title?: string;\n  /** show the Copy button (default true) */\n  copyable?: boolean;\n  className?: string;\n};\n\nexport function CodeBlock({ code, language, title, copyable = true, className }: CodeBlockProps) {\n  const tokens = useMemo(() => tokenize(code, language), [code, language]);\n  const [copied, setCopied] = useState(false);\n\n  async function copy() {\n    try {\n      await navigator.clipboard.writeText(code);\n      setCopied(true);\n      setTimeout(() => setCopied(false), 1500);\n    } catch {\n      /* clipboard refused: nothing to do */\n    }\n  }\n\n  const button = copyable ? (\n    <button\n      type=\"button\"\n      onClick={copy}\n      aria-label={copied ? 'Copied' : 'Copy code'}\n      className={cn(\n        'kui-code__copy rounded-md border border-white/20 bg-white/[0.08] px-2 py-[0.1875rem] text-[0.6875rem] font-semibold leading-[1.4] text-[#e5e7eb] transition-opacity duration-150',\n        'focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus',\n        title ? 'opacity-100' : 'absolute inset-e-2 top-2 opacity-0 group-hover:opacity-100'\n      )}\n    >\n      {copied ? 'Copied' : 'Copy'}\n    </button>\n  ) : null;\n\n  return (\n    <div className={cn('kui-code group relative mb-5 overflow-hidden rounded-[0.625rem] border border-border bg-[#0b1020] text-[#e5e7eb]', className)}>\n      {title && (\n        <div className=\"flex items-center justify-between gap-3 border-b border-white/10 px-[1.125rem] py-1.5 text-xs text-[#9ca3af]\">\n          <span className=\"truncate font-mono\">{title}</span>\n          <span className=\"flex items-center gap-2\">\n            {language && <span className=\"uppercase tracking-wide\">{language}</span>}\n            {button}\n          </span>\n        </div>\n      )}\n      <pre className=\"m-0 overflow-x-auto px-[1.125rem] py-4 font-mono text-[0.8125rem] leading-[1.6]\" data-language={language || undefined}>\n        <code>\n          {tokens.map((t, i) => (t.type ? <span key={i} className={cn(`kui-tok-${t.type}`)}>{t.text}</span> : t.text))}\n        </code>\n      </pre>\n      {!title && button}\n    </div>\n  );\n}\n",
       "variants": [
@@ -3131,13 +3135,17 @@
       "layer": "ui",
       "category": "Molecule",
       "filePath": "modules/ui/CodeBlock/CodeTabs.tsx",
-      "abbr": "Ct",
+      "abbr": "Xt",
       "description": "The same example in several languages, one at a time, on the CodeBlock panel: language tabs in the title bar, Copy for the shown one. The choice is remembered (localStorage) and every CodeTabs on the page follows it, so a reader picks a language once. Keyboard: the tablist pattern (arrows, Home, End).",
       "source": "'use client';\nimport { useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';\nimport { cn } from '@/libs/utils/cn';\nimport { tokenize } from './highlight';\n\n// The same example in several languages (C | Python | Go), one at a time, on CodeBlock's dark panel: the tabs sit in\n// its title bar, the Copy button copies the shown one. The choice is remembered (localStorage `syncKey`) and every\n// CodeTabs on the page with that language follows it (a `kui-code-lang` window event), so a reader picks a language\n// once. Keyboard: the tablist pattern (arrow keys, Home, End). Shares the tokenizer and colours with CodeBlock.\n\nexport type CodeTab = {\n  /** tokenizer language, e.g. 'c', 'python', 'go'; also the key the choice is remembered by */\n  language: string;\n  /** the tab's text (default: the language) */\n  label?: string;\n  code: string;\n};\n\ntype CodeTabsProps = {\n  tabs: CodeTab[];\n  /** storage key and event scope of the remembered language (default 'kui-code-lang'); '' = not remembered */\n  syncKey?: string;\n  /** show the Copy button (default true) */\n  copyable?: boolean;\n  className?: string;\n};\n\nconst EVENT = 'kui-code-lang';\n\nfunction subscribe(onChange: () => void) {\n  window.addEventListener(EVENT, onChange);\n  window.addEventListener('storage', onChange);\n  return () => {\n    window.removeEventListener(EVENT, onChange);\n    window.removeEventListener('storage', onChange);\n  };\n}\n\nfunction read(key: string): string | null {\n  try {\n    return key ? window.localStorage.getItem(key) : null;\n  } catch {\n    return null; // storage blocked\n  }\n}\n\nexport function CodeTabs({ tabs, syncKey = 'kui-code-lang', copyable = true, className }: CodeTabsProps) {\n  const base = useId();\n  const remembered = useSyncExternalStore(subscribe, () => read(syncKey), () => null);\n  const [local, setLocal] = useState<string | null>(null);\n  const [copied, setCopied] = useState(false);\n  const refs = useRef<(HTMLButtonElement | null)[]>([]);\n\n  const indexOf = (lang: string | null) => (lang ? tabs.findIndex((t) => t.language === lang) : -1);\n  // the page-wide remembered language wins; this group's own click when storage is off or the language is not here\n  const found = indexOf(remembered) >= 0 ? indexOf(remembered) : indexOf(local);\n  const active = found >= 0 ? found : 0;\n\n  function choose(i: number, focus = false) {\n    const language = tabs[i]?.language ?? null;\n    setLocal(language);\n    if (focus) refs.current[i]?.focus();\n    if (!syncKey || !language) return;\n    try {\n      window.localStorage.setItem(syncKey, language);\n    } catch {\n      /* storage blocked: this group still switches */\n    }\n    window.dispatchEvent(new CustomEvent(EVENT, { detail: { key: syncKey, language } }));\n  }\n\n  function onKey(e: KeyboardEvent<HTMLButtonElement>, i: number) {\n    const n = tabs.length;\n    const to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;\n    if (to < 0) return;\n    e.preventDefault();\n    choose(to, true);\n  }\n\n  const current = tabs[active];\n  const tokens = useMemo(() => (current ? tokenize(current.code, current.language) : []), [current]);\n  if (!current) return null;\n\n  async function copy() {\n    try {\n      await navigator.clipboard.writeText(current.code);\n      setCopied(true);\n      setTimeout(() => setCopied(false), 1500);\n    } catch {\n      /* clipboard refused */\n    }\n  }\n\n  return (\n    <div className={cn('kui-code group relative mb-5 overflow-hidden rounded-[0.625rem] border border-border bg-[#0b1020] text-[#e5e7eb]', className)}>\n      <div className=\"flex items-center justify-between gap-3 border-b border-white/10 px-[1.125rem] py-1.5 text-xs text-[#9ca3af]\">\n        <div role=\"tablist\" aria-label=\"Language\" className=\"-ms-2 flex flex-wrap items-center gap-1\">\n          {tabs.map((t, i) => (\n            <button\n              key={t.language + i}\n              ref={(el) => {\n                refs.current[i] = el;\n              }}\n              type=\"button\"\n              role=\"tab\"\n              id={`${base}-tab-${i}`}\n              aria-selected={i === active}\n              aria-controls={`${base}-panel`}\n              tabIndex={i === active ? 0 : -1}\n              onClick={() => choose(i)}\n              onKeyDown={(e) => onKey(e, i)}\n              className={cn(\n                'rounded-md px-2 py-0.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus',\n                i === active ? 'bg-white/10 text-[#e5e7eb]' : 'hover:text-[#e5e7eb]'\n              )}\n            >\n              {t.label ?? t.language}\n            </button>\n          ))}\n        </div>\n        {copyable && (\n          <button\n            type=\"button\"\n            onClick={copy}\n            aria-label={copied ? 'Copied' : 'Copy code'}\n            className=\"kui-code__copy rounded-md border border-white/20 bg-white/[0.08] px-2 py-[0.1875rem] text-[0.6875rem] font-semibold leading-[1.4] text-[#e5e7eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus\"\n          >\n            {copied ? 'Copied' : 'Copy'}\n          </button>\n        )}\n      </div>\n      <pre\n        id={`${base}-panel`}\n        role=\"tabpanel\"\n        aria-labelledby={`${base}-tab-${active}`}\n        tabIndex={0}\n        className=\"m-0 overflow-x-auto px-[1.125rem] py-4 font-mono text-[0.8125rem] leading-[1.6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus\"\n        data-language={current.language}\n      >\n        <code>\n          {tokens.map((t, i) => (t.type ? <span key={i} className={cn(`kui-tok-${t.type}`)}>{t.text}</span> : t.text))}\n        </code>\n      </pre>\n    </div>\n  );\n}\n",
       "variants": [
         {
           "title": "C | Python | Go",
           "code": "<CodeTabs tabs={[{ language: 'c', label: 'C', code: c }, { language: 'python', label: 'Python', code: py }, { language: 'go', label: 'Go', code: go }]} />"
+        },
+        {
+          "title": "Two shells, not remembered, no Copy",
+          "code": "<CodeTabs syncKey=\"\" copyable={false} tabs={[{ language: 'bash', label: 'Linux', code: sh }, { language: 'powershell', label: 'Windows', code: ps }]} />"
         }
       ],
       "status": "stable",
@@ -3853,6 +3861,10 @@
         {
           "title": "With examples",
           "code": "<AssistantAskBox onAsk={handOver} examples={examples} note={note} />"
+        },
+        {
+          "title": "Own words, no examples",
+          "code": "<AssistantAskBox onAsk={handOver} messages={{ label: 'Describe the fault', submit: 'Find a cause' }} />"
         }
       ],
       "status": "stable",
@@ -8451,6 +8463,10 @@
         {
           "title": "Today / with us",
           "code": "<CompareLists before={{ label: 'Today', items: today }} after={{ label: 'With us', items: withUs }} />"
+        },
+        {
+          "title": "Lists of different length",
+          "code": "<CompareLists before={{ label: 'By hand', items: byHand }} after={{ label: 'Automatic', items: automatic }} />"
         }
       ],
       "status": "stable",
@@ -8469,6 +8485,10 @@
         {
           "title": "Use cases by topic",
           "code": "<TopicPicker topics={topics} activeId={current} more={smallTopics} />"
+        },
+        {
+          "title": "Nothing chosen, three topics",
+          "code": "<TopicPicker topics={topics.slice(0, 3)} />"
         }
       ],
       "status": "stable",
@@ -9867,7 +9887,7 @@
       "name": "InsightsKpiTile",
       "layer": "domain",
       "category": "Domain",
-      "filePath": "modules/domains/analytics/insights/InsightsKpiTile.tsx",
+      "filePath": "modules/domains/common/metrics/InsightsKpiTile.tsx",
       "abbr": "IK",
       "description": "A headline number with its change against the previous period: arrow for direction, colour for good or bad (flipped for lower-is-better metrics such as average position).",
       "source": "<InsightsKpiTile label=\"Clicks\" value=\"1,912\" delta={{ change: 0.18, good: true }} deltaText=\"+18%\" caption=\"vs previous period\" />",
@@ -10513,6 +10533,10 @@
         {
           "title": "Three thresholds",
           "code": "<CardLimitMeter spent={920} limit={3000} currency=\"USD\" />"
+        },
+        {
+          "title": "Nothing spent yet, another currency",
+          "code": "<CardLimitMeter spent={0} limit={1500} currency=\"EUR\" label=\"New card\" />"
         }
       ],
       "status": "stable",
@@ -13366,7 +13390,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/edge/SiteEndpointView.tsx",
-      "abbr": "SE",
+      "abbr": "SX",
       "description": "A site endpoint's Site tab (an Edge or a router that announces edge): attached units, field devices it manages for them and its local endpoint as cards, then one DataTable of everything managed through it: device with its model line, kind, connection, settings (Managed, Via the router, Awaiting confirmation with the countdown), firmware, own page and status; search, Kind and Status filters, sortable columns, columns, selection and pages.",
       "source": "<SiteEndpointView overview={site.overview} rows={site.rows} endpointKind=\"router\" deviceHref={(r) => `/iot/devices/${r.deviceId}`} onOpenPage={openRemote} onDetach={openDetach} />",
       "variants": [
@@ -13389,7 +13413,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/edge/AttachToSiteEndpointDrawer.tsx",
-      "abbr": "SA",
+      "abbr": "Xs",
       "description": "Attach a unit to a site endpoint in a drawer, Endpoint → Trial → Permanent: the endpoints as radio cards (Router / Edge, site, address, attached units, Seen on the same network) and Platform directly, the address and port, and What will happen (accept list, reconnect, the revert after the window). The move then runs in the same drawer. AttachToEdgeDialog is its MQ8.7 name.",
       "source": "<AttachToSiteEndpointDrawer open={open} unitName={unit.serial} edges={endpoints} currentLink={state.link} move={state.move} onSubmit={attach} onDetach={detach} onCancel={close} />",
       "variants": [
@@ -13408,7 +13432,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/edge/SiteChildPanels.tsx",
-      "abbr": "SC",
+      "abbr": "Xc",
       "description": "A field device's page when its router manages it: the \"Managed by its router\" mark with a link to the router, the settings trial banner (countdown, what changed, Confirm / Revert when the host offers them) and the side cards (own page with Open remotely, firmware without an updater, recent changes).",
       "source": "<ManagedByEndpointMark agent={agent} endpointHref={href} />\n<SettingsTrialBanner trial={trial} endpointName={agent.endpointName} />\n<AgentChildCards ownPage={page} onOpenRemotely={open} firmware=\"no_updater\" changes={changes} />",
       "variants": [
@@ -14283,7 +14307,7 @@
       "layer": "domain",
       "category": "Domain",
       "filePath": "modules/domains/iot/settings/WriteValueForm.tsx",
-      "abbr": "WV",
+      "abbr": "Wv",
       "description": "\"Write a value\" for a device that manages itself over mgmt/1: its writable points (remote: true) and the scalar settings of its sections, searchable by key, with the current value when known. A point goes through the point writer, a setting is a desired change of its section (dry run, rev, the device's trial for a connectivity section), the same two paths the Settings tab and the RPC route use. Secrets and device-only values are left out; what the viewer may not write is disabled with the reason.",
       "source": "<RpcConsoleView deviceId={id} writeValue={({ onWritten }) => <WriteValueForm deviceId={id} adapter={settingsAdapter} readPoints={readStatusPoints} settingsHref={(s) => settingsUrl(s)} onWritten={onWritten} />} />",
       "variants": [

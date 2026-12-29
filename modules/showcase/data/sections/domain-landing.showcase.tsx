@@ -1055,6 +1055,17 @@ function Nav() {
           ),
           code: `<CompareLists before={{ label: 'Today', items: today }} after={{ label: 'With us', items: withUs }} />`,
         },
+        {
+          title: 'Lists of different length',
+          preview: (
+            <CompareLists
+              className="max-w-2xl"
+              before={{ label: 'By hand', items: ['Two people, one day a month'] }}
+              after={{ label: 'Automatic', items: ['A report every morning', 'Sent to whoever needs it', 'With the days that stood out'] }}
+            />
+          ),
+          code: `<CompareLists before={{ label: 'By hand', items: byHand }} after={{ label: 'Automatic', items: automatic }} />`,
+        },
       ],
     },
     {
@@ -1072,6 +1083,12 @@ function Nav() {
           layout: 'stack' as const,
           preview: <TopicPicker topics={PICKER_TOPICS} activeId="water" moreLabel="More" more={[{ label: 'Smart parking', href: '?topic=parking' }, { label: 'Vehicle tracking', href: '?topic=vehicles' }, { label: 'All', href: '?' }]} />,
           code: `<TopicPicker topics={topics} activeId={current} more={smallTopics} />`,
+        },
+        {
+          title: 'Nothing chosen, three topics',
+          layout: 'stack' as const,
+          preview: <TopicPicker topics={PICKER_TOPICS.slice(0, 3)} />,
+          code: `<TopicPicker topics={topics.slice(0, 3)} />`,
         },
       ],
     },

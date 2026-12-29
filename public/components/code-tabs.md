@@ -21,6 +21,12 @@ The same example in several languages, one at a time, on the CodeBlock panel: la
 <CodeTabs tabs={[{ language: 'c', label: 'C', code: c }, { language: 'python', label: 'Python', code: py }, { language: 'go', label: 'Go', code: go }]} />
 ```
 
+### Two shells, not remembered, no Copy
+
+```tsx
+<CodeTabs syncKey="" copyable={false} tabs={[{ language: 'bash', label: 'Linux', code: sh }, { language: 'powershell', label: 'Windows', code: ps }]} />
+```
+
 ## Full source
 
 ```tsx

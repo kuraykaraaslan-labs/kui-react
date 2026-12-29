@@ -17,6 +17,12 @@ Progress bar showing spend vs. limit. Color shifts at warning + over-limit thres
 <CardLimitMeter spent={920} limit={3000} currency="USD" />
 ```
 
+### Nothing spent yet, another currency
+
+```tsx
+<CardLimitMeter spent={0} limit={1500} currency="EUR" label="New card" />
+```
+
 ## Full source
 
 ```tsx

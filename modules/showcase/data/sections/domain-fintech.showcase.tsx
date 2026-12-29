@@ -530,6 +530,12 @@ export function buildFintechDomainData(): ShowcaseComponent[] {
           ),
           code: `<CardLimitMeter spent={920} limit={3000} currency="USD" />`,
         },
+        {
+          title: 'Nothing spent yet, another currency',
+          layout: 'stack',
+          preview: <CardLimitMeter spent={0} limit={1500} currency="EUR" label="New card" className="max-w-xs" />,
+          code: `<CardLimitMeter spent={0} limit={1500} currency="EUR" label="New card" />`,
+        },
       ],
     },
     {

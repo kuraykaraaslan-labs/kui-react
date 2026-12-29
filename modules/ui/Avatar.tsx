@@ -52,7 +52,6 @@ export function Avatar({
   const sizeClass = sizeMap[size];
 
   const inner = src ? (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={name}

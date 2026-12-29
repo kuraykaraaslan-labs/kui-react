@@ -16,6 +16,12 @@ The assistant's composer on the page itself: a large box where a visitor describ
 <AssistantAskBox onAsk={handOver} examples={examples} note={note} />
 ```
 
+### Own words, no examples
+
+```tsx
+<AssistantAskBox onAsk={handOver} messages={{ label: 'Describe the fault', submit: 'Find a cause' }} />
+```
+
 ## Full source
 
 ```tsx

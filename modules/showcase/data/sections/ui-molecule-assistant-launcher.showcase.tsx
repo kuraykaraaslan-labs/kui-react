@@ -344,6 +344,17 @@ export function buildAssistantLauncherData(): ShowcaseComponent[] {
           ),
           code: `<AssistantAskBox onAsk={handOver} examples={examples} note={note} />`,
         },
+        {
+          title: 'Own words, no examples',
+          preview: (
+            <AssistantAskBox
+              className="max-w-xl"
+              onAsk={() => {}}
+              messages={{ label: 'Describe the fault', placeholder: 'What stopped, and since when?', submit: 'Find a cause' }}
+            />
+          ),
+          code: `<AssistantAskBox onAsk={handOver} messages={{ label: 'Describe the fault', submit: 'Find a cause' }} />`,
+        },
       ],
     },
     {

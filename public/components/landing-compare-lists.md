@@ -16,6 +16,12 @@ Two short lists side by side, how a job is done today (crosses, muted) and with 
 <CompareLists before={{ label: 'Today', items: today }} after={{ label: 'With us', items: withUs }} />
 ```
 
+### Lists of different length
+
+```tsx
+<CompareLists before={{ label: 'By hand', items: byHand }} after={{ label: 'Automatic', items: automatic }} />
+```
+
 ## Full source
 
 ```tsx

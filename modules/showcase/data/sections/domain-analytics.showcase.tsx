@@ -179,7 +179,7 @@ export function buildAnalyticsDomainData(): ShowcaseComponent[] {
       category: 'Domain',
       abbr: 'IK',
       description: 'A headline number with its change against the previous period: arrow for direction, colour for good or bad (flipped for lower-is-better metrics such as average position).',
-      filePath: 'modules/domains/analytics/insights/InsightsKpiTile.tsx',
+      filePath: 'modules/domains/common/metrics/InsightsKpiTile.tsx',
       sourceCode: `<InsightsKpiTile label="Clicks" value="1,912" delta={{ change: 0.18, good: true }} deltaText="+18%" caption="vs previous period" />`,
       variants: [
         {

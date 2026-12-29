@@ -394,7 +394,7 @@ export function RestrictedMark({ label = 'Restricted', variant = 'inline', showL
       id: 'code-block',
       title: 'CodeBlock',
       category: 'Molecule',
-      abbr: 'Cb',
+      abbr: 'Kc',
       description: 'Read-only code with syntax colours on a dark panel: docs examples, API requests and responses. Copy button on hover, optional title bar (a file name) with the language. ts/js, json, bash, python, php, yaml, sql, css and html; other languages show plain. The tokenizer has no dependency and is shared rule for rule with the WordPress docs plugin.',
       filePath: 'modules/ui/CodeBlock/CodeBlock.tsx',
       sourceCode: `'use client';
@@ -491,7 +491,7 @@ export function CodeBlock({ code, language, title, copyable = true, className }:
       id: 'code-tabs',
       title: 'CodeTabs',
       category: 'Molecule',
-      abbr: 'Ct',
+      abbr: 'Xt',
       description: 'The same example in several languages, one at a time, on the CodeBlock panel: language tabs in the title bar, Copy for the shown one. The choice is remembered (localStorage) and every CodeTabs on the page follows it, so a reader picks a language once. Keyboard: the tablist pattern (arrows, Home, End).',
       filePath: 'modules/ui/CodeBlock/CodeTabs.tsx',
       sourceCode: `'use client';
@@ -654,6 +654,21 @@ export function CodeTabs({ tabs, syncKey = 'kui-code-lang', copyable = true, cla
             />
           ),
           code: `<CodeTabs tabs={[{ language: 'c', label: 'C', code: c }, { language: 'python', label: 'Python', code: py }, { language: 'go', label: 'Go', code: go }]} />`,
+        },
+        {
+          title: 'Two shells, not remembered, no Copy',
+          layout: 'stack' as const,
+          preview: (
+            <CodeTabs
+              syncKey=""
+              copyable={false}
+              tabs={[
+                { language: 'bash', label: 'Linux', code: 'export API_KEY=demo\ncurl https://example.com/api/devices' },
+                { language: 'powershell', label: 'Windows', code: "$env:API_KEY = 'demo'\nInvoke-RestMethod https://example.com/api/devices" },
+              ]}
+            />
+          ),
+          code: `<CodeTabs syncKey="" copyable={false} tabs={[{ language: 'bash', label: 'Linux', code: sh }, { language: 'powershell', label: 'Windows', code: ps }]} />`,
         },
       ],
     },

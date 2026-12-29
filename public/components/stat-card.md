@@ -25,6 +25,13 @@ Compact metric display card with value, label, and optional accent color.
 <StatCard label="Cancelled"   value={12}   accent="text-error" />
 ```
 
+### Values as text
+
+```tsx
+<StatCard label="Uptime" value="99.98 %" accent="text-success" />
+<StatCard label="Longest wait" value="2 min 14 s" />
+```
+
 ## Full source
 
 ```tsx
