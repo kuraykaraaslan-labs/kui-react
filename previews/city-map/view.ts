@@ -2,7 +2,8 @@
 import type { City, DistrictId, P } from './city';
 import type { Display, Measure } from './measures';
 import type { Data, Layer, PlaceLayer } from './layers';
-import type { Clock, Day, Halt, Vehicle } from './transit';
+import type { TimeBarClock } from '@/modules/ui/TimeBar';
+import type { Day, Halt, Vehicle } from './transit';
 import type { Phones } from './phones';
 
 export type Mode = 'uses' | 'metro' | 'school' | 'density';
@@ -11,11 +12,11 @@ export type Show = { measure: Measure; as: Display };
 export type Tint = 'line' | 'full' | 'late';
 export const TINTS: Tint[] = ['line', 'full', 'late'];
 /** The vehicles on their way: whose day, at what time, in which colours, and what is looked at: a line by its number, and on it a trip or a stop. */
-export type Run = { day: Day; clock: Clock; tint: Tint; line?: number; trip?: number; stop?: number };
+export type Run = { day: Day; clock: TimeBarClock; tint: Tint; line?: number; trip?: number; stop?: number };
 /** What is pressed: a line by its name, one of its vehicles or one of its stops. */
 export type Pick = { line: string; trip?: number; stop?: number };
 /** The phones the masts count, at what time, as heat or as the ground of each mast, and the mast that is looked at. */
-export type Signal = { phones: Phones; clock: Clock; as: 'heat' | 'areas'; mast?: number };
+export type Signal = { phones: Phones; clock: TimeBarClock; as: 'heat' | 'areas'; mast?: number };
 /** The small card at the pointer: a name, a few facts, and what a press does. */
 export type Say = { title: string; lines?: string[]; press?: string };
 /** Fine, to watch, bad: of how full and how late. */

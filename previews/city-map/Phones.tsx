@@ -5,10 +5,9 @@ import { createPortal } from 'react-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDrawPolygon, faFire, faTowerCell, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
-import { DayCurve, TimeBar, useClock } from './Clock';
+import { formatMinutes, TimeBar, TimeCurve, useTimeBar } from '@/modules/ui/TimeBar';
 import { RAMP } from './measures';
 import { countsAt, QUARTER, topDensity, type Phones as Counted } from './phones';
-import { hour } from './transit';
 import { TINT, type Signal } from './view';
 import type { Lang, W } from './words';
 
@@ -19,8 +18,8 @@ const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring
 
 type Props = { w: (typeof W)[Lang]; phones: Counted; number: Intl.NumberFormat; /** Over the map, once it stands. */ bar: HTMLElement | null; listen: (signal?: Signal) => void; mast?: number; onMast: (mast?: number) => void };
 export function Phones({ w, phones, number, bar, listen, mast, onMast }: Props) {
-  const watch = useClock({ start: START, paces: PACES, from: 0, to: 1440 });
-  const { clock, minute } = watch;
+  const watch = useTimeBar({ start: START, paces: PACES.map((rate, i) => ({ rate, label: w.paces[i] })), defaultPace: 1, autoPlay: true });
+  const { clock, value: minute } = watch;
   const [as, setAs] = useState<Signal['as']>('heat');
   useEffect(() => { listen({ phones, clock, as, mast }); }, [listen, phones, clock, as, mast]);
   useEffect(() => () => listen(undefined), [listen]);
@@ -43,7 +42,7 @@ export function Phones({ w, phones, number, bar, listen, mast, onMast }: Props) 
             <p className="mt-1 flex justify-between tabular-nums"><span>{as === 'areas' ? 0 : w.few}</span><span>{as === 'areas' ? n(top) : w.many}</span></p>
             <p className="text-text-secondary">{w.sameScale}</p>
           </div>
-          <TimeBar w={w} watch={watch} values={phones.all} step={QUARTER} say={(v) => w.connected(number.format(v))} />
+          <TimeBar className="pointer-events-auto bg-surface-raised/95 shadow-sm" {...watch.bar} messages={{ label: w.time, play: w.play, pause: w.pause, time: w.time, pace: w.pace }} values={phones.all} valueEvery={QUARTER} formatValue={(v) => w.connected(number.format(v))} />
         </div>, bar)}
 
       <section className="space-y-4" aria-labelledby="phones">
@@ -55,12 +54,12 @@ export function Phones({ w, phones, number, bar, listen, mast, onMast }: Props) 
               <button type="button" aria-label={w.closeMast} onClick={() => onMast(undefined)} className={cn('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-surface-overlay hover:text-text-primary', ring)}><FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" aria-hidden="true" /></button>
             </div>
             <p className="flex items-baseline gap-2"><span className="text-3xl font-semibold tabular-nums">{n(now[mast])}</span><span className="text-sm text-text-secondary">{w.phonesNow}</span></p>
-            <DayCurve watch={watch} values={own} step={QUARTER} say={(v) => w.connected(number.format(v))} label={w.mastDay} />
+            <TimeCurve value={minute} onChange={watch.bar.onChange} values={own} valueEvery={QUARTER} formatValue={(v) => w.connected(number.format(v))} label={w.mastDay} />
             <dl className="space-y-1 text-sm">
               {([
                 [w.perHectare, n(now[mast] / phones.masts[mast].hectares)],
-                [w.busiestAt, `${hour(phones.most[mast] * QUARTER)} · ${n(phones.counts[phones.most[mast]][mast])}`],
-                [w.quietestAt, `${hour(phones.least[mast] * QUARTER)} · ${n(phones.counts[phones.least[mast]][mast])}`],
+                [w.busiestAt, `${formatMinutes(phones.most[mast] * QUARTER)} · ${n(phones.counts[phones.most[mast]][mast])}`],
+                [w.quietestAt, `${formatMinutes(phones.least[mast] * QUARTER)} · ${n(phones.counts[phones.least[mast]][mast])}`],
               ] as const).map(([label, value]) => <div key={label} className="flex justify-between gap-2"><dt className="text-text-secondary">{label}</dt><dd className="font-medium tabular-nums">{value}</dd></div>)}
             </dl>
           </div>

@@ -14,7 +14,8 @@ import { DISPLAYS, MEASURES, PER_DOT, perHectare, RAMP, topOf, type Display, typ
 import { Phones } from './Phones';
 import { buildPhones, countsAt, QUARTER } from './phones';
 import { Transit } from './Transit';
-import { calls, hour, nextStop, PLACES, roadsOf, stopNames } from './transit';
+import { formatMinutes } from '@/modules/ui/TimeBar';
+import { calls, nextStop, PLACES, roadsOf, stopNames } from './transit';
 import { TINT, type CityView, type Colours, type MapModule, type Mode, type Pick, type Run, type Show, type Signal } from './view';
 import { PAGES, W, type Lang, type Page } from './words';
 
@@ -115,7 +116,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
             `${w.stopNames[road.kind]} · ${halt.line}`, ...next.map((c) => { const { id } = now!.day.lines[c.line], names = stops[id]; return w.leaves(id, c.way ? names[0] : names[names.length - 1], w.wait(Math.round(c.wait))); }),
           ] };
         },
-        sayMast: (i, all, minute) => ({ title: w.mast(i + 1, w.names[all.masts[i].district]), lines: [w.connected(number.format(Math.round(countsAt(all, minute)[i]))), `${w.busiestAt}: ${hour(all.most[i] * QUARTER)}`], press: w.press.mast }),
+        sayMast: (i, all, minute) => ({ title: w.mast(i + 1, w.names[all.masts[i].district]), lines: [w.connected(number.format(Math.round(countsAt(all, minute)[i]))), `${w.busiestAt}: ${formatMinutes(all.most[i] * QUARTER)}`], press: w.press.mast }),
         onPick: (next) => { setPick(next); if (next) setState((s) => ({ ...s, page: 'transit' })); },
         onMast: (next) => { setMast(next); if (next !== undefined) setState((s) => ({ ...s, page: 'phones' })); },
         onDistrict: (district) => setState((s) => ({ ...s, page: 'district', district })), onPlace: (at) => place.current(at),

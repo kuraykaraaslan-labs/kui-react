@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCity } from './city';
 import { away, buildData } from './layers';
-import { buildDay, calls, DAWN, DUSK, every, farAt, figures, hour, minuteOf, nextStop, PLACES, pointAt, roadsOf, stopNames, vehicles } from './transit';
+import { buildDay, calls, DAWN, every, farAt, figures, nextStop, PLACES, pointAt, roadsOf, stopNames, vehicles } from './transit';
 
 const city = buildCity(), data = buildData(city), day = buildDay(city, data);
 describe('a day of public transport', () => {
@@ -56,11 +56,5 @@ describe('a day of public transport', () => {
     expect(nextStop(t, (t.leave[1] + t.arrive[2]) / 2)).toBe(2); expect(nextStop(t, t.arrive[2])).toBe(2); expect(nextStop(t, 0)).toBeUndefined();
     const names = Object.fromEntries(city.districts.map((d) => [d.id, d.id])) as Record<(typeof city.districts)[number]['id'], string>;
     for (const r of roadsOf(data)) expect(new Set(stopNames(city, r, names)).size, r.id).toBe(r.stops.length);
-  });
-  it('the clock stands, runs and begins again', () => {
-    expect(minuteOf({ minute: 480, since: 0, rate: 0 }, 9000)).toBe(480);
-    expect(minuteOf({ minute: 480, since: 1000, rate: 2 }, 6000)).toBe(490);
-    expect(minuteOf({ minute: DUSK - 1, since: 0, rate: 1 }, 2000)).toBe(DAWN + 1);
-    expect(hour(485.9)).toBe('08:05');
   });
 });

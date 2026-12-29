@@ -217,8 +217,3 @@ function apart(day: Day, front: Trip, far: number, minute: number): number {
   const x = (far - at[i]) / (at[i + 1] - at[i]);
   return minute - (x <= 0 ? front.leave[i] : front.leave[i] + x * (front.arrive[i + 1] - front.leave[i]));
 }
-
-/** A clock that can stand, run at any pace and be moved; it begins again at the end of the day. */
-export type Clock = { minute: number; since: number; /** Minutes of the city in a second. */ rate: number };
-export const minuteOf = (c: Clock, now: number, from = DAWN, to = DUSK) => { const span = to - from; return from + ((((c.minute - from + (Math.max(0, now - c.since) / 1000) * c.rate) % span) + span) % span); };
-export const hour = (minute: number) => { const m = Math.floor(minute); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };

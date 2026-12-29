@@ -98,12 +98,12 @@ describe('the city map preview', () => {
     expect(f.view.setTransit.mock.lastCall?.[0]).toBeUndefined();
     await menu('Transit in motion');
     const run = () => f.view.setTransit.mock.lastCall![0]!;
-    expect(run().clock.rate).toBeGreaterThan(0);
+    await waitFor(() => expect(run().clock.rate).toBeGreaterThan(0));
     expect(f.view.setLayers).toHaveBeenLastCalledWith(['metro', 'tram', 'bus']);
     await userEvent.click(button('Pause'));
     expect(run().clock.rate).toBe(0);
     fireEvent.change(screen.getByRole('slider', { name: 'Time of day' }), { target: { value: '1070' } });
-    expect(run().clock.minute).toBe(1070);
+    expect(run().clock.value).toBe(1070);
     expect(screen.getByText('17:50')).toBeInTheDocument();
     await userEvent.click(button('How full'));
     expect(run().tint).toBe('full');
@@ -137,10 +137,10 @@ describe('the city map preview', () => {
     const signal = () => f.view.setSignal.mock.lastCall![0]!;
     expect(signal()).toMatchObject({ as: 'heat', mast: undefined });
     expect(f.view.setLayers).toHaveBeenLastCalledWith(['mast']);
-    await userEvent.click(button('Pause'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Pause' }));
     fireEvent.change(screen.getByRole('slider', { name: 'Time of day' }), { target: { value: '720' } });
     await userEvent.click(button('By mast'));
-    expect(signal()).toMatchObject({ as: 'areas', clock: { minute: 720, rate: 0 } });
+    expect(signal()).toMatchObject({ as: 'areas', clock: { value: 720, rate: 0 } });
     const card = f.options().sayMast(4, signal().phones, 720);
     expect(card.title).toMatch(/^Mast 5, /); expect(card.lines![0]).toMatch(/^[\d,]+ phones$/);
     act(() => f.options().onMast(4));

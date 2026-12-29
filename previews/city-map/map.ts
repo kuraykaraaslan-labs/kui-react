@@ -19,7 +19,8 @@ import { LINES, metroWith, PARKS, RIVER, riverAt, RX, RY, round, STATIONS, type 
 import { PLACE_LAYERS, type Layer } from './layers';
 import { BUBBLE, cells, COLUMN, dots, perHectare, RAMP, valueOf, type Display } from './measures';
 import { countsAt, mastAt, QUARTERS, spread as spreadOf, squares, topDensity, type Squares } from './phones';
-import { farAt, fullness, lateness, minuteOf, pointAt, roadsOf, vehicles, type Halt, type Kind, type Vehicle } from './transit';
+import { timeAt } from '@/modules/ui/TimeBar';
+import { farAt, fullness, lateness, pointAt, roadsOf, vehicles, type Halt, type Kind, type Vehicle } from './transit';
 import { STATES, TINT, type CityView, type Mode, type Run, type Say, type Show, type Signal, type ViewOptions } from './view';
 
 /** The city lies where the equator meets the first meridian: open sea, so nobody takes it for a real place. */
@@ -380,7 +381,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   };
   function drive() {
     if (!run) return;
-    const { day, clock } = run, minute = minuteOf(clock, performance.now()), metre = grain();
+    const { day, clock } = run, minute = timeAt(clock, performance.now()), metre = grain();
     fleet = vehicles(day, minute).slice(0, FLEET);
     // The line that is looked at on top.
     if (run.line !== undefined) fleet.sort((a, b) => Number(a.line === run!.line) - Number(b.line === run!.line));
@@ -412,7 +413,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   /** The phones at this minute: every mast's count over its own ground, softened; the same colours at every hour. */
   function glow() {
     if (!signal) return;
-    const { phones, clock, as } = signal, counts = countsAt(phones, minuteOf(clock, performance.now(), 0, 1440));
+    const { phones, clock, as } = signal, counts = countsAt(phones, timeAt(clock, performance.now()));
     painted = performance.now();
     if (as === 'areas') {
       heat.removeLayer('phones');
@@ -472,7 +473,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   function follow() {
     const v = fleet.find((x) => x.trip === over);
     if (!v || !run) { hush(); return; }
-    hang(options.sayVehicle(v, run.day, minuteOf(run.clock, performance.now())), onScreen(to3(v.at)));
+    hang(options.sayVehicle(v, run.day, timeAt(run.clock, performance.now())), onScreen(to3(v.at)));
   }
 
   // The camera: a map is dragged with the first button or one finger, and turned with the second or two.
@@ -547,13 +548,13 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
       const spot = groundAt();
       if (!spot || Math.hypot(spot[0] / RX, spot[1] / RY) > 1) return undefined;
       const mast = mastAt(signal.phones.masts, spot);
-      const say = () => hang(options.sayMast(mast, signal!.phones, minuteOf(signal!.clock, performance.now(), 0, 1440)), at);
+      const say = () => hang(options.sayMast(mast, signal!.phones, timeAt(signal!.clock, performance.now())), at);
       say(); said = { signal: say };
       return () => options.onMast(mast);
     }
     const { v, h } = near(at, within);
     if (v) { over = v.trip; follow(); const pick = { line: run!.day.lines[v.line].id, trip: v.trip }; return () => options.onPick(pick); }
-    if (h) { hang(options.sayStop(h, run && { day: run.day, minute: minuteOf(run.clock, performance.now()) }), onScreen(to3(h.at))); return () => options.onPick({ line: h.line, stop: h.stop }); }
+    if (h) { hang(options.sayStop(h, run && { day: run.day, minute: timeAt(run.clock, performance.now()) }), onScreen(to3(h.at))); return () => options.onPick({ line: h.line, stop: h.stop }); }
     const on = show && show.as !== 'heat' && show.as !== 'dots' ? [show.as as string] : [];
     on.push(...(['traffic', 'bike', 'bus', 'tram', 'metro', ...PLACE_LAYERS] as Layer[]).filter((id) => layers.includes(id)));
     const hit = on.length ? find(on) : undefined, fact = hit && facts.get(hit.layerId)?.get(hit.featureId);

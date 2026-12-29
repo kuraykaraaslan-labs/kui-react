@@ -6,10 +6,10 @@ import { createPortal } from 'react-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBus, faTrainSubway, faTrainTram, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
+import { formatMinutes, TimeBar, useTimeBar } from '@/modules/ui/TimeBar';
 import type { City } from './city';
-import { TimeBar, useClock } from './Clock';
 import type { Data } from './layers';
-import { buildDay, calls, DAWN, DUSK, every, farAt, figures, fullness, hour, nextStop, PLACES, vehicles, type Day, type Kind } from './transit';
+import { buildDay, calls, DAWN, DUSK, every, farAt, figures, fullness, nextStop, PLACES, vehicles, type Day, type Kind } from './transit';
 import { STATES, TINT, TINTS, type Pick as Picked, type Run, type Tint } from './view';
 import type { Lang, W } from './words';
 
@@ -25,8 +25,8 @@ type Props = { w: (typeof W)[Lang]; city: City; data: Data; number: Intl.NumberF
 
 export function Transit({ w, city, data, number, bar, drive, stops, pick, onPick }: Props) {
   const day = useMemo(() => buildDay(city, data), [city, data]);
-  const watch = useClock({ start: START, paces: PACES, from: DAWN, to: DUSK });
-  const { clock, minute } = watch;
+  const watch = useTimeBar({ start: START, paces: PACES.map((rate, i) => ({ rate, label: w.paces[i] })), defaultPace: 1, autoPlay: true, from: DAWN, to: DUSK });
+  const { clock, value: minute } = watch;
   const [tint, setTint] = useState<Tint>('line');
   const chosen = pick ? day.lines.findIndex((l) => l.id === pick.line) : -1;
   const trip = pick?.trip, stop = pick?.stop;
@@ -52,7 +52,7 @@ export function Transit({ w, city, data, number, bar, drive, stops, pick, onPick
               {w.steps[tint].map((text, i) => <li key={text} className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: STATES[i] }} />{text}</li>)}
             </ul>
           )}
-          <TimeBar w={w} watch={watch} values={day.aboard} step={5} say={(v) => w.aboardAt(number.format(v))} />
+          <TimeBar className="pointer-events-auto bg-surface-raised/95 shadow-sm" {...watch.bar} messages={{ label: w.time, play: w.play, pause: w.pause, time: w.time, pace: w.pace }} values={day.aboard} valueEvery={5} formatValue={(v) => w.aboardAt(number.format(v))} />
         </div>, bar)}
 
       <section className="space-y-4" aria-labelledby="transit">
@@ -149,7 +149,7 @@ function Ride({ w, day, trip, minute, number, stops, onPick }: Detail & { trip: 
               {i < names.length - 1 && <span className={cn('absolute start-[0.5rem] top-1/2 h-full w-0.5 -translate-x-1/2', i < from && 'opacity-40')} style={{ background: colour }} aria-hidden="true" />}
               <span className="relative inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-2 bg-surface-base" style={{ borderColor: colour }} aria-hidden="true">{here && i === next && <span className="h-1.5 w-1.5 rounded-full" style={{ background: colour }} />}</span>
               <span className={cn('min-w-0 flex-1 truncate', i === next && 'font-semibold')}>{name}</span>
-              <span className="tabular-nums">{hour(t.arrive[i])}</span>
+              <span className="tabular-nums">{formatMinutes(t.arrive[i])}</span>
             </li>
           ))}
         </ol>
@@ -206,7 +206,7 @@ function Traces({ w, day, line, minute, ends }: { w: Props['w']; day: Day; line:
       <figcaption className="text-xs font-medium">{w.diagram}</figcaption>
       <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">{[ends[1], ends[0]].map((name, i) => <li key={i} className="flex items-center gap-1.5"><span className="h-0.5 w-4" style={{ background: INK[i] }} />{w.towards(name)}</li>)}</ul>
       <p className="mt-2 truncate text-xs text-text-secondary" aria-hidden="true">{ends[0]}</p>
-      <svg viewBox={`0 0 ${WIDE} ${HIGH}`} className="my-1 block w-full overflow-hidden" role="img" aria-label={`${w.diagram}: ${w.ends(...ends)}, ${hour(Math.max(DAWN, from))}–${hour(minute + AFTER)}`}>
+      <svg viewBox={`0 0 ${WIDE} ${HIGH}`} className="my-1 block w-full overflow-hidden" role="img" aria-label={`${w.diagram}: ${w.ends(...ends)}, ${formatMinutes(Math.max(DAWN, from))}–${formatMinutes(minute + AFTER)}`}>
         {ways[0].at.map((far) => <line key={far} x1="0" x2={WIDE} y1={y(0, far)} y2={y(0, far)} style={{ stroke: 'var(--border)' }} strokeWidth="1" />)}
         {traces.map((t) => <polyline key={t.i} points={t.d} fill="none" style={{ stroke: INK[t.way] }} strokeWidth="1.75" strokeLinejoin="round" />)}
         <rect x={x(minute)} y="0" width={WIDE} height={HIGH} style={{ fill: 'var(--surface-raised)' }} opacity="0.65" />
@@ -215,7 +215,7 @@ function Traces({ w, day, line, minute, ends }: { w: Props['w']; day: Day; line:
       </svg>
       <p className="truncate text-xs text-text-secondary" aria-hidden="true">{ends[1]}</p>
       <div className="relative mt-1 h-4 text-[0.625rem] text-text-secondary" aria-hidden="true">
-        {ticks.filter((m) => Math.abs(m - minute) > 6).map((m) => <span key={m} className="absolute -translate-x-1/2 tabular-nums" style={{ left: `${Math.max(5, Math.min(95, ((m - from) / span) * 100))}%` }}>{hour(m)}</span>)}
+        {ticks.filter((m) => Math.abs(m - minute) > 6).map((m) => <span key={m} className="absolute -translate-x-1/2 tabular-nums" style={{ left: `${Math.max(5, Math.min(95, ((m - from) / span) * 100))}%` }}>{formatMinutes(m)}</span>)}
         <span className="absolute -translate-x-1/2 font-medium text-text-primary" style={{ left: `${(BEFORE / span) * 100}%` }}>{w.nowMark}</span>
       </div>
       <p className="mt-1 text-xs text-text-secondary">{w.diagramText}</p>
