@@ -153,6 +153,7 @@ Stateless or locally-stateful primitive components. No business logic, no extern
 | Popconfirm | `Popconfirm.tsx` | **Deprecated for confirmations** (use ConfirmDialog): `trigger`, `title`, `description`, `danger`, `onConfirm`, `onCancel` |
 | TypedConfirmDialog | `TypedConfirmDialog.tsx` | **Deprecated**: thin wrapper over ConfirmDialog `phrase`. `open`, `title`, `phrase`, `label`, `confirmLabel`, `danger`, `busy`, `onConfirm`, `onCancel` |
 | RangeSlider | `RangeSlider.tsx` | `value`/`onChange`, `range` (single or `[min,max]`), `min`, `max`, `step` |
+| TimeBar / TimeCurve | `TimeBar.tsx` | Play, pause and move through time with a value's curve as the slider: `value`/`onChange`, `playing`/`onPlayingChange`, `paces`/`pace`/`onPaceChange`, `from`, `to`, `values` + `valueEvery`, `formatTime`, `formatValue`, `tickEvery`, `messages`; `useTimeBar` gives them as `bar`, `timeAt(clock, now)` is for canvas frames |
 | BulkActionTable | `BulkActionTable.tsx` | `columns`, `rows`, `rowId`, `selected`, `onSelectedChange`, `actions` |
 | KeyedTable | `KeyedTable.tsx` | `columns`, `rows`, `getRowKey`, `caption`, `onRowClick` (keyboard row focus), `rowState` (new / leaving), `selection`, `loading`, `error` + `onRetry`, `emptyText`, `messages` |
 | ServerDataTable | `ServerDataTable.tsx` | `columns`, server-driven `rows`/`total`/`loading`, `onQueryChange` |

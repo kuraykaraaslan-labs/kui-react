@@ -31,6 +31,8 @@ export { StatCard } from './StatCard';
 export { Statistic } from './Statistic';
 export { Textarea } from './Textarea';
 export { Toggle } from './Toggle';
+export { TimeBar, TimeCurve, useTimeBar, timeAt, formatMinutes, DEFAULT_TIME_BAR_MESSAGES } from './TimeBar';
+export type { TimeBarClock, TimeBarMessages, TimeBarPace } from './TimeBar';
 export { TimeWindowPicker, DEFAULT_TIME_WINDOW_MESSAGES } from './TimeWindowPicker';
 export type { TimeWindowValue, TimeWindowMessages } from './TimeWindowPicker';
 export {

@@ -5,6 +5,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- TimeBar: play, pause and move through a stretch of time, with the curve of a value as the track of the slider and a choice of paces.
+  `useTimeBar` is its clock, which a canvas or 3D scene reads in every frame with `timeAt`; `TimeCurve` is the curve and slider alone.
+  It does not start by itself for visitors who asked for less motion.
 - AssignmentsDrawer: assigning a baseline to every device asks for the number of devices typed back also when none is in it yet
   (0). With no device in it the check gave no plan, and Assign stored an assignment that holds every device that joins later with one
   press.

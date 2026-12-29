@@ -46,6 +46,7 @@ import { buildIconPickerData } from './sections/ui-molecule-icon-picker.showcase
 import { buildTranslatableFieldData } from './sections/ui-molecule-translatable-field.showcase';
 import { buildTimePickerData } from './sections/ui-molecule-time-picker.showcase';
 import { buildControlTileData } from './sections/ui-molecule-control-tile.showcase';
+import { buildTimeBarData } from './sections/ui-molecule-time-bar.showcase';
 import { buildTimeWindowPickerData } from './sections/ui-molecule-time-window-picker.showcase';
 import { buildUseAsyncControlData } from './sections/ui-molecule-use-async-control.showcase';
 import { buildPrimitiveChartSinglesData } from './sections/ui-primitive-chart-singles.showcase';
@@ -66,6 +67,7 @@ export function buildShowcaseData() {
     ...buildTranslatableFieldData(),
     ...buildTimePickerData(),
     ...buildControlTileData(),
+    ...buildTimeBarData(),
     ...buildTimeWindowPickerData(),
     ...buildUseAsyncControlData(),
     ...buildPrimitiveChartsData(),

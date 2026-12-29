@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-28T10:43:34.678Z",
+  "generatedAt": "2026-12-29T15:24:15.809Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -1986,6 +1986,42 @@
       "usedBy": [
         "widget-kit"
       ]
+    },
+    {
+      "id": "time-bar",
+      "name": "TimeBar",
+      "layer": "ui",
+      "category": "Molecule",
+      "filePath": "modules/ui/TimeBar.tsx",
+      "abbr": "Tm",
+      "description": "Play, pause and move through a stretch of time: a simulated day, a recording, a history. The curve of a value over that time is the track of the slider. `useTimeBar` is the clock behind it, which a canvas or 3D scene can read in every frame with `timeAt`; `TimeCurve` is the curve and slider alone. It does not start by itself for visitors who asked for less motion.",
+      "source": "'use client';\nimport { TimeBar, timeAt, useTimeBar } from '@/modules/ui/TimeBar';\n\nconst time = useTimeBar({ start: 450, paces: [{ label: 'Normal', rate: 20 }, { label: 'Fast', rate: 60 }], autoPlay: true });\n\n<TimeBar {...time.bar} values={passengersPerHour} valueEvery={60} formatValue={(n) => `${n} passengers`} />\n\n// In the frame of a canvas or a 3D scene, without a render of React:\ndraw(timeAt(time.clock, performance.now()));",
+      "variants": [
+        {
+          "title": "A day with its curve",
+          "code": "const time = useTimeBar({ start: 450, paces, defaultPace: 1 });\n<TimeBar {...time.bar} values={passengersPerHour} valueEvery={60} formatValue={passengers} />"
+        },
+        {
+          "title": "Another unit, no values (a recording in seconds)",
+          "code": "const time = useTimeBar({ to: 90, start: 12, paces: [{ label: '1×', rate: 1 }, { label: '4×', rate: 4 }] });\n<TimeBar {...time.bar} tickEvery={15} formatTime={(s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`} />"
+        },
+        {
+          "title": "TimeCurve: only the curve and its slider",
+          "code": "<TimeCurve value={value} onChange={setValue} values={passengersPerHour} valueEvery={60} formatValue={passengers} label=\"Passengers through the day\" />"
+        },
+        {
+          "title": "Disabled",
+          "code": "<TimeBar value={600} onChange={setValue} playing={false} onPlayingChange={setPlaying} values={passengersPerHour} valueEvery={60} disabled />"
+        }
+      ],
+      "status": "stable",
+      "since": "2026-12",
+      "relatedTo": [
+        "range-slider",
+        "time-window-picker",
+        "time-series-chart"
+      ],
+      "designTokens": []
     },
     {
       "id": "time-window-picker",

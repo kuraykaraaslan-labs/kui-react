@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-28T10:43:34.678Z",
+  "generatedAt": "2026-12-29T15:24:15.809Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -1226,6 +1226,24 @@
         "widget-kit"
       ],
       "variantCount": 7
+    },
+    {
+      "id": "time-bar",
+      "name": "TimeBar",
+      "layer": "ui",
+      "category": "Molecule",
+      "filePath": "modules/ui/TimeBar.tsx",
+      "abbr": "Tm",
+      "description": "Play, pause and move through a stretch of time: a simulated day, a recording, a history. The curve of a value over that time is the track of the slider. `useTimeBar` is the clock behind it, which a canvas or 3D scene can read in every frame with `timeAt`; `TimeCurve` is the curve and slider alone. It does not start by itself for visitors who asked for less motion.",
+      "status": "stable",
+      "since": "2026-12",
+      "relatedTo": [
+        "range-slider",
+        "time-window-picker",
+        "time-series-chart"
+      ],
+      "designTokens": [],
+      "variantCount": 4
     },
     {
       "id": "time-window-picker",
