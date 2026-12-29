@@ -24,7 +24,7 @@ import {
   faVideo, faTowerBroadcast, faUpload, faCertificate,
   faQrcode, faGaugeHigh,
 } from '@fortawesome/free-solid-svg-icons';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { IotAdapterProvider } from '@/modules/domains/iot/api/IotAdapterProvider';
 import type { IotNotify } from '@/modules/domains/iot/api/IotAdapterProvider';
@@ -150,7 +150,8 @@ export default function IoTThemeLayout({ children }: { children: React.ReactNode
       mainClassName="overflow-hidden p-0"
     >
       <main id="main-content" className="h-full overflow-y-auto">
-        {children}
+        {/* The list pages keep their filters in the address (useSearchParams), which a prerendered page may read only inside a boundary. */}
+        <Suspense>{children}</Suspense>
       </main>
       <Toaster position="bottom-right" />
     </AppShell>

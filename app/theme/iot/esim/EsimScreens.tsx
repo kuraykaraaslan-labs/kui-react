@@ -16,7 +16,7 @@ function useDemoEsim(o: Parameters<typeof createDemoEsimAdapter>[0]): DemoEsimAd
 
 /** /theme/iot/esim — the device page's eSIM button (drawn only for a router with an eSIM chip) and the panel on a page. */
 export function EsimScreen() {
-  const router = useDemoEsim({ deviceId: 'r-1', uplink: 'lte', profiles: [
+  const router = useDemoEsim({ deviceId: 'r-1', uplink: 'mobile', profiles: [
     { iccid: '8990011234567890123', operator: 'Turkcell', nickname: 'Main line', state: 'enabled', class: 'operational' },
     { iccid: '8990029876543210987', operator: 'Vodafone', state: 'disabled', class: 'operational' },
     { iccid: '8990045555555555555', operator: 'NoSignal Mobile', nickname: 'Switches back (demo)', state: 'disabled', class: 'test' },
