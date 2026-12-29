@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -40,6 +40,10 @@ export function drawCase(c: ParityCase): string {
   ));
 }
 
+// The reference holds clock times as they read in Istanbul (so do the siblings' copies); a build server runs in UTC.
+const zone = process.env.TZ;
+beforeAll(() => { process.env.TZ = 'Europe/Istanbul'; });
+afterAll(() => { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; });
 afterEach(() => vi.useRealTimers());
 
 describe('widget parity goldens', () => {
