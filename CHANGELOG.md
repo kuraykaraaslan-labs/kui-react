@@ -5,6 +5,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `previews/theme-switcher`: a theme from one brand colour as static files (`npm run build:preview-themes`): eight ready themes, greys, corners,
+  room and letters, tried on a dashboard, a shop, a form and a chat made of this library's parts, in light and dark. Colours that are hard to read
+  are moved until text has 4.5:1; themes stand side by side on one page, and the CSS can be copied. In English and Turkish.
 - `previews/page-builder`: a page builder as static files (`npm run build:preview-builder`): twelve kinds of block, most of them the landing
   sections of this library, dragged onto a page that is drawn at the width of a desktop, a tablet or a phone; settings from SchemaForm, undo and
   redo, the page as JSON to read and change, and three sample pages to start from, shown as pictures above the blocks, in English and Turkish. It works by keyboard and touch, and keeps and sends nothing.
