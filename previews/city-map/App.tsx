@@ -179,8 +179,8 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
             <p className="text-sm font-semibold" aria-hidden="true">{w.colour}</p>
             <div className="grid grid-cols-2 gap-2">
               {MODES.map((m) => (
-                <label key={m} className={cn('flex cursor-pointer items-center justify-center rounded-md border px-2 py-2 text-center text-sm has-focus-visible:ring-2 has-focus-visible:ring-border-focus', state.mode === m ? 'border-primary bg-primary font-medium text-primary-fg' : 'border-border hover:bg-surface-overlay')}>
-                  <input type="radio" name="mode" className="sr-only" checked={state.mode === m} onChange={() => setState((s) => ({ ...s, mode: m, show: undefined }))} />{w.modes[m]}
+                <label key={m} className={cn('flex cursor-pointer items-center justify-center rounded-md border px-2 py-2 text-center text-sm has-focus-visible:ring-2 has-focus-visible:ring-border-focus', !state.show && state.mode === m ? 'border-primary bg-primary font-medium text-primary-fg' : 'border-border hover:bg-surface-overlay')}>
+                  <input type="radio" name="mode" className="sr-only" checked={!state.show && state.mode === m} onChange={() => setState((s) => ({ ...s, mode: m, show: undefined }))} />{w.modes[m]}
                 </label>
               ))}
             </div>

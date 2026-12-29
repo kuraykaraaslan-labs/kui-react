@@ -73,7 +73,8 @@ describe('the city map preview', () => {
     expect(screen.getByText('1 dot = 100 MWh a year')).toBeInTheDocument();
     expect(f.options().sayValue(204.6, { measure: 'people', as: 'areas' }, 'docks')).toBe('Docks: 205 residents per hectare');
     // The buildings' own colours come back with the display off.
-    await userEvent.click(screen.getByRole('radio', { name: 'Density' }));
+    expect(screen.getByRole('radio', { name: 'Use' })).not.toBeChecked();
+    await userEvent.click(screen.getByRole('radio', { name: 'Use' }));
     expect(f.view.setShow).toHaveBeenLastCalledWith(undefined);
   });
   it('without a map the figures still answer', async () => {
