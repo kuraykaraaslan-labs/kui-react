@@ -1,0 +1,135 @@
+@import "tailwindcss" source(none);
+@import "../../styles/index.css";
+@source "./";
+@source "../../modules/app/*.tsx";
+@source "../../modules/app/WidgetKit";
+@source "../../modules/app/SchemaForm";
+@source "../../modules/ui";
+@source "../../libs/utils";
+@source not "../../modules/**/*.test.*";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The colour names, the side menu's scrollbar and the native controls as in app/globals.css (the library's styles hold only the tokens). */
+@theme inline {
+
+  --color-primary:         var(--primary);
+  --color-primary-hover:   var(--primary-hover);
+  --color-primary-active:  var(--primary-active);
+  --color-primary-subtle:  var(--primary-subtle);
+  --color-primary-fg:      var(--primary-fg);
+
+  --color-secondary:        var(--secondary);
+  --color-secondary-hover:  var(--secondary-hover);
+  --color-secondary-fg:     var(--secondary-fg);
+  --color-secondary-active: var(--secondary-active);
+  --color-secondary-subtle: var(--secondary-subtle);
+
+  --color-accent:           var(--accent);
+  --color-accent-hover:     var(--accent-hover);
+  --color-accent-fg:        var(--accent-fg);
+
+  --color-surface-base:    var(--surface-base);
+  --color-surface-raised:  var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-sunken:  var(--surface-sunken);
+
+  --color-text-primary:    var(--text-primary);
+  --color-text-secondary:  var(--text-secondary);
+  --color-text-disabled:   var(--text-disabled);
+  --color-text-inverse:    var(--text-inverse);
+
+  --color-border:          var(--border);
+  --color-border-strong:   var(--border-strong);
+  --color-border-focus:    var(--border-focus);
+
+  --color-success:         var(--success);
+  --color-success-subtle:  var(--success-subtle);
+  --color-success-fg:      var(--success-fg);
+
+  --color-warning:         var(--warning);
+  --color-warning-subtle:  var(--warning-subtle);
+  --color-warning-fg:      var(--warning-fg);
+
+  --color-error:           var(--error);
+  --color-error-subtle:    var(--error-subtle);
+  --color-error-fg:        var(--error-fg);
+
+  --color-info:            var(--info);
+  --color-info-subtle:     var(--info-subtle);
+  --color-info-fg:         var(--info-fg);
+}
+
+.sidebar-scrollbar-hover {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.sidebar-scrollbar-hover:hover,
+.sidebar-scrollbar-hover:focus-visible,
+.sidebar-scrollbar-hover:focus-within {
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Icon-only sidebar: no scrollbar at all (it still scrolls by wheel, touch and keyboard). A classic scrollbar (Windows)
+   takes its width out of the narrow nav even with no gutter reserved, and the centered icons slid left. */
+.sidebar-scrollbar-none {
+  scrollbar-width: none;
+}
+
+.sidebar-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.sidebar-scrollbar-hover::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.sidebar-scrollbar-hover::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scrollbar-hover::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+.sidebar-scrollbar-hover:hover::-webkit-scrollbar-thumb,
+.sidebar-scrollbar-hover:focus-visible::-webkit-scrollbar-thumb,
+.sidebar-scrollbar-hover:focus-within::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+.sidebar-scrollbar-hover:hover::-webkit-scrollbar-thumb:hover,
+.sidebar-scrollbar-hover:focus-visible::-webkit-scrollbar-thumb:hover,
+.sidebar-scrollbar-hover:focus-within::-webkit-scrollbar-thumb:hover {
+  background: var(--text-disabled);
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
+  input[type="checkbox"][aria-invalid="true"],
+  input[type="radio"][aria-invalid="true"] {
+    accent-color: var(--error);
+    outline: 1px solid var(--error);
+    outline-offset: 1px;
+  }
+}
+
+/* The page around the frame lends its corners and its font; without one these are kui-react's own. */
+@theme inline {
+  --radius-sm: var(--kui-corner, 0.25rem);
+  --radius-md: var(--kui-corner, 0.375rem);
+  --radius-lg: var(--kui-corner, 0.5rem);
+  --radius-xl: var(--kui-corner, 0.75rem);
+  --font-sans: var(--kui-font, ui-sans-serif, system-ui, sans-serif);
+}
+
+body { margin: 0; background: var(--surface-base); color: var(--text-primary); font-family: var(--kui-font, ui-sans-serif, system-ui, sans-serif); }

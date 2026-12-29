@@ -46,10 +46,28 @@ type AppSidebarSlot = React.ReactNode | ((context: AppSidebarSlotRenderContext) 
 export type AppSidebarMessages = {
   /** Read after an external item's label (a visually hidden note), e.g. "(opens in a new tab)". */
   opensInNewTab: string;
+  /** The collapse button's accessible name while the sidebar is open, and while it is collapsed. */
+  collapseSidebar: string;
+  expandSidebar: string;
+  /** An item's disclosure toggle; `label` is the item's own. */
+  collapseItem: (label: string) => string;
+  expandItem: (label: string) => string;
+  /** The search box's accessible name and its placeholder. */
+  searchLabel: string;
+  searchPlaceholder: string;
+  /** The accessible name of the navigation itself. */
+  navigation: string;
 };
 
 export const DEFAULT_APP_SIDEBAR_MESSAGES: AppSidebarMessages = {
   opensInNewTab: '(opens in a new tab)',
+  collapseSidebar: 'Collapse sidebar',
+  expandSidebar: 'Expand sidebar',
+  collapseItem: (label) => `Collapse ${label}`,
+  expandItem: (label) => `Expand ${label}`,
+  searchLabel: 'Search navigation',
+  searchPlaceholder: 'Search…',
+  navigation: 'Sidebar navigation',
 };
 
 /** What `renderLink` must put on the element it renders. */
@@ -334,7 +352,7 @@ export function AppSidebar({
               type="button"
               onClick={() => toggleItem(item.id)}
               aria-expanded={expanded}
-              aria-label={`${expanded ? 'Collapse' : 'Expand'} ${item.label}`}
+              aria-label={expanded ? m.collapseItem(item.label) : m.expandItem(item.label)}
               className="shrink-0 rounded-md p-2 text-text-disabled hover:text-text-primary hover:bg-surface-overlay transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {chevron}
@@ -370,7 +388,7 @@ export function AppSidebar({
         <button
           type="button"
           onClick={() => setCollapsed(!isCollapsed)}
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={isCollapsed ? m.expandSidebar : m.collapseSidebar}
           className="p-1.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-overlay transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <FontAwesomeIcon icon={faChevronLeft} className={cn('w-4 h-4 transition-transform', isCollapsed ? 'rotate-180 rtl:rotate-0' : '')} aria-hidden="true" />
@@ -392,9 +410,9 @@ export function AppSidebar({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Escape' && setSearchQuery('')}
-              placeholder="Search…"
+              placeholder={m.searchPlaceholder}
               autoComplete="off"
-              aria-label="Search navigation"
+              aria-label={m.searchLabel}
               className="w-full rounded-md border border-border bg-surface-base ps-7 pe-3 py-1.5 text-xs text-text-primary placeholder:text-text-disabled focus:outline-none focus:ring-2 focus:ring-border-focus"
             />
           </div>
@@ -407,7 +425,7 @@ export function AppSidebar({
         // of .sidebar-scrollbar-hover, or a classic scrollbar once the menu overflows
         // (Windows), would push the centered icons left, so the collapsed nav has neither.
         style={effectiveCollapsed ? { scrollbarGutter: 'auto' } : undefined}
-        aria-label="Sidebar navigation"
+        aria-label={m.navigation}
       >
         {groups.map((group, gi) => {
           const groupKey = group.label ?? String(gi);

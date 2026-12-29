@@ -13,4 +13,9 @@ describe('AppShell', () => {
     expect(screen.getByRole('main')).toHaveClass('print:overflow-visible');
     expect(screen.getByRole('main')).toHaveTextContent('body');
   });
+
+  it('names the menu button in the host\'s language', () => {
+    render(<AppShell sidebar={<nav>side</nav>} topbar={<div>top</div>} openSidebarLabel="Menüyü aç">body</AppShell>);
+    expect(screen.getByRole('button', { name: 'Menüyü aç' })).toBeInTheDocument();
+  });
 });

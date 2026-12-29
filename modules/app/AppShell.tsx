@@ -10,6 +10,9 @@ type AppShellProps = {
   compactLogo?: React.ReactNode;
   sidebarCollapsed?: boolean;
   mobileSidebarTitle?: string;
+  /** Accessible names of the button that opens the mobile drawer and of the drawer's close button. */
+  openSidebarLabel?: string;
+  closeSidebarLabel?: string;
   /** Custom content for the mobile drawer's h-14 header bar (e.g. the brand
    *  lockup). Defaults to the plain `mobileSidebarTitle` row. */
   mobileSidebarHeader?: React.ReactNode;
@@ -27,6 +30,8 @@ export function AppShell({
   compactLogo,
   sidebarCollapsed = false,
   mobileSidebarTitle = 'Navigation',
+  openSidebarLabel = 'Open sidebar',
+  closeSidebarLabel,
   mobileSidebarHeader,
   sidebar,
   topbar,
@@ -68,7 +73,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                aria-label="Open sidebar"
+                aria-label={openSidebarLabel}
                 className="inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-overlay transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 <FontAwesomeIcon icon={faBars} className="w-4 h-4" aria-hidden="true" />
@@ -88,6 +93,7 @@ export function AppShell({
             open={mobileSidebarOpen}
             onClose={() => setMobileSidebarOpen(false)}
             title={mobileSidebarTitle}
+            closeLabel={closeSidebarLabel}
             header={mobileSidebarHeader}
             side="left"
             className="w-72"

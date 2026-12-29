@@ -271,5 +271,16 @@ describe('AppSidebar', () => {
       render(<AppSidebar navItems={ITEMS} searchable={false} header={header} />).container.querySelectorAll('.border-b').length;
     expect(strips(false)).toBe(strips());
   });
-});
 
+  it('says its own labels in the host\'s language, and in English without one', () => {
+    const { unmount } = render(<AppSidebar navItems={ITEMS} />);
+    expect(screen.getByRole('navigation', { name: 'Sidebar navigation' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Search navigation')).toHaveAttribute('placeholder', 'Search…');
+    unmount();
+    render(<AppSidebar navItems={ITEMS} messages={{ navigation: 'Menü', searchLabel: 'Menüde ara', searchPlaceholder: 'Ara…', collapseSidebar: 'Daralt', expandSidebar: 'Genişlet' }} />);
+    expect(screen.getByRole('navigation', { name: 'Menü' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Menüde ara')).toHaveAttribute('placeholder', 'Ara…');
+    fireEvent.click(screen.getByRole('button', { name: 'Daralt' }));
+    expect(screen.getByRole('button', { name: 'Genişlet' })).toBeInTheDocument();
+  });
+});

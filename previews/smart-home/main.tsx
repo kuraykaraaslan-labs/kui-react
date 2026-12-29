@@ -1,0 +1,20 @@
+import { createRoot } from 'react-dom/client';
+import '@/libs/config/fontawesome';
+import './preview.css';
+import { App } from './App';
+import { W, type Lang } from './words';
+
+// The page around the frame says the language and where the 3D house is: index.html?lang=tr&model=/tr/demo-ev
+// It also sets the theme (the `dark` class and the colours) on this document; on its own the preview follows the system.
+const query = new URLSearchParams(location.search);
+const lang: Lang = query.get('lang') === 'tr' ? 'tr' : 'en';
+const model = query.get('model') ?? '';
+const root = document.documentElement;
+root.lang = lang;
+document.title = W[lang].title;
+if (window.parent === window) root.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
+
+// The kit's Turkish is only fetched for Turkish pages.
+void (lang === 'tr' ? import('./kit-tr').then((m) => m.KIT_TR) : Promise.resolve(undefined)).then((texts) => {
+  createRoot(document.getElementById('root')!).render(<App lang={lang} texts={texts} model={/^\/(?!\/)[\w/#-]*$/.test(model) ? model : undefined} />);
+});

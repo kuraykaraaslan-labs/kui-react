@@ -46,6 +46,7 @@
     "prebuild": "npm run kui-viewer:assets && npm run registry:snapshot",
     "build": "next build",
     "build:lib": "tsup",
+    "build:preview-dashboard": "vite build -c previews/smart-home/vite.config.mts",
     "start": "next start",
     "lint": "eslint",
     "screenshots": "node scripts/take-screenshots.js",
