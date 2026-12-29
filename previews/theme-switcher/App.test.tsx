@@ -30,6 +30,10 @@ describe('theme switcher', () => {
     expect(screen.getByText(w.wrong)).toBeTruthy();
     expect(primary()).toBe(kept);
   });
+  it('opens the hard yellow on light ground, also on a dark page', () => {
+    document.documentElement.classList.add('dark');
+    try { render(<App lang="en" look="brand" />); expect(stage().style.colorScheme).toBe('light'); expect(primary()).not.toBe('#facc15'); } finally { document.documentElement.classList.remove('dark'); }
+  });
   it('shows all themes at once and wears the one that is pressed', () => {
     render(<App lang="en" look="compare" />);
     const all = [...document.querySelectorAll<HTMLElement>('[data-theme]')];

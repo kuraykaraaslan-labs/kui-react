@@ -53,7 +53,7 @@ export function App({ lang, look = 'themes', back }: { lang: Lang; /** The first
 
   const wear = (next: Theme) => { setTheme(next); setTyped(undefined); };
   const [shown, setShown] = useState<Look>();
-  const show = (next: Look) => { setView(next === 'compare' || next === 'code' ? next : 'theme'); if (next === 'brand') { wear({ ...PRESETS.sea, brand: '#facc15' }); setScreen('form'); } };
+  const show = (next: Look) => { setView(next === 'compare' || next === 'code' ? next : 'theme'); if (next === 'brand') { setOwn('light'); /* the yellow is only hard to read on white */ wear({ ...PRESETS.sea, brand: '#facc15' }); setScreen('form'); } };
   if (shown === undefined) { setShown(look); show(look); }
   useEffect(() => {
     const see = (e: Event) => { const next = String((e as CustomEvent).detail); if (isLook(next)) show(next); };
