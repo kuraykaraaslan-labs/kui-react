@@ -7,7 +7,7 @@ import { DIM_TILES_CLASS } from '@/modules/ui/MapView/parts/styles';
 import VenueLeafletMap from './VenueLeafletMap';
 
 vi.mock('leaflet/dist/leaflet.css', () => ({}));
-vi.mock('leaflet', () => ({ default: { icon: (o: object) => o } }));
+vi.mock('leaflet', () => ({ default: { icon: (o: object) => o, Map: class {} } }));
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   TileLayer: (p: { url: string; attribution?: string; referrerPolicy?: string; className?: string }) => (

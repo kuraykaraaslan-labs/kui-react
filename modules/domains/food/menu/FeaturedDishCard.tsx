@@ -50,7 +50,6 @@ export function FeaturedDishCard({
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-sunken">
         {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={imageUrl}
             alt={name}

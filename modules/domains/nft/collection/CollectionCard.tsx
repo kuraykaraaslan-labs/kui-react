@@ -35,7 +35,6 @@ export function CollectionCard({ collection, href, className }: CollectionCardPr
     >
       {/* Banner */}
       <div className="relative h-24 overflow-hidden bg-surface-sunken">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={collection.banner}
           alt=""
@@ -50,7 +49,6 @@ export function CollectionCard({ collection, href, className }: CollectionCardPr
       {/* Body */}
       <div className="px-4 pb-4">
         <div className="-mt-8 mb-2 flex items-end gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={collection.avatar}
             alt={collection.name}

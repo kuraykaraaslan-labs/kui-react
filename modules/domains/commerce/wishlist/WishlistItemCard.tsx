@@ -66,7 +66,6 @@ export function WishlistItemCard({
     >
       <div className="relative w-full sm:w-40 shrink-0 aspect-square sm:aspect-auto bg-surface-overlay">
         {item.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={item.image}
             alt={item.title}

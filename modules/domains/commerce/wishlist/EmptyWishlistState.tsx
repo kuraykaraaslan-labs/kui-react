@@ -79,7 +79,6 @@ export function EmptyWishlistState({
                 >
                   <div className="aspect-square bg-surface-overlay">
                     {p.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.image} alt={p.title} className="h-full w-full object-cover" />
                     )}
                   </div>

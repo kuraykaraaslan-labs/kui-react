@@ -90,7 +90,6 @@ export function PartnerCompanyHeader({
         {company.logo ? (
           // Logos are drawn for white paper: the plate stays white in dark mode.
           <span className="flex h-18 w-36 shrink-0 items-center justify-center rounded-lg border border-border bg-white p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={company.logo} alt={company.name} className="max-h-full max-w-full object-contain" />
           </span>
         ) : (

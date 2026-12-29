@@ -31,7 +31,6 @@ export function NftCard({ asset, href, className, onLike }: NftCardProps) {
     >
       {/* Image */}
       <div className="relative aspect-square overflow-hidden bg-surface-sunken">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={asset.image}
           alt={asset.name}

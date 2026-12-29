@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ProductSpecTable } from './ProductSpecTable';
@@ -64,10 +65,10 @@ describe('ProductDownloadList', () => {
 });
 
 describe('ProductOrderingTable', () => {
-  const variants = [
+  const variants: ComponentProps<typeof ProductOrderingTable>['variants'] = [
     { code: 'EG-4210-L1-R', description: 'Standard', attributes: { wifi: '—' } },
     { code: 'EG-4210-L1-RW', description: 'With Wi-Fi', attributes: { wifi: '2.4 GHz' } },
-    { code: 'EG-4200-L1-R', attributes: {}, lifecycle: 'NRND' as const },
+    { code: 'EG-4200-L1-R', attributes: {}, lifecycle: 'NRND' },
   ];
 
   it('marks the current variant and shows a lifecycle only for non-active variants', () => {

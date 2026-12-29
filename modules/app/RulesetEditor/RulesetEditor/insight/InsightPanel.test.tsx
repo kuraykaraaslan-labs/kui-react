@@ -64,11 +64,12 @@ describe('InsightPanel', () => {
     fireEvent.click(screen.getByTestId('insight-dbg-save'));
     expect(onNotice).toHaveBeenCalledWith('empty', 0);
     rerender(<InsightPanel nodeNames={names} onNotice={onNotice} messages={[msg(1)]} />);
-    /* jsdom has no URL.createObjectURL, so the download is "blocked" */
+    const blocked = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => { throw new Error('blocked'); });
     fireEvent.click(screen.getByTestId('insight-dbg-save'));
     expect(onNotice).toHaveBeenLastCalledWith('copied', 1);
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('Source');
+    blocked.mockRestore();
   });
 
   it('Errors: caught link selects the catcher; its own port is a badge', () => {

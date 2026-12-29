@@ -51,7 +51,6 @@ export function CreatorProfileCard({
       {/* Banner */}
       <div className="relative h-32 bg-surface-sunken">
         {creator.banner && (
-          /* eslint-disable-next-line @next/next/no-img-element */
           <img src={creator.banner} alt="" className="h-full w-full object-cover" />
         )}
       </div>

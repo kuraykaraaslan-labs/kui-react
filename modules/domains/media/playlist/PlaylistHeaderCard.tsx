@@ -65,7 +65,6 @@ export function PlaylistHeaderCard({
       <div className="grid gap-6 p-5 sm:grid-cols-[240px_1fr]">
         <div className="relative aspect-video sm:aspect-square w-full overflow-hidden rounded-lg bg-surface-sunken">
           {coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={coverUrl} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-subtle to-surface-overlay">

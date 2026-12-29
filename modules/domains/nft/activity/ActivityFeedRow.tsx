@@ -60,7 +60,6 @@ export function ActivityFeedRow({ event, className }: ActivityFeedRowProps) {
         <FontAwesomeIcon icon={meta.icon} className="w-3.5 h-3.5" aria-hidden="true" />
       </span>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={event.assetImage}
         alt=""

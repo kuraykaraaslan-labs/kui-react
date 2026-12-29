@@ -476,11 +476,10 @@ describe('a finger drags a block out of the palette (automation e2e E3)', () => 
 
 describe('a right click on one block of a larger selection (automation e2e order.17)', () => {
   it('keeps the selection: the release of the right button is no click on the block', async () => {
-    const { ref } = setup();
-    act(() => { ref.current!.selectAll?.(); });
+    setup();
     const pressed = () => NODES.map((n) => nodeEl(n.label).getAttribute('aria-pressed'));
     if (!pressed().every((p) => p === 'true')) {
-      // no selectAll on the handle: select every block with Ctrl
+      // select every block with Ctrl
       for (const n of NODES) down(nodeEl(n.label), { ctrlKey: true, clientX: 0, clientY: 0 });
     }
     expect(pressed()).toEqual(['true', 'true', 'true']);

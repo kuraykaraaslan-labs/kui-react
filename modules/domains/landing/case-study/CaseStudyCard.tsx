@@ -42,7 +42,6 @@ export function CaseStudyCard({
           aria-hidden="true"
         >
           {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt="" className="h-8 w-8 rounded object-contain" />
           ) : (
             <FontAwesomeIcon icon={faBuilding} className="w-4 h-4" />

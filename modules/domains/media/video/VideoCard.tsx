@@ -57,7 +57,6 @@ export function VideoCard({ video, href, className }: VideoCardProps) {
   const thumbnail = (
     <div className="relative aspect-video w-full overflow-hidden bg-surface-sunken rounded-t-xl">
       {video.thumbnailUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={video.thumbnailUrl}
           alt={video.title}
