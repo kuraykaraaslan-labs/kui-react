@@ -7,7 +7,7 @@ All notable changes to this project will be documented here. Format follows [Kee
 ### Added
 - `previews/page-builder`: a page builder as static files (`npm run build:preview-builder`): twelve kinds of block, most of them the landing
   sections of this library, dragged onto a page that is drawn at the width of a desktop, a tablet or a phone; settings from SchemaForm, undo and
-  redo, the page as JSON to read and change, and three sample pages, in English and Turkish. It works by keyboard and touch, and keeps and sends nothing.
+  redo, the page as JSON to read and change, and three sample pages to start from, shown as pictures above the blocks, in English and Turkish. It works by keyboard and touch, and keeps and sends nothing.
 - PricingGrid and PricingPlanCard: `labels` (popular, custom, monthly, yearly, once, the switch and the saving) and `locale` for the prices.
   The defaults are unchanged.
 - LocaleSwitcher: five more flags in `LocaleFlag`, Kazakh (kk), Kyrgyz (ky), Azerbaijani (az), Turkmen (tk) and Uzbek (uz), so
