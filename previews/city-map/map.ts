@@ -1,0 +1,172 @@
+// The city on MapLibre: no tiles, no fonts, nothing from another host. The colours are the page's own tokens, read again when they change.
+import { Map as GlMap, Marker, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { LINES, metroWith, PARKS, RIVER, riverAt, round, STATIONS, type City, type DistrictId, type P } from './city';
+import type { CityView, Mode, ViewOptions } from './view';
+
+setWorkerUrl(new URL(workerUrl, document.baseURI).href);
+
+/** The city lies where the equator meets the first meridian: open sea, so nobody takes it for a real place. */
+const M = 111320;
+const lngLat = ([x, y]: P): [number, number] => [x / M, y / M];
+const ring = (shape: P[]) => [[...shape, shape[0]].map(lngLat)];
+const feature = (geometry: object, properties: object = {}) => ({ type: 'Feature', geometry, properties });
+const all = (features: object[]) => ({ type: 'FeatureCollection', features }) as never;
+const polygon = (shape: P[], properties?: object) => feature({ type: 'Polygon', coordinates: ring(shape) }, properties);
+
+type Rgb = [number, number, number];
+const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+const probe = document.createElement('span');
+/** A token as red, green and blue, whatever way it is written (oklch, color-mix…). */
+function token(name: string): Rgb {
+  if (!probe.isConnected) { probe.hidden = true; document.body.append(probe); }
+  probe.style.color = `var(--${name})`;
+  pen.clearRect(0, 0, 1, 1);
+  pen.fillStyle = getComputedStyle(probe).color;
+  pen.fillRect(0, 0, 1, 1);
+  const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
+  return [r, g, b];
+}
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as Rgb;
+const css = (c: Rgb) => `rgb(${c.join(',')})`;
+
+function colours() {
+  const base = token('surface-base'), text = token('text-primary'), primary = token('primary');
+  const dark = base[0] + base[1] + base[2] < 380;
+  const plain = dark ? mix(base, text, 0.2) : mix(base, text, 0.03);
+  return {
+    dark,
+    ground: css(mix(base, text, dark ? 0.02 : 0.09)), block: css(mix(base, text, dark ? 0.07 : 0.045)), edge: css(mix(base, text, 0.35)), base: css(base),
+    water: css(mix(base, token('info'), dark ? 0.38 : 0.42)), park: css(mix(base, token('success'), dark ? 0.24 : 0.3)), tree: css(mix(base, token('success'), dark ? 0.45 : 0.6)),
+    primary: css(primary), lineA: css(token('error')), lineB: css(token('warning')),
+    use: { home: css(plain), work: css(mix(plain, primary, 0.45)), public: css(token('warning')) },
+    // From near to far, or from many to few: strong, then fading into the plain colour of a building.
+    ramp: [1, 0.62, 0.3, 0].map((t) => css(mix(plain, primary, t))),
+  };
+}
+/** The four steps of the legend, for the page around the map. */
+export const legendColours = () => { const c = colours(); return { ramp: c.ramp, use: c.use }; };
+
+const minutes = (key: string, ramp: string[]): ExpressionSpecification => ['step', ['get', key], ramp[0], 5, ramp[1], 10, ramp[2], 15, ramp[3]];
+const paint = (mode: Mode, c: ReturnType<typeof colours>): ExpressionSpecification =>
+  mode === 'metro' ? minutes('metro', c.ramp) : mode === 'school' ? minutes('school', c.ramp)
+    : mode === 'density' ? ['step', ['get', 'density'], c.ramp[3], 120, c.ramp[2], 180, c.ramp[1], 240, c.ramp[0]]
+      : ['match', ['get', 'use'], 'work', c.use.work, 'public', c.use.public, c.use.home];
+
+export function openMap(box: HTMLElement, city: City, options: ViewOptions): CityView {
+  const wide = () => box.clientWidth > 620;
+  const home = () => ({ center: lngLat(wide() ? [60, 20] : [40, 60]), zoom: Math.min(Math.log2(box.clientWidth / 1000) + 14.45, Math.log2(box.clientHeight / 667) + 14.55) + (wide() ? 0 : 0.35), pitch: wide() ? 56 : 48, bearing: -22 });
+  const density = new Map(city.districts.map((d) => [d.id, city.buildings.reduce((n, b) => n + (b.district === d.id ? b.people : 0), 0) / d.hectares]));
+  let added: P[] = [], mode: Mode = 'uses', chosen: DistrictId | undefined, placing = false;
+  const buildings = () => all(city.buildings.map((b) => polygon(b.shape, { height: b.height, use: b.use, district: b.district, school: b.school, density: density.get(b.district), metro: metroWith(b, added) })));
+  const bank = (side: number): P[] => Array.from({ length: 201 }, (_, i) => { const x = -6000 + i * 60; return [x, riverAt(x) + side * RIVER]; });
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const c = colours();
+  const map = new GlMap({
+    container: box, ...home(), minZoom: 12, maxZoom: 18, maxPitch: 70, attributionControl: false, fadeDuration: 0, renderWorldCopies: false,
+    maxBounds: [lngLat([-4200, -3800]), lngLat([4200, 3800])], locale: { 'Map.Title': options.title }, canvasContextAttributes: { antialias: true },
+    style: {
+      version: 8,
+      light: { anchor: 'viewport', color: '#fff', intensity: 0.32, position: [1.3, 215, 38] },
+      sources: {
+        blocks: { type: 'geojson', data: all(city.blocks.map((b) => polygon(b))) },
+        parks: { type: 'geojson', data: all(PARKS.map((k) => polygon(round(k.at, k.r, 36, 0.06)))) },
+        river: { type: 'geojson', data: all([polygon([...bank(1), ...bank(-1).reverse()])]) },
+        districts: { type: 'geojson', data: all(city.districts.map((d) => polygon(d.shape, { id: d.id }))) },
+        lines: { type: 'geojson', data: all(LINES.map((l) => feature({ type: 'LineString', coordinates: l.stops.map(lngLat) }, { id: l.id }))) },
+        buildings: { type: 'geojson', data: buildings() },
+        trees: { type: 'geojson', data: all(city.trees.map((t) => polygon(round(t.at, t.r, 6), { height: t.height }))) },
+      },
+      layers: [
+        { id: 'ground', type: 'background', paint: { 'background-color': c.ground } },
+        { id: 'districts', type: 'fill', source: 'districts', paint: { 'fill-color': c.primary, 'fill-opacity': 0 } },
+        { id: 'blocks', type: 'fill', source: 'blocks', paint: { 'fill-color': c.block } },
+        { id: 'parks', type: 'fill', source: 'parks', paint: { 'fill-color': c.park } },
+        { id: 'river', type: 'fill', source: 'river', paint: { 'fill-color': c.water } },
+        { id: 'chosen', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': c.primary, 'line-width': 4 } },
+        { id: 'casing', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.base, 'line-width': 9 } },
+        { id: 'lines', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'id'], 'a', c.lineA, c.lineB], 'line-width': 5 } },
+        { id: 'trees', type: 'fill-extrusion', source: 'trees', paint: { 'fill-extrusion-color': c.tree, 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 2 } },
+        { id: 'buildings', type: 'fill-extrusion', source: 'buildings', paint: { 'fill-extrusion-color': paint(mode, c), 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-vertical-gradient': true } },
+      ],
+    },
+  });
+
+  const mark = (at: P, className: string, text?: string, press?: () => void) => {
+    const el = document.createElement(press ? 'button' : 'span');
+    el.className = className;
+    if (text) el.textContent = text;
+    if (press) { (el as HTMLButtonElement).type = 'button'; el.addEventListener('click', (e) => { e.stopPropagation(); press(); }); } else el.setAttribute('aria-hidden', 'true');
+    return { el, marker: new Marker({ element: el, anchor: press ? 'bottom' : 'center' }).setLngLat(lngLat(at)).addTo(map) };
+  };
+  STATIONS.forEach((at) => mark(at, 'city-stop'));
+  const names = new Map(city.districts.map((d) => [d.id, mark(d.at, 'city-name', options.names[d.id], () => { if (!placing) options.onDistrict(d.id); }).el]));
+  let own: Marker[] = [];
+  /** Names never cover each other: the chosen district first, then in the order of the list. */
+  const spread = () => {
+    const kept: { x: number; y: number; w: number }[] = [];
+    [...city.districts].sort((a, b) => Number(b.id === chosen) - Number(a.id === chosen)).forEach((d) => {
+      const el = names.get(d.id)!;
+      const at = map.project(lngLat(d.at)), w = el.offsetWidth;
+      const free = kept.every((k) => Math.abs(k.x - at.x) > (k.w + w) / 2 + 4 || Math.abs(k.y - at.y) > 28);
+      el.style.visibility = free ? '' : 'hidden';
+      if (free) kept.push({ x: at.x, y: at.y, w });
+    });
+  };
+  map.on('move', spread);
+  map.on('resize', spread);
+
+  let ready = false;
+  map.once('load', () => { ready = true; dress(); spread(); options.onReady(); });
+  map.on('error', (e) => { if (!ready) options.onFail(e.error); });
+  map.on('click', (e) => {
+    const at: P = [e.lngLat.lng * M, e.lngLat.lat * M];
+    if (placing) { options.onPlace(at); return; }
+    const hit = map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] })[0];
+    const id = hit?.properties.district ?? hit?.properties.id;
+    if (id) options.onDistrict(id as DistrictId);
+  });
+  map.on('mousemove', (e) => { map.getCanvas().style.cursor = placing ? 'crosshair' : map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] }).length ? 'pointer' : ''; });
+
+  function dress() {
+    if (!ready) return;
+    const c = colours();
+    const set = (layer: string, name: string, value: unknown) => map.setPaintProperty(layer, name as never, value as never);
+    set('ground', 'background-color', c.ground); set('blocks', 'fill-color', c.block); set('parks', 'fill-color', c.park); set('river', 'fill-color', c.water);
+    set('chosen', 'line-color', c.primary); set('casing', 'line-color', c.base); set('lines', 'line-color', ['match', ['get', 'id'], 'a', c.lineA, c.lineB]);
+    set('trees', 'fill-extrusion-color', c.tree); set('buildings', 'fill-extrusion-color', paint(mode, c));
+    options.onColours();
+  }
+  // The page around the frame changes the class and the tokens on this document's root.
+  const watch = new MutationObserver(dress);
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+  const go = (to: Parameters<GlMap['easeTo']>[0]) => map.easeTo({ duration: still ? 0 : 900, ...to });
+
+  return {
+    setMode(next) { mode = next; dress(); },
+    setPlacing(on) { placing = on; map.getCanvas().style.cursor = on ? 'crosshair' : ''; },
+    setStations(next) {
+      added = next;
+      own.forEach((m) => m.remove());
+      own = next.map((at) => mark(at, 'city-stop city-stop--own').marker);
+      const send = () => (map.getSource('buildings') as GeoJSONSource).setData(buildings());
+      if (ready) send(); else map.once('load', send);
+    },
+    choose(id) {
+      chosen = id;
+      names.forEach((el, key) => el.setAttribute('aria-pressed', String(key === id)));
+      spread();
+      const show = () => map.setFilter('chosen', ['==', ['get', 'id'], chosen ?? '']);
+      if (ready) show(); else map.once('load', show);
+      const at = city.districts.find((d) => d.id === id)?.at;
+      if (at) go({ center: lngLat(at), zoom: Math.max(map.getZoom(), home().zoom + 0.5), offset: [0, -0.12 * box.clientHeight] });
+    },
+    look(at) { go({ center: lngLat(at), zoom: Math.max(map.getZoom(), home().zoom + 0.4) }); },
+    home() { go(home()); },
+    zoom(by) { go({ zoom: map.getZoom() + by, duration: still ? 0 : 300 }); },
+    turn(by) { go({ bearing: map.getBearing() + by, duration: still ? 0 : 500 }); },
+    close() { watch.disconnect(); probe.remove(); map.remove(); },
+  };
+}

@@ -1,0 +1,53 @@
+// Every word of the preview, in both languages. The city and all its numbers are made up.
+import type { Dimension, DistrictId, Use } from './city';
+import type { Mode } from './view';
+
+export type Lang = 'en' | 'tr';
+
+const en = {
+  title: 'City map', city: 'Sample City', about: (n: string, p: string) => `${n} buildings, ${p} residents`,
+  sample: 'A made-up city. Every score is computed from what stands on the map.',
+  back: 'Back to the page', reset: 'Start again', full: 'Full screen', map: 'Map of the city in 3D', opening: 'Building the city…', failed: 'This browser cannot draw the map (WebGL is off). The figures beside it still work.',
+  closer: 'Closer', farther: 'Farther', turn: 'Turn', whole: 'The whole city',
+  colour: 'Colour the buildings by',
+  modes: { uses: 'Use', metro: 'Walk to metro', school: 'Walk to school', density: 'Density' } as Record<Mode, string>,
+  use: { home: 'Homes', work: 'Offices and shops', public: 'Public' } as Record<Use, string>,
+  minutes: ['Up to 5 min', '5 to 10 min', '10 to 15 min', 'Over 15 min'],
+  people: ['Over 240 people per hectare', '180 to 240', '120 to 180', 'Up to 120'],
+  scenario: 'What if there were a new station?', scenarioText: 'Residents within 10 minutes on foot of the metro',
+  place: 'Place a station', placing: 'Press a place on the map', stop: 'Cancel', best: 'Find the best place', undo: 'Remove the last', noPlace: 'A station cannot stand there. Choose a place on land, inside the city.',
+  now: 'Today', then: (n: number) => (n === 1 ? 'With 1 new station' : `With ${n} new stations`), more: (n: string) => `${n} more residents reach it`, enough: 'Three new stations are the most this demo takes.',
+  district: 'District', choose: 'Choose a district', pick: 'Press a district on the map, or choose one here, to see its scores.', total: 'Overall', average: 'City', close: 'Close the scores',
+  dimensions: { structure: 'Urban structure', transport: 'Transport', livelihood: 'Livelihood', education: 'Education', community: 'Community' } as Record<Dimension, string>,
+  means: {
+    structure: 'floor area on the ground it stands on', transport: 'residents within 10 minutes of the metro', livelihood: 'jobs for each resident',
+    education: 'residents within 10 minutes of a school', community: 'residents within 6 minutes of a park',
+  } as Record<Dimension, string>,
+  facts: { people: 'Residents', jobs: 'Jobs', density: 'People per hectare', floors: 'Average floors' }, land: 'What the floors are used for',
+  names: { market: 'Market', quay: 'Old Quay', station: 'Central Station', hill: 'Castle Hill', north: 'Northfield', west: 'Westbrook', campus: 'Campus', mills: 'The Mills', south: 'Southbank', gardens: 'Gardens', docks: 'Docks', east: 'Eastwood' } as Record<DistrictId, string>,
+};
+
+const tr: typeof en = {
+  title: 'Şehir haritası', city: 'Örnek Şehir', about: (n, p) => `${n} bina, ${p} kişi`,
+  sample: 'Kurgu bir şehir. Her puan haritada duranlardan hesaplanır.',
+  back: 'Sayfaya dön', reset: 'Baştan başla', full: 'Tam ekran', map: 'Şehrin 3B haritası', opening: 'Şehir kuruluyor…', failed: 'Bu tarayıcı haritayı çizemiyor (WebGL kapalı). Yanındaki değerler yine de çalışır.',
+  closer: 'Yakınlaştır', farther: 'Uzaklaştır', turn: 'Döndür', whole: 'Bütün şehir',
+  colour: 'Binaları şuna göre renklendir',
+  modes: { uses: 'Kullanım', metro: 'Metroya yürüme', school: 'Okula yürüme', density: 'Yoğunluk' },
+  use: { home: 'Konut', work: 'Ofis ve dükkân', public: 'Kamu' },
+  minutes: ['En çok 5 dk', '5-10 dk', '10-15 dk', '15 dk üstü'],
+  people: ['Hektarda 240 kişiden çok', '180-240', '120-180', 'En çok 120'],
+  scenario: 'Yeni bir istasyon olsaydı?', scenarioText: 'Metroya yürüyerek 10 dakika içinde ulaşan kişiler',
+  place: 'İstasyon yerleştir', placing: 'Haritada bir yere basın', stop: 'Vazgeç', best: 'En iyi yeri bul', undo: 'Son ekleneni kaldır', noPlace: 'İstasyon oraya kurulamaz. Şehrin içinde, karada bir yer seçin.',
+  now: 'Bugün', then: (n) => `${n} yeni istasyonla`, more: (n) => `${n} kişi daha ulaşıyor`, enough: 'Bu demo en fazla üç yeni istasyon alır.',
+  district: 'Bölge', choose: 'Bölge seçin', pick: 'Puanlarını görmek için haritada bir bölgeye basın ya da buradan seçin.', total: 'Genel', average: 'Şehir', close: 'Puanları kapat',
+  dimensions: { structure: 'Kentsel doku', transport: 'Ulaşım', livelihood: 'Geçim', education: 'Eğitim', community: 'Ortak yaşam' },
+  means: {
+    structure: 'zemine göre toplam kat alanı', transport: 'metroya 10 dakika içindeki kişiler', livelihood: 'kişi başına iş',
+    education: 'bir okula 10 dakika içindeki kişiler', community: 'bir parka 6 dakika içindeki kişiler',
+  },
+  facts: { people: 'Nüfus', jobs: 'İş', density: 'Hektarda kişi', floors: 'Ortalama kat' }, land: 'Katların kullanımı',
+  names: { market: 'Çarşı', quay: 'Eski Rıhtım', station: 'Merkez İstasyon', hill: 'Kale Tepesi', north: 'Kuzeytarla', west: 'Batıdere', campus: 'Kampüs', mills: 'Değirmenler', south: 'Güney Kıyı', gardens: 'Bahçeler', docks: 'Tersane', east: 'Doğukoru' },
+};
+
+export const W = { en, tr };

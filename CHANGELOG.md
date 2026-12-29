@@ -5,6 +5,8 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `previews/city-map`: a made-up city in 3D as static files (`npm run build:preview-city`): walking time to metro and school, a new
+  station with its before and after, and district scores, in English and Turkish. MapLibre GL is a dependency of that folder only.
 - `previews/event-tickets`: buying a seat as static files (`npm run build:preview-tickets`), from the seat map to the check at the door, with
   simulated other buyers, in English and Turkish. It asks for no data and sends nothing.
 - SeatMapPicker: `messages` and `formatPrice`; TicketCard: `messages`, `locale` and `code` (a readable code in place of the drawn pattern).
