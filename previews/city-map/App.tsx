@@ -39,6 +39,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
   const [asked, setAsked] = useState(0);
   const holder = useRef<HTMLDivElement>(null);
   const view = useRef<CityView | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const now = useRef({ state, placing });
   useEffect(() => { now.current = { state, placing }; });
   const number = useMemo(() => new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-GB'), [lang]);
@@ -77,6 +78,14 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
   useEffect(() => { view.current?.setStations(state.stations); }, [state.stations]);
   useEffect(() => { view.current?.choose(state.district); }, [state.district, asked]);
   useEffect(() => { view.current?.setPlacing(placing); }, [placing]);
+  // Beside the map the panel scrolls by itself: what the visitor just asked for comes into sight. Under it, on a phone, the page stays put.
+  const added = state.stations.length;
+  useEffect(() => {
+    const box = panel.current;
+    const to = state.district ? 'district' : added ? 'scenario' : undefined;
+    if (!box || getComputedStyle(box).overflowY !== 'auto') return;
+    box.scrollTop = to ? box.scrollTop + box.querySelector(`[aria-labelledby="${to}"]`)!.getBoundingClientRect().top - box.getBoundingClientRect().top - 16 : 0;
+  }, [state.district, added, asked]);
 
   const start = (l: Look) => { setState(stateFor(l)); setPlacing(false); setRefused(false); setAsked((n) => n + 1); if (l !== 'district') view.current?.home(); };
   const begin = useRef(start);
@@ -143,7 +152,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
             </>
           )}
         </div>
-        <div className="space-y-4 p-4 lg:w-88 lg:shrink-0 lg:overflow-y-auto lg:border-e lg:border-border">
+        <div ref={panel} className="space-y-4 p-4 lg:w-88 lg:shrink-0 lg:overflow-y-auto lg:border-e lg:border-border">
           <fieldset className={box}>
             <legend className="sr-only">{w.colour}</legend>
             <p className="text-sm font-semibold" aria-hidden="true">{w.colour}</p>
