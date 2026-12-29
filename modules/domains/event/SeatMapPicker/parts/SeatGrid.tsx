@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import type { SeatInfo } from '../types';
 import { groupByRow } from '../tree';
+import { useSeatMapText } from '../messages';
 import { SeatButton } from './SeatButton';
 
 export function SeatGrid({
@@ -17,12 +18,13 @@ export function SeatGrid({
   maxReached: boolean;
   angle?: number;
 }) {
+  const { m } = useSeatMapText();
   const rows = useMemo(() => groupByRow(seats), [seats]);
 
   if (seats.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-text-secondary">
-        Bu bölümde koltuk tanımlanmamış.
+        {m.emptySection}
       </p>
     );
   }
@@ -33,7 +35,7 @@ export function SeatGrid({
     // a drawn seat plan (seat 1 where the venue puts it): it does not mirror right to left
     <div dir="ltr" className={rotated ? 'flex items-center justify-center py-6 px-10' : 'overflow-x-auto pb-2'}>
       <div
-        className="inline-flex flex-col gap-1.5 min-w-max"
+        className="mx-auto flex w-max flex-col gap-1.5"
         style={rotated ? { transform: `rotate(${angle}deg)` } : undefined}
       >
         {[...rows.entries()].map(([row, rowSeats]) => (

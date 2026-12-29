@@ -1,3 +1,4 @@
+import type { SeatMapMessages } from './messages';
 import type { VenueSection, VenueSeat, EventSectionPricing, SeatStatus } from '../types';
 
 export type { SeatStatus };
@@ -70,4 +71,8 @@ export type SeatMapPickerProps = {
   stageLabelX?: number;
   /** Y coordinate for stage label */
   stageLabelY?: number;
+  /** Texts to change; the defaults are Turkish. */
+  messages?: Partial<SeatMapMessages>;
+  /** How a price above zero is written. Default: Turkish lira. */
+  formatPrice?: (price: number, currency: string) => string;
 };

@@ -5,6 +5,11 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `previews/event-tickets`: buying a seat as static files (`npm run build:preview-tickets`), from the seat map to the check at the door, with
+  simulated other buyers, in English and Turkish. It asks for no data and sends nothing.
+- SeatMapPicker: `messages` and `formatPrice`; TicketCard: `messages`, `locale` and `code` (a readable code in place of the drawn pattern).
+  The defaults stay Turkish with lira. The space key opens a section of the map; the map and the seats stand in the middle, the seats left and
+  the price are said once, sold seats can be seen in the dark theme, and TicketCard's notches meet its dashed line on a phone.
 - `previews/smart-home`: a smart home dashboard as static files (`npm run build:preview-dashboard`), built from WidgetKit, AppShell and
   AppSidebar, with a simulated evening in a made-up house, in English and Turkish. kui-wordpress-saas shows it on a page.
 - AppSidebar: its remaining fixed texts (collapse, expand, search, the navigation's name) can be translated through `messages`; AppShell:

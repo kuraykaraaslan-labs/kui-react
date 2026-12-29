@@ -4,6 +4,7 @@ import { cn } from '@/libs/utils/cn';
 import type { SeatInfo } from '../types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWheelchair } from '@fortawesome/free-solid-svg-icons';
+import { useSeatMapText } from '../messages';
 
 export function SeatButton({
   info,
@@ -16,6 +17,7 @@ export function SeatButton({
   onToggle: () => void;
   isDisabled: boolean;
 }) {
+  const { m } = useSeatMapText();
   const [hovered, setHovered] = useState(false);
   const { seat, status } = info;
 
@@ -44,7 +46,7 @@ export function SeatButton({
           !isSelected && status === 'AVAILABLE' && !canInteract && !unavailable && !held &&
             'bg-surface-overlay border-border text-text-disabled cursor-not-allowed',
           held && 'bg-warning-subtle border-warning text-warning cursor-not-allowed',
-          unavailable && 'bg-surface-sunken border-transparent text-text-disabled opacity-35 cursor-not-allowed',
+          unavailable && 'bg-surface-sunken border-border text-text-disabled opacity-60 cursor-not-allowed',
           seat.accessible && !unavailable && 'ring-1 ring-info ring-offset-1',
         )}
       >
@@ -60,10 +62,10 @@ export function SeatButton({
                      rounded-lg border border-border bg-surface-raised shadow-lg px-2.5 py-1.5
                      whitespace-nowrap text-[11px] text-text-primary"
         >
-          <span className="font-semibold">Sıra {seat.row} · Koltuk {seat.number}</span>
-          {seat.accessible && <span className="ms-1 text-info">· Engelsiz</span>}
-          {seat.companionSeat && <span className="ms-1 text-text-secondary">· Refakatçi</span>}
-          {held && <span className="ms-1 text-warning font-semibold">· Rezerve</span>}
+          <span className="font-semibold">{m.seat(seat.row, seat.number)}</span>
+          {seat.accessible && <span className="ms-1 text-info">· {m.accessible}</span>}
+          {seat.companionSeat && <span className="ms-1 text-text-secondary">· {m.companion}</span>}
+          {held && <span className="ms-1 text-warning font-semibold">· {m.held}</span>}
         </div>
       )}
     </div>

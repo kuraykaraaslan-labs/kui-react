@@ -1,6 +1,7 @@
 'use client';
 import { cn } from '@/libs/utils/cn';
-import type { IssuedTicket } from './types';
+import type { ReactNode } from 'react';
+import type { IssuedTicket, TicketStatus } from './types';
 
 type EventInfo = {
   title: string;
@@ -20,10 +21,23 @@ type Props = {
   section?: SectionInfo;
   orientation?: 'horizontal' | 'vertical';
   className?: string;
+  /** Texts to change; the defaults are Turkish. */
+  messages?: Partial<TicketCardMessages>;
+  /** The language of the date and the time. */
+  locale?: string;
+  /** A code a scanner can read, in place of the drawn pattern. */
+  code?: ReactNode;
 };
 
-const FMT_DATE = new Intl.DateTimeFormat('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const FMT_TIME = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' });
+export type TicketCardMessages = {
+  ticket: string; event: string; date: string; time: string; venue: string; city: string; section: string; seat: string; attendee: string;
+  status: Record<TicketStatus, string>;
+};
+
+const MESSAGES: TicketCardMessages = {
+  ticket: 'BILET', event: 'Etkinlik', date: 'Tarih', time: 'Saat', venue: 'Mekan', city: 'Şehir', section: 'Kategori', seat: 'Koltuk', attendee: 'Katılımcı',
+  status: { VALID: 'Geçerli', USED: 'Kullanıldı', CANCELLED: 'İptal', REFUNDED: 'İade', TRANSFERRED: 'Transfer' },
+};
 
 function QRPattern({ value }: { value: string }) {
   const size = 21;
@@ -59,7 +73,10 @@ function QRPattern({ value }: { value: string }) {
   );
 }
 
-export function TicketCard({ ticket, event, section, orientation = 'horizontal', className }: Props) {
+export function TicketCard({ ticket, event, section, orientation = 'horizontal', className, messages, locale = 'tr-TR', code }: Props) {
+  const m = { ...MESSAGES, ...messages };
+  const date = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(event.startAt);
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(event.startAt);
   const isVertical = orientation === 'vertical';
   const statusColors: Record<string, string> = {
     VALID:       'text-success bg-success-subtle border-success/30',
@@ -67,9 +84,6 @@ export function TicketCard({ ticket, event, section, orientation = 'horizontal',
     CANCELLED:   'text-error bg-error-subtle border-error/30',
     REFUNDED:    'text-warning bg-warning-subtle border-warning/30',
     TRANSFERRED: 'text-info bg-info-subtle border-info/30',
-  };
-  const statusLabels: Record<string, string> = {
-    VALID: 'Geçerli', USED: 'Kullanıldı', CANCELLED: 'İptal', REFUNDED: 'İade', TRANSFERRED: 'Transfer',
   };
 
   return (
@@ -82,14 +96,14 @@ export function TicketCard({ ticket, event, section, orientation = 'horizontal',
     >
       {/* top strip */}
       <div className="bg-primary px-5 py-3 flex items-center justify-between">
-        <span className="text-primary-fg font-bold text-sm tracking-wider">BILET</span>
+        <span className="text-primary-fg font-bold text-sm tracking-wider">{m.ticket}</span>
         <span
           className={cn(
             'text-xs font-semibold px-2 py-0.5 rounded-full border',
             statusColors[ticket.status] ?? statusColors['VALID'],
           )}
         >
-          {statusLabels[ticket.status] ?? ticket.status}
+          {m.status[ticket.status] ?? ticket.status}
         </span>
       </div>
 
@@ -98,40 +112,40 @@ export function TicketCard({ ticket, event, section, orientation = 'horizontal',
         {/* info side */}
         <div className="flex-1 p-5 space-y-3">
           <div>
-            <p className="text-xs text-text-secondary font-medium uppercase tracking-wide">Etkinlik</p>
+            <p className="text-xs text-text-secondary font-medium uppercase tracking-wide">{m.event}</p>
             <h3 className="text-base font-bold text-text-primary mt-0.5">{event.title}</h3>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <p className="text-xs text-text-secondary">Tarih</p>
-              <p className="font-semibold text-text-primary">{FMT_DATE.format(event.startAt)}</p>
+              <p className="text-xs text-text-secondary">{m.date}</p>
+              <p className="font-semibold text-text-primary">{date}</p>
             </div>
             <div>
-              <p className="text-xs text-text-secondary">Saat</p>
-              <p className="font-semibold text-text-primary">{FMT_TIME.format(event.startAt)}</p>
+              <p className="text-xs text-text-secondary">{m.time}</p>
+              <p className="font-semibold text-text-primary">{time}</p>
             </div>
             {event.venueName && (
               <div>
-                <p className="text-xs text-text-secondary">Mekan</p>
+                <p className="text-xs text-text-secondary">{m.venue}</p>
                 <p className="font-semibold text-text-primary">{event.venueName}</p>
               </div>
             )}
             {event.venueCity && (
               <div>
-                <p className="text-xs text-text-secondary">Şehir</p>
+                <p className="text-xs text-text-secondary">{m.city}</p>
                 <p className="font-semibold text-text-primary">{event.venueCity}</p>
               </div>
             )}
             {section && (
               <>
                 <div>
-                  <p className="text-xs text-text-secondary">Kategori</p>
+                  <p className="text-xs text-text-secondary">{m.section}</p>
                   <p className="font-semibold text-text-primary">{section.sectionName}</p>
                 </div>
                 {section.seatLabel && (
                   <div>
-                    <p className="text-xs text-text-secondary">Koltuk</p>
+                    <p className="text-xs text-text-secondary">{m.seat}</p>
                     <p className="font-semibold text-text-primary">{section.seatLabel}</p>
                   </div>
                 )}
@@ -139,7 +153,7 @@ export function TicketCard({ ticket, event, section, orientation = 'horizontal',
             )}
             {ticket.attendeeName && (
               <div className="col-span-2">
-                <p className="text-xs text-text-secondary">Katılımcı</p>
+                <p className="text-xs text-text-secondary">{m.attendee}</p>
                 <p className="font-semibold text-text-primary">{ticket.attendeeName}</p>
               </div>
             )}
@@ -165,13 +179,13 @@ export function TicketCard({ ticket, event, section, orientation = 'horizontal',
             'absolute h-6 w-6 rounded-full bg-surface-base border border-border',
             isVertical
               ? '-top-3 left-1/2 -translate-x-1/2 -translate-y-0'
-              : '-inset-s-3 sm:inset-s-auto sm:-top-3 top-1/2 sm:top-auto -translate-y-1/2 sm:translate-y-0 sm:-translate-x-1/2 sm:rtl:translate-x-1/2',
+              : '-inset-s-8 sm:inset-s-auto sm:-top-3 top-1/2 sm:top-auto -translate-y-1/2 sm:translate-y-0 sm:-translate-x-1/2 sm:rtl:translate-x-1/2',
           )} />
           <div className={cn(
             'absolute h-6 w-6 rounded-full bg-surface-base border border-border',
             isVertical
               ? '-bottom-3 left-1/2 -translate-x-1/2 translate-y-0'
-              : '-inset-e-3 sm:inset-e-auto sm:-bottom-3 bottom-1/2 sm:bottom-auto -translate-y-1/2 sm:translate-y-0 sm:-translate-x-1/2 sm:rtl:translate-x-1/2',
+              : '-inset-e-8 sm:inset-e-auto sm:-bottom-3 bottom-1/2 translate-y-1/2 sm:translate-y-0 sm:-translate-x-1/2 sm:rtl:translate-x-1/2',
           )} />
         </div>
 
@@ -181,10 +195,10 @@ export function TicketCard({ ticket, event, section, orientation = 'horizontal',
           isVertical ? 'w-full' : 'sm:w-36',
         )}>
           <div className={cn('text-text-primary', isVertical ? 'h-36 w-36' : 'h-28 w-28')}>
-            <QRPattern value={ticket.qrCode} />
+            {code ?? <QRPattern value={ticket.qrCode} />}
           </div>
           <p className="text-[10px] text-text-disabled font-mono text-center break-all">
-            {ticket.qrCode.slice(0, 12)}...
+            {ticket.qrCode.length > 12 ? `${ticket.qrCode.slice(0, 12)}...` : ticket.qrCode}
           </p>
         </div>
       </div>

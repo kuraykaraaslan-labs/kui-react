@@ -1,6 +1,7 @@
 'use client';
 import { useState, useMemo } from 'react';
 import type { SectionNode, SectionMapShape } from '../types';
+import { useSeatMapText } from '../messages';
 import { StageShape } from './StageShape';
 import { SectionShape } from './SectionShape';
 
@@ -29,6 +30,7 @@ export function VenueMapView({
   selectedIds: Set<string>;
   onSectionClick: (sectionId: string) => void;
 }) {
+  const { m } = useSeatMapText();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const nodeById = useMemo(
@@ -37,13 +39,13 @@ export function VenueMapView({
   );
 
   return (
-    <div className="w-full" style={{ maxWidth: maxWidth }}>
+    <div className="mx-auto w-full" style={{ maxWidth: maxWidth }}>
       <svg
         viewBox={viewBox}
         className="w-full h-auto select-none"
         xmlns="http://www.w3.org/2000/svg"
         role="group"
-        aria-label="Mekan koltuk haritası"
+        aria-label={m.map}
       >
         <defs>
           <pattern id="smp-dots" width="24" height="24" patternUnits="userSpaceOnUse">

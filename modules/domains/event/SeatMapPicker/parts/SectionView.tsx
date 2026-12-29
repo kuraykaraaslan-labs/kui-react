@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { cn } from '@/libs/utils/cn';
 import type { SectionNode } from '../types';
+import { useSeatMapText } from '../messages';
 import { SeatGrid } from './SeatGrid';
 
 export function SectionView({
@@ -11,6 +12,7 @@ export function SectionView({
   maxReached,
   gridAngle = 0,
   depth = 0,
+  summary = true,
 }: {
   node: SectionNode;
   selectedIds: Set<string>;
@@ -18,7 +20,10 @@ export function SectionView({
   maxReached: boolean;
   gridAngle?: number;
   depth?: number;
+  /** Seats left and the price above the seats; off where a header says them already. */
+  summary?: boolean;
 }) {
+  const { m, price } = useSeatMapText();
   const [activeSubIdx, setActiveSubIdx] = useState(0);
 
   const availableCount = node.seats.filter((s) => s.status === 'AVAILABLE').length;
@@ -65,21 +70,16 @@ export function SectionView({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-sm">
+      {summary && <div className="flex items-center justify-between text-sm">
         <span className="text-text-secondary">
-          {availableCount} koltuk müsait
-          {node.section.capacity != null && (
-            <span className="text-text-disabled"> / {node.section.capacity}</span>
-          )}
+          {m.left(availableCount, node.section.capacity ?? undefined)}
         </span>
         {node.pricing && (
           <span className="font-bold text-text-primary">
-            {node.pricing.price === 0
-              ? 'Ücretsiz'
-              : `₺${node.pricing.price.toLocaleString('tr-TR')}`}
+            {price(node.pricing.price, node.pricing.currency)}
           </span>
         )}
-      </div>
+      </div>}
       <SeatGrid
         seats={node.seats}
         selectedIds={selectedIds}

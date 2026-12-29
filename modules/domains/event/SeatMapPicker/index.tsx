@@ -8,18 +8,25 @@ import { SectionDetailHeader } from './parts/SectionDetailHeader';
 import { SectionView } from './parts/SectionView';
 import { Legend } from './parts/Legend';
 import { VenueMapView } from './venue/VenueMapView';
+import { SeatMapTextContext, seatMapText, useSeatMapText } from './messages';
 
 /* ─────────────────────────────────────────────
    Public surface re-exports
 ───────────────────────────────────────────── */
 export type { SeatInfo, SectionNode, SectionMapShape, SeatStatus, SeatMapPickerProps } from './types';
 export { buildSectionTree } from './tree';
+export { SEAT_MAP_MESSAGES, type SeatMapMessages } from './messages';
 
 /* ─────────────────────────────────────────────
    SeatMapPicker — main export
 ───────────────────────────────────────────── */
 
-export function SeatMapPicker({
+export function SeatMapPicker({ messages, formatPrice, ...props }: SeatMapPickerProps) {
+  const text = useMemo(() => seatMapText(messages, formatPrice), [messages, formatPrice]);
+  return <SeatMapTextContext.Provider value={text}><SeatMap {...props} /></SeatMapTextContext.Provider>;
+}
+
+function SeatMap({
   sections,
   selectedSeatIds,
   onSeatToggle,
@@ -34,7 +41,8 @@ export function SeatMapPicker({
   stageLabel,
   stageLabelX,
   stageLabelY,
-}: SeatMapPickerProps) {
+}: Omit<SeatMapPickerProps, 'messages' | 'formatPrice'>) {
+  const { m, price } = useSeatMapText();
   const {
     activeSectionIdx,
     activeNode,
@@ -49,7 +57,7 @@ export function SeatMapPicker({
   if (sections.length === 0) {
     return (
       <div className="flex items-center justify-center rounded-xl border border-border bg-surface-raised p-8 text-sm text-text-secondary">
-        Koltuk verisi bulunamadı.
+        {m.empty}
       </div>
     );
   }
@@ -74,6 +82,7 @@ export function SeatMapPicker({
               onToggle={onSeatToggle}
               maxReached={maxReached}
               gridAngle={gridAngle}
+              summary={false}
             />
           </div>
         ) : (
@@ -95,9 +104,9 @@ export function SeatMapPicker({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
           <Legend />
           <p className="text-sm font-semibold text-text-primary">
-            {selectedIds.size} koltuk seçili
+            {m.count(selectedIds.size)}
             {maxSelectable != null && (
-              <span className="font-normal text-text-secondary"> / {maxSelectable} max</span>
+              <span className="font-normal text-text-secondary"> {m.max(maxSelectable)}</span>
             )}
           </p>
         </div>
@@ -117,7 +126,7 @@ export function SeatMapPicker({
             style={{ maxWidth: 240 }}
           >
             <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-text-disabled">
-              Sahne / Saha
+              {m.stage}
             </span>
           </div>
           <div
@@ -144,9 +153,7 @@ export function SeatMapPicker({
               {node.section.label ?? node.section.name}
               {node.pricing && (
                 <span className="ms-1.5 text-xs font-normal opacity-70">
-                  {node.pricing.price === 0
-                    ? 'Ücretsiz'
-                    : `₺${node.pricing.price.toLocaleString('tr-TR')}`}
+                  {price(node.pricing.price, node.pricing.currency)}
                 </span>
               )}
             </button>
@@ -164,9 +171,9 @@ export function SeatMapPicker({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
           <Legend />
           <p className="text-sm font-semibold text-text-primary">
-            {selectedIds.size} koltuk seçili
+            {m.count(selectedIds.size)}
             {maxSelectable != null && (
-              <span className="font-normal text-text-secondary"> / {maxSelectable} max</span>
+              <span className="font-normal text-text-secondary"> {m.max(maxSelectable)}</span>
             )}
           </p>
         </div>

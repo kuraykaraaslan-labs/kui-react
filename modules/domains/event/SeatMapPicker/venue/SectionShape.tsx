@@ -2,6 +2,7 @@
 import type { SectionNode, SectionMapShape } from '../types';
 import { collectSeatIds, countAllSeats, countAvailSeats } from '../tree';
 import { getSectionStyle } from '../style';
+import { useSeatMapText } from '../messages';
 
 export function SectionShape({
   shape,
@@ -18,16 +19,13 @@ export function SectionShape({
   onHover: (sectionId: string | null) => void;
   onClick: (sectionId: string) => void;
 }) {
+  const { m, price } = useSeatMapText();
   const seatIds = collectSeatIds(node);
   const selectedCount = seatIds.filter((id) => selectedIds.has(id)).length;
   const total = countAllSeats(node);
   const avail = countAvailSeats(node);
   const shapeStyle = getSectionStyle(node, selectedCount, hovered);
-  const pricingLabel = node.pricing
-    ? node.pricing.price === 0
-      ? 'Ücretsiz'
-      : `₺${node.pricing.price.toLocaleString('tr-TR')}`
-    : null;
+  const pricingLabel = node.pricing ? price(node.pricing.price, node.pricing.currency) : null;
 
   const lx = shape.labelX;
   const ly = shape.labelY;
@@ -42,8 +40,8 @@ export function SectionShape({
       onMouseLeave={() => onHover(null)}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onClick(shape.sectionId)}
-      aria-label={`${node.section.label ?? node.section.name}: ${avail}/${total} müsait`}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(shape.sectionId); } }}
+      aria-label={`${node.section.label ?? node.section.name}: ${m.leftShort(avail, total)}`}
     >
       {shape.points && (
         <polygon points={shape.points} style={shapeStyle} />
@@ -101,7 +99,7 @@ export function SectionShape({
         style={{ fill: 'var(--text-secondary)', pointerEvents: 'none' }}
         transform={rotTransform(pricingLabel ? 22 : 10)}
       >
-        {avail}/{total} müsait
+        {m.leftShort(avail, total)}
       </text>
 
       {/* Selected-count badge */}

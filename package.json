@@ -47,6 +47,7 @@
     "build": "next build",
     "build:lib": "tsup",
     "build:preview-dashboard": "vite build -c previews/smart-home/vite.config.mts",
+    "build:preview-tickets": "vite build -c previews/event-tickets/vite.config.mts",
     "start": "next start",
     "lint": "eslint",
     "screenshots": "node scripts/take-screenshots.js",

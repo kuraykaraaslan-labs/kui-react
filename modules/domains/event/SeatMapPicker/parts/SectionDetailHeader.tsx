@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import type { SectionNode } from '../types';
 import { countAllSeats, countAvailSeats } from '../tree';
+import { useSeatMapText } from '../messages';
 
 export function SectionDetailHeader({
   node,
@@ -12,6 +13,7 @@ export function SectionDetailHeader({
   node: SectionNode;
   onBack: () => void;
 }) {
+  const { m, price } = useSeatMapText();
   const avail = countAvailSeats(node);
   const total = countAllSeats(node);
 
@@ -26,7 +28,7 @@ export function SectionDetailHeader({
           'hover:bg-surface-sunken hover:text-text-primary transition-colors',
           'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
         )}
-        aria-label="Haritaya dön"
+        aria-label={m.back}
       >
         <FontAwesomeIcon icon={faChevronLeft} className="w-3.5 h-3.5" aria-hidden />
       </button>
@@ -36,18 +38,16 @@ export function SectionDetailHeader({
           {node.section.label ?? node.section.name}
         </p>
         <p className="text-[11px] text-text-secondary">
-          {avail} / {total} koltuk müsait
+          {m.left(avail, total)}
         </p>
       </div>
 
       {node.pricing && (
         <div className="shrink-0 text-end">
           <p className="text-sm font-black text-text-primary">
-            {node.pricing.price === 0
-              ? 'Ücretsiz'
-              : `₺${node.pricing.price.toLocaleString('tr-TR')}`}
+            {price(node.pricing.price, node.pricing.currency)}
           </p>
-          <p className="text-[10px] text-text-secondary">koltuk başı</p>
+          <p className="text-[10px] text-text-secondary">{m.perSeat}</p>
         </div>
       )}
     </div>
