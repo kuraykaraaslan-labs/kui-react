@@ -75,6 +75,9 @@ All notable changes to this project will be documented here. Format follows [Kee
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- VideoPlayer: the video plays from hosts that send no `Access-Control-Allow-Origin`. `crossorigin="anonymous"` was always on the
+  `<video>`, which blocked them; it is now set only when a subtitle comes from another origin, where browsers require it. **A page
+  that draws the video of another origin on a canvas** relied on the attribute and has to load its own.
 - `InsightsKpiTile`, `insightsDelta` and `insightsFormat` live in `modules/domains/common/metrics` now, shared with the AI reports; the old
   addresses still work.
 - The eSIM demo page uses a connection type that exists (`mobile`); it had `lte`.

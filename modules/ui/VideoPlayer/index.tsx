@@ -1,6 +1,7 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { cn } from '@/libs/utils/cn';
+import { needsCrossOrigin } from './crossOrigin';
 import { formatTime } from './format';
 import { ControlRow } from './parts/ControlRow';
 import { ProgressBar } from './parts/ProgressBar';
@@ -16,6 +17,11 @@ import { usePlayerActions } from './hooks/usePlayerActions';
 import type { SettingsView, SubtitleFontSize, VideoPlayerProps } from './types';
 
 export type { QualityOption, SubtitleTrack, AudioTrackOption, VideoPlayerProps } from './types';
+
+// The page's origin, null on the server and while hydrating.
+const neverChanges = () => () => {};
+const readOrigin = () => window.location.origin;
+const unknownOrigin = () => null;
 
 export function VideoPlayer({
   src, poster, title, autoPlay = false, loop = false, startMuted = false,
@@ -48,6 +54,7 @@ export function VideoPlayer({
   const [settingsView, setSettingsView] = useState<SettingsView>('main');
 
   const sources = Array.isArray(src) ? src : [src];
+  const origin = useSyncExternalStore(neverChanges, readOrigin, unknownOrigin);
   const { castState, castDeviceName, remotePlayerRef, remoteControllerRef, toggleCast } = useGoogleCast({
     enableCast, videoRef, src, title, poster, setPlaying, setCurrentTime, setDuration, setVolume, setMuted, onCastStateChange,
   });
@@ -95,7 +102,7 @@ export function VideoPlayer({
       className={cn('relative bg-black rounded-xl overflow-hidden select-none outline-none', 'aspect-video min-h-[10rem]',
         'focus-visible:ring-2 focus-visible:ring-border-focus', className)}
       onMouseMove={resetHideTimer} onMouseLeave={hideIfPlaying}>
-      <video ref={videoRef} poster={poster} autoPlay={autoPlay} loop={loop} muted={startMuted} crossOrigin="anonymous"
+      <video ref={videoRef} poster={poster} autoPlay={autoPlay} loop={loop} muted={startMuted} crossOrigin={needsCrossOrigin(subtitles, origin) ? 'anonymous' : undefined}
         className="w-full h-full object-contain block" onClick={togglePlay} style={{ cursor: 'pointer' }}>
         {sources.map((s, i) => typeof s === 'string'
           ? <source key={i} src={s} /> : <source key={i} src={s.src} type={s.type} />)}
