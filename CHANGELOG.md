@@ -10,6 +10,8 @@ All notable changes to this project will be documented here. Format follows [Kee
   redo, the page as JSON to read and change, and three sample pages, in English and Turkish. It works by keyboard and touch, and keeps and sends nothing.
 - PricingGrid and PricingPlanCard: `labels` (popular, custom, monthly, yearly, once, the switch and the saving) and `locale` for the prices.
   The defaults are unchanged.
+- LocaleSwitcher: five more flags in `LocaleFlag`, Kazakh (kk), Kyrgyz (ky), Azerbaijani (az), Turkmen (tk) and Uzbek (uz), so
+  twenty-one in all: the same drawings as the KUI WordPress theme's `.kui-flag` and kui-ejs.
 - `previews/city-map`: a made-up city in 3D as static files (`npm run build:preview-city`): eleven layers of city data, four
   measures as heat map, 3D columns, dots, bubbles or districts, the buses, trams and metro of a simulated day in motion with how full and how late
   they are, where people are at any hour from the counts of 36 phone masts, walking time to metro and school, a new station with its before and
