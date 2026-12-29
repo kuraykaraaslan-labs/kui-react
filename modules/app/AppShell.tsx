@@ -13,6 +13,8 @@ type AppShellProps = {
   /** Accessible names of the button that opens the mobile drawer and of the drawer's close button. */
   openSidebarLabel?: string;
   closeSidebarLabel?: string;
+  /** For a sidebar that switches the view without a route: the shown view's id. The mobile drawer closes when it changes. */
+  activeView?: string;
   /** Custom content for the mobile drawer's h-14 header bar (e.g. the brand
    *  lockup). Defaults to the plain `mobileSidebarTitle` row. */
   mobileSidebarHeader?: React.ReactNode;
@@ -32,6 +34,7 @@ export function AppShell({
   mobileSidebarTitle = 'Navigation',
   openSidebarLabel = 'Open sidebar',
   closeSidebarLabel,
+  activeView,
   mobileSidebarHeader,
   sidebar,
   topbar,
@@ -43,6 +46,8 @@ export function AppShell({
   ...rest
 }: AppShellProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [shownView, setShownView] = useState(activeView);
+  if (activeView !== shownView) { setShownView(activeView); setMobileSidebarOpen(false); }
   const logoContent = sidebarCollapsed && compactLogo ? compactLogo : (logo ?? compactLogo);
 
   // `relative`: an absolutely placed element with no positioned ancestor (an sr-only label in a scrolling table) is

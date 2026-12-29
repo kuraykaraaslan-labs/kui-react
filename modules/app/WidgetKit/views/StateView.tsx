@@ -92,7 +92,7 @@ export function StateView({ settings, data, stale, title, titleShown, locale, fo
     // big and tile: the state word in the metric's place, its icon top-right.
     headIcon = tile(Math.round(iconSize * 1.8));
     main = (
-      <span className="block truncate font-semibold leading-none tracking-tight"
+      <span className="block max-w-full truncate pb-[0.12em] font-semibold leading-tight tracking-tight"
         style={{ fontSize: 'clamp(1.25rem, min(11cqi, 30cqb), 2.25rem)', ...stateStyle }} data-part="label">
         {out.label}{staleNote}
       </span>

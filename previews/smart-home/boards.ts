@@ -14,7 +14,8 @@ const SUN = 'var(--chart-4)';
 const HOUSE = 'var(--chart-1)';
 
 const P = (id: string, type: string, title: string, x: number, y: number, w: number, h: number, binding: Record<string, string>, settings: Record<string, unknown> = {}): BoardPlacement =>
-  ({ id, type, title, x, y, w, h, settings, binding });
+  // On a phone a number card needs more height than its three rows, or the kit draws its label too small to read.
+  ({ id, type, title, x, y, w, h, binding, settings: type === 'stat.value' ? { ...settings, $card: { mobileHeight: 156 } } : settings });
 
 export function sampleBoards(lang: Lang): Record<BoardId, BoardDocument> {
   const { cards: c, boards: names, columns, words } = W[lang];

@@ -9,6 +9,7 @@ All notable changes to this project will be documented here. Format follows [Kee
   AppSidebar, with a simulated evening in a made-up house, in English and Turkish. kui-wordpress-saas shows it on a page.
 - AppSidebar: its remaining fixed texts (collapse, expand, search, the navigation's name) can be translated through `messages`; AppShell:
   `openSidebarLabel` and `closeSidebarLabel`. The defaults are unchanged.
+- AppShell: `activeView`, for a sidebar that switches the view without a route; the mobile drawer closes when it changes.
 - AssignmentsDrawer: assigning a baseline to every device asks for the number of devices typed back also when none is in it yet
   (0). With no device in it the check gave no plan, and Assign stored an assignment that holds every device that joins later with one
   press.
@@ -50,6 +51,7 @@ All notable changes to this project will be documented here. Format follows [Kee
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- StateView: tails of letters ("Running", "Çalışıyor") are no longer cut off in the big and tile layouts.
 - Callout: its default heading ("Note", "Tip", "Info", "Warning", "Danger") comes from the UI messages, so a host translates it
   with `UiMessagesProvider` (new keys `calloutNote` … `calloutDanger`); it was English in every language.
 - LoRaWAN forms: a refusal under the gateway or device form is an alert, announced by a screen reader.

@@ -98,6 +98,7 @@ export function App({ lang, model, back, texts }: { lang: Lang; /** Paths on the
   return (
     <WidgetKitProvider value={host}>
       <AppShell
+        activeView={board}
         mobileSidebarTitle={w.nav}
         openSidebarLabel={w.openNav}
         closeSidebarLabel={w.closeNav}
