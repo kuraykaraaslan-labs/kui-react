@@ -16,16 +16,17 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkSourceFiles } from './lib/walk-source-files.mjs';
+import { walkSourceFiles, withoutComments } from './lib/walk-source-files.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const BASELINE_FILE = path.join(REPO_ROOT, 'scripts/debt-baseline.json');
 
-function countMatchingLines(dirs, pattern) {
+function countMatchingLines(dirs, pattern, { code = false } = {}) {
   let count = 0;
   for (const relPath of walkSourceFiles(REPO_ROOT, dirs)) {
-    const content = readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+    const source = readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+    const content = code ? withoutComments(source) : source;
     for (const line of content.split('\n')) {
       if (pattern.test(line)) count++;
     }
@@ -44,7 +45,8 @@ function countMatchingFiles(dirs, pattern, extensions) {
     // whose three callers (any/eslint-disable/TODO) are general quality
     // metrics where a hit inside a test file is still real debt.
     if (relPath.endsWith('.test.tsx') || relPath.endsWith('.test.ts')) continue;
-    const content = readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
+    // A comment that says "document" touches nothing.
+    const content = withoutComments(readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
     if (pattern.test(content)) count++;
   }
   return count;
@@ -77,7 +79,8 @@ function tokenViolationCount() {
 
 function measure() {
   return {
-    anyUsages: countMatchingLines(['modules', 'libs', 'app'], /: any\b|as any\b|<any>/),
+    // The type `any`, not the word in a sentence ("Or: any of them matches").
+    anyUsages: countMatchingLines(['modules', 'libs', 'app'], /: any(?=\s*(?:[;,)=|&\]}>[]|$))|as any\b|<any>/, { code: true }),
     eslintDisable: countMatchingLines(['modules', 'app', 'libs'], /eslint-disable/),
     todoFixmeHack: countMatchingLines(['modules', 'app', 'libs'], /TODO|FIXME|HACK/),
     windowDocumentInUi: countMatchingFiles(['modules/ui'], /window\.|document\./, ['.tsx']),

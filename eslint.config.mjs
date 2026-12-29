@@ -53,6 +53,9 @@ const eslintConfig = defineConfig([
       "kui/no-default-export": "error",
       "kui/classname-uses-cn": "error",
       "kui/no-bare-browser-globals-in-ui": "error",
+      // A component gets the address of its picture from the app that uses it: any host, or a data URL. `next/image` refuses
+      // hosts the app has not configured, so the library draws a plain <img>. Pages (app/**) keep the rule.
+      "@next/next/no-img-element": "off",
     },
   },
 ]);

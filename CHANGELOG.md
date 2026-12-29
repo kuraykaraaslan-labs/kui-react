@@ -65,6 +65,9 @@ All notable changes to this project will be documented here. Format follows [Kee
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- `InsightsKpiTile`, `insightsDelta` and `insightsFormat` live in `modules/domains/common/metrics` now, shared with the AI reports; the old
+  addresses still work.
+- The eSIM demo page uses a connection type that exists (`mobile`); it had `lte`.
 - StateView: tails of letters ("Running", "Çalışıyor") are no longer cut off in the big and tile layouts.
 - Callout: its default heading ("Note", "Tip", "Info", "Warning", "Danger") comes from the UI messages, so a host translates it
   with `UiMessagesProvider` (new keys `calloutNote` … `calloutDanger`); it was English in every language.

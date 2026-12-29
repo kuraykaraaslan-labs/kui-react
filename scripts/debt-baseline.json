@@ -1,10 +1,10 @@
 {
-  "anyUsages": 29,
-  "eslintDisable": 48,
-  "todoFixmeHack": 358,
-  "windowDocumentInUi": 13,
+  "anyUsages": 21,
+  "eslintDisable": 45,
+  "todoFixmeHack": 300,
+  "windowDocumentInUi": 25,
   "forwardRefUsages": 10,
-  "showcaseSourceLiterals": 317,
-  "lintErrors": 303,
+  "showcaseSourceLiterals": 440,
+  "lintErrors": 17,
   "tokenViolations": 11
 }

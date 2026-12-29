@@ -190,6 +190,12 @@
     "component-library",
     "ui-kit"
   ],
+  "madge": {
+    "detectiveOptions": {
+      "ts": { "skipTypeImports": true },
+      "tsx": { "skipTypeImports": true }
+    }
+  },
   "overrides": {
     "madge": {
       "typescript": "$typescript"

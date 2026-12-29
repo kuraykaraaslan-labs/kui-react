@@ -24,7 +24,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkSourceFiles } from './lib/walk-source-files.mjs';
+import { walkSourceFiles, withoutComments } from './lib/walk-source-files.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -45,6 +45,46 @@ const ALLOWLIST = [
     path: 'modules/ui/ColorPicker/',
     reason:
       "A color picker's swatch palette and hex placeholder are, by definition, arbitrary colors the user can choose — not design-system tokens.",
+  },
+  {
+    path: 'modules/ui/MapView/parts/Marker.tsx',
+    reason: 'White ring and text of a marker, in the HTML string given to Leaflet (same as Popup.tsx below); they sit on the marker colour, not on a surface.',
+  },
+  {
+    path: 'modules/ui/MapView/parts/Cluster.tsx',
+    reason: 'Same as Marker.tsx above; the other hex is the fallback of `var(--primary)`.',
+  },
+  {
+    path: 'modules/ui/LocaleSwitcher/flags.tsx',
+    reason: 'Country flags: their colours are set by the countries.',
+  },
+  {
+    path: 'modules/ui/CodeBlock/',
+    reason: 'The dark panel of a code sample is dark in both themes, with its own fixed syntax palette (same as the CodeEditor mockup below).',
+  },
+  {
+    path: 'modules/domains/landing/promo/PromoTicket.tsx',
+    reason: '`#000` and `#0000` are the opaque and clear parts of a CSS mask (the notches of the ticket), not colours anyone sees.',
+  },
+  {
+    path: 'modules/app/WidgetKit/views/design-rules-logic.ts',
+    reason: 'What the theme tokens resolve to on the dark reference surface, for computing contrast without a browser.',
+  },
+  {
+    path: 'modules/app/WidgetKit/views/ViewerModelCanvas.tsx',
+    reason: 'Canvas and three.js take resolved colours only: a text shadow, and the grid fallback when a token cannot be resolved.',
+  },
+  {
+    path: 'modules/app/SchemaForm/fields/FieldControl.tsx',
+    reason: '`<input type="color">` accepts nothing but `#rrggbb`: the value shown for an empty field.',
+  },
+  {
+    path: 'modules/domains/forum/moderation/demo.ts',
+    reason: 'Demo data: badge colours a moderator picked.',
+  },
+  {
+    path: 'modules/domains/analytics/security/toolsDemo.ts',
+    reason: 'Demo data.',
   },
   {
     path: 'modules/ui/MapView/parts/Popup.tsx',
@@ -116,13 +156,16 @@ function main() {
 
   for (const relPath of walkSourceFiles(REPO_ROOT, SCAN_DIRS)) {
     if (relPath.includes('/showcase/')) continue;
+    // Test data is colours a user or a device sends (`color: '#ff0000'`), not styling.
+    if (/\.test\.tsx?$/.test(relPath) || relPath.includes('/tests/')) continue;
     if (isAllowlisted(relPath)) continue;
 
     const content = readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
     const lines = content.split('\n');
-    lines.forEach((line, i) => {
+    // Comments name issues (`#183`), which read as three-digit colours.
+    withoutComments(content).split('\n').forEach((line, i) => {
       if (HEX_PATTERN.test(line)) {
-        violations.push(`${relPath}:${i + 1}:${line}`);
+        violations.push(`${relPath}:${i + 1}:${lines[i]}`);
       }
     });
   }

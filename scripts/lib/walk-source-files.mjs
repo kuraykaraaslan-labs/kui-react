@@ -32,3 +32,12 @@ function* walk(repoRoot, relDir, extensions) {
     }
   }
 }
+
+const blank = (text) => text.replace(/[^\n]/g, ' ');
+
+/** The source with its comments blanked, line numbers kept. `//` counts only at the start or after a space, so an address (`https://…`) stays. */
+export function withoutComments(source) {
+  return source
+    .replace(/(^|[\s{(])\/\*[\s\S]*?\*\//g, blank)
+    .replace(/(^|\s)\/\/.*$/gm, blank);
+}
