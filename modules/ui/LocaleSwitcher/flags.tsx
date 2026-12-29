@@ -1,7 +1,7 @@
 'use client';
 // modules/ui/LocaleSwitcher/flags.tsx
 //
-// LocaleFlag: the small flag a language list shows beside a language's own name. Sixteen flags drawn as plain SVG
+// LocaleFlag: the small flag a language list shows beside a language's own name. Twenty-one flags drawn as plain SVG
 // shapes on one 60 x 40 canvas (3:2), so they weigh a few hundred bytes each, need no asset pipeline and no emoji font
 // (emoji flags show as two letters on Windows). The same drawings are used by kui-ejs and by the KUI WordPress theme
 // (`.kui-flag`), so the three draw identical flags: change a drawing here and there together.
@@ -71,6 +71,61 @@ export const LOCALE_FLAGS: Record<string, React.ReactNode> = {
       <rect width="60" height="40" fill="#D52B1E" />
       <rect width="60" height="26.7" fill="#0039A6" />
       <rect width="60" height="13.3" fill="#fff" />
+    </>
+  ),
+  kk: (
+    <>
+      <rect width="60" height="40" fill="#00AFCA" />
+      <g stroke="#FEC50C" fill="none">
+        <circle cx="31" cy="16" r="9.2" strokeWidth="3" strokeDasharray="1.5 1.39" />
+        <path d="M17 25c4 5.6 9 5.4 14 8 5-2.6 10-2.4 14-8" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M5 3v34" strokeWidth="2.6" strokeDasharray="3 1.4" />
+      </g>
+      <circle cx="31" cy="16" r="6" fill="#FEC50C" />
+    </>
+  ),
+  ky: (
+    <>
+      <rect width="60" height="40" fill="#E8112D" />
+      <circle cx="30" cy="20" r="11.2" fill="none" stroke="#FFEF00" strokeWidth="3.6" strokeDasharray="1.8 1.72" />
+      <circle cx="30" cy="20" r="8" fill="#FFEF00" />
+      <g fill="none" stroke="#E8112D" strokeWidth="1.1">
+        <circle cx="30" cy="20" r="5.4" />
+        <path d="M25.4 17.2c3.6.4 6.8 2.6 8.2 7.2M34.6 17.2c-3.6.4-6.8 2.6-8.2 7.2" />
+      </g>
+    </>
+  ),
+  az: (
+    <>
+      <rect width="60" height="40" fill="#509E2F" />
+      <rect width="60" height="26.7" fill="#EF3340" />
+      <rect width="60" height="13.3" fill="#00B5E2" />
+      <circle cx="28.5" cy="20" r="5.6" fill="#fff" />
+      <circle cx="30.1" cy="20" r="4.6" fill="#EF3340" />
+      <path d="M34.6 16.8l.7 1.5 1.6-.6-.6 1.6 1.5.7-1.5.7.6 1.6-1.6-.6-.7 1.5-.7-1.5-1.6.6.6-1.6-1.5-.7 1.5-.7-.6-1.6 1.6.6z" fill="#fff" />
+    </>
+  ),
+  tk: (
+    <>
+      <rect width="60" height="40" fill="#00843D" />
+      <rect x="8" width="11" height="40" fill="#D22630" />
+      <path d="M13.5 2l3.6 3.6-3.6 3.6-3.6-3.6zM13.5 11.6l3.6 3.6-3.6 3.6-3.6-3.6zM13.5 21.2l3.6 3.6-3.6 3.6-3.6-3.6zM13.5 30.8l3.6 3.6-3.6 3.6-3.6-3.6z" fill="#FFC72C" />
+      <path d="M13.5 4l1.6 1.6-1.6 1.6-1.6-1.6zM13.5 13.6l1.6 1.6-1.6 1.6-1.6-1.6zM13.5 23.2l1.6 1.6-1.6 1.6-1.6-1.6zM13.5 32.8l1.6 1.6-1.6 1.6-1.6-1.6z" fill="#00843D" />
+      <circle cx="28.6" cy="10" r="6.2" fill="#fff" />
+      <circle cx="30.8" cy="8.9" r="5.4" fill="#00843D" />
+      <path d="M32 3.9l0.38 0.78 0.86 .1-0.62 0.59 0.16 0.86-0.77-0.4-0.77 0.4 0.16-0.86-0.62-0.59 0.86-.1zM35.4 3.3l0.38 0.78 0.86 .1-0.62 0.59 0.16 0.86-0.77-0.4-0.77 0.4 0.16-0.86-0.62-0.59 0.86-.1zM33.6 7.1l0.38 0.78 0.86 .1-0.62 0.59 0.16 0.86-0.77-0.4-0.77 0.4 0.16-0.86-0.62-0.59 0.86-.1zM37.2 6.7l0.38 0.78 0.86 .1-0.62 0.59 0.16 0.86-0.77-0.4-0.77 0.4 0.16-0.86-0.62-0.59 0.86-.1zM36 10.1l0.38 0.78 0.86 .1-0.62 0.59 0.16 0.86-0.77-0.4-0.77 0.4 0.16-0.86-0.62-0.59 0.86-.1z" fill="#fff" />
+    </>
+  ),
+  uz: (
+    <>
+      <rect width="60" height="40" fill="#1EB53A" />
+      <rect width="60" height="27.4" fill="#CE1126" />
+      <rect width="60" height="26" fill="#fff" />
+      <rect width="60" height="14" fill="#CE1126" />
+      <rect width="60" height="12.6" fill="#0099B5" />
+      <circle cx="11" cy="6.3" r="4.4" fill="#fff" />
+      <circle cx="12.6" cy="6.3" r="4.4" fill="#0099B5" />
+      <path d="M25 1.7l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM28.4 1.7l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM31.8 1.7l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM21.6 5.1l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM25 5.1l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM28.4 5.1l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM31.8 5.1l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM18.2 8.5l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM21.6 8.5l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM25 8.5l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM28.4 8.5l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1zM31.8 8.5l0.32 0.66 0.73 .1-0.53 0.5 0.13 0.73-0.65-0.34-0.65 0.34 0.13-0.73-0.53-0.5 0.73-.1z" fill="#fff" />
     </>
   ),
   // Portuguese is written for Brazil (pt-BR)

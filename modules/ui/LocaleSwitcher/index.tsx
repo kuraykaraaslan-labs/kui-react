@@ -12,7 +12,7 @@
 // second name, a check on the selected one) and a footer with Cancel and Continue. Choosing in the dropdown only
 // changes the selection; Continue switches to it.
 //
-// The trigger of `menu` and `modal` shows the current language's flag (`LocaleFlag`, sixteen drawings in `./flags`;
+// The trigger of `menu` and `modal` shows the current language's flag (`LocaleFlag`, twenty-one drawings in `./flags`;
 // `LocaleOption.icon` overrides, `flags={false}` turns them off), and the globe when the language has none.
 //
 // No JavaScript: the `menu` and `inline` variants of links work without it. The `modal` variant does not: its trigger

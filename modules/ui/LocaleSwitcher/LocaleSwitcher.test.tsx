@@ -144,8 +144,8 @@ describe('LocaleSwitcher', () => {
 // ── Flags ───────────────────────────────────────────────────────────────────────────────────
 
 describe('LocaleFlag', () => {
-  it('draws the sixteen languages it knows, by the language part of the code, as a decorative 60 x 40 SVG', () => {
-    expect(Object.keys(LOCALE_FLAGS).sort()).toEqual(['ar', 'de', 'el', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'zh']);
+  it('draws the twenty-one languages it knows, by the language part of the code, as a decorative 60 x 40 SVG', () => {
+    expect(Object.keys(LOCALE_FLAGS).sort()).toEqual(['ar', 'az', 'de', 'el', 'en', 'es', 'fr', 'it', 'ja', 'kk', 'ko', 'ky', 'nl', 'pl', 'pt', 'ru', 'sv', 'tk', 'tr', 'uz', 'zh']);
     expect(localeFlagKey('pt-BR')).toBe('pt');
     expect(localeFlagKey('ZH-Hans')).toBe('zh');
     expect(hasLocaleFlag('en-GB')).toBe(true);
