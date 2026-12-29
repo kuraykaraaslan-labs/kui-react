@@ -5,10 +5,15 @@ import type { Display, Measure } from './measures';
 import type { Mode } from './view';
 
 export type Lang = 'en' | 'tr';
+/** The menu: what the application is asked for, in two groups. */
+export type Page = 'buildings' | 'data' | 'show' | 'scenario' | 'district';
+export const PAGES: ['map' | 'plan', Page[]][] = [['map', ['buildings', 'data', 'show']], ['plan', ['scenario', 'district']]];
 
 const en = {
   title: 'City map', city: 'Sample City', about: (n: string, p: string) => `${n} buildings, ${p} residents`,
   sample: 'A made-up city. Every score is computed from what stands on the map.',
+  made: 'Interface: KUIreact. Map: KUIviewer.', nav: 'Menu', openNav: 'Open the menu', closeNav: 'Close the menu',
+  menu: { map: 'Map', plan: 'Planning' }, pages: { buildings: 'Buildings', data: 'City data', show: 'Data on the map', scenario: 'New station', district: 'Districts' } as Record<Page, string>,
   back: 'Back to the page', reset: 'Start again', full: 'Full screen', map: 'Map of the city in 3D', opening: 'Building the city…', failed: 'This browser cannot draw the map (WebGL is off). The figures beside it still work.',
   closer: 'Closer', farther: 'Farther', turn: 'Turn', whole: 'The whole city',
   colour: 'Colour the buildings by',
@@ -16,6 +21,7 @@ const en = {
   use: { home: 'Homes', work: 'Offices and shops', public: 'Public' } as Record<Use, string>,
   minutes: ['Up to 5 min', '5 to 10 min', '10 to 15 min', 'Over 15 min'],
   people: ['Over 240 people per hectare', '180 to 240', '120 to 180', 'Up to 120'],
+  ofBuildings: 'Share of the buildings', ofResidents: 'Share of the residents', most: (unit: string) => `The five highest districts, ${unit}`,
   show: 'Data on the map', showAs: 'Show it as', off: 'Off', what: 'What to show', few: 'Few', many: 'Many',
   displays: { heat: 'Heat map', columns: '3D columns', dots: 'Dots', bubbles: 'Bubbles', areas: 'Districts' } as Record<Display, string>,
   measures: { people: 'Population', jobs: 'Jobs', energy: 'Energy use', trips: 'Daily journeys' } as Record<Measure, string>,
@@ -42,6 +48,8 @@ const en = {
 const tr: typeof en = {
   title: 'Şehir haritası', city: 'Örnek Şehir', about: (n, p) => `${n} bina, ${p} kişi`,
   sample: 'Kurgu bir şehir. Her puan haritada duranlardan hesaplanır.',
+  made: 'Arayüz: KUIreact. Harita: KUIviewer.', nav: 'Menü', openNav: 'Menüyü aç', closeNav: 'Menüyü kapat',
+  menu: { map: 'Harita', plan: 'Planlama' }, pages: { buildings: 'Binalar', data: 'Şehir verileri', show: 'Harita üzerinde veri', scenario: 'Yeni istasyon', district: 'Bölgeler' },
   back: 'Sayfaya dön', reset: 'Baştan başla', full: 'Tam ekran', map: 'Şehrin 3B haritası', opening: 'Şehir kuruluyor…', failed: 'Bu tarayıcı haritayı çizemiyor (WebGL kapalı). Yanındaki değerler yine de çalışır.',
   closer: 'Yakınlaştır', farther: 'Uzaklaştır', turn: 'Döndür', whole: 'Bütün şehir',
   colour: 'Binaları şuna göre renklendir',
@@ -49,6 +57,7 @@ const tr: typeof en = {
   use: { home: 'Konut', work: 'Ofis ve dükkân', public: 'Kamu' },
   minutes: ['En çok 5 dk', '5-10 dk', '10-15 dk', '15 dk üstü'],
   people: ['Hektarda 240 kişiden çok', '180-240', '120-180', 'En çok 120'],
+  ofBuildings: 'Binalardaki payı', ofResidents: 'Nüfustaki payı', most: (unit) => `En yüksek beş bölge, ${unit}`,
   show: 'Harita üzerinde veri', showAs: 'Gösterim', off: 'Kapalı', what: 'Gösterilecek veri', few: 'Az', many: 'Çok',
   displays: { heat: 'Isı haritası', columns: '3B sütun', dots: 'Nokta', bubbles: 'Balon', areas: 'Bölge' },
   measures: { people: 'Nüfus', jobs: 'İş', energy: 'Enerji tüketimi', trips: 'Günlük yolculuk' },

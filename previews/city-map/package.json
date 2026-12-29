@@ -1,6 +1,0 @@
-{
-  "name": "city-map-preview",
-  "private": true,
-  "description": "The map engine of this preview only; the library does not depend on it.",
-  "dependencies": { "maplibre-gl": "6.23.1" }
-}

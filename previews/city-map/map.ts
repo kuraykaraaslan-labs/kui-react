@@ -1,261 +1,491 @@
-// The city on MapLibre: no tiles, no fonts, nothing from another host. The colours are the page's own tokens, read again when they change.
-import { Map as GlMap, Marker, Popup, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+// The city on KUIviewer: its scene, camera, renderers, data layers and density grid, built from its source so that only these parts are
+// shipped. No tiles, no fonts, nothing from another host. The colours are the page's own tokens, read again when they change.
+import { DataTexture, DirectionalLight, HemisphereLight, LinearFilter, MOUSE, NoToneMapping, Plane, Raycaster, TOUCH, Vector2, Vector3, type Material, type Matrix4, type Mesh, type MeshBasicMaterial, type Object3D } from 'three';
+import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { Viewer } from '@viewer/modules/viewer-core/viewer/viewer';
+import { dataLayerRegistry } from '@viewer/modules/viewer-core/picking/data-layer-registry';
+import { SceneLayerRenderer } from '@viewer/modules/extensions/DataLayers/render/scene-layer-renderer';
+import type { IconAtlas } from '@viewer/modules/extensions/DataLayers/render/icon-atlas';
+import { SceneHeatmapSink } from '@viewer/modules/extensions/DataLayers/render/aggregation/scene-heatmap-sink';
+import { collectPoints } from '@viewer/modules/data/aggregation/aggregation-input';
+import { binForKde, blurKde } from '@viewer/modules/data/aggregation/cpu-kde';
+import { colorizeDensity } from '@viewer/modules/data/aggregation/heatmap-colorize';
+import { evaluateRenderer } from '@viewer/modules/data/renderer/evaluate-renderer';
+import type { DataRenderer } from '@viewer/modules/data/renderer/renderer.types';
+import type { Symbol3D } from '@viewer/modules/data/renderer/symbol.types';
+import type { Feature, LonLat } from '@viewer/modules/data/feature.types';
+import type { LayerSizing } from '@viewer/modules/data/layer.types';
 import { LINES, metroWith, PARKS, RIVER, riverAt, round, STATIONS, type City, type DistrictId, type P } from './city';
 import { PLACE_LAYERS, type Layer } from './layers';
-import { BUBBLE, cells, COLUMN, dots, perHectare, RAMP, valueOf, DISPLAYS, type Display } from './measures';
+import { BUBBLE, cells, COLUMN, dots, perHectare, RAMP, valueOf, type Display } from './measures';
 import { TINT, type CityView, type Mode, type Show, type ViewOptions } from './view';
 
-setWorkerUrl(new URL(workerUrl, document.baseURI).href);
-
 /** The city lies where the equator meets the first meridian: open sea, so nobody takes it for a real place. */
-const M = 111320;
-const lngLat = ([x, y]: P): [number, number] => [x / M, y / M];
-const ring = (shape: P[]) => [[...shape, shape[0]].map(lngLat)];
-const feature = (geometry: object, properties: object = {}) => ({ type: 'Feature', geometry, properties });
-const all = (features: object[]) => ({ type: 'FeatureCollection', features }) as never;
-const polygon = (shape: P[], properties?: object) => feature({ type: 'Polygon', coordinates: ring(shape) }, properties);
+const M = 111319.49;
+const ANCHOR = { lat: 0, lon: 0 };
+const geo = ([x, y]: P): LonLat => [x / M, y / M];
+const project = ([lon, lat]: LonLat) => ({ x: lon * M, z: -lat * M });
+const to3 = ([x, y]: P, h = 0) => new Vector3(x, h, -y);
 
-type Rgb = [number, number, number];
+type Rgb = readonly [number, number, number];
 const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
 const probe = document.createElement('span');
-/** A token as red, green and blue, whatever way it is written (oklch, color-mix…). */
-function token(name: string): Rgb {
-  if (!probe.isConnected) { probe.hidden = true; document.body.append(probe); }
-  probe.style.color = `var(--${name})`;
+/** Any CSS colour as red, green and blue from 0 to 255. */
+function rgb(colour: string): Rgb {
   pen.clearRect(0, 0, 1, 1);
-  pen.fillStyle = getComputedStyle(probe).color;
+  pen.fillStyle = colour;
   pen.fillRect(0, 0, 1, 1);
   const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
   return [r, g, b];
 }
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as Rgb;
-const css = (c: Rgb) => `rgb(${c.join(',')})`;
+/** A token, whatever way it is written (oklch, color-mix…). */
+function token(name: string): Rgb {
+  if (!probe.isConnected) { probe.hidden = true; document.body.append(probe); }
+  probe.style.color = `var(--${name})`;
+  return rgb(getComputedStyle(probe).color);
+}
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as unknown as Rgb;
+const css = (c: Rgb) => `rgb(${c.map(Math.round).join(',')})`;
+/** The viewer's surfaces count in light, its points in screen values. */
+const light = (c: Rgb): Rgb => c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }) as unknown as Rgb;
 
 function colours() {
   const base = token('surface-base'), text = token('text-primary'), primary = token('primary');
   const dark = base[0] + base[1] + base[2] < 380;
   const plain = dark ? mix(base, text, 0.2) : mix(base, text, 0.03);
   return {
-    dark,
-    ground: css(mix(base, text, dark ? 0.02 : 0.09)), block: css(mix(base, text, dark ? 0.07 : 0.045)), edge: css(mix(base, text, 0.35)), base: css(base),
-    water: css(mix(base, token('info'), dark ? 0.38 : 0.42)), park: css(mix(base, token('success'), dark ? 0.24 : 0.3)), tree: css(mix(base, token('success'), dark ? 0.45 : 0.6)),
-    primary: css(primary), lineA: css(token('error')), lineB: css(token('warning')),
-    use: { home: css(plain), work: css(mix(plain, primary, 0.45)), public: css(token('warning')) },
+    dark, base, primary,
+    ground: mix(base, text, dark ? 0.02 : 0.09), block: mix(base, text, dark ? 0.07 : 0.045), edge: mix(base, text, 0.35),
+    water: mix(base, token('info'), dark ? 0.38 : 0.42), park: mix(base, token('success'), dark ? 0.24 : 0.3), tree: mix(base, token('success'), dark ? 0.45 : 0.6),
+    line: { a: token('error'), b: token('warning') },
+    use: { home: plain, work: mix(plain, primary, 0.45), public: token('warning') },
     // From near to far, or from many to few: strong, then fading into the plain colour of a building.
-    ramp: [1, 0.62, 0.3, 0].map((t) => css(mix(plain, primary, t))),
+    ramp: [1, 0.62, 0.3, 0].map((t) => mix(plain, primary, t)),
   };
 }
+type Palette = ReturnType<typeof colours>;
 /** The four steps of the legend, for the page around the map. */
-export const legendColours = () => { const c = colours(); return { ramp: c.ramp, use: c.use }; };
+export const legendColours = () => { const c = colours(); return { ramp: c.ramp.map(css), use: { home: css(c.use.home), work: css(c.use.work), public: css(c.use.public) } }; };
 
-/** A white sign on a round plate, twice as large as shown. */
-function sign({ width, height, path }: { width: number; height: number; path: string }, colour: string): ImageData {
+/** The signs of the places: a white glyph on a round plate, side by side in one texture. */
+function signs(icons: ViewOptions['icons']): IconAtlas & { texture: DataTexture } {
+  const size = 96, n = PLACE_LAYERS.length;
   const c = document.createElement('canvas').getContext('2d')!;
-  c.canvas.width = c.canvas.height = 52;
-  c.beginPath(); c.arc(26, 26, 24, 0, 7); c.fillStyle = '#fff'; c.fill();
-  c.beginPath(); c.arc(26, 26, 21, 0, 7); c.fillStyle = colour; c.fill();
-  const k = 22 / Math.max(width, height);
-  c.translate(26 - (width * k) / 2, 26 - (height * k) / 2); c.scale(k, k);
-  c.fillStyle = '#fff'; c.fill(new Path2D(path));
-  return c.getImageData(0, 0, 52, 52);
+  c.canvas.width = size * n; c.canvas.height = size;
+  PLACE_LAYERS.forEach((k, i) => {
+    const { width, height, path } = icons[k], at = (i + 0.5) * size, half = size / 2, s = (size * 0.42) / Math.max(width, height);
+    c.beginPath(); c.arc(at, half, size * 0.46, 0, 7); c.fillStyle = '#fff'; c.fill();
+    c.beginPath(); c.arc(at, half, size * 0.4, 0, 7); c.fillStyle = TINT[k]; c.fill();
+    c.save(); c.translate(at - (width * s) / 2, half - (height * s) / 2); c.scale(s, s); c.fillStyle = '#fff'; c.fill(new Path2D(path)); c.restore();
+  });
+  const texture = new DataTexture(new Uint8Array(c.getImageData(0, 0, size * n, size).data.buffer), size * n, size);
+  texture.minFilter = texture.magFilter = LinearFilter; texture.needsUpdate = true;
+  return { texture, sdf: false, rectOf: (id) => { const i = PLACE_LAYERS.indexOf(id as (typeof PLACE_LAYERS)[number]); return i < 0 ? null : [i / n, 0, 1 / n, 1]; } };
 }
-const ramp = (value: ExpressionSpecification): ExpressionSpecification => ['interpolate', ['linear'], value, ...RAMP.flatMap((colour, i) => [i / (RAMP.length - 1), colour])] as never;
-const HEAT = ['interpolate', ['linear'], ['heatmap-density'], 0, `${RAMP[0]}00`, 0.08, `${RAMP[0]}88`, 0.3, `${RAMP[1]}cc`, 0.5, `${RAMP[2]}dd`, 0.75, `${RAMP[3]}ee`, 1, `${RAMP[4]}f5`] as unknown as ExpressionSpecification;
+
+/** How the buildings are coloured, as a rule of the viewer: by category or by class, from their own attributes. */
+function rule(mode: Mode, c: Palette, plain: boolean): DataRenderer {
+  const [near, some, far, none] = c.ramp.map((x) => ({ color: light(x) }));
+  const home = { color: light(c.use.home) };
+  if (plain) return { type: 'simple', symbol: home };
+  if (mode === 'density') return { type: 'class-breaks', field: 'density', breaks: [120, 180, 240], classes: [none, far, some, near], defaultSymbol: home };
+  if (mode !== 'uses') return { type: 'class-breaks', field: mode, breaks: [5, 10, 15], classes: [near, some, far, none], defaultSymbol: home };
+  return { type: 'unique-value', field: 'use', stops: [{ value: 'work', symbol: { color: light(c.use.work) } }, { value: 'public', symbol: { color: light(c.use.public) } }], defaultSymbol: home };
+}
+const HEAT = RAMP.map((hex) => rgb(hex).map((v) => v / 255) as unknown as Rgb);
+/** The colour of a share from 0 to 1. */
+function warm(t: number): Rgb {
+  const at = Math.min(1, Math.max(0, t)) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(at));
+  return mix(rgb(RAMP[i]), rgb(RAMP[i + 1]), at - i);
+}
 /** How much of the buildings stays to be seen under a display. */
 const BUILDINGS: Record<Display, number> = { heat: 1, columns: 0.12, dots: 0.35, bubbles: 0.45, areas: 0.3 };
 
-const minutes = (key: string, ramp: string[]): ExpressionSpecification => ['step', ['get', key], ramp[0], 5, ramp[1], 10, ramp[2], 15, ramp[3]];
-const paint = (mode: Mode, c: ReturnType<typeof colours>): ExpressionSpecification =>
-  mode === 'metro' ? minutes('metro', c.ramp) : mode === 'school' ? minutes('school', c.ramp)
-    : mode === 'density' ? ['step', ['get', 'density'], c.ramp[3], 120, c.ramp[2], 180, c.ramp[1], 240, c.ramp[0]]
-      : ['match', ['get', 'use'], 'work', c.use.work, 'public', c.use.public, c.use.home];
+/** A path moved to its right by some metres, so that two lines in one street lie side by side. */
+const beside = (path: P[], by: number): P[] => path.map(([x, y], i) => {
+  const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  return [x + ((b[1] - a[1]) / l) * by, y - ((b[0] - a[0]) / l) * by];
+});
+/** A path as dashes, in metres. */
+function dashed(path: P[], on: number, off: number): P[][] {
+  const out: P[][] = [];
+  let left = on, drawing = true, now: P[] = [path[0]];
+  for (let i = 1; i < path.length; i++) {
+    let [x, y] = path[i - 1];
+    const [tx, ty] = path[i];
+    for (let rest = Math.hypot(tx - x, ty - y); rest > 0;) {
+      const step = Math.min(rest, left);
+      x += ((tx - x) * step) / rest; y += ((ty - y) * step) / rest;
+      rest -= step; left -= step;
+      if (drawing) now.push([x, y]);
+      if (left <= 0) { if (drawing) out.push(now); drawing = !drawing; left = drawing ? on : off; now = [[x, y]]; }
+    }
+  }
+  if (drawing && now.length > 1) out.push(now);
+  return out;
+}
+const inside = ([x, y]: P, shape: P[]) => shape.reduce((is, [ax, ay], i) => { const [bx, by] = shape[(i + shape.length - 1) % shape.length]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !is : is; }, false);
+
+/** What a mark on the map says when the pointer is on it. */
+type Fact = { layer?: Layer; name?: string; stop?: boolean; district?: DistrictId; value?: number };
+type Entry = { id: string; symbol: Symbol3D; icon?: string } & Fact;
+type Pose = { target: Vector3; distance: number; pitch: number; bearing: number };
+const screen = (c: Rgb): Rgb => c.map((v) => v / 255) as unknown as Rgb;
+const RAD = Math.PI / 180;
+const FOV = 36.87;
+const REACH = 4200;
+const ROUTES = ['traffic', 'bike', 'bus', 'tram', 'casing', 'metro'];
 
 export function openMap(box: HTMLElement, city: City, options: ViewOptions): CityView {
-  const wide = () => box.clientWidth > 620;
-  const home = () => ({ center: lngLat(wide() ? [60, 20] : [40, 60]), zoom: Math.min(Math.log2(box.clientWidth / 1000) + 14.45, Math.log2(box.clientHeight / 667) + 14.55) + (wide() ? 0 : 0.35), pitch: wide() ? 56 : 48, bearing: -22 });
-  const density = new Map(city.districts.map((d) => [d.id, city.buildings.reduce((n, b) => n + (b.district === d.id ? b.people : 0), 0) / d.hectares]));
-  const { data } = options;
-  const wire = (path: P[], properties: object) => feature({ type: 'LineString', coordinates: path.map(lngLat) }, properties);
-  const dot = (at: P, properties: object) => feature({ type: 'Point', coordinates: lngLat(at) }, properties);
-  let layers: Layer[] = [];
-  let show: Show | undefined;
-  let added: P[] = [], mode: Mode = 'uses', chosen: DistrictId | undefined, placing = false;
-  const buildings = () => all(city.buildings.map((b) => polygon(b.shape, { height: b.height, use: b.use, district: b.district, school: b.school, density: density.get(b.district), metro: metroWith(b, added) })));
-  const bank = (side: number): P[] => Array.from({ length: 201 }, (_, i) => { const x = -6000 + i * 60; return [x, riverAt(x) + side * RIVER]; });
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const c = colours();
-  const map = new GlMap({
-    container: box, ...home(), minZoom: 12, maxZoom: 18, maxPitch: 70, attributionControl: false, fadeDuration: 0, renderWorldCopies: false,
-    maxBounds: [lngLat([-4200, -3800]), lngLat([4200, 3800])], locale: { 'Map.Title': options.title }, canvasContextAttributes: { antialias: true },
-    style: {
-      version: 8,
-      light: { anchor: 'viewport', color: '#fff', intensity: 0.32, position: [1.3, 215, 38] },
-      sources: {
-        blocks: { type: 'geojson', data: all(city.blocks.map((b) => polygon(b))) },
-        parks: { type: 'geojson', data: all(PARKS.map((k) => polygon(round(k.at, k.r, 36, 0.06)))) },
-        river: { type: 'geojson', data: all([polygon([...bank(1), ...bank(-1).reverse()])]) },
-        districts: { type: 'geojson', data: all(city.districts.map((d) => polygon(d.shape, { id: d.id }))) },
-        lines: { type: 'geojson', data: all(LINES.map((l) => feature({ type: 'LineString', coordinates: l.stops.map(lngLat) }, { id: l.id }))) },
-        buildings: { type: 'geojson', data: buildings() },
-        bridges: { type: 'geojson', data: all(data.bridges.map((b) => polygon(b))) },
-        routes: { type: 'geojson', data: all(data.lines.map((l) => wire(l.path, { layer: l.kind, name: l.name }))) },
-        stops: { type: 'geojson', data: all(data.lines.flatMap((l) => l.stops.map((at) => dot(at, { layer: l.kind, name: l.name, stop: true })))) },
-        roads: { type: 'geojson', data: all(data.traffic.map((t) => wire(t.path, { layer: 'traffic', load: t.load }))) },
-        places: { type: 'geojson', data: all(data.places.map((p) => dot(p.at, { layer: p.kind, district: p.district }))) },
-        ...Object.fromEntries((['weight', 'columns', 'dots', 'bubbles', 'areas'] as const).map((id) => [id, { type: 'geojson' as const, data: all([]) }])),
-        trees: { type: 'geojson', data: all(city.trees.map((t) => polygon(round(t.at, t.r, 6), { height: t.height }))) },
-      },
-      layers: [
-        { id: 'ground', type: 'background', paint: { 'background-color': c.ground } },
-        { id: 'districts', type: 'fill', source: 'districts', paint: { 'fill-color': c.primary, 'fill-opacity': 0 } },
-        { id: 'blocks', type: 'fill', source: 'blocks', paint: { 'fill-color': c.block } },
-        { id: 'parks', type: 'fill', source: 'parks', paint: { 'fill-color': c.park } },
-        { id: 'river', type: 'fill', source: 'river', paint: { 'fill-color': c.water } },
-        { id: 'bridges', type: 'fill', source: 'bridges', paint: { 'fill-color': c.block, 'fill-outline-color': c.edge } },
-        { id: 'chosen', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': c.primary, 'line-width': 4 } },
-        { id: 'casing', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.base, 'line-width': 9 } },
-        { id: 'lines', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'id'], 'a', c.lineA, c.lineB], 'line-width': 5 } },
-        { id: 'trees', type: 'fill-extrusion', source: 'trees', paint: { 'fill-extrusion-color': c.tree, 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 2 } },
-        { id: 'buildings', type: 'fill-extrusion', source: 'buildings', paint: { 'fill-extrusion-color': paint(mode, c), 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-vertical-gradient': true } },
-        { id: 'areas', type: 'fill', source: 'areas', layout: { visibility: 'none' }, paint: { 'fill-color': ramp(['get', 't']), 'fill-opacity': 0.62, 'fill-outline-color': '#fff' } },
-        { id: 'heat', type: 'heatmap', source: 'weight', layout: { visibility: 'none' }, paint: { 'heatmap-weight': ['get', 't'], 'heatmap-intensity': 0.42, 'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 7, 17, 224], 'heatmap-color': HEAT, 'heatmap-opacity': 0.82 } },
-        { id: 'columns', type: 'fill-extrusion', source: 'columns', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': ramp(['get', 't']), 'fill-extrusion-height': ['+', 6, ['*', 330, ['get', 't']]], 'fill-extrusion-opacity': 0.94 } },
-        { id: 'dots', type: 'circle', source: 'dots', layout: { visibility: 'none' }, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 1.1, 15, 2.2, 17, 5], 'circle-color': RAMP[4], 'circle-opacity': 0.85 } },
-        { id: 'bubbles', type: 'circle', source: 'bubbles', layout: { visibility: 'none' }, paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, ['*', 8, ['sqrt', ['get', 't']]], 17, ['*', 256, ['sqrt', ['get', 't']]]], 'circle-color': ramp(['get', 't']), 'circle-opacity': 0.7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
-        // Over the buildings, so a route can be followed through the city.
-        { id: 'traffic', type: 'line', source: 'roads', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'load'], 2, '#dc2626', 1, '#f59e0b', '#16a34a'], 'line-width': 6, 'line-opacity': 0.85 } },
-        ...(['bike', 'bus', 'tram'] as const).map((k) => ({ id: k, type: 'line' as const, source: 'routes', filter: ['==', ['get', 'layer'], k] as never, layout: { visibility: 'none' as const, 'line-cap': 'round' as const, 'line-join': 'round' as const }, paint: { 'line-color': TINT[k], 'line-width': k === 'tram' ? 4 : 3, 'line-offset': k === 'bus' ? 2.5 : 0, ...(k === 'bike' ? { 'line-dasharray': [2, 1.5] } : {}) } })),
-        ...(['bus', 'tram'] as const).map((k) => ({ id: `${k}-stops`, type: 'circle' as const, source: 'stops', filter: ['==', ['get', 'layer'], k] as never, layout: { visibility: 'none' as const }, paint: { 'circle-radius': k === 'tram' ? 4.5 : 3.5, 'circle-color': '#fff', 'circle-stroke-width': 2, 'circle-stroke-color': TINT[k] } })),
-      ],
-    },
+  const viewer = new Viewer({
+    container: box, headlessUi: true, commandLine: false, lights: false, environment: false, postprocessing: false, occlusion: false, background: null, selectionUndo: false, disablePasses: [],
+    camera: { fov: FOV, near: 20, far: 30000, minDistance: 260, maxDistance: 6500 }, a11y: { label: options.title, skipLink: false },
   });
+  const { scene, camera, renderer, controls } = viewer;
+  const canvas = renderer.domElement;
+  // Token colours stay what they are: no film curve.
+  renderer.toneMapping = NoToneMapping;
+  renderer.shadowMap.autoUpdate = false;
+  // A city of a few kilometres needs no moving origin.
+  viewer.rtc.retileThreshold = Infinity;
+  viewer.geoFrame.setAnchor(ANCHOR, 15);
+  const layersOf = new SceneLayerRenderer(scene, viewer.geoFrame);
+  const heat = new SceneHeatmapSink(scene);
+  const frame = () => viewer.invalidate('city');
+  if (!still) layersOf.setTransitions({ durationMs: 350 }, frame);
+  viewer.loop.addStage('before-render', () => { if (layersOf.tickFades()) frame(); });
 
+  // A low sun from the south-west for the sides of the buildings and one shadow over the whole city.
+  const sky = new HemisphereLight('#ffffff', '#b8c0cc', 1.9), sun = new DirectionalLight('#ffffff', 1.75);
+  sun.position.set(-2300, 3300, 1700);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  Object.assign(sun.shadow.camera, { left: -3000, right: 3000, top: 3000, bottom: -3000, near: 100, far: 9000 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 1.5;
+  scene.add(sky, sun);
+
+  const facts = new Map<string, Map<string, Fact>>();
+  const know = (layer: string, list: Entry[]) => { facts.set(layer, new Map(list.map((e) => [e.id, e]))); };
+  const none = { points: [], lines: [], polygons: [] };
+  let rank = 0;
+  const order = new Map<string, number>();
+  /** Draws a layer; layers lie on each other in the order they are first drawn. */
+  function put(id: string, what: { points?: (Entry & { at: P[] })[]; lines?: (Entry & { paths: P[][] })[]; shapes?: (Entry & { shape: P[] })[] }, sizing?: LayerSizing, opacity = 1) {
+    if (!order.has(id)) { order.set(id, rank++); layersOf.setLayerOrder(id, order.get(id)!); }
+    know(id, [...(what.points ?? []), ...(what.lines ?? []), ...(what.shapes ?? [])]);
+    layersOf.applyLayer(id, {
+      ...none,
+      points: (what.points ?? []).map((e) => ({ featureId: e.id, points: e.at.map(geo), symbol: e.symbol, icon: e.icon })),
+      lines: (what.lines ?? []).map((e) => ({ featureId: e.id, lines: e.paths.map((p) => p.map(geo)), symbol: e.symbol })),
+      polygons: (what.shapes ?? []).map((e) => ({ featureId: e.id, polygons: [[[...e.shape, e.shape[0]].map(geo)]], symbol: e.symbol })),
+    }, project, opacity, sizing);
+    if (!what.lines) return;
+    // Lines lie in the same order as the areas; the routes over the buildings, so that one can be followed through the city.
+    for (const o of scene.children) {
+      if (o.userData.dataLayerId !== id) continue;
+      const over = ROUTES.includes(id);
+      o.renderOrder = 10 + order.get(id)! + (over ? 100 : 0);
+      ((o as Mesh).material as Material).depthTest = !over;
+    }
+  }
+  const PX: LayerSizing = { lineWidthUnits: 'pixels', sizeUnits: 'pixels' };
+
+  const { data } = options;
+  const density = new Map(city.districts.map((d) => [d.id, city.buildings.reduce((n, b) => n + (b.district === d.id ? b.people : 0), 0) / d.hectares]));
+  const bank = (side: number): P[] => Array.from({ length: 201 }, (_, i) => { const x = -6000 + i * 60; return [x, riverAt(x) + side * RIVER]; });
+  const river: P[] = [...bank(1), ...bank(-1).reverse()];
+  const field: P[] = [[-9000, -9000], [9000, -9000], [9000, 9000], [-9000, 9000]];
+  const shapes = city.buildings.map((b) => [[[...b.shape, b.shape[0]].map(geo)]]);
+  let layers: Layer[] = [], show: Show | undefined, added: P[] = [], mode: Mode = 'uses', chosen: DistrictId | undefined, placing = false, open = false;
+
+  function drawGround(c: Palette) {
+    const flat = (id: string, list: P[][], colour: Rgb) => put(id, { shapes: list.map((shape, i) => ({ id: String(i), shape, symbol: { color: light(colour) } })) });
+    flat('ground', [field], c.ground);
+    flat('blocks', city.blocks, c.block);
+    flat('parks', PARKS.map((k) => round(k.at, k.r, 36, 0.06)), c.park);
+    flat('river', [river], c.water);
+    flat('bridges', data.bridges, c.block);
+    put('edges', { lines: data.bridges.map((b, i) => ({ id: String(i), paths: [[...b, b[0]]], symbol: { color: light(c.edge), size: 1 } })) }, PX);
+    put('trees', { shapes: city.trees.map((t, i) => ({ id: String(i), shape: round(t.at, t.r, 6), symbol: { color: light(c.tree), height: t.height } })) });
+    drawChosen(c);
+  }
+  function drawChosen(c: Palette) {
+    const d = city.districts.find((x) => x.id === chosen);
+    put('chosen', { lines: d ? [{ id: d.id, paths: [[...d.shape, d.shape[0]]], symbol: { color: light(c.primary), size: 4 } }] : [] }, PX);
+  }
+  function drawBuildings(c: Palette) {
+    const by = rule(mode, c, Boolean(show));
+    know('buildings', []);
+    if (!order.has('buildings')) { order.set('buildings', rank++); layersOf.setLayerOrder('buildings', order.get('buildings')!); }
+    layersOf.applyLayer('buildings', {
+      ...none, polygons: city.buildings.map((b, i) => {
+        const f: Feature = { id: String(i), attributes: { use: b.use, school: b.school, density: density.get(b.district) ?? 0, metro: metroWith(b, added) }, geometry: { kind: 'none' } };
+        return { featureId: f.id, polygons: shapes[i], symbol: { ...evaluateRenderer(by, f), height: b.height } };
+      }),
+    }, project, show ? BUILDINGS[show.as] : 1);
+    // Buildings that are only hinted at cast no shadow.
+    layersOf.setLayerShadows('buildings', !show || show.as === 'heat' || show.as === 'areas');
+  }
+  /** The lines, stops and places of the city, once; afterwards they are only shown and hidden. */
+  function drawData(c: Palette) {
+    put('traffic', { lines: data.traffic.map((t, i) => ({ id: String(i), layer: 'traffic', paths: [t.path], symbol: { color: light(rgb(['#16a34a', '#f59e0b', '#dc2626'][t.load])), size: 5, opacity: 0.9 } })) }, PX);
+    for (const k of ['bike', 'bus', 'tram'] as const) {
+      const of = data.lines.filter((l) => l.kind === k);
+      put(k, { lines: of.map((l, i) => ({ id: String(i), layer: k, name: l.name, paths: k === 'bike' ? dashed(beside(l.path, -7), 24, 14) : [k === 'bus' ? beside(l.path, 6) : l.path], symbol: { color: light(rgb(TINT[k])), size: k === 'tram' ? 4 : 3 } })) }, PX);
+      if (k === 'bike') continue;
+      put(`${k}-stops`, { points: of.map((l, i) => ({ id: String(i), layer: k, name: l.name, stop: true, at: l.stops, symbol: { color: [1, 1, 1], size: k === 'tram' ? 10 : 8 } })) }, PX);
+      layersOf.setLayerStroke(`${k}-stops`, { color: screen(rgb(TINT[k])), width: 2 });
+    }
+    drawMetro(c);
+    for (const k of PLACE_LAYERS) {
+      layersOf.setLayerIcons(k, atlas);
+      put(k, { points: data.places.filter((p) => p.kind === k).map((p, i) => ({ id: String(i), layer: k, district: p.district, icon: k, at: [p.at], symbol: { color: [1, 1, 1], size: wide() ? 26 : 21 } })) }, PX);
+    }
+  }
+  function drawMetro(c: Palette) {
+    const path = (size: number, colour: (id: 'a' | 'b') => Rgb) => LINES.map((l) => ({ id: l.id, layer: 'metro' as const, paths: [l.stops], symbol: { color: light(colour(l.id)), size } }));
+    put('casing', { lines: path(9, () => c.base) }, PX);
+    put('metro', { lines: path(5, (id) => c.line[id]) }, PX);
+    put('stations', { points: STATIONS.map((at, i) => ({ id: String(i), layer: 'metro', stop: true, at: [at], symbol: { color: screen(c.base), size: 12 } })) }, PX);
+    layersOf.setLayerStroke('stations', { color: screen(token('text-primary')), width: 2.5 });
+  }
+  function showLayers() {
+    const see = (id: string, on: boolean) => layersOf.setLayerVisible(id, on);
+    for (const k of ['traffic', 'bike', 'bus', 'tram', 'metro', ...PLACE_LAYERS] as Layer[]) see(k, layers.includes(k));
+    see('bus-stops', layers.includes('bus')); see('tram-stops', layers.includes('tram'));
+    see('casing', layers.includes('metro')); see('stations', layers.includes('metro'));
+    frame();
+  }
+
+  let turnOf = 0;
+  /** The measure on the map in its display: only the shapes that are shown are made. */
+  async function showData() {
+    const mine = ++turnOf;
+    drawBuildings(colours());
+    for (const id of ['areas', 'edging', 'columns', 'dots', 'bubbles']) if (layersOf.hasLayer(id)) layersOf.removeLayer(id);
+    if (show?.as !== 'heat') heat.removeLayer('heat');
+    renderer.shadowMap.needsUpdate = true;
+    frame();
+    if (!show) return;
+    const { measure, as } = show;
+    if (as === 'heat') {
+      // The strongest few in a hundred do not hide the rest.
+      const top = city.buildings.map((b) => valueOf(b, measure)).sort((a, b) => b - a)[Math.round(city.buildings.length * 0.04)];
+      const points = await collectPoints(city.buildings.map((b, i): Feature => ({ id: String(i), attributes: { t: Math.min(1.6, (valueOf(b, measure) / top) ** 1.3) }, geometry: { kind: 'point', points: [geo(b.at)] } })), ['t']);
+      if (mine !== turnOf) return;
+      const kde = blurKde(binForKde(points, 52, 't'), 52);
+      heat.apply('heat', kde.grid, colorizeDensity(kde, { type: 'heatmap', radiusPixels: 1, colors: HEAT, threshold: 0.05, intensity: 1.15 }), project, 0.84);
+      // Over the buildings, as a sheet of colour: their height stays to be read through it.
+      const sheet = scene.getObjectByName('kui-heatmap:heat') as Mesh<never, MeshBasicMaterial>;
+      sheet.material.depthTest = false; sheet.renderOrder = 200;
+      frame();
+      return;
+    }
+    if (as === 'dots') put('dots', { points: [{ id: 'dots', at: dots(city, measure), symbol: { color: screen(rgb(RAMP[4])), size: 5, opacity: 0.9 } }] }, { sizeUnits: 'meters', minPixels: 2.6, maxPixels: 9 });
+    if (as === 'columns' || as === 'bubbles') {
+      const list = cells(city, measure, as === 'columns' ? COLUMN : BUBBLE), top = Math.max(...list.map((x) => x.value));
+      if (as === 'columns') put(as, { shapes: list.map((x, i) => ({ id: String(i), value: x.value, shape: x.shape, symbol: { color: light(warm(x.value / top)), height: 6 + (330 * x.value) / top } })) });
+      else {
+        put(as, { points: list.map((x, i) => ({ id: String(i), value: x.value, at: [x.at], symbol: { color: screen(warm(x.value / top)), size: 280 * Math.sqrt(x.value / top), opacity: 0.72 } })) }, { sizeUnits: 'meters' });
+        layersOf.setLayerStroke(as, { color: [1, 1, 1], width: 1 });
+      }
+    }
+    if (as === 'areas') {
+      const each = perHectare(city, measure), top = Math.max(...Object.values(each));
+      put('areas', { shapes: city.districts.map((d) => ({ id: d.id, district: d.id, value: each[d.id], shape: d.shape, symbol: { color: light(warm(each[d.id] / top)), opacity: 0.7 } })) });
+      put('edging', { lines: city.districts.map((d) => ({ id: d.id, paths: [[...d.shape, d.shape[0]]], symbol: { color: [1, 1, 1], size: 1.5 } })) }, PX);
+    }
+    renderer.shadowMap.needsUpdate = true;
+    frame();
+  }
+
+  // What stands on the map as HTML: the names of the districts and the visitor's own stations.
   const mark = (at: P, className: string, text?: string, press?: () => void) => {
     const el = document.createElement(press ? 'button' : 'span');
     el.className = className;
     if (text) el.textContent = text;
     if (press) { (el as HTMLButtonElement).type = 'button'; el.addEventListener('click', (e) => { e.stopPropagation(); press(); }); } else el.setAttribute('aria-hidden', 'true');
-    return { el, marker: new Marker({ element: el, anchor: press ? 'bottom' : 'center' }).setLngLat(lngLat(at)).addTo(map) };
+    const object = new CSS2DObject(el);
+    object.position.copy(to3(at));
+    if (press) object.center.set(0.5, 1);
+    scene.add(object);
+    return { el, object };
   };
-  const metro = STATIONS.map((at) => mark(at, 'city-stop').el);
   const names = new Map(city.districts.map((d) => [d.id, mark(d.at, 'city-name', options.names[d.id], () => { if (!placing) options.onDistrict(d.id); }).el]));
-  let own: Marker[] = [];
+  let own: Object3D[] = [];
+  const tip = document.createElement('span');
+  tip.className = 'city-tip'; tip.hidden = true; tip.setAttribute('role', 'status');
+  box.append(tip);
+  const onScreen = (at: Vector3) => { const p = at.clone().project(camera); return { x: ((p.x + 1) / 2) * box.clientWidth, y: ((1 - p.y) / 2) * box.clientHeight }; };
   /** Names never cover each other: the chosen district first, then in the order of the list. */
   const spread = () => {
     const kept: { x: number; y: number; w: number }[] = [];
     [...city.districts].sort((a, b) => Number(b.id === chosen) - Number(a.id === chosen)).forEach((d) => {
       const el = names.get(d.id)!;
-      const at = map.project(lngLat(d.at)), w = el.offsetWidth;
+      const at = onScreen(to3(d.at)), w = el.offsetWidth;
       const free = kept.every((k) => Math.abs(k.x - at.x) > (k.w + w) / 2 + 4 || Math.abs(k.y - at.y) > 28);
       el.style.visibility = free ? '' : 'hidden';
       if (free) kept.push({ x: at.x, y: at.y, w });
     });
   };
-  map.on('move', spread);
-  map.on('resize', spread);
 
-  let ready = false;
-  map.once('load', () => {
-    for (const k of PLACE_LAYERS) {
-      map.addImage(k, sign(options.icons[k], TINT[k]), { pixelRatio: 2 });
-      map.addLayer({ id: k, type: 'symbol', source: 'places', filter: ['==', ['get', 'layer'], k], layout: { visibility: 'none', 'icon-image': k, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': wide() ? 1 : 0.8 } });
-    }
-    ready = true; showLayers(); showData();
+  // The camera: a map is dragged with the first button or one finger, and turned with the second or two.
+  const wide = () => box.clientWidth > 620;
+  controls.mouseButtons = { LEFT: MOUSE.PAN, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE };
+  controls.touches = { ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_ROTATE };
+  controls.screenSpacePanning = false; controls.zoomToCursor = true;
+  // OrbitControls moves a tilted map only part of the way up and down; divided by the tilt, the ground stays under the pointer.
+  const inner = controls as unknown as { _panUp(distance: number, matrix: Matrix4): void }, panUp = inner._panUp;
+  inner._panUp = (distance, matrix) => panUp.call(controls, distance / Math.cos(Math.min(controls.getPolarAngle(), 72 * RAD)), matrix);
+  controls.minPolarAngle = 0.02; controls.maxPolarAngle = 72 * RAD;
+  /** The whole city in the frame, whatever its shape. */
+  const home = (): Pose => {
+    const zoom = Math.min(Math.log2(box.clientWidth / 1000) + 14.45, Math.log2(box.clientHeight / 667) + 14.55) + (wide() ? 0 : 0.35);
+    return { target: to3(wide() ? [60, 20] : [40, 60]), distance: (box.clientHeight * 1.5 * 78271.5) / 2 ** zoom, pitch: wide() ? 56 : 48, bearing: -22 };
+  };
+  const pose = (): Pose => {
+    const d = camera.position.clone().sub(controls.target);
+    return { target: controls.target.clone(), distance: d.length(), pitch: Math.acos(d.y / d.length()) / RAD, bearing: Math.atan2(-d.x, d.z) / RAD };
+  };
+  const stand = ({ target, distance, pitch, bearing }: Pose) => {
+    const flat = Math.sin(pitch * RAD) * distance;
+    controls.target.copy(target);
+    camera.position.set(target.x - Math.sin(bearing * RAD) * flat, target.y + Math.cos(pitch * RAD) * distance, target.z + Math.cos(bearing * RAD) * flat);
+    controls.update(); frame();
+  };
+  let flight = 0, aim: Pose | undefined, untouched = true;
+  /** Flies there; a second press during a flight starts from where the first one was going. */
+  const go = (to: Partial<Pose>, ms = 900) => {
+    untouched = false;
+    cancelAnimationFrame(flight);
+    const from = pose(), end = { ...(aim ?? from), ...to }, began = performance.now();
+    end.distance = Math.min(controls.maxDistance, Math.max(controls.minDistance, end.distance));
+    const turn = ((((end.bearing - from.bearing) % 360) + 540) % 360) - 180;
+    aim = end;
+    const step = () => {
+      const t = still ? 1 : Math.min(1, (performance.now() - began) / ms), k = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      stand({ target: from.target.clone().lerp(end.target, k), distance: from.distance * (end.distance / from.distance) ** k, pitch: from.pitch + (end.pitch - from.pitch) * k, bearing: from.bearing + turn * k });
+      if (t < 1) flight = requestAnimationFrame(step); else aim = undefined;
+    };
+    step();
+  };
+  const stop = () => { cancelAnimationFrame(flight); aim = undefined; };
+  const take = () => { untouched = false; stop(); };
+  controls.addEventListener('change', () => {
+    const t = controls.target, x = Math.max(-REACH, Math.min(REACH, t.x)) - t.x, z = Math.max(-REACH, Math.min(REACH, t.z)) - t.z;
+    if (x || z) { t.x += x; t.z += z; camera.position.x += x; camera.position.z += z; }
+    spread();
   });
-  map.once('load', () => { dress(); spread(); options.onReady(); });
-  map.on('error', (e) => { if (!ready) options.onFail(e.error); });
-  map.on('click', (e) => {
-    const at: P = [e.lngLat.lng * M, e.lngLat.lat * M];
-    if (placing) { options.onPlace(at); return; }
-    if (tell(e.point) && !show) return;
-    const hit = map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] })[0];
-    const id = hit?.properties.district ?? hit?.properties.id;
-    if (id) options.onDistrict(id as DistrictId);
-  });
-  const tip = new Popup({ closeButton: false, closeOnClick: false, className: 'city-tip', offset: 12, maxWidth: '16rem' });
+
+  const ray = new Raycaster(), ground = new Plane(new Vector3(0, 1, 0), 0);
+  ray.params.Line2 = { threshold: 8 };
+  const cast = (e: MouseEvent) => {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const groundAt = (): P | undefined => { const p = ray.ray.intersectPlane(ground, new Vector3()); return p ? [p.x, -p.z] : undefined; };
+  /** The mark under the pointer in the layers named, the last one named first. */
+  const find = (ids: string[]) => {
+    const meshes = scene.children.filter((o) => o.visible && ids.includes(o.userData.dataLayerId as string));
+    const hits = ray.intersectObjects(meshes, false).map((h) => dataLayerRegistry.resolve(h)).filter((h) => h !== null);
+    return hits.sort((a, b) => ids.indexOf(b.layerId) - ids.indexOf(a.layerId))[0];
+  };
   /** Says what is at this point, if a layer that is on has something there. */
-  function tell(point: { x: number; y: number }): boolean {
-    const on = layers.flatMap((l) => (l === 'metro' ? ['lines'] : l === 'bus' || l === 'tram' ? [`${l}-stops`, l] : [l]));
-    if (show && show.as !== 'heat' && show.as !== 'dots') on.push(show.as);
-    const hit = ready && on.length ? map.queryRenderedFeatures([[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]], { layers: on })[0] : undefined;
-    if (!hit) { tip.remove(); return false; }
-    const p = hit.properties;
-    const at = hit.geometry.type === 'Point' ? (hit.geometry.coordinates as [number, number]) : map.unproject([point.x, point.y]);
-    tip.setLngLat(at).setText(show && typeof p.value === 'number' ? options.sayValue(p.value, show, p.district) : options.say({ layer: (p.layer ?? 'metro') as Layer, name: p.name, stop: Boolean(p.stop), district: p.district })).addTo(map);
+  function tell(at: { x: number; y: number }): boolean {
+    const on = show && show.as !== 'heat' && show.as !== 'dots' ? [show.as as string] : [];
+    on.push(...(['traffic', 'bike', 'bus', 'tram', 'bus-stops', 'tram-stops', 'metro', 'stations', ...PLACE_LAYERS] as string[]).filter((id) => layers.includes((id === 'stations' ? 'metro' : id.replace('-stops', '')) as Layer)));
+    const hit = on.length ? find(on) : undefined, fact = hit && facts.get(hit.layerId)?.get(hit.featureId);
+    tip.hidden = !fact;
+    if (!fact) return false;
+    tip.textContent = show && fact.value !== undefined ? options.sayValue(fact.value, show, fact.district) : options.say({ layer: fact.layer!, name: fact.name, stop: fact.stop, district: fact.district });
+    const half = tip.offsetWidth / 2 + 4;
+    tip.style.translate = `${Math.max(half, Math.min(box.clientWidth - half, at.x))}px ${Math.max(tip.offsetHeight + 16, at.y)}px`;
     return true;
   }
-  /** The measure on the map in its display: only the shapes that are shown are made. */
-  function showData() {
-    if (!ready) return;
-    for (const id of DISPLAYS) map.setLayoutProperty(id, 'visibility', show?.as === id ? 'visible' : 'none');
-    map.setPaintProperty('buildings', 'fill-extrusion-opacity', show ? BUILDINGS[show.as] : 1);
-    map.setPaintProperty('buildings', 'fill-extrusion-color', skin(colours()));
-    if (!show) return;
-    const { measure, as } = show;
-    const send = (id: string, features: object[]) => (map.getSource(id) as GeoJSONSource).setData(all(features));
-    if (as === 'heat') { const top = city.buildings.map((b) => valueOf(b, measure)).sort((a, b) => b - a)[Math.round(city.buildings.length * 0.04)]; send('weight', city.buildings.map((b) => dot(b.at, { t: Math.min(1.6, (valueOf(b, measure) / top) ** 1.3) }))); }
-    if (as === 'dots') send('dots', dots(city, measure).map((at) => dot(at, {})));
-    if (as === 'columns' || as === 'bubbles') {
-      const list = cells(city, measure, as === 'columns' ? COLUMN : BUBBLE), top = Math.max(...list.map((x) => x.value));
-      send(as, list.map((x) => (as === 'columns' ? polygon(x.shape, { t: x.value / top, value: x.value }) : dot(x.at, { t: x.value / top, value: x.value }))));
-    }
-    if (as === 'areas') { const each = perHectare(city, measure), top = Math.max(...Object.values(each)); send('areas', city.districts.map((d) => polygon(d.shape, { t: each[d.id] / top, value: each[d.id], district: d.id }))); }
-  }
-  function showLayers() {
-    if (!ready) return;
-    const see = (id: string, on: boolean) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-    for (const k of ['traffic', 'bike', 'bus', 'tram', ...PLACE_LAYERS] as Layer[]) see(k, layers.includes(k));
-    see('bus-stops', layers.includes('bus')); see('tram-stops', layers.includes('tram'));
-    see('lines', layers.includes('metro')); see('casing', layers.includes('metro'));
-    metro.forEach((el) => { el.hidden = !layers.includes('metro'); });
-  }
-  map.on('mousemove', (e) => { if (!placing) tell(e.point); map.getCanvas().style.cursor = placing ? 'crosshair' : map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] }).length ? 'pointer' : ''; });
+  const districtAt = (): DistrictId | undefined => {
+    const hit = find(['buildings']);
+    if (hit) return city.buildings[Number(hit.featureId)]?.district;
+    const at = groundAt();
+    return at && city.districts.find((d) => inside(at, d.shape))?.id;
+  };
+  let down: { x: number; y: number } | undefined, moved = 0;
+  const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; take(); };
+  const onMove = (e: PointerEvent) => {
+    if (e.buttons || e.pointerType === 'touch') { if (e.buttons) tip.hidden = true; return; }
+    cancelAnimationFrame(moved);
+    moved = requestAnimationFrame(() => {
+      const at = cast(e);
+      if (!placing) tell(at);
+      canvas.style.cursor = placing ? 'crosshair' : districtAt() ? 'pointer' : '';
+    });
+  };
+  const onClick = (e: MouseEvent) => {
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+    const at = cast(e);
+    if (placing) { const spot = groundAt(); if (spot) options.onPlace(spot); return; }
+    if (tell(at) && !show) return;
+    const id = districtAt();
+    if (id) options.onDistrict(id);
+  };
+  const onLeave = () => { cancelAnimationFrame(moved); tip.hidden = true; };
+  canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerleave', onLeave); canvas.addEventListener('click', onClick); canvas.addEventListener('wheel', take, { passive: true });
 
-  /** Under a display the buildings are plain, so only its colours speak. */
-  function skin(c: ReturnType<typeof colours>) { return show ? c.use.home : paint(mode, c); }
+  const atlas = signs(options.icons);
   function dress() {
-    if (!ready) return;
     const c = colours();
-    const set = (layer: string, name: string, value: unknown) => map.setPaintProperty(layer, name as never, value as never);
-    set('ground', 'background-color', c.ground); set('blocks', 'fill-color', c.block); set('parks', 'fill-color', c.park); set('river', 'fill-color', c.water);
-    set('bridges', 'fill-color', c.block); set('bridges', 'fill-outline-color', c.edge);
-    set('chosen', 'line-color', c.primary); set('casing', 'line-color', c.base); set('lines', 'line-color', ['match', ['get', 'id'], 'a', c.lineA, c.lineB]);
-    set('trees', 'fill-extrusion-color', c.tree); set('buildings', 'fill-extrusion-color', skin(c));
+    scene.background = null;
+    renderer.setClearColor(css(c.ground), 1);
+    sky.intensity = c.dark ? 2.1 : 1.9; sun.intensity = c.dark ? 1.5 : 1.75;
+    drawGround(c); drawBuildings(c);
+    if (order.has('metro')) drawMetro(c); else drawData(c);
+    showLayers();
     options.onColours();
   }
   // The page around the frame changes the class and the tokens on this document's root.
   const watch = new MutationObserver(dress);
+  dress();
   watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-  const go = (to: Parameters<GlMap['easeTo']>[0]) => map.easeTo({ duration: still ? 0 : 900, ...to });
+  stand(home());
+  renderer.shadowMap.needsUpdate = true;
+  const off = viewer.loop.addStage('after-render', () => { off(); if (open) return; open = true; spread(); queueMicrotask(options.onReady); });
+  // The first size and every later one: the whole city stays in the frame until the visitor moves it.
+  const sized = new ResizeObserver(() => {
+    layersOf.onResize(box.clientWidth, box.clientHeight);
+    if (untouched) { stop(); stand(home()); } else spread();
+  });
+  sized.observe(box);
 
   return {
-    setMode(next) { mode = next; dress(); },
-    setLayers(next) { layers = next; tip.remove(); showLayers(); },
-    setShow(next) { show = next; tip.remove(); showData(); },
-    setPlacing(on) { placing = on; tip.remove(); map.getCanvas().style.cursor = on ? 'crosshair' : ''; },
+    setMode(next) { mode = next; drawBuildings(colours()); options.onColours(); frame(); },
+    setLayers(next) { layers = next; tip.hidden = true; showLayers(); },
+    setShow(next) { show = next; tip.hidden = true; void showData(); },
+    setPlacing(on) { placing = on; tip.hidden = true; canvas.style.cursor = on ? 'crosshair' : ''; },
     setStations(next) {
       added = next;
-      own.forEach((m) => m.remove());
-      own = next.map((at) => mark(at, 'city-stop city-stop--own').marker);
-      const send = () => (map.getSource('buildings') as GeoJSONSource).setData(buildings());
-      if (ready) send(); else map.once('load', send);
+      own.forEach((o) => scene.remove(o));
+      own = next.map((at) => mark(at, 'city-stop--own').object);
+      drawBuildings(colours()); frame();
     },
     choose(id) {
       chosen = id;
       names.forEach((el, key) => el.setAttribute('aria-pressed', String(key === id)));
-      spread();
-      const show = () => map.setFilter('chosen', ['==', ['get', 'id'], chosen ?? '']);
-      if (ready) show(); else map.once('load', show);
+      drawChosen(colours()); spread(); frame();
       const at = city.districts.find((d) => d.id === id)?.at;
-      if (at) go({ center: lngLat(at), zoom: Math.max(map.getZoom(), home().zoom + 0.5), offset: [0, -0.12 * box.clientHeight] });
+      if (at) go({ target: to3(at), distance: Math.min(pose().distance, home().distance / Math.SQRT2) });
     },
-    look(at) { go({ center: lngLat(at), zoom: Math.max(map.getZoom(), home().zoom + 0.4) }); },
-    home() { go(home()); },
-    zoom(by) { go({ zoom: map.getZoom() + by, duration: still ? 0 : 300 }); },
-    turn(by) { go({ bearing: map.getBearing() + by, duration: still ? 0 : 500 }); },
-    close() { watch.disconnect(); probe.remove(); map.remove(); },
+    look(at) { go({ target: to3(at), distance: Math.min(pose().distance, home().distance / 1.32) }); },
+    home() { go(home()); untouched = true; },
+    zoom(by) { go({ distance: (aim ?? pose()).distance / 2 ** by }, 300); },
+    turn(by) { go({ bearing: (aim ?? pose()).bearing + by }, 500); },
+    close() {
+      stop(); cancelAnimationFrame(moved); watch.disconnect(); sized.disconnect(); probe.remove(); tip.remove();
+      canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerleave', onLeave); canvas.removeEventListener('click', onClick); canvas.removeEventListener('wheel', take);
+      layersOf.dispose(); heat.dispose(); atlas.texture.dispose();
+      void viewer.dispose();
+    },
   };
 }

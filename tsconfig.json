@@ -31,5 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "previews/*/node_modules", "previews/city-map/main.tsx", "previews/city-map/map.ts"]
+  "exclude": ["node_modules", "previews/city-map/main.tsx", "previews/city-map/map.ts"]
 }

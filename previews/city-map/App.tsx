@@ -1,20 +1,28 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faBagShopping, faBan, faBraille, faChartSimple, faCircle, faDrawPolygon, faFire, faBicycle, faBus, faCar, faExpand, faFutbol, faGraduationCap, faHouse, faLandmark, faLocationDot, faMinus, faPlus, faRotateLeft, faRotateRight, faSquarePlus, faTrainSubway, faTrainTram, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faBagShopping, faBan, faBraille, faBuilding, faChartSimple, faCity, faCircle, faDrawPolygon, faFire, faBicycle, faBus, faCar, faExpand, faFutbol, faGraduationCap, faHouse, faLandmark, faLayerGroup, faLocationDot, faMinus, faPlus, faRotateLeft, faRotateRight, faSquarePlus, faTrainSubway, faTrainTram, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/libs/utils/cn';
+import { AppShell } from '@/modules/app/AppShell';
+import { AppSidebar } from '@/modules/app/AppSidebar';
+import { AppTopBar } from '@/modules/app/AppTopBar';
 import { Button } from '@/modules/ui/Button';
-import { bestPlace, buildCity, canStand, cardOf, DIMENSIONS, DISTRICTS, MAX_STATIONS, reached, residents, type DistrictId, type P } from './city';
+import { bestPlace, buildCity, canStand, cardOf, metroWith, DIMENSIONS, DISTRICTS, MAX_STATIONS, reached, residents, type DistrictId, type P } from './city';
 import { buildData, countOf, LAYERS, LINE_LAYERS, PLACE_LAYERS, type Layer, type PlaceLayer } from './layers';
-import { DISPLAYS, MEASURES, PER_DOT, RAMP, topOf, type Display, type Measure } from './measures';
+import { DISPLAYS, MEASURES, PER_DOT, perHectare, RAMP, topOf, type Display, type Measure } from './measures';
 import { TINT, type CityView, type Colours, type MapModule, type Mode, type Show } from './view';
-import { W, type Lang } from './words';
+import { PAGES, W, type Lang, type Page } from './words';
 
 /** What a link on the page around the frame can ask for. */
 export const LOOKS = ['city', 'layers', 'heat', 'columns', 'metro', 'scenario', 'district'] as const;
 export type Look = (typeof LOOKS)[number];
 export const isLook = (name: unknown): name is Look => LOOKS.includes(name as Look);
+/** The page of the menu a look opens on. */
+const PAGE_OF: Record<Look, Page> = { city: 'buildings', layers: 'data', heat: 'show', columns: 'show', metro: 'buildings', scenario: 'scenario', district: 'district' };
+const PAGE_ICON: Record<Page, IconDefinition> = { buildings: faBuilding, data: faLayerGroup, show: faFire, scenario: faTrainSubway, district: faDrawPolygon };
+const USES = ['home', 'work', 'public'] as const;
+const legendSteps = (mode: Mode): number[] => Array.from({ length: mode === 'uses' ? 3 : 4 }, () => 0);
 const MODES: Mode[] = ['uses', 'metro', 'school', 'density'];
 const ICON: Record<Layer, IconDefinition> = { metro: faTrainSubway, tram: faTrainTram, bus: faBus, bike: faBicycle, traffic: faCar, school: faGraduationCap, health: faSquarePlus, mall: faBagShopping, culture: faLandmark, sport: faFutbol };
 const glyph = (k: PlaceLayer) => { const [width, height, , , path] = ICON[k].icon; return { width, height, path: Array.isArray(path) ? path.join(' ') : path }; };
@@ -23,16 +31,16 @@ const GROUPS = [['move', LINE_LAYERS], ['places', PLACE_LAYERS]] as const;
 /** On at the start of a view; walking times and scores are read best with little on top. */
 const START: Record<Look, Layer[]> = { city: ['metro', 'tram', 'bus', 'school', 'mall'], layers: ['metro', 'tram', 'bus', 'bike', ...PLACE_LAYERS], heat: [], columns: [], metro: ['metro'], scenario: ['metro'], district: ['metro', 'tram', 'bus', ...PLACE_LAYERS] };
 const DISPLAY_ICON: Record<Display, IconDefinition> = { heat: faFire, columns: faChartSimple, dots: faBraille, bubbles: faCircle, areas: faDrawPolygon };
-type State = { layers: Layer[]; show?: Show; mode: Mode; stations: P[]; district?: DistrictId };
+type State = { page: Page; layers: Layer[]; show?: Show; mode: Mode; stations: P[]; district?: DistrictId };
 const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 const iconLink = `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-surface-overlay hover:text-text-primary ${ring}`;
-const box = 'space-y-3 rounded-xl border border-border bg-surface-raised p-4';
+const box = 'space-y-4';
 
 export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; back?: string; /** Loads the map (map.ts). */ engine: () => Promise<MapModule> }) {
   const w = W[lang];
   const city = useMemo(() => buildCity(), []);
   const data = useMemo(() => buildData(city), [city]);
-  const stateFor = (l: Look): State => ({ layers: START[l], show: l === 'heat' || l === 'columns' ? { measure: 'people', as: l } : undefined, mode: l === 'metro' || l === 'scenario' ? 'metro' : 'uses', stations: l === 'scenario' ? [bestPlace(city)] : [], district: l === 'district' ? 'hill' : undefined });
+  const stateFor = (l: Look): State => ({ page: PAGE_OF[l], layers: START[l], show: l === 'heat' || l === 'columns' ? { measure: 'people', as: l } : undefined, mode: l === 'metro' || l === 'scenario' ? 'metro' : 'uses', stations: l === 'scenario' ? [bestPlace(city)] : [], district: l === 'district' ? 'hill' : undefined });
   const [state, setState] = useState<State>(() => stateFor(look));
   const [measure, setMeasure] = useState<Measure>('people');
   const [placing, setPlacing] = useState(false);
@@ -42,7 +50,6 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
   const [asked, setAsked] = useState(0);
   const holder = useRef<HTMLDivElement>(null);
   const view = useRef<CityView | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const now = useRef({ state, placing });
   useEffect(() => { now.current = { state, placing }; });
   const number = useMemo(() => new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-GB'), [lang]);
@@ -70,7 +77,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
           return stop ? w.stopOf(line) : line;
         }, onReady: () => setMap('open'), onFail: fail, onColours: () => setColours(m.legendColours()),
         sayValue: (value, { measure: m, as }, district) => `${district ? `${w.names[district]}: ` : ''}${number.format(Math.round(value))} ${as === 'areas' ? w.hectare(w.units[m]) : w.units[m]}`,
-        onDistrict: (district) => setState((s) => ({ ...s, district })), onPlace: (at) => place.current(at),
+        onDistrict: (district) => setState((s) => ({ ...s, page: 'district', district })), onPlace: (at) => place.current(at),
       });
       const { state: s, placing: p } = now.current;
       view.current.setMode(s.mode); view.current.setLayers(s.layers); view.current.setShow(s.show); view.current.setStations(s.stations); view.current.setPlacing(p); if (s.district) view.current.choose(s.district);
@@ -83,15 +90,6 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
   useEffect(() => { view.current?.setStations(state.stations); }, [state.stations]);
   useEffect(() => { view.current?.choose(state.district); }, [state.district, asked]);
   useEffect(() => { view.current?.setPlacing(placing); }, [placing]);
-  // Beside the map the panel scrolls by itself: what the visitor just asked for comes into sight. Under it, on a phone, the page stays put.
-  const added = state.stations.length;
-  useEffect(() => {
-    const box = panel.current;
-    const to = state.district ? 'district' : added ? 'scenario' : now.current.state.show ? 'show' : undefined;
-    if (!box || getComputedStyle(box).overflowY !== 'auto') return;
-    box.scrollTop = to ? box.scrollTop + box.querySelector(`[aria-labelledby="${to}"]`)!.getBoundingClientRect().top - box.getBoundingClientRect().top - 16 : 0;
-  }, [state.district, added, asked]);
-
   const start = (l: Look) => { setMeasure('people'); setState(stateFor(l)); setPlacing(false); setRefused(false); setAsked((n) => n + 1); if (l !== 'district') view.current?.home(); };
   const begin = useRef(start);
   useEffect(() => { begin.current = start; });
@@ -120,8 +118,21 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
   const top = useMemo(() => (!state.show || state.show.as === 'heat' || state.show.as === 'dots' ? 0 : topOf(city, state.show.measure, state.show.as)), [city, state.show]);
   const display = (as?: Display) => setState((s) => ({ ...s, show: as && { measure, as } }));
   const legend: [string, string | undefined][] = state.mode === 'uses'
-    ? (['home', 'work', 'public'] as const).map((u) => [w.use[u], colours?.use[u]])
+    ? USES.map((u) => [w.use[u], colours?.use[u]])
     : (state.mode === 'density' ? w.people : w.minutes).map((text, i) => [text, colours?.ramp[i]]);
+  /** How many of the residents live in each step of the legend; for the uses, how many buildings there are of each. */
+  const steps = useMemo(() => {
+    const { mode, stations } = state, out = legendSteps(mode);
+    const dense = Object.fromEntries(city.districts.map((d) => [d.id, city.buildings.reduce((n, b) => n + (b.district === d.id ? b.people : 0), 0) / d.hectares]));
+    let all = 0;
+    for (const b of city.buildings) {
+      const n = mode === 'uses' ? 1 : b.people;
+      const at = mode === 'uses' ? USES.indexOf(b.use) : mode === 'density' ? 3 - [120, 180, 240].filter((v) => dense[b.district] >= v).length : [5, 10, 15].filter((v) => (mode === 'metro' ? metroWith(b, stations) : b.school) >= v).length;
+      out[at] += n; all += n;
+    }
+    return out.map((n) => Math.round((100 * n) / all));
+  }, [city, state]);
+  const ranking = useMemo(() => Object.entries(perHectare(city, measure)).sort((a, b) => b[1] - a[1]).slice(0, 5) as [DistrictId, number][], [city, measure]);
   const canFill = typeof document !== 'undefined' && document.fullscreenEnabled;
   const fill = () => {
     const top = window.frameElement ?? document.documentElement;
@@ -129,21 +140,53 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
     void (doc.fullscreenElement ? doc.exitFullscreen() : top.requestFullscreen()).catch(() => { /* the browser said no: the frame stays */ });
   };
 
+  const count = (p: Page) => (p === 'data' ? state.layers.length : p === 'scenario' ? state.stations.length : 0);
+
   return (
-    <div className="flex min-h-screen flex-col bg-surface-base text-text-primary lg:h-screen">
-      <header className="flex items-center gap-2 border-b border-border bg-surface-raised px-3 py-2">
-        {back && <a href={back} target="_top" aria-label={w.back} title={w.back} className={iconLink}><FontAwesomeIcon icon={faArrowLeft} className="h-4 w-4" aria-hidden="true" /></a>}
-        <div className="min-w-0 flex-1 ps-1 leading-tight">
-          <h1 className="truncate text-sm font-semibold">{w.city}</h1>
-          <p className="truncate text-xs text-text-secondary">{w.about(number.format(city.buildings.length), number.format(people))}</p>
-        </div>
-        <Button size="sm" variant="ghost" iconOnly aria-label={w.reset} onClick={() => start('city')}><FontAwesomeIcon icon={faRotateLeft} className="h-3.5 w-3.5" aria-hidden="true" /></Button>
-        {canFill && <Button size="sm" variant="ghost" iconOnly aria-label={w.full} onClick={fill}><FontAwesomeIcon icon={faExpand} className="h-3.5 w-3.5" aria-hidden="true" /></Button>}
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row-reverse">
-        <div className="relative h-[56vh] min-h-72 shrink-0 bg-surface-sunken lg:h-auto lg:min-w-0 lg:flex-1 lg:shrink">
-          {/* Not positioned here: MapLibre makes its box relative itself. */}
-          <div ref={holder} className="h-full w-full" />
+    <AppShell
+      activeView={state.page}
+      mobileSidebarTitle={w.nav}
+      openSidebarLabel={w.openNav}
+      closeSidebarLabel={w.closeNav}
+      mainClassName="flex flex-col p-0 sm:p-0 lg:flex-row lg:overflow-hidden"
+      logo={
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-fg"><FontAwesomeIcon icon={faCity} className="h-3.5 w-3.5" aria-hidden="true" /></span>
+          <span className="min-w-0 truncate text-sm font-semibold text-text-primary">{w.city}</span>
+        </span>
+      }
+      sidebar={
+        <AppSidebar
+          navGroups={PAGES.map(([group, pages]) => ({ label: w.menu[group], items: pages.map((id) => ({ id, label: w.pages[id], badge: count(id), icon: <FontAwesomeIcon icon={PAGE_ICON[id]} className="h-4 w-4" aria-hidden="true" /> })) }))}
+          activeId={state.page}
+          searchable={false}
+          messages={{ navigation: w.nav, collapseSidebar: w.closeNav, expandSidebar: w.openNav }}
+          onSelect={(id) => setState((s) => ({ ...s, page: id as Page }))}
+          footer={({ collapsed }) => (collapsed ? null : <div className="space-y-1.5 p-3 text-xs text-text-secondary"><p>{w.sample}</p><p>{w.made}</p></div>)}
+        />
+      }
+      topbar={
+        <AppTopBar
+          start={
+            <>
+              {back && <a href={back} target="_top" aria-label={w.back} title={w.back} className={iconLink}><FontAwesomeIcon icon={faArrowLeft} className="h-4 w-4" aria-hidden="true" /></a>}
+              <div className="min-w-0 ps-1 leading-tight">
+                <h1 className="truncate text-sm font-semibold">{w.pages[state.page]}</h1>
+                <p className="truncate text-xs text-text-secondary">{w.about(number.format(city.buildings.length), number.format(people))}</p>
+              </div>
+            </>
+          }
+          end={
+            <>
+              <Button size="sm" variant="ghost" iconOnly aria-label={w.reset} onClick={() => start('city')}><FontAwesomeIcon icon={faRotateLeft} className="h-3.5 w-3.5" aria-hidden="true" /></Button>
+              {canFill && <Button size="sm" variant="ghost" iconOnly aria-label={w.full} onClick={fill}><FontAwesomeIcon icon={faExpand} className="h-3.5 w-3.5" aria-hidden="true" /></Button>}
+            </>
+          }
+        />
+      }
+    >
+        <div className="relative h-[56vh] min-h-72 shrink-0 bg-surface-sunken lg:order-2 lg:h-auto lg:min-w-0 lg:flex-1 lg:shrink">
+          <div ref={holder} className="relative h-full w-full overflow-hidden" />
           {map !== 'open' && <p role="status" className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-text-secondary">{map === 'failed' ? w.failed : w.opening}</p>}
           {map === 'open' && (
             <>
@@ -173,8 +216,8 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
             </>
           )}
         </div>
-        <div ref={panel} className="space-y-4 p-4 lg:w-88 lg:shrink-0 lg:overflow-y-auto lg:border-e lg:border-border">
-          <fieldset className={box}>
+        <div className="p-4 lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-e lg:border-border lg:bg-surface-raised xl:w-80">
+          {state.page === 'buildings' && <fieldset className={box}>
             <legend className="sr-only">{w.colour}</legend>
             <p className="text-sm font-semibold" aria-hidden="true">{w.colour}</p>
             <div className="grid grid-cols-2 gap-2">
@@ -184,9 +227,13 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
                 </label>
               ))}
             </div>
-          </fieldset>
+            <div className="space-y-2.5 border-t border-border pt-4">
+              <p className="text-xs text-text-secondary">{state.mode === 'uses' ? w.ofBuildings : w.ofResidents}</p>
+              {legend.map(([text, colour], i) => <Bar key={text} label={text} value={steps[i]} colour={colour} />)}
+            </div>
+          </fieldset>}
 
-          <section className={box} aria-labelledby="show">
+          {state.page === 'show' && <section className={box} aria-labelledby="show">
             <h2 id="show" className="text-sm font-semibold">{w.show}</h2>
             <div role="group" aria-label={w.showAs} className="grid grid-cols-3 gap-1.5">
               {([undefined, ...DISPLAYS] as const).map((as) => (
@@ -200,9 +247,13 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
                 {MEASURES.map((m) => <option key={m} value={m}>{w.measures[m]}</option>)}
               </select>
             </label>
-          </section>
+            <div className="space-y-2.5 border-t border-border pt-4">
+              <p className="text-xs text-text-secondary">{w.most(w.hectare(w.units[measure]))}</p>
+              {ranking.map(([id, n]) => <Bar key={id} label={w.names[id]} value={Math.round((100 * n) / ranking[0][1])} shown={number.format(Math.round(n))} />)}
+            </div>
+          </section>}
 
-          <section className={box} aria-labelledby="data">
+          {state.page === 'data' && <section className={box} aria-labelledby="data">
             <div className="flex items-center gap-1">
               <h2 id="data" className="flex-1 text-sm font-semibold">{w.data}</h2>
               <Button size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, layers: [...LAYERS] }))}>{w.all}</Button>
@@ -224,9 +275,9 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
                 </div>
               </div>
             ))}
-          </section>
+          </section>}
 
-          <section className={box} aria-labelledby="scenario">
+          {state.page === 'scenario' && <section className={box} aria-labelledby="scenario">
             <h2 id="scenario" className="text-sm font-semibold">{w.scenario}</h2>
             <p className="text-xs text-text-secondary">{w.scenarioText}</p>
             <div className="space-y-2" aria-live="polite">
@@ -243,9 +294,9 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
               <Button size="sm" variant="outline" disabled={full} onClick={() => add(bestPlace(city, state.stations), true)}><FontAwesomeIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5" aria-hidden="true" /> {w.best}</Button>
               {state.stations.length > 0 && <Button size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, stations: s.stations.slice(0, -1) }))}>{w.undo}</Button>}
             </div>
-          </section>
+          </section>}
 
-          <section className={box} aria-labelledby="district">
+          {state.page === 'district' && <section className={box} aria-labelledby="district">
             <div className="flex items-center gap-2">
               <h2 id="district" className="flex-1 text-sm font-semibold">{w.district}</h2>
               {card && <button type="button" aria-label={w.close} onClick={() => setState((s) => ({ ...s, district: undefined }))} className={cn(iconLink, 'h-7 w-7')}><FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" aria-hidden="true" /></button>}
@@ -276,21 +327,19 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
                 </div>
               </>
             )}
-          </section>
-          <p className="text-xs text-text-secondary">{w.sample}</p>
+          </section>}
         </div>
-      </div>
-    </div>
+    </AppShell>
   );
 }
 
 /** A value from 0 to 100, with the city's own value as a mark on it. */
-function Bar({ label, hint, value, tone = 'bg-primary', mark, markLabel, plain }: { label: string; hint?: string; value: number; tone?: string; mark?: number; markLabel?: string; /** A score, not a share: no percent sign. */ plain?: boolean }) {
+function Bar({ label, hint, value, tone = 'bg-primary', colour, shown, mark, markLabel, plain }: { label: string; hint?: string; value: number; tone?: string; /** A colour of the map instead of a token. */ colour?: string; /** What to write in place of the share. */ shown?: string; mark?: number; markLabel?: string; /** A score, not a share: no percent sign. */ plain?: boolean }) {
   return (
     <div>
-      <p className="flex justify-between gap-2 text-sm"><span>{label}</span><span className="font-medium tabular-nums">{value}{plain ? '' : '%'}{mark !== undefined && <span className="sr-only"> ({markLabel} {mark})</span>}</span></p>
-      <div className="relative mt-1 h-2 rounded-full bg-surface-sunken" aria-hidden="true">
-        <span className={cn('absolute inset-y-0 start-0 rounded-full', tone)} style={{ width: `${value}%` }} />
+      <p className="flex justify-between gap-2 text-sm"><span>{label}</span><span className="font-medium tabular-nums">{shown ?? `${value}${plain ? '' : '%'}`}{mark !== undefined && <span className="sr-only"> ({markLabel} {mark})</span>}</span></p>
+      <div className={cn('relative mt-1 h-2 rounded-full bg-surface-sunken', colour && 'overflow-hidden outline outline-border-strong')} aria-hidden="true">
+        <span className={cn('absolute inset-y-0 start-0 rounded-full', tone)} style={{ width: `${value}%`, background: colour }} />
         {mark !== undefined && <span className="absolute -inset-y-0.5 w-0.5 bg-text-primary" style={{ insetInlineStart: `${mark}%` }} />}
       </div>
       {hint && <p className="mt-0.5 text-xs text-text-secondary">{hint}</p>}

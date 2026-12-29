@@ -1,4 +1,4 @@
-// What the page around the map asks of it; map.ts answers with MapLibre, a test with nothing.
+// What the page around the map asks of it; map.ts answers with KUIviewer, a test with nothing.
 import type { City, DistrictId, P } from './city';
 import type { Display, Measure } from './measures';
 import type { Data, Layer, PlaceLayer } from './layers';
