@@ -5,6 +5,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `previews/libraries`: KUIplayer, KUIcalendar and KUIgantt at work, one page each, as static files (`npm run build:preview-libraries`):
+  a film of our own with chapters and subtitles, a studio's week with a room booked twice, and the plan of a timber cabin that moves when a permit
+  is late, in English and Turkish. The three are built from checkouts beside this repo (`KUIPLAYER_ROOT`, `KUICALENDAR_ROOT`, `KUIGANTT_ROOT`).
 - `previews/theme-switcher`: a theme from one brand colour as static files (`npm run build:preview-themes`): eight ready themes, greys, corners,
   room and letters, tried on a dashboard, a shop, a form and a chat made of this library's parts, in light and dark. Colours that are hard to read
   are moved until text has 4.5:1; themes stand side by side on one page, and the CSS can be copied. In English and Turkish.

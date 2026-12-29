@@ -51,6 +51,7 @@
     "build:preview-builder": "vite build -c previews/page-builder/vite.config.mts",
     "build:preview-themes": "vite build -c previews/theme-switcher/vite.config.mts",
     "build:preview-city": "vite build -c previews/city-map/vite.config.mts",
+    "build:preview-libraries": "vite build -c previews/libraries/vite.config.mts",
     "start": "next start",
     "lint": "eslint",
     "screenshots": "node scripts/take-screenshots.js",
