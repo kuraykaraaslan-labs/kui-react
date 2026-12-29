@@ -12,7 +12,7 @@ describe('the page builder preview', () => {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} });
   });
   it('adds a block with a press, opens its form, and undoes it', async () => {
-    render(<App lang="en" />);
+    render(<App lang="en" start="bakery" />);
     expect(screen.getByText('Nothing chosen')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Newsletter' }));
     expect(screen.getByRole('status')).toHaveTextContent('Newsletter added, block 7');
@@ -24,7 +24,7 @@ describe('the page builder preview', () => {
     expect(order()).toHaveLength(7);
   });
   it('moves a block from the list, by keyboard as by mouse', async () => {
-    render(<App lang="tr" />);
+    render(<App lang="tr" start="bakery" />);
     list();
     await userEvent.click(screen.getByRole('button', { name: 'Aşağı taşı: Açılış' }));
     expect(order().slice(0, 2)).toEqual(['Rakamlar', 'Açılış']);
@@ -35,7 +35,7 @@ describe('the page builder preview', () => {
     expect(order()[1]).toBe('Açılış');
   });
   it('writes what the form changes into the data, and the data back into the form', async () => {
-    render(<App lang="en" look="edit" />);
+    render(<App lang="en" start="bakery" look="edit" />);
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Rolls' } });
     await userEvent.click(screen.getByRole('tab', { name: 'Data' }));
     const data = screen.getByLabelText<HTMLTextAreaElement>('The page as JSON');
@@ -45,6 +45,12 @@ describe('the page builder preview', () => {
     fireEvent.change(data, { target: { value: data.value.replace('"stats"', '"carousel"') } });
     expect(screen.getByRole('alert')).toHaveTextContent('Block 2: there is no type “carousel”. The page stays as it was.');
     expect(screen.getByLabelText('Title')).toHaveValue('Buns');
+  });
+  it('opens with the page for the Uyghur Turks, and another sample page takes its place', async () => {
+    render(<App lang="tr" look="edit" />);
+    expect(screen.getByLabelText('Başlık')).toHaveValue('Uygur Türkleri yalnız değildir');
+    await userEvent.click(screen.getByRole('button', { name: 'Fırın' }));
+    expect(order()).toHaveLength(6);
   });
   it('opens the view the page asks for', () => {
     render(<App lang="en" />);

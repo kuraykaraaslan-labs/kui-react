@@ -90,10 +90,10 @@ function Tools({ lang, name, tools, at, last, full, className, onAct }: { lang: 
   return tools.map((tool) => <button key={tool} type="button" disabled={(tool === 'up' && at === 0) || (tool === 'down' && at === last) || (tool === 'copy' && full)} aria-label={w.of(name, w[tool])} title={w[tool]} onClick={() => onAct(tool)} className={className}><Icon icon={TOOL_ICON[tool]} className="h-3 w-3" /></button>);
 }
 
-export function App({ lang, look = 'build', back }: { lang: Lang; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; back?: string }) {
+export function App({ lang, start: first = 'solidarity', look = 'build', back }: { lang: Lang; /** The sample page it opens with. */ start?: Start; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; back?: string }) {
   const w = W[lang];
   const wide = useWide();
-  const [editor, setEditor] = useState<Editor>(() => { const e = open(STARTS[lang].bakery); return look === 'edit' ? choose(e, 'b1') : e; });
+  const [editor, setEditor] = useState<Editor>(() => { const e = open(STARTS[lang][first]); return look === 'edit' ? choose(e, 'b1') : e; });
   const [device, setDevice] = useState<Device>(look === 'phone' || !wide ? 'phone' : 'desktop');
   const [panel, setPanel] = useState<Panel>(look === 'data' ? 'data' : look === 'edit' ? 'edit' : 'blocks');
   const [editing, setEditing] = useState(look !== 'preview');
