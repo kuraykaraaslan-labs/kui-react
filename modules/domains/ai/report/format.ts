@@ -1,4 +1,4 @@
-import { insightsFormat, type InsightsFormat } from '@/modules/domains/analytics/insights/format'
+import { insightsFormat, type InsightsFormat } from '@/modules/domains/common/metrics/metrics'
 
 export type ChatbotFormat = InsightsFormat & {
   /** An amount of money in the report's currency: 2 decimals, 3 under one unit (a chat costs fractions of a cent). */

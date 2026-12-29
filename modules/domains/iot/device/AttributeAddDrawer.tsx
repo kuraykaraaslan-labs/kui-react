@@ -14,7 +14,7 @@ import { useIotText } from '../api/IotAdapterProvider';
 import { fill } from '../format';
 import type { AttributeScope } from '../types/device';
 import type { IotMessages, IotMessagesInput } from '../messages';
-import { attributeKeyProblem, jsonDepth, MAX_VALUE_DEPTH, parseValue, valueToText } from './DeviceAttributeTable';
+import { attributeKeyProblem, jsonDepth, MAX_VALUE_DEPTH, parseValue, valueToText } from './attribute-values';
 
 /**
  * AttributeAddDrawer — the Attributes tab's "Add attribute" and a row's pencil (NB, owner 2026-12-14): a side drawer that adds keys to

@@ -200,13 +200,4 @@ export function combineInsights(snapshot: InsightsSnapshot): CombinedInsights {
   }
 }
 
-/**
- * The change from `previous` to `current` as a fraction (0.12 = +12 %), or null when there is nothing to compare
- * (no previous value). `lowerIsBetter` (average position) flips which direction is good.
- */
-export function insightsDelta(current: number, previous: number | undefined, lowerIsBetter = false): { change: number; good: boolean | null } | null {
-  if (previous === undefined || !Number.isFinite(previous) || previous <= 0 || !Number.isFinite(current)) return null
-  const change = (current - previous) / previous
-  if (change === 0) return { change: 0, good: null }
-  return { change, good: lowerIsBetter ? change < 0 : change > 0 }
-}
+export { insightsDelta } from '@/modules/domains/common/metrics/metrics'

@@ -14,8 +14,8 @@ import {
 import { cn } from '@/libs/utils/cn';
 import { Callout } from '@/modules/ui/Callout';
 import { Card } from '@/modules/ui/Card';
-import { InsightsKpiTile } from '@/modules/domains/analytics/insights/InsightsKpiTile';
-import { insightsDelta } from '@/modules/domains/analytics/insights/combineInsights';
+import { InsightsKpiTile } from '@/modules/domains/common/metrics/InsightsKpiTile';
+import { insightsDelta } from '@/modules/domains/common/metrics/metrics';
 import type { ForumBotReport, ForumBotStatus } from './types';
 import { FORUM_BOT_STATUSES } from './types';
 import { chatbotFormat, type ChatbotFormat } from './format';

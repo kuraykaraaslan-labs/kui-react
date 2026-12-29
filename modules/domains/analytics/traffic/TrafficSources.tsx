@@ -20,7 +20,7 @@ function ChannelCard({ r, fmt, m }: TrafficCtx) {
     <Card title={m.channels} subtitle={m.channelsHint}>
       {rows.length ? (
         <div className="flex flex-col gap-4">
-          <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full" aria-hidden="true">
+          <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
             {rows.map((c) => (c.share > 0 ? <span key={c.key} className="h-full first:rounded-s-full last:rounded-e-full" style={{ width: `${c.share * 100}%`, background: c.color }} title={`${trafficLabel(m, 'channel', c.key)} ${fmt.share(c.share)}`} /> : null))}
           </div>
           <table className="w-full border-collapse text-sm">

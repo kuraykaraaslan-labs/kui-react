@@ -9,8 +9,8 @@ import { Card } from '@/modules/ui/Card';
 import { EmptyState } from '@/modules/ui/EmptyState';
 import { LineChart } from '@/modules/ui/Chart/charts/LineChart';
 import type { Series } from '@/modules/ui/Chart/types';
-import { InsightsKpiTile } from '@/modules/domains/analytics/insights/InsightsKpiTile';
-import { insightsDelta } from '@/modules/domains/analytics/insights/combineInsights';
+import { InsightsKpiTile } from '@/modules/domains/common/metrics/InsightsKpiTile';
+import { insightsDelta } from '@/modules/domains/common/metrics/metrics';
 import type { ChatbotKeyCount, ChatbotReport } from './types';
 import {
   CHATBOT_OUTCOME_GROUPS,
