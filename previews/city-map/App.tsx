@@ -1,20 +1,27 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faExpand, faHouse, faLocationDot, faMinus, faPlus, faRotateLeft, faRotateRight, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faBagShopping, faBicycle, faBriefcase, faBus, faCar, faExpand, faFutbol, faGraduationCap, faHouse, faLandmark, faLocationDot, faMinus, faPlus, faRotateLeft, faRotateRight, faSquarePlus, faTrainSubway, faTrainTram, faUsers, faWandMagicSparkles, faXmark } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/libs/utils/cn';
 import { Button } from '@/modules/ui/Button';
 import { bestPlace, buildCity, canStand, cardOf, DIMENSIONS, DISTRICTS, MAX_STATIONS, reached, residents, type DistrictId, type P } from './city';
-import type { CityView, Colours, MapModule, Mode } from './view';
+import { buildData, countOf, HEAT_LAYERS, LAYERS, LINE_LAYERS, PLACE_LAYERS, type Layer, type PlaceLayer } from './layers';
+import { TINT, type CityView, type Colours, type MapModule, type Mode } from './view';
 import { W, type Lang } from './words';
 
 /** What a link on the page around the frame can ask for. */
-export const LOOKS = ['city', 'metro', 'scenario', 'district'] as const;
+export const LOOKS = ['city', 'layers', 'metro', 'scenario', 'district'] as const;
 export type Look = (typeof LOOKS)[number];
 export const isLook = (name: unknown): name is Look => LOOKS.includes(name as Look);
 const MODES: Mode[] = ['uses', 'metro', 'school', 'density'];
-type State = { mode: Mode; stations: P[]; district?: DistrictId };
+const ICON: Record<Layer, IconDefinition> = { metro: faTrainSubway, tram: faTrainTram, bus: faBus, bike: faBicycle, traffic: faCar, people: faUsers, jobs: faBriefcase, school: faGraduationCap, health: faSquarePlus, mall: faBagShopping, culture: faLandmark, sport: faFutbol };
+const glyph = (k: PlaceLayer) => { const [width, height, , , path] = ICON[k].icon; return { width, height, path: Array.isArray(path) ? path.join(' ') : path }; };
+const SIGNS = Object.fromEntries(PLACE_LAYERS.map((k) => [k, glyph(k)])) as Record<PlaceLayer, ReturnType<typeof glyph>>;
+const GROUPS = [['move', LINE_LAYERS], ['people', HEAT_LAYERS], ['places', PLACE_LAYERS]] as const;
+/** On at the start of a view; walking times and scores are read best with little on top. */
+const START: Record<Look, Layer[]> = { city: ['metro', 'tram', 'bus', 'school', 'mall'], layers: ['metro', 'tram', 'bus', 'people', ...PLACE_LAYERS], metro: ['metro'], scenario: ['metro'], district: ['metro', 'tram', 'bus', ...PLACE_LAYERS] };
+type State = { layers: Layer[]; mode: Mode; stations: P[]; district?: DistrictId };
 const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 const iconLink = `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-surface-overlay hover:text-text-primary ${ring}`;
 const box = 'space-y-3 rounded-xl border border-border bg-surface-raised p-4';
@@ -22,7 +29,8 @@ const box = 'space-y-3 rounded-xl border border-border bg-surface-raised p-4';
 export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; back?: string; /** Loads the map (map.ts). */ engine: () => Promise<MapModule> }) {
   const w = W[lang];
   const city = useMemo(() => buildCity(), []);
-  const stateFor = (l: Look): State => ({ mode: l === 'metro' || l === 'scenario' ? 'metro' : 'uses', stations: l === 'scenario' ? [bestPlace(city)] : [], district: l === 'district' ? 'hill' : undefined });
+  const data = useMemo(() => buildData(city), [city]);
+  const stateFor = (l: Look): State => ({ layers: START[l], mode: l === 'metro' || l === 'scenario' ? 'metro' : 'uses', stations: l === 'scenario' ? [bestPlace(city)] : [], district: l === 'district' ? 'hill' : undefined });
   const [state, setState] = useState<State>(() => stateFor(look));
   const [placing, setPlacing] = useState(false);
   const [refused, setRefused] = useState(false);
@@ -39,7 +47,7 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
     if (now.current.state.stations.length >= MAX_STATIONS) return;
     if (!canStand(at)) { setRefused(true); return; }
     setRefused(false); setPlacing(false);
-    setState((s) => ({ ...s, mode: 'metro', stations: [...s.stations, at] }));
+    setState((s) => ({ ...s, mode: 'metro', layers: s.layers.includes('metro') ? s.layers : [...s.layers, 'metro'], stations: [...s.stations, at] }));
     if (move) view.current?.look(at);
   };
   const place = useRef(add);
@@ -51,15 +59,21 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
     engine().then((m) => {
       if (gone || !holder.current) return;
       view.current = m.openMap(holder.current, city, {
-        title: w.map, names: w.names, onReady: () => setMap('open'), onFail: fail, onColours: () => setColours(m.legendColours()),
+        title: w.map, names: w.names, data, icons: SIGNS,
+        say: ({ layer, name, stop, district }) => {
+          if (layer in w.one) return `${w.one[layer as PlaceLayer]}${district ? `, ${w.names[district]}` : ''}`;
+          const line = name ? `${w.layers[layer]} ${name}` : w.layers[layer];
+          return stop ? w.stopOf(line) : line;
+        }, onReady: () => setMap('open'), onFail: fail, onColours: () => setColours(m.legendColours()),
         onDistrict: (district) => setState((s) => ({ ...s, district })), onPlace: (at) => place.current(at),
       });
       const { state: s, placing: p } = now.current;
-      view.current.setMode(s.mode); view.current.setStations(s.stations); view.current.setPlacing(p); if (s.district) view.current.choose(s.district);
+      view.current.setMode(s.mode); view.current.setLayers(s.layers); view.current.setStations(s.stations); view.current.setPlacing(p); if (s.district) view.current.choose(s.district);
     }).catch(fail);
     return () => { gone = true; view.current?.close(); view.current = null; };
-  }, [engine, city, w]);
+  }, [engine, city, data, w]);
   useEffect(() => { view.current?.setMode(state.mode); }, [state.mode]);
+  useEffect(() => { view.current?.setLayers(state.layers); }, [state.layers]);
   useEffect(() => { view.current?.setStations(state.stations); }, [state.stations]);
   useEffect(() => { view.current?.choose(state.district); }, [state.district, asked]);
   useEffect(() => { view.current?.setPlacing(placing); }, [placing]);
@@ -84,6 +98,8 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
   const then = useMemo(() => reached(city, state.stations), [city, state.stations]);
   const whole = useMemo(() => cardOf(city, undefined, state.stations), [city, state.stations]);
   const card = useMemo(() => (state.district ? cardOf(city, state.district, state.stations) : undefined), [city, state.district, state.stations]);
+  const has = useMemo(() => (state.district ? countOf(city, data, state.district) : undefined), [city, data, state.district]);
+  const toggle = (l: Layer) => setState((s) => ({ ...s, layers: s.layers.includes(l) ? s.layers.filter((x) => x !== l) : [...s.layers, l] }));
   const share = (n: number) => Math.round((100 * n) / people);
   const full = state.stations.length >= MAX_STATIONS;
   const legend: [string, string | undefined][] = state.mode === 'uses'
@@ -140,6 +156,30 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
             </div>
           </fieldset>
 
+          <section className={box} aria-labelledby="data">
+            <div className="flex items-center gap-1">
+              <h2 id="data" className="flex-1 text-sm font-semibold">{w.data}</h2>
+              <Button size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, layers: [...LAYERS] }))}>{w.all}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setState((s) => ({ ...s, layers: [] }))}>{w.none}</Button>
+            </div>
+            <p className="text-xs text-text-secondary">{w.dataText}</p>
+            {GROUPS.map(([group, list]) => (
+              <div key={group} role="group" aria-label={w.groups[group]}>
+                <p className="mb-1.5 text-xs font-medium text-text-secondary" aria-hidden="true">{w.groups[group]}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {list.map((l) => {
+                    const on = state.layers.includes(l);
+                    return (
+                      <button key={l} type="button" aria-pressed={on} onClick={() => toggle(l)} className={cn('inline-flex items-center gap-1.5 rounded-full border py-1 pe-2.5 ps-1 text-xs', ring, on ? 'border-border-strong bg-surface-overlay font-medium text-text-primary' : 'border-border text-text-secondary hover:text-text-primary')}>
+                        <span className={cn('inline-flex h-5 w-5 items-center justify-center rounded-full', on ? 'text-white' : 'bg-surface-sunken')} style={on ? { background: TINT[l] } : undefined}><FontAwesomeIcon icon={ICON[l]} className="h-2.5 w-2.5" aria-hidden="true" /></span>{w.layers[l]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
+
           <section className={box} aria-labelledby="scenario">
             <h2 id="scenario" className="text-sm font-semibold">{w.scenario}</h2>
             <p className="text-xs text-text-secondary">{w.scenarioText}</p>
@@ -175,6 +215,14 @@ export function App({ lang, look = 'city', back, engine }: { lang: Lang; /** The
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-3 text-sm">
                   {(['people', 'jobs', 'density', 'floors'] as const).map((f) => <div key={f}><dt className="text-xs text-text-secondary">{w.facts[f]}</dt><dd className="font-medium tabular-nums">{number.format(card[f])}</dd></div>)}
                 </dl>
+                {has && (
+                  <div className="border-t border-border pt-3">
+                    <p className="mb-2 text-xs text-text-secondary">{w.has}</p>
+                    <ul className="space-y-1 text-sm">
+                      {(['stops', ...PLACE_LAYERS] as const).map((k) => <li key={k} className="flex justify-between gap-2"><span>{k === 'stops' ? w.stops : w.layers[k]}</span><span className="font-medium tabular-nums">{has[k]}</span></li>)}
+                    </ul>
+                  </div>
+                )}
                 <div className="border-t border-border pt-3">
                   <p className="mb-2 text-xs text-text-secondary">{w.land}</p>
                   <div className="flex h-2.5 overflow-hidden rounded-full border border-border-strong" aria-hidden="true">{(['home', 'work', 'public'] as const).map((u) => <span key={u} style={{ width: `${card.uses[u]}%`, background: colours?.use[u] }} />)}</div>

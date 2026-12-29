@@ -1,9 +1,10 @@
 // The city on MapLibre: no tiles, no fonts, nothing from another host. The colours are the page's own tokens, read again when they change.
-import { Map as GlMap, Marker, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource } from 'maplibre-gl';
+import { Map as GlMap, Marker, Popup, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { LINES, metroWith, PARKS, RIVER, riverAt, round, STATIONS, type City, type DistrictId, type P } from './city';
-import type { CityView, Mode, ViewOptions } from './view';
+import { PLACE_LAYERS, type Layer } from './layers';
+import { TINT, type CityView, type Mode, type ViewOptions } from './view';
 
 setWorkerUrl(new URL(workerUrl, document.baseURI).href);
 
@@ -48,6 +49,20 @@ function colours() {
 /** The four steps of the legend, for the page around the map. */
 export const legendColours = () => { const c = colours(); return { ramp: c.ramp, use: c.use }; };
 
+/** A white sign on a round plate, twice as large as shown. */
+function sign({ width, height, path }: { width: number; height: number; path: string }, colour: string): ImageData {
+  const c = document.createElement('canvas').getContext('2d')!;
+  c.canvas.width = c.canvas.height = 52;
+  c.beginPath(); c.arc(26, 26, 24, 0, 7); c.fillStyle = '#fff'; c.fill();
+  c.beginPath(); c.arc(26, 26, 21, 0, 7); c.fillStyle = colour; c.fill();
+  const k = 22 / Math.max(width, height);
+  c.translate(26 - (width * k) / 2, 26 - (height * k) / 2); c.scale(k, k);
+  c.fillStyle = '#fff'; c.fill(new Path2D(path));
+  return c.getImageData(0, 0, 52, 52);
+}
+/** From nothing to many: a heat map in one colour. */
+const heat = (colour: string): ExpressionSpecification => ['interpolate', ['linear'], ['heatmap-density'], 0, `${colour}00`, 0.15, `${colour}55`, 0.5, `${colour}aa`, 1, `${colour}ee`];
+
 const minutes = (key: string, ramp: string[]): ExpressionSpecification => ['step', ['get', key], ramp[0], 5, ramp[1], 10, ramp[2], 15, ramp[3]];
 const paint = (mode: Mode, c: ReturnType<typeof colours>): ExpressionSpecification =>
   mode === 'metro' ? minutes('metro', c.ramp) : mode === 'school' ? minutes('school', c.ramp)
@@ -58,6 +73,10 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   const wide = () => box.clientWidth > 620;
   const home = () => ({ center: lngLat(wide() ? [60, 20] : [40, 60]), zoom: Math.min(Math.log2(box.clientWidth / 1000) + 14.45, Math.log2(box.clientHeight / 667) + 14.55) + (wide() ? 0 : 0.35), pitch: wide() ? 56 : 48, bearing: -22 });
   const density = new Map(city.districts.map((d) => [d.id, city.buildings.reduce((n, b) => n + (b.district === d.id ? b.people : 0), 0) / d.hectares]));
+  const { data } = options;
+  const wire = (path: P[], properties: object) => feature({ type: 'LineString', coordinates: path.map(lngLat) }, properties);
+  const dot = (at: P, properties: object) => feature({ type: 'Point', coordinates: lngLat(at) }, properties);
+  let layers: Layer[] = [];
   let added: P[] = [], mode: Mode = 'uses', chosen: DistrictId | undefined, placing = false;
   const buildings = () => all(city.buildings.map((b) => polygon(b.shape, { height: b.height, use: b.use, district: b.district, school: b.school, density: density.get(b.district), metro: metroWith(b, added) })));
   const bank = (side: number): P[] => Array.from({ length: 201 }, (_, i) => { const x = -6000 + i * 60; return [x, riverAt(x) + side * RIVER]; });
@@ -77,6 +96,12 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
         districts: { type: 'geojson', data: all(city.districts.map((d) => polygon(d.shape, { id: d.id }))) },
         lines: { type: 'geojson', data: all(LINES.map((l) => feature({ type: 'LineString', coordinates: l.stops.map(lngLat) }, { id: l.id }))) },
         buildings: { type: 'geojson', data: buildings() },
+        bridges: { type: 'geojson', data: all(data.bridges.map((b) => polygon(b))) },
+        routes: { type: 'geojson', data: all(data.lines.map((l) => wire(l.path, { layer: l.kind, name: l.name }))) },
+        stops: { type: 'geojson', data: all(data.lines.flatMap((l) => l.stops.map((at) => dot(at, { layer: l.kind, name: l.name, stop: true })))) },
+        roads: { type: 'geojson', data: all(data.traffic.map((t) => wire(t.path, { layer: 'traffic', load: t.load }))) },
+        places: { type: 'geojson', data: all(data.places.map((p) => dot(p.at, { layer: p.kind, district: p.district }))) },
+        weight: { type: 'geojson', data: all(city.buildings.map((b) => dot(b.at, { people: b.people, jobs: b.jobs }))) },
         trees: { type: 'geojson', data: all(city.trees.map((t) => polygon(round(t.at, t.r, 6), { height: t.height }))) },
       },
       layers: [
@@ -85,11 +110,17 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
         { id: 'blocks', type: 'fill', source: 'blocks', paint: { 'fill-color': c.block } },
         { id: 'parks', type: 'fill', source: 'parks', paint: { 'fill-color': c.park } },
         { id: 'river', type: 'fill', source: 'river', paint: { 'fill-color': c.water } },
+        { id: 'bridges', type: 'fill', source: 'bridges', paint: { 'fill-color': c.block, 'fill-outline-color': c.edge } },
         { id: 'chosen', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': c.primary, 'line-width': 4 } },
         { id: 'casing', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.base, 'line-width': 9 } },
         { id: 'lines', type: 'line', source: 'lines', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'id'], 'a', c.lineA, c.lineB], 'line-width': 5 } },
         { id: 'trees', type: 'fill-extrusion', source: 'trees', paint: { 'fill-extrusion-color': c.tree, 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 2 } },
         { id: 'buildings', type: 'fill-extrusion', source: 'buildings', paint: { 'fill-extrusion-color': paint(mode, c), 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-vertical-gradient': true } },
+        ...(['people', 'jobs'] as const).map((k) => ({ id: k, type: 'heatmap' as const, source: 'weight', layout: { visibility: 'none' as const }, paint: { 'heatmap-weight': ['interpolate', ['linear'], ['get', k], 0, 0, k === 'people' ? 160 : 420, 1] as ExpressionSpecification, 'heatmap-intensity': 0.15, 'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 8, 14, 32, 17, 256] as ExpressionSpecification, 'heatmap-color': heat(TINT[k]), 'heatmap-opacity': 0.85 } })),
+        // Over the buildings, so a route can be followed through the city.
+        { id: 'traffic', type: 'line', source: 'roads', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'load'], 2, '#dc2626', 1, '#f59e0b', '#16a34a'], 'line-width': 6, 'line-opacity': 0.85 } },
+        ...(['bike', 'bus', 'tram'] as const).map((k) => ({ id: k, type: 'line' as const, source: 'routes', filter: ['==', ['get', 'layer'], k] as never, layout: { visibility: 'none' as const, 'line-cap': 'round' as const, 'line-join': 'round' as const }, paint: { 'line-color': TINT[k], 'line-width': k === 'tram' ? 4 : 3, 'line-offset': k === 'bus' ? 2.5 : 0, ...(k === 'bike' ? { 'line-dasharray': [2, 1.5] } : {}) } })),
+        ...(['bus', 'tram'] as const).map((k) => ({ id: `${k}-stops`, type: 'circle' as const, source: 'stops', filter: ['==', ['get', 'layer'], k] as never, layout: { visibility: 'none' as const }, paint: { 'circle-radius': k === 'tram' ? 4.5 : 3.5, 'circle-color': '#fff', 'circle-stroke-width': 2, 'circle-stroke-color': TINT[k] } })),
       ],
     },
   });
@@ -101,7 +132,7 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
     if (press) { (el as HTMLButtonElement).type = 'button'; el.addEventListener('click', (e) => { e.stopPropagation(); press(); }); } else el.setAttribute('aria-hidden', 'true');
     return { el, marker: new Marker({ element: el, anchor: press ? 'bottom' : 'center' }).setLngLat(lngLat(at)).addTo(map) };
   };
-  STATIONS.forEach((at) => mark(at, 'city-stop'));
+  const metro = STATIONS.map((at) => mark(at, 'city-stop').el);
   const names = new Map(city.districts.map((d) => [d.id, mark(d.at, 'city-name', options.names[d.id], () => { if (!placing) options.onDistrict(d.id); }).el]));
   let own: Marker[] = [];
   /** Names never cover each other: the chosen district first, then in the order of the list. */
@@ -119,22 +150,50 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
   map.on('resize', spread);
 
   let ready = false;
-  map.once('load', () => { ready = true; dress(); spread(); options.onReady(); });
+  map.once('load', () => {
+    for (const k of PLACE_LAYERS) {
+      map.addImage(k, sign(options.icons[k], TINT[k]), { pixelRatio: 2 });
+      map.addLayer({ id: k, type: 'symbol', source: 'places', filter: ['==', ['get', 'layer'], k], layout: { visibility: 'none', 'icon-image': k, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': wide() ? 1 : 0.8 } });
+    }
+    ready = true; showLayers();
+  });
+  map.once('load', () => { dress(); spread(); options.onReady(); });
   map.on('error', (e) => { if (!ready) options.onFail(e.error); });
   map.on('click', (e) => {
     const at: P = [e.lngLat.lng * M, e.lngLat.lat * M];
     if (placing) { options.onPlace(at); return; }
+    if (tell(e.point)) return;
     const hit = map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] })[0];
     const id = hit?.properties.district ?? hit?.properties.id;
     if (id) options.onDistrict(id as DistrictId);
   });
-  map.on('mousemove', (e) => { map.getCanvas().style.cursor = placing ? 'crosshair' : map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] }).length ? 'pointer' : ''; });
+  const tip = new Popup({ closeButton: false, closeOnClick: false, className: 'city-tip', offset: 12, maxWidth: '16rem' });
+  /** Says what is at this point, if a layer that is on has something there. */
+  function tell(point: { x: number; y: number }): boolean {
+    const on = layers.flatMap((l) => (l === 'metro' ? ['lines'] : l === 'people' || l === 'jobs' ? [] : l === 'bus' || l === 'tram' ? [`${l}-stops`, l] : [l]));
+    const hit = ready && on.length ? map.queryRenderedFeatures([[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]], { layers: on })[0] : undefined;
+    if (!hit) { tip.remove(); return false; }
+    const p = hit.properties;
+    const at = hit.geometry.type === 'Point' ? (hit.geometry.coordinates as [number, number]) : map.unproject([point.x, point.y]);
+    tip.setLngLat(at).setText(options.say({ layer: (p.layer ?? 'metro') as Layer, name: p.name, stop: Boolean(p.stop), district: p.district })).addTo(map);
+    return true;
+  }
+  function showLayers() {
+    if (!ready) return;
+    const see = (id: string, on: boolean) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+    for (const k of ['traffic', 'bike', 'bus', 'tram', 'people', 'jobs', ...PLACE_LAYERS] as Layer[]) see(k, layers.includes(k));
+    see('bus-stops', layers.includes('bus')); see('tram-stops', layers.includes('tram'));
+    see('lines', layers.includes('metro')); see('casing', layers.includes('metro'));
+    metro.forEach((el) => { el.hidden = !layers.includes('metro'); });
+  }
+  map.on('mousemove', (e) => { if (!placing) tell(e.point); map.getCanvas().style.cursor = placing ? 'crosshair' : map.queryRenderedFeatures(e.point, { layers: ['buildings', 'districts'] }).length ? 'pointer' : ''; });
 
   function dress() {
     if (!ready) return;
     const c = colours();
     const set = (layer: string, name: string, value: unknown) => map.setPaintProperty(layer, name as never, value as never);
     set('ground', 'background-color', c.ground); set('blocks', 'fill-color', c.block); set('parks', 'fill-color', c.park); set('river', 'fill-color', c.water);
+    set('bridges', 'fill-color', c.block); set('bridges', 'fill-outline-color', c.edge);
     set('chosen', 'line-color', c.primary); set('casing', 'line-color', c.base); set('lines', 'line-color', ['match', ['get', 'id'], 'a', c.lineA, c.lineB]);
     set('trees', 'fill-extrusion-color', c.tree); set('buildings', 'fill-extrusion-color', paint(mode, c));
     options.onColours();
@@ -146,7 +205,8 @@ export function openMap(box: HTMLElement, city: City, options: ViewOptions): Cit
 
   return {
     setMode(next) { mode = next; dress(); },
-    setPlacing(on) { placing = on; map.getCanvas().style.cursor = on ? 'crosshair' : ''; },
+    setLayers(next) { layers = next; tip.remove(); showLayers(); },
+    setPlacing(on) { placing = on; tip.remove(); map.getCanvas().style.cursor = on ? 'crosshair' : ''; },
     setStations(next) {
       added = next;
       own.forEach((m) => m.remove());

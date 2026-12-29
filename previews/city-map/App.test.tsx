@@ -6,7 +6,7 @@ import type { CityView, MapModule, ViewOptions } from './view';
 
 /** A map that draws nothing and remembers what it was asked. */
 function fake() {
-  const view = Object.fromEntries(['setMode', 'setPlacing', 'setStations', 'choose', 'look', 'home', 'zoom', 'turn', 'close'].map((n) => [n, vi.fn()])) as unknown as { [K in keyof CityView]: ReturnType<typeof vi.fn> };
+  const view = Object.fromEntries(['setMode', 'setLayers', 'setPlacing', 'setStations', 'choose', 'look', 'home', 'zoom', 'turn', 'close'].map((n) => [n, vi.fn()])) as unknown as { [K in keyof CityView]: ReturnType<typeof vi.fn> };
   let options!: ViewOptions;
   const engine = async (): Promise<MapModule> => ({ openMap: (_box, _city, o) => { options = o; queueMicrotask(() => act(() => o.onReady())); return view as unknown as CityView; }, legendColours: () => ({ ramp: ['a', 'b', 'c', 'd'], use: { home: 'a', work: 'b', public: 'c' } }) });
   return { view, engine, options: () => options };
@@ -45,6 +45,20 @@ describe('the city map preview', () => {
     expect(screen.getByText('Kentsel doku')).toBeInTheDocument();
     act(() => { window.dispatchEvent(new CustomEvent('kui:look', { detail: 'scenario' })); });
     expect(screen.getByText('1 yeni istasyonla')).toBeInTheDocument();
+  });
+  it('turns layers of city data on and off, and says what is under the pointer', async () => {
+    const f = fake();
+    render(<App lang="en" engine={f.engine} />);
+    await waitFor(() => expect(button('Place a station')).toBeEnabled());
+    expect(button('Traffic')).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(button('Traffic'));
+    expect(f.view.setLayers.mock.lastCall![0]).toContain('traffic');
+    await userEvent.click(button('None'));
+    expect(f.view.setLayers).toHaveBeenLastCalledWith([]);
+    await userEvent.click(button('All'));
+    expect(f.view.setLayers.mock.lastCall![0]).toHaveLength(12);
+    expect(f.options().say({ layer: 'tram', name: 'T1', stop: true })).toBe('Tram T1 stop');
+    expect(f.options().say({ layer: 'mall', district: 'docks' })).toBe('Shopping centre, Docks');
   });
   it('without a map the figures still answer', async () => {
     render(<App lang="en" look="district" engine={() => Promise.reject(new Error('no WebGL'))} />);

@@ -1,5 +1,6 @@
 // Every word of the preview, in both languages. The city and all its numbers are made up.
 import type { Dimension, DistrictId, Use } from './city';
+import type { Layer, PlaceLayer } from './layers';
 import type { Mode } from './view';
 
 export type Lang = 'en' | 'tr';
@@ -14,6 +15,11 @@ const en = {
   use: { home: 'Homes', work: 'Offices and shops', public: 'Public' } as Record<Use, string>,
   minutes: ['Up to 5 min', '5 to 10 min', '10 to 15 min', 'Over 15 min'],
   people: ['Over 240 people per hectare', '180 to 240', '120 to 180', 'Up to 120'],
+  data: 'City data', dataText: 'Turn layers on and off. Press a line, a stop or a sign on the map for its name.', all: 'All', none: 'None',
+  groups: { move: 'Getting around', people: 'People', places: 'Places' },
+  layers: { metro: 'Metro', tram: 'Tram', bus: 'Bus', bike: 'Cycle routes', traffic: 'Traffic', people: 'Population', jobs: 'Jobs', school: 'Schools', health: 'Health', mall: 'Shopping centres', culture: 'Culture', sport: 'Sports' } as Record<Layer, string>,
+  one: { school: 'School', health: 'Health centre', mall: 'Shopping centre', culture: 'Culture centre', sport: 'Sports centre' } as Record<PlaceLayer, string>,
+  stopOf: (line: string) => `${line} stop`, has: 'In this district', stops: 'Tram and bus stops',
   scenario: 'What if there were a new station?', scenarioText: 'Residents within 10 minutes on foot of the metro',
   place: 'Place a station', placing: 'Press a place on the map', stop: 'Cancel', best: 'Find the best place', undo: 'Remove the last', noPlace: 'A station cannot stand there. Choose a place on land, inside the city.',
   now: 'Today', then: (n: number) => (n === 1 ? 'With 1 new station' : `With ${n} new stations`), more: (n: string) => `${n} more residents reach it`, enough: 'Three new stations are the most this demo takes.',
@@ -37,6 +43,11 @@ const tr: typeof en = {
   use: { home: 'Konut', work: 'Ofis ve dükkân', public: 'Kamu' },
   minutes: ['En çok 5 dk', '5-10 dk', '10-15 dk', '15 dk üstü'],
   people: ['Hektarda 240 kişiden çok', '180-240', '120-180', 'En çok 120'],
+  data: 'Şehir verileri', dataText: 'Katmanları açıp kapatın. Adını görmek için haritada bir hatta, durağa ya da işarete basın.', all: 'Tümü', none: 'Hiçbiri',
+  groups: { move: 'Ulaşım', people: 'İnsanlar', places: 'Yerler' },
+  layers: { metro: 'Metro', tram: 'Tramvay', bus: 'Otobüs', bike: 'Bisiklet yolu', traffic: 'Trafik', people: 'Nüfus dağılımı', jobs: 'İş yerleri', school: 'Okullar', health: 'Sağlık', mall: 'AVM’ler', culture: 'Kültür', sport: 'Spor' },
+  one: { school: 'Okul', health: 'Sağlık merkezi', mall: 'Alışveriş merkezi', culture: 'Kültür merkezi', sport: 'Spor merkezi' },
+  stopOf: (line) => `${line} durağı`, has: 'Bu bölgede', stops: 'Tramvay ve otobüs durağı',
   scenario: 'Yeni bir istasyon olsaydı?', scenarioText: 'Metroya yürüyerek 10 dakika içinde ulaşan kişiler',
   place: 'İstasyon yerleştir', placing: 'Haritada bir yere basın', stop: 'Vazgeç', best: 'En iyi yeri bul', undo: 'Son ekleneni kaldır', noPlace: 'İstasyon oraya kurulamaz. Şehrin içinde, karada bir yer seçin.',
   now: 'Bugün', then: (n) => `${n} yeni istasyonla`, more: (n) => `${n} kişi daha ulaşıyor`, enough: 'Bu demo en fazla üç yeni istasyon alır.',
