@@ -5,6 +5,8 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `previews/libraries`: two more pages. docs-engine turns Markdown into a documentation site while one writes, and kui-deployer's rules are acted out
+  with pushes, a queue, a live log, broken versions and going back. In English and Turkish.
 - `previews/libraries`: KUIplayer, KUIcalendar and KUIgantt at work, one page each, as static files (`npm run build:preview-libraries`):
   a film of our own with chapters and subtitles, a studio's week with a room booked twice, and the plan of a timber cabin that moves when a permit
   is late, in English and Turkish. The three are built from checkouts beside this repo (`KUIPLAYER_ROOT`, `KUICALENDAR_ROOT`, `KUIGANTT_ROOT`).

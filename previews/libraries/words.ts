@@ -4,6 +4,8 @@ export const LOOKS = {
   calendar: ['month', 'week', 'day', 'agenda', 'resource'],
   gantt: ['plan', 'late', 'crew'],
   native: ['today', 'orders', 'oven', 'chat'],
+  docs: ['write', 'boxes', 'menu'],
+  deployer: ['push', 'queue', 'broken', 'back'],
 } as const;
 export type Library = keyof typeof LOOKS;
 export type Look<L extends Library> = (typeof LOOKS)[L][number];
@@ -49,6 +51,24 @@ const en = {
     dark: 'Dark colours', rtl: 'Right to left', colour: 'Brand colour', colours: { clay: 'Clay', blue: 'Blue', green: 'Green', plum: 'Plum' },
     tasks: 'Try this', hints: ['Orders: press one and move it a step on.', 'Take a new order with the plus.', 'Oven: change the temperature and watch it follow.', 'Messages: write to the café.'],
   },
+  docs: {
+    title: 'docs-engine', views: 'What to look at', view: { write: 'Write', read: 'Read' }, files: 'Files', file: 'Text of the page', page: 'The page', add: 'New page', up: (n: string) => `Move ${n} up`, down: (n: string) => `Move ${n} down`,
+    insert: 'Insert', parts: { box: 'Note', code: 'Code', table: 'Table' }, broken: 'The engine stops here, so a broken page never goes online:',
+    fresh: 'New page', freshText: 'Write something here.',
+    snippets: { box: '\n:::tip Good to know\nWrite the note here.\n:::\n', code: '\n```js title="hello.js"\nconsole.log("Hello");\n```\n', table: '\n| Day | Rain |\n|---|---|\n| Monday | 4 mm |\n' },
+    hints: ['Write on the left; the page follows with every letter.', 'Move a file up or down: its number changes, and with it the menu.', 'In 01-values.md, delete the last quotation mark of the second line and see what the engine says.'],
+  },
+  deployer: {
+    title: 'kui-deployer', pushes: 'Push to GitHub', push: { good: 'A good change', type: 'One with a type error', silent: 'One that does not start' }, other: 'Push another app', fast: 'Time runs about ten times faster here.',
+    live: 'What visitors see', answered: 'Visits answered', lost: 'Visits lost', version: (n: number) => `Version ${n}`, open: 'Open today',
+    now: (n: number) => `Deployment ${n}`, cancel: 'Cancel', log: 'Log', none: 'The log appears here as soon as the build starts.',
+    versions: 'Deployments', change: 'Change', state: 'State', app: 'App', isLive: 'Live', back: 'Go back to this one', backTo: (n: number) => `Go back to version ${n}`,
+    stopped: 'Visitors get the older version again. New pushes wait until you let them through.', held: 'A push is waiting.', resume: 'Deploy new pushes again',
+    steps: { fetch: 'Fetch', install: 'Install', build: 'Build', start: 'Go live' },
+    status: { waiting: 'Waiting', fetch: 'Fetching', install: 'Installing', build: 'Building', start: 'Going live', ready: 'Ready', failed: 'Failed', canceled: 'Canceled', replaced: 'Replaced' },
+    changes: { bakery: ['First page', 'Opening hours', 'Cakes to order', 'Holiday bread', 'New photos', 'Gift boxes', 'Breakfast on Sundays', 'Larger letters'], books: ['First shelf', 'Search by author', 'Notes on each book', 'Books lent to friends', 'Shelf by colour'] } as Record<'bakery' | 'books', string[]>,
+    bakery: 'Corner bakery', log_: { searchLabel: 'Search the log', searchPlaceholder: 'Search the log', wrap: 'Wrap lines', follow: 'Follow', paused: 'Paused', resume: 'Go on' },
+  },
 };
 const tr: typeof en = {
   back: 'Geri', dark: 'Koyu renkler', light: 'Açık renkler', full: 'Tam ekran', reset: 'Baştan başla', controls: 'Ayarlar', made: 'Buradaki her şey uydurmadır. Hiçbir şey kaydedilmez, gönderilmez.',
@@ -89,6 +109,24 @@ const tr: typeof en = {
     about: 'iOS ve Android için bir Expo uygulaması; burada web sürümü çalışıyor. Aynı ekranlar telefona da tablete de uyuyor.',
     dark: 'Koyu renkler', rtl: 'Sağdan sola', colour: 'Marka rengi', colours: { clay: 'Kiremit', blue: 'Mavi', green: 'Yeşil', plum: 'Mor' },
     tasks: 'Deneyin', hints: ['Siparişler: birine basın, bir adım ilerletin.', 'Artı ile yeni sipariş alın.', 'Fırın: sıcaklığı değiştirin, nasıl izlediğine bakın.', 'Mesajlar: kafeye yazın.'],
+  },
+  docs: {
+    title: 'docs-engine', views: 'Neye bakılsın', view: { write: 'Yaz', read: 'Oku' }, files: 'Dosyalar', file: 'Sayfanın metni', page: 'Sayfa', add: 'Yeni sayfa', up: (n) => `${n} dosyasını yukarı al`, down: (n) => `${n} dosyasını aşağı al`,
+    insert: 'Ekle', parts: { box: 'Not', code: 'Kod', table: 'Tablo' }, broken: 'Motor burada durur, böylece bozuk bir sayfa hiç yayına çıkmaz:',
+    fresh: 'Yeni sayfa', freshText: 'Buraya bir şeyler yazın.',
+    snippets: { box: '\n:::tip Bilmekte yarar var\nNotu buraya yazın.\n:::\n', code: '\n```js title="merhaba.js"\nconsole.log("Merhaba");\n```\n', table: '\n| Gün | Yağış |\n|---|---|\n| Pazartesi | 4 mm |\n' },
+    hints: ['Solda yazın; sayfa her harfte güncellenir.', 'Bir dosyayı yukarı ya da aşağı alın: numarası, onunla birlikte menü de değişir.', '01-values.md dosyasında ikinci satırın son tırnağını silin, motorun ne dediğine bakın.'],
+  },
+  deployer: {
+    title: 'kui-deployer', pushes: 'GitHub\'a gönderin', push: { good: 'Sorunsuz bir değişiklik', type: 'Tür hatası olan bir değişiklik', silent: 'Açılmayan bir değişiklik' }, other: 'Başka bir uygulama gönder', fast: 'Zaman burada yaklaşık on kat hızlı akar.',
+    live: 'Ziyaretçinin gördüğü', answered: 'Yanıtlanan ziyaret', lost: 'Kaybolan ziyaret', version: (n) => `Sürüm ${n}`, open: 'Bugün açık',
+    now: (n) => `Yayınlama ${n}`, cancel: 'İptal', log: 'Günlük', none: 'Derleme başlar başlamaz günlük burada görünür.',
+    versions: 'Yayınlamalar', change: 'Değişiklik', state: 'Durum', app: 'Uygulama', isLive: 'Yayında', back: 'Buna dön', backTo: (n) => `${n}. sürüme dön`,
+    stopped: 'Ziyaretçiler yeniden eski sürümü görüyor. Yeni gönderimler siz izin verene kadar bekler.', held: 'Bekleyen bir gönderim var.', resume: 'Yeni gönderimleri yine yayınla',
+    steps: { fetch: 'Al', install: 'Kur', build: 'Derle', start: 'Yayına al' },
+    status: { waiting: 'Bekliyor', fetch: 'Alınıyor', install: 'Kuruluyor', build: 'Derleniyor', start: 'Yayına alınıyor', ready: 'Hazır', failed: 'Başarısız', canceled: 'İptal edildi', replaced: 'Yerini yenisi aldı' },
+    changes: { bakery: ['İlk sayfa', 'Açılış saatleri', 'Siparişle pasta', 'Bayram ekmeği', 'Yeni fotoğraflar', 'Hediye kutuları', 'Pazar kahvaltısı', 'Daha büyük harfler'], books: ['İlk raf', 'Yazara göre arama', 'Her kitaba not', 'Arkadaşa verilenler', 'Renge göre raf'] },
+    bakery: 'Köşe fırını', log_: { searchLabel: 'Günlükte ara', searchPlaceholder: 'Günlükte ara', wrap: 'Satırları kaydır', follow: 'İzle', paused: 'Durdu', resume: 'Sürdür' },
   },
 };
 export const W: Record<Lang, typeof en> = { en, tr };
