@@ -6,7 +6,7 @@ export const LOOKS = {
   native: ['today', 'orders', 'oven', 'chat'],
   docs: ['write', 'boxes', 'menu'],
   deployer: ['push', 'queue', 'broken', 'back'],
-  vpn: ['overview', 'subnets', 'dhcp', 'gateways', 'offices', 'devices', 'rules', 'travel', 'companies'],
+  vpn: ['overview', 'connected', 'gateways', 'servers', 'subnets', 'dhcp', 'firewall', 'filter', 'travel', 'companies'],
 } as const;
 export type Library = keyof typeof LOOKS;
 export type Look<L extends Library> = (typeof LOOKS)[L][number];

@@ -5,9 +5,10 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
-- `previews/libraries`: VPN management for many companies as a whole application, with fifteen pages in the frame of this library. Each company has its own
-  block of addresses, subnets, DHCP options and leases, gateways that take over from each other, offices whose addresses may clash, DNS, devices with
-  certificates, groups and access rules; every connection is decided in six steps, and a sealed record shows whoever changes it. In English and Turkish.
+- `previews/libraries`: VPN management for many companies as a whole application, with eighteen pages in the frame of this library. Each company has its own
+  block of addresses, servers, subnets, people, firewall and website filter. A gateway is a VPN client that brings the machines behind it: routed, with a
+  range that stands in when its LAN is taken, or bridged, with addresses from the DHCP server. Clients and machines behind gateways are in one list; each can
+  be disconnected or blocked, and leaves a line in the access log.
 - `previews/libraries`: two more pages. docs-engine turns Markdown into a documentation site while one writes, and kui-deployer's rules are acted out
   with pushes, a queue, a live log, broken versions and going back. In English and Turkish.
 - `previews/libraries`: KUIplayer, KUIcalendar and KUIgantt at work, one page each, as static files (`npm run build:preview-libraries`):

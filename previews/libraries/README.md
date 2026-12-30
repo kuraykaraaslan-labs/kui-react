@@ -18,7 +18,7 @@ so run `npm ci` there first; `KUIDEPLOYER_ROOT` only gives the version number.
 | `gantt.html` | a timber cabin's plan: late permit, second crew, critical path, export | `plan` `late` `crew` |
 | `docs.html` | docs-engine itself, reading a folder that is kept in memory: write a page, move a file, break one | `write` `boxes` `menu` |
 | `deployer.html` | kui-deployer acted out: push, queue, log, a broken version, going back. Nothing of its code is in it | `push` `queue` `broken` `back` |
-| `vpn.html` | VPN management for many companies, in KUIreact's `AppShell`, `AppSidebar` and `AppTopBar`: gateways, subnets, DHCP, offices, DNS, devices, people and groups, access rules, connections, alerts, a sealed record. Acted out in `vpn/`; nothing of the product's code is in it | `overview` `subnets` `dhcp` `gateways` `offices` `devices` `rules` `travel` `companies` |
+| `vpn.html` | VPN management for many companies, in KUIreact's `AppShell`, `AppSidebar` and `AppTopBar`. Devices and gateways are both VPN clients; a gateway brings the machines behind it. Who is connected (disconnect, block, log), servers, gateways, subnets, DHCP, DNS, devices, people and groups, firewall, website filter, access log, alerts, a sealed record. Acted out in `vpn/`; nothing of the product's code is in it | `overview` `connected` `gateways` `servers` `subnets` `dhcp` `firewall` `filter` `travel` `companies` |
 | `native.html` | KUInative: a bakery's app in a phone, in light and dark side by side, or on a tablet | `today` `orders` `oven` `chat` |
 
 The last page is there only with `KUINATIVE_ROOT`: that demo is an Expo app of its own, built in its repo with `npm run build:preview-bakery`.
