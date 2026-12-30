@@ -1,80 +1,108 @@
-// Every word of the preview, in both languages. The event, the hall and the visitor are made up.
+// Every word of the platform, in both languages.
 import type { SeatMapMessages } from '@/modules/domains/event/SeatMapPicker';
 import type { TicketCardMessages } from '@/modules/domains/event/TicketCard';
-import type { Answer, SectionId } from './hall';
-
-export type Lang = 'en' | 'tr';
+import type { Category } from './data';
+import type { Finding, MailKind, Post, Reason, Role, Sale, Section, Status } from './world';
 
 const en = {
-  title: 'Event tickets', event: 'Night of Strings', hall: 'Harbour Hall', city: 'Sample City', visitor: 'Sample visitor',
-  sample: 'A demo: the event, the hall and the other buyers are made up.',
-  back: 'Back to the page', reset: 'Start again', full: 'Full screen',
-  steps: ['Seats', 'Payment', 'Tickets', 'Door'],
-  sections: { stalls: 'Stalls', left: 'Left side', right: 'Right side', balcony: 'Balcony' } as Record<SectionId, string>,
-  yours: 'Your seats', none: 'Choose a section on the map, then up to four seats. Other buyers are choosing too.',
-  seat: (section: string, place: string) => `${section}, ${place}`,
-  remove: (seat: string) => `Remove ${seat}`,
-  total: 'Total', held: 'Held for you', heldText: 'Nobody else can take these seats while the clock runs.',
-  expired: 'Your time ran out', expiredText: 'The seats went back on sale. Choose again.',
-  skip: 'Let the time run out', review: 'Continue', change: 'Change seats',
-  payTitle: 'Payment', payText: 'In a real shop the payment page opens here. This demo asks for nothing and sends nothing.', pay: 'Pay (demo)',
-  ready: 'Your tickets are ready', readyText: 'Every ticket has a code of its own. The next step is the door.', toDoor: 'Go to the door',
-  doorTitle: 'At the door', doorText: 'Scan a ticket. Then scan the same one again.', scan: 'Scan', toTickets: 'Back to the tickets',
-  otherNight: 'A ticket for another evening',
-  answers: {
-    in: ['Welcome', 'The ticket is valid and is now marked as used.'],
-    used: ['Already used', 'This ticket opened the door at'],
-    other: ['Not for tonight', 'This ticket belongs to another evening.'],
-  } as Record<Answer['result'], [string, string]>,
-  qr: (code: string) => `QR code of ticket ${code}`,
+  title: 'Event tickets', brand: 'KUI Tickets', slogan: 'Concerts, stages, matches', sample: 'A demo: the cities, halls, artists and buyers are made up. Nothing is charged and nothing leaves your browser.',
+  back: 'Back to the page', full: 'Full screen', light: 'Light colours', dark: 'Dark colours', reset: 'Start again', close: 'Close', cancel: 'Cancel', save: 'Save', none: 'Nothing here', less: 'One fewer', more: 'One more', total: 'Total', trail: 'You are here', city: 'City', standing: 'Standing', required: '(required)',
+  as: 'Open as', demoClock: 'The demo’s clock', panels: { visitor: 'Visitor', admin: 'Admin', venue: 'Venue', artist: 'Artist', market: 'Marketing' }, whose: { venue: 'Venue', artist: 'Artist' }, nav: 'Menu', openNav: 'Open the menu', closeNav: 'Close the menu', collapse: 'Fold the menu', expand: 'Unfold the menu', actionsFor: (name: string) => `Actions for ${name}`,
+  table: { search: 'Search', searchClear: 'Clear search', noResultsFor: 'No results for “{search}”', noResults: 'No results', filteredFrom: '(filtered from {total})', showingRange: 'Showing {start}–{end} of {total}', rowsPerPage: 'Rows per page:', previousPage: 'Previous page', nextPage: 'Next page', firstPage: 'First page', lastPage: 'Last page', pageNumber: 'Page {page}', pagination: 'Pagination', actionsColumn: 'Actions', expandRow: 'Expand row', collapseRow: 'Collapse row', expandColumn: 'Details' },
+  categories: { concert: 'Concerts', theatre: 'Theatre', standup: 'Stand-up', festival: 'Festivals', sport: 'Sport', conference: 'Conferences' } as Record<Category, string>,
+  postKinds: { news: 'News', guide: 'Guide' } as Record<Post['category'], string>, roles: { owner: 'Owner', manager: 'Manager' } as Record<Role, string>,
+  status: { pending: 'Waiting for payment', completed: 'Paid', cancelled: 'Cancelled', refunded: 'Refunded' } as Record<Status, string>,
+  sale: { open: 'On sale', soon: 'Not on sale yet', paused: 'Sale paused', out: 'Sold out', over: 'Over' } as Record<Sale, string>,
+  site: {
+    home: 'Home', menu: 'Menu', shut: 'Close the menu', everywhere: 'Every city', orders: 'My orders', tickets: 'My tickets', tickets2: 'Tickets', artists: 'Artists', venues: 'Venues', blog: 'Blog', all: 'All events', find: 'Event, artist or venue…', waiting: (n: number) => `${n} on hold`,
+    letter: 'Be the first to hear', letterText: 'New nights in your city, once a month.', join: 'Subscribe', joined: 'Subscribed. Nothing was stored.', discover: 'Discover', places: 'Venues', account: 'Account', seeAll: 'See all', featured: 'Featured', buy: 'Buy tickets', details: 'Details', from: (p: string) => `from ${p}`, few: (n: number) => `Only ${n} places left`, pause: 'Stop the slides', play: 'Play the slides',
+    categories: 'Categories', upcoming: 'Coming up', inTown: (c: string) => `Coming up in ${c}`, count: (n: number) => (n === 1 ? '1 event' : `${n} events`), firstOut: 'First night sold out', moreNights: (n: number) => ` +${n} more`, results: (q: string) => `Results for “${q}”`, nothing: 'Nothing found', nothingText: 'Try another word, category or city.',
+    nights: 'Dates', noNights: 'No dates at the moment.', opens: (d: string) => `On sale from ${d}`, free: (n: number, all: number) => `${n} of ${all} places free`, zone: 'All times are the venue’s own, wherever you are.', plan: (v: string) => `Plan of ${v}`, planTitle: 'Plan', places2: (n: number) => `${n} places`, localTime: (h: string) => `It is ${h} there now`,
+  },
+  buy: {
+    title: 'Tickets', steps: ['Seats', 'Details', 'Payment', 'Tickets'], yours: 'Your places', none: (n: number) => `Choose a section on the plan, then up to ${n} places. Other buyers are choosing too.`, seat: (s: string, p: string) => `${s}, ${p}`, remove: (s: string) => `Remove ${s}`, held: 'Held for you', heldText: 'Nobody else can take these places while the clock runs.', skip: 'Let the time run out', expired: 'Your time ran out', expiredText: 'The places went back on sale. Choose again.', next: 'Continue', others: (n: number) => `${n} places free. This changes while you look.`, standingText: 'This part has no numbered seats. Say how many come along.', available: (n: number) => `Tickets available: ${n}`, otherNights: 'Other dates',
+    closed: { soon: 'The sale has not opened yet.', paused: 'The organiser paused the sale. Seats already bought stay valid.', out: 'Every place of this night is taken.', over: 'This night has been.' } as Record<string, string>,
+    details: 'Your details', detailsText: 'From your account. The demo asks for nothing.', name: 'Name', mail: 'E-mail', address: 'Address', addressIs: '1 Sample Street', phone: 'Phone', bill: 'Invoice for', person: 'A person', company: 'A company', toPay: 'Go to payment', change: 'Change places',
+    gateway: 'Payment', amount: 'To pay', order: 'Order', event: 'Event', seats: 'Places', billTo: 'Billed to', method: 'Paid with', how: 'How would you like to pay?', noCard: 'In the real platform the card form of Stripe or PayPal opens here. The demo has none: it asks for no card and charges nothing.', pay: 'Pay (demo)', working: 'One moment…', twice: 'Press “Pay” twice', twiceText: 'An impatient double click. The order is still paid only once.', giveUp: 'Cancel the order',
+    ready: 'Your tickets are ready', stands: { pending: 'Waiting for payment', completed: '', cancelled: 'This order was cancelled', refunded: 'This order was refunded' } as Record<Status, string>, once: (n: number) => `“Pay” arrived ${n} times. The money moved once.`, toDoor: 'Go to the door', noOrders: 'No orders yet', noOrdersText: 'What you buy in this demo appears here.',
+  },
+  qr: (code: string) => `QR code of ticket ${code}`, invoice: { title: 'Invoice', seller: '1 Sample Quay, Harbour City', save: 'Save as a file' },
+  mail: { title: 'E-mails', about: 'What the buyer was told. The demo sends none.', kinds: { placed: ['Order received', 'with the time left to pay'], paid: ['Payment received', 'with tickets and invoice'], cancelled: ['Order cancelled', 'the places are free again'], refunded: ['Refund', 'the money is on its way back'] } as Record<MailKind, [string, string]> },
+  admin: { overview: 'Overview', events: 'Events', sessions: 'Sessions', venues: 'Venues', artists: 'Artists', orders: 'Orders', users: 'Users', places: 'Cities and countries', check: 'Data check', settings: 'Settings' },
+  office: {
+    overviewText: 'All venues together.', ahead: 'Nights ahead', soldTickets: 'Tickets sold', money: 'Income', waiting: 'Orders waiting for payment', fullness: 'How full the next nights are', fullnessText: 'Sold and held places', latest: 'Latest orders', all: 'All', found: (n: number) => (n === 1 ? '1 thing to repair' : `${n} things to repair`), foundText: 'The data check found places a buyer could stumble over.',
+    state: 'State', findOrder: 'Order number, buyer or event', number: 'Order', buyer: 'Buyer', you: 'you', night: 'Session', when: 'When', ordersText: 'Newest first. A place is held while its order waits, and free again when it ends.', refund: 'Refund', refundTitle: (n: string) => `Refund ${n}?`, refundText: (m: string) => `${m} goes back to the buyer, the tickets stop working and the places go on sale again.`, cancel: 'Cancel order', cancelTitle: (n: string) => `Cancel ${n}?`, cancelText: 'The places go back on sale at once.', usedText: (n: number) => (n === 1 ? 'One ticket has been used at the door, so this order can no longer be refunded.' : `${n} tickets have been used at the door, so this order can no longer be refunded.`), order: 'Order', placesWord: 'Places', tries: 'Payment requests', triesOnce: (n: number) => `${n}, charged once`, until: 'Time left', why: 'Why', ranOut: 'Not paid in time',
+    findNight: 'Event or venue', event: 'Event', venue: 'Venue', sold: 'Sold', localHour: (c: string) => `${c} time`, onSite: 'See on the site', prices: 'Prices', pricesText: 'For tickets sold from now on. Paid orders keep their price.', pause: 'Pause the sale', resume: 'Resume the sale', addNight: 'New session', date: 'Date', time: 'Start', badDate: 'Choose a day still to come.', zoneText: (c: string, h: string) => `The hour is ${c}’s own. It is ${h} there now.`, noPrice: 'Give at least one section a price.', sessionsText: 'What is sold: an event, in a venue, at an hour, with a price for each section.',
+    eventsText: 'What the posters say. Dates and prices belong to the sessions.', findEvent: 'Event', addEvent: 'New event', editEvent: 'Edit the event', eventText: 'An event has no date and no price of its own. Add sessions to sell it.', name: 'Name', needName: 'Give it a name.', category: 'Category', text: 'Text', edit: 'Edit', remove: 'Remove', removeEvent: 'Remove this event?',
+    venuesText: 'The plan drawn here is the one buyers choose on.', sections: (n: number, p: string) => `${n} sections, ${p} places`, plan: 'Edit the plan', artistsText: 'Each has a page on the site and a panel of its own.', usersText: 'Customers, and who works for which venue or artist.', findUser: 'Name', signIn: 'Signs in with', role: 'Role', customer: 'Customer', since: 'Since', placesText: 'A city brings its time zone to every venue in it.', country: 'Country', zone: 'Time zone', nowThere: 'Now there',
+    checkText: 'Looks for what does not fit together, before a buyer finds it.', finding: 'Finding', where: 'Where', repair: 'Repair', findings: { ghost: ['Section without seats', 'On the plan, but nobody can sit there'], loose: ['Seats without a section', 'Their section was removed'], price: ['Section without a price', 'It is not offered on this night'] } as Record<Finding['kind'], [string, string]>, clean: 'Everything fits together', cleanText: 'No empty sections, no lost seats, no missing prices.',
+    settingsText: 'They work at once: change one and buy a ticket.', selling: 'Selling', hold: 'Time to pay', most: 'Places in one order', early: 'Entry opens before the start', minutes: (n: number) => `${n} minutes`,
+  },
+  hall: { about: 'moving it changes the buyers’ plan too', asBuyer: 'See as a buyer', add: 'New section', fresh: 'New section', unsaved: 'Unsaved', refused: 'There are tickets for these places', refusedText: 'A section with sold places can be moved and turned, but its sold places have to stay.', hint: 'Drag a section to move it, its corner to size it and the round handle to turn it. With the keyboard: Tab to a section, then the arrow keys.', seats: (r: number, c: number) => `${r} rows of ${c} seats`, stands: (n: number) => `Standing, ${n} people`, name: 'Name', kind: 'Places', numbered: 'Numbered seats', rows: 'Rows', cols: 'Seats in a row', capacity: 'People', ghost: 'Without seats nobody can buy here.', form: 'Shape', forms: { box: 'Rectangle', fan: 'Fan', round: 'Round' } as Record<Section['form'], string>, exact: 'Exact position', x: 'Left', y: 'Top', w: 'Width', h: 'Depth', turn: 'Turn (°)', off: 'Closed', offText: 'Stays on the plan here, and is not sold.', undo: 'Undo', remove: 'Remove the section', empty: 'Choose a section, or add one.' },
+  owner: { schedule: 'Schedule', orders: 'Orders', team: 'Team', door: 'Ticket check', scheduleText: 'Only your own nights.', ordersText: 'Orders for your own nights. Refunds are made by the office.', teamText: 'Who may open this panel.', invite: 'Add someone', may: 'May', rights: { owner: 'manages the team, sees everything here', manager: 'sees the nights and checks tickets' } as Record<Role, string> },
+  door: {
+    about: 'Reads the code, checks it and marks it as used in one step.', night: 'Tonight', inside: 'Inside', closed: (d: string, h: string) => `Entry opens on ${d} at ${h}`, closedText: 'Try a ticket now and it is refused, with the reason. Or go to the evening.', jump: 'Go to the evening', answer: 'Answer', wait: 'Ready for the first ticket', scan: 'Tickets at the door', scanText: 'Press one to hold it under the scanner. Then press it again.', yours: 'Your ticket', menu: 'A code from a menu card', typed: 'Type a code', check: 'Check', log: 'Last checks', noLog: 'Nothing checked yet.',
+    tries: { guest: 'Another guest', refunded: 'A refunded ticket', night: 'A ticket for another night', venue: 'A ticket for another venue', payload: 'Not a ticket at all' }, welcome: ['Welcome', 'The ticket is valid and is now marked as used.'] as [string, string],
+    reasons: { payload: ['Not a ticket', 'This code was not made by the platform.'], unknown: ['Order not found', 'No order has this number.'], pending: ['Not paid', 'The order is still waiting for payment.'], cancelled: ['Order cancelled', 'This ticket is no longer valid.'], refunded: ['Order refunded', 'The money went back, so the ticket stopped working.'], venue: ['Wrong venue', 'This ticket belongs to another venue.'], night: ['Wrong night', 'This ticket is for {when}.'], early: ['Too early', 'Entry opens at {when}.'], used: ['Already used', 'This ticket opened the door at {when}.'] } as Record<Reason, [string, string]>,
+  },
+  market: { posts: 'Posts', categories: 'Categories', letters: 'Newsletter', postsText: 'What is published appears on the site’s blog.', categoriesText: 'How the blog is sorted.', lettersText: 'To everyone who subscribed at the foot of the site.', title: 'Title', write: 'New post', edit: 'Edit the post', publish: 'Publish', asDraft: 'Keep as a draft', draft: 'Draft', live: 'Published', needText: 'Write a few words.', readers: 'Readers', sentAll: 'Letters sent', newLetter: 'New letter', subject: 'Subject', send: (n: string) => `Send to ${n} readers`, notSent: 'The demo only writes it into the list.' },
   map: {
-    title: 'Choose your seats', hint: 'Press a section, then a seat', map: 'Map of the hall', back: 'Back to the map', stage: 'STAGE',
-    available: 'Free', selected: 'Yours', held: 'Someone is buying', sold: 'Sold', accessible: 'Wheelchair place', companion: 'Companion', free: 'Free of charge', perSeat: 'per seat',
-    empty: 'No seats.', emptySection: 'No seats in this section.',
-    seat: (row, number) => `Row ${row}, seat ${number}`,
-    left: (n, total) => (total == null ? `${n} seats free` : `${n} of ${total} seats free`),
-    leftShort: (n) => `${n} free`, count: (n) => (n === 1 ? '1 seat chosen' : `${n} seats chosen`), max: (n) => `of at most ${n}`,
+    title: 'Choose your places', hint: 'Press a section, then a seat', map: 'Plan of the venue', back: 'Back to the plan', stage: 'STAGE', available: 'Free', selected: 'Yours', held: 'Someone is buying', sold: 'Sold', accessible: 'Wheelchair place', companion: 'Companion', free: 'Free of charge', perSeat: 'per place', empty: 'No places.', emptySection: 'No seats in this section.',
+    seat: (row, number) => `Row ${row}, seat ${number}`, left: (n, all) => (all == null ? `${n} free` : `${n} of ${all} free`), leftShort: (n) => `${n} free`, count: (n) => (n === 1 ? '1 place chosen' : `${n} places chosen`), max: (n) => `of at most ${n}`,
   } as Partial<SeatMapMessages>,
-  card: {
-    ticket: 'TICKET', event: 'Event', date: 'Date', time: 'Time', venue: 'Venue', city: 'City', section: 'Section', seat: 'Seat', attendee: 'Name',
-    status: { VALID: 'Valid', USED: 'Used', CANCELLED: 'Cancelled', REFUNDED: 'Refunded', TRANSFERRED: 'Transferred' },
-  } as TicketCardMessages,
+  card: { ticket: 'TICKET', event: 'Event', date: 'Date', time: 'Time', venue: 'Venue', city: 'City', section: 'Section', seat: 'Seat', attendee: 'Name', status: { VALID: 'Valid', USED: 'Used', CANCELLED: 'Cancelled', REFUNDED: 'Refunded', TRANSFERRED: 'Transferred' } } as TicketCardMessages,
 };
+export type Words = typeof en;
 
-const tr: typeof en = {
-  title: 'Etkinlik biletleri', event: 'Yaylılar Gecesi', hall: 'Liman Salonu', city: 'Örnek Şehir', visitor: 'Örnek ziyaretçi',
-  sample: 'Bu bir demo: etkinlik, salon ve diğer alıcılar kurgudur.',
-  back: 'Sayfaya dön', reset: 'Baştan başla', full: 'Tam ekran',
-  steps: ['Koltuk', 'Ödeme', 'Bilet', 'Kapı'],
-  sections: { stalls: 'Parter', left: 'Sol yan', right: 'Sağ yan', balcony: 'Balkon' },
-  yours: 'Koltuklarınız', none: 'Haritadan bir bölüm, sonra en fazla dört koltuk seçin. Diğer alıcılar da seçim yapıyor.',
-  seat: (section, place) => `${section}, ${place}`,
-  remove: (seat) => `${seat} koltuğunu bırak`,
-  total: 'Toplam', held: 'Sizin için ayrıldı', heldText: 'Süre işlerken bu koltukları başkası alamaz.',
-  expired: 'Süreniz doldu', expiredText: 'Koltuklar yeniden satışa açıldı. Tekrar seçebilirsiniz.',
-  skip: 'Süreyi doldur', review: 'Devam et', change: 'Koltukları değiştir',
-  payTitle: 'Ödeme', payText: 'Gerçek bir mağazada burada ödeme sayfası açılır. Bu demo hiçbir bilgi istemez ve göndermez.', pay: 'Öde (demo)',
-  ready: 'Biletleriniz hazır', readyText: 'Her biletin kendi kodu vardır. Sırada kapı var.', toDoor: 'Kapıya git',
-  doorTitle: 'Kapıda', doorText: 'Bir bileti okutun. Sonra aynısını bir kez daha okutun.', scan: 'Okut', toTickets: 'Biletlere dön',
-  otherNight: 'Başka bir akşamın bileti',
-  answers: {
-    in: ['Hoş geldiniz', 'Bilet geçerli; artık kullanıldı olarak işaretlendi.'],
-    used: ['Daha önce kullanıldı', 'Bu biletle kapıdan geçiş saati:'],
-    other: ['Bu akşam için değil', 'Bu bilet başka bir akşama ait.'],
+const tr: Words = {
+  title: 'Etkinlik biletleri', brand: 'KUI Bilet', slogan: 'Konser, sahne, maç', sample: 'Bu bir demo: şehirler, salonlar, sanatçılar ve alıcılar kurgu. Para çekilmez, tarayıcınızdan hiçbir bilgi çıkmaz.',
+  back: 'Sayfaya dön', full: 'Tam ekran', light: 'Açık renkler', dark: 'Koyu renkler', reset: 'Baştan başla', close: 'Kapat', cancel: 'Vazgeç', save: 'Kaydet', none: 'Burada bir şey yok', less: 'Bir azalt', more: 'Bir artır', total: 'Toplam', trail: 'Buradasınız', city: 'Şehir', standing: 'Ayakta', required: '(zorunlu)',
+  as: 'Şu rolle aç', demoClock: 'Demonun saati', panels: { visitor: 'Ziyaretçi', admin: 'Yönetim', venue: 'Mekân', artist: 'Sanatçı', market: 'Pazarlama' }, whose: { venue: 'Mekân', artist: 'Sanatçı' }, nav: 'Menü', openNav: 'Menüyü aç', closeNav: 'Menüyü kapat', collapse: 'Menüyü daralt', expand: 'Menüyü genişlet', actionsFor: (name) => `${name} için işlemler`,
+  table: { search: 'Ara', searchClear: 'Aramayı temizle', noResultsFor: '“{search}” için sonuç yok', noResults: 'Sonuç yok', filteredFrom: '(toplam {total} içinden)', showingRange: '{total} satırdan {start}–{end}', rowsPerPage: 'Sayfa başına:', previousPage: 'Önceki sayfa', nextPage: 'Sonraki sayfa', firstPage: 'İlk sayfa', lastPage: 'Son sayfa', pageNumber: '{page}. sayfa', pagination: 'Sayfalar', actionsColumn: 'İşlemler', expandRow: 'Satırı aç', collapseRow: 'Satırı kapat', expandColumn: 'Ayrıntı' },
+  categories: { concert: 'Konser', theatre: 'Tiyatro', standup: 'Stand-up', festival: 'Festival', sport: 'Spor', conference: 'Konferans' }, postKinds: { news: 'Haber', guide: 'Rehber' }, roles: { owner: 'Sahip', manager: 'Yönetici' },
+  status: { pending: 'Ödeme bekliyor', completed: 'Ödendi', cancelled: 'İptal edildi', refunded: 'İade edildi' }, sale: { open: 'Satışta', soon: 'Henüz satışta değil', paused: 'Satış durduruldu', out: 'Tükendi', over: 'Geçti' },
+  site: {
+    home: 'Ana sayfa', menu: 'Menü', shut: 'Menüyü kapat', everywhere: 'Tüm şehirler', orders: 'Siparişlerim', tickets: 'Biletlerim', tickets2: 'Biletler', artists: 'Sanatçılar', venues: 'Mekânlar', blog: 'Blog', all: 'Tüm etkinlikler', find: 'Etkinlik, sanatçı veya mekân…', waiting: (n) => `${n} yer ayrıldı`,
+    letter: 'İlk siz haberdar olun', letterText: 'Şehrinizdeki yeni etkinlikler, ayda bir.', join: 'Abone ol', joined: 'Abone oldunuz. Hiçbir bilgi saklanmadı.', discover: 'Keşfet', places: 'Mekânlar', account: 'Hesap', seeAll: 'Tümünü gör', featured: 'Öne çıkan', buy: 'Bilet al', details: 'Ayrıntılar', from: (p) => `${p} ve üzeri`, few: (n) => `Son ${n} yer`, pause: 'Geçişi durdur', play: 'Geçişi başlat',
+    categories: 'Kategoriler', upcoming: 'Yaklaşan etkinlikler', inTown: (c) => `Yaklaşan etkinlikler: ${c}`, count: (n) => `${n} etkinlik`, firstOut: 'İlk gece tükendi', moreNights: (n) => ` +${n} tarih`, results: (q) => `“${q}” için sonuçlar`, nothing: 'Sonuç bulunamadı', nothingText: 'Başka bir kelime, kategori veya şehir deneyin.',
+    nights: 'Tarihler', noNights: 'Şu an tarih yok.', opens: (d) => `Satış başlangıcı: ${d}`, free: (n, all) => `${all} yerin ${n} tanesi boş`, zone: 'Tüm saatler, nerede olursanız olun, mekânın kendi saatidir.', plan: (v) => `${v} planı`, planTitle: 'Plan', places2: (n) => `${n} kişilik`, localTime: (h) => `Orada saat şu an ${h}`,
   },
-  qr: (code) => `${code} biletinin karekodu`,
+  buy: {
+    title: 'Bilet', steps: ['Koltuk', 'Bilgiler', 'Ödeme', 'Bilet'], yours: 'Yerleriniz', none: (n) => `Plandan bir bölüm, sonra en fazla ${n} yer seçin. Başka alıcılar da seçim yapıyor.`, seat: (s, p) => `${s}, ${p}`, remove: (s) => `${s} yerini bırak`, held: 'Sizin için ayrıldı', heldText: 'Süre işlerken bu yerleri başkası alamaz.', skip: 'Süreyi doldur', expired: 'Süreniz doldu', expiredText: 'Yerler yeniden satışa açıldı. Tekrar seçebilirsiniz.', next: 'Devam et', others: (n) => `${n} yer boş. Siz bakarken bu sayı değişir.`, standingText: 'Bu bölümde numaralı koltuk yok. Kaç kişi geleceğinizi seçin.', available: (n) => `Kalan bilet: ${n}`, otherNights: 'Diğer tarihler',
+    closed: { soon: 'Satış henüz başlamadı.', paused: 'Organizatör satışı durdurdu. Alınmış biletler geçerli kalır.', out: 'Bu gecenin bütün yerleri dolu.', over: 'Bu etkinlik geçti.' },
+    details: 'Bilgileriniz', detailsText: 'Hesabınızdan gelir. Demo hiçbir bilgi istemez.', name: 'Ad', mail: 'E-posta', address: 'Adres', addressIs: 'Örnek Sokak 1', phone: 'Telefon', bill: 'Fatura', person: 'Bireysel', company: 'Kurumsal', toPay: 'Ödemeye geç', change: 'Yerleri değiştir',
+    gateway: 'Ödeme', amount: 'Ödenecek tutar', order: 'Sipariş', event: 'Etkinlik', seats: 'Yerler', billTo: 'Fatura adresi', method: 'Ödeme yöntemi', how: 'Nasıl ödemek istersiniz?', noCard: 'Gerçek platformda burada Stripe veya PayPal’ın kart formu açılır. Demoda form yok: kart sorulmaz, para çekilmez.', pay: 'Öde (demo)', working: 'Bir saniye…', twice: '“Öde” düğmesine iki kez bas', twiceText: 'Sabırsız bir çift tıklama. Sipariş yine de bir kez ödenir.', giveUp: 'Siparişi iptal et',
+    ready: 'Biletleriniz hazır', stands: { pending: 'Ödeme bekliyor', completed: '', cancelled: 'Bu sipariş iptal edildi', refunded: 'Bu sipariş iade edildi' }, once: (n) => `“Öde” isteği ${n} kez geldi. Para bir kez çekildi.`, toDoor: 'Kapıya git', noOrders: 'Henüz sipariş yok', noOrdersText: 'Bu demoda aldıklarınız burada görünür.',
+  },
+  qr: (code) => `${code} biletinin karekodu`, invoice: { title: 'Fatura', seller: 'Örnek Rıhtım 1, Limanşehir', save: 'Dosya olarak kaydet' },
+  mail: { title: 'E-postalar', about: 'Alıcıya bildirilenler. Demo e-posta göndermez.', kinds: { placed: ['Sipariş alındı', 'ödeme için kalan süreyle'], paid: ['Ödeme alındı', 'bilet ve faturayla'], cancelled: ['Sipariş iptal edildi', 'yerler yeniden boş'], refunded: ['İade', 'para geri gönderildi'] } },
+  admin: { overview: 'Genel bakış', events: 'Etkinlikler', sessions: 'Seanslar', venues: 'Mekânlar', artists: 'Sanatçılar', orders: 'Siparişler', users: 'Kullanıcılar', places: 'Şehirler ve ülkeler', check: 'Veri kontrolü', settings: 'Ayarlar' },
+  office: {
+    overviewText: 'Bütün mekânlar bir arada.', ahead: 'Yaklaşan seans', soldTickets: 'Satılan bilet', money: 'Gelir', waiting: 'Ödeme bekleyen sipariş', fullness: 'Yaklaşan seansların doluluğu', fullnessText: 'Satılan ve ayrılan yerler', latest: 'Son siparişler', all: 'Tümü', found: (n) => `${n} sorun bulundu`, foundText: 'Veri kontrolü, alıcının takılabileceği yerler buldu.',
+    state: 'Durum', findOrder: 'Sipariş no, alıcı veya etkinlik', number: 'Sipariş', buyer: 'Alıcı', you: 'siz', night: 'Seans', when: 'Zaman', ordersText: 'En yeni üstte. Sipariş beklerken yer ayrılır, sipariş biterse yeniden boşalır.', refund: 'İade et', refundTitle: (n) => `${n} iade edilsin mi?`, refundText: (m) => `${m} alıcıya geri döner, biletler geçersiz olur ve yerler yeniden satışa çıkar.`, cancel: 'Siparişi iptal et', cancelTitle: (n) => `${n} iptal edilsin mi?`, cancelText: 'Yerler hemen yeniden satışa çıkar.', usedText: (n) => `Bu siparişin ${n} bileti kapıda kullanıldı, artık iade edilemez.`, order: 'Sipariş', placesWord: 'Yerler', tries: 'Ödeme isteği', triesOnce: (n) => `${n}, bir kez tahsil edildi`, until: 'Kalan süre', why: 'Neden', ranOut: 'Süresinde ödenmedi',
+    findNight: 'Etkinlik veya mekân', event: 'Etkinlik', venue: 'Mekân', sold: 'Satılan', localHour: (c) => `${c} saatiyle`, onSite: 'Sitede gör', prices: 'Fiyatlar', pricesText: 'Bundan sonra satılacak biletler için. Ödenmiş siparişlerin fiyatı değişmez.', pause: 'Satışı durdur', resume: 'Satışı sürdür', addNight: 'Yeni seans', date: 'Tarih', time: 'Başlangıç', badDate: 'İleri bir tarih seçin.', zoneText: (c, h) => `Saat, mekânın bulunduğu şehre göredir: ${c}. Orada saat şu an ${h}.`, noPrice: 'En az bir bölüme fiyat verin.', sessionsText: 'Satılan şey budur: bir etkinlik, bir mekân, bir saat ve her bölüm için bir fiyat.',
+    eventsText: 'Afişte yazanlar. Tarih ve fiyat seanslara aittir.', findEvent: 'Etkinlik', addEvent: 'Yeni etkinlik', editEvent: 'Etkinliği düzenle', eventText: 'Etkinliğin kendi tarihi ve fiyatı yoktur. Satmak için seans ekleyin.', name: 'Ad', needName: 'Bir ad yazın.', category: 'Kategori', text: 'Metin', edit: 'Düzenle', remove: 'Kaldır', removeEvent: 'Bu etkinlik kaldırılsın mı?',
+    venuesText: 'Burada çizilen plan, alıcının seçim yaptığı planın aynısıdır.', sections: (n, p) => `${n} bölüm, ${p} yer`, plan: 'Planı düzenle', artistsText: 'Her birinin sitede bir sayfası ve kendi paneli var.', usersText: 'Müşteriler ve kimin hangi mekân veya sanatçı için çalıştığı.', findUser: 'Ad', signIn: 'Giriş yöntemi', role: 'Rol', customer: 'Müşteri', since: 'Üyelik', placesText: 'Şehrin saat dilimi, içindeki bütün mekânlar için geçerlidir.', country: 'Ülke', zone: 'Saat dilimi', nowThere: 'Orada şu an',
+    checkText: 'Birbirine uymayan kayıtları alıcıdan önce bulur.', finding: 'Bulgu', where: 'Yer', repair: 'Onarım', findings: { ghost: ['Koltuksuz bölüm', 'Planda var ama kimse oturamaz'], loose: ['Bölümsüz koltuklar', 'Bağlı oldukları bölüm kaldırılmış'], price: ['Fiyatsız bölüm', 'Bu seansta satışa sunulmuyor'] }, clean: 'Her şey birbirine uyuyor', cleanText: 'Boş bölüm, sahipsiz koltuk veya eksik fiyat yok.',
+    settingsText: 'Hemen uygulanır: birini değiştirip bilet almayı deneyin.', selling: 'Satış', hold: 'Ödeme süresi', most: 'Bir siparişte en çok yer', early: 'Kapı açılışı, başlangıçtan önce', minutes: (n) => `${n} dakika`,
+  },
+  hall: { about: 'buradaki değişiklik alıcının planını da değiştirir', asBuyer: 'Alıcı gözüyle gör', add: 'Yeni bölüm', fresh: 'Yeni bölüm', unsaved: 'Kaydedilmedi', refused: 'Bu yerler için satılmış bilet var', refusedText: 'Satışı olan bir bölüm taşınabilir ve döndürülebilir, ama satılmış yerleri kaldırılamaz.', hint: 'Taşımak için bölümü, boyutlandırmak için köşesini, döndürmek için yuvarlak tutamacı sürükleyin. Klavyeyle: Tab ile bölüme gelin, ok tuşlarını kullanın.', seats: (r, c) => `${r} sıra, her sırada ${c} koltuk`, stands: (n) => `Ayakta, ${n} kişi`, name: 'Ad', kind: 'Yer türü', numbered: 'Numaralı koltuk', rows: 'Sıra', cols: 'Sıradaki koltuk', capacity: 'Kişi', ghost: 'Koltuk yoksa buradan kimse bilet alamaz.', form: 'Biçim', forms: { box: 'Dikdörtgen', fan: 'Yelpaze', round: 'Yuvarlak' }, exact: 'Tam konum', x: 'Sol', y: 'Üst', w: 'Genişlik', h: 'Derinlik', turn: 'Dönüş (°)', off: 'Kapalı', offText: 'Burada planda kalır, satışa sunulmaz.', undo: 'Geri al', remove: 'Bölümü kaldır', empty: 'Bir bölüm seçin veya ekleyin.' },
+  owner: { schedule: 'Takvim', orders: 'Siparişler', team: 'Ekip', door: 'Bilet kontrolü', scheduleText: 'Yalnızca kendi seanslarınız.', ordersText: 'Kendi seanslarınızın siparişleri. İadeyi yönetim yapar.', teamText: 'Bu paneli kimler açabilir.', invite: 'Kişi ekle', may: 'Yetki', rights: { owner: 'ekibi yönetir, buradaki her şeyi görür', manager: 'seansları görür, bilet kontrol eder' } },
+  door: {
+    about: 'Kodu okur, denetler ve kullanıldı olarak işaretler; hepsi tek adımda.', night: 'Bu akşam', inside: 'İçeride', closed: (d, h) => `Giriş ${d}, saat ${h} itibarıyla açılır`, closedText: 'Şimdi bir bilet denerseniz nedeni söylenerek geri çevrilir. İsterseniz o akşama gidin.', jump: 'O akşama git', answer: 'Yanıt', wait: 'İlk bilet bekleniyor', scan: 'Kapıdaki biletler', scanText: 'Okutmak için birine basın. Sonra aynısına bir daha basın.', yours: 'Sizin biletiniz', menu: 'Bir menü kartının kodu', typed: 'Kodu yazın', check: 'Kontrol et', log: 'Son kontroller', noLog: 'Henüz kontrol yok.',
+    tries: { guest: 'Başka bir misafir', refunded: 'İade edilmiş bilet', night: 'Başka gecenin bileti', venue: 'Başka mekânın bileti', payload: 'Bilet olmayan bir kod' }, welcome: ['Hoş geldiniz', 'Bilet geçerli; artık kullanıldı olarak işaretlendi.'],
+    reasons: { payload: ['Bilet değil', 'Bu kodu platform üretmedi.'], unknown: ['Sipariş bulunamadı', 'Bu numarayla sipariş yok.'], pending: ['Ödenmemiş', 'Sipariş hâlâ ödeme bekliyor.'], cancelled: ['Sipariş iptal', 'Bu bilet artık geçerli değil.'], refunded: ['Sipariş iade edilmiş', 'Para geri gönderildiği için bilet geçersiz.'], venue: ['Yanlış mekân', 'Bu bilet başka bir mekâna ait.'], night: ['Yanlış gece', 'Bu biletin tarihi: {when}.'], early: ['Çok erken', 'Giriş saati: {when}.'], used: ['Daha önce kullanıldı', 'Bu biletle kapıdan geçiş saati: {when}.'] },
+  },
+  market: { posts: 'Yazılar', categories: 'Kategoriler', letters: 'Bülten', postsText: 'Yayımlanan yazı sitenin blogunda görünür.', categoriesText: 'Blog böyle gruplanır.', lettersText: 'Sitenin altından abone olan herkese.', title: 'Başlık', write: 'Yeni yazı', edit: 'Yazıyı düzenle', publish: 'Yayımla', asDraft: 'Taslak olarak sakla', draft: 'Taslak', live: 'Yayında', needText: 'Birkaç kelime yazın.', readers: 'Okur', sentAll: 'Gönderilen bülten', newLetter: 'Yeni bülten', subject: 'Konu', send: (n) => `${n} okura gönder`, notSent: 'Demo bunu yalnızca listeye ekler.' },
   map: {
-    title: 'Koltuklarınızı seçin', hint: 'Önce bölüme, sonra koltuğa basın', map: 'Salonun haritası', back: 'Haritaya dön', stage: 'SAHNE',
-    available: 'Boş', selected: 'Sizin', held: 'Biri satın alıyor', sold: 'Satıldı', accessible: 'Tekerlekli sandalye yeri', companion: 'Refakatçi', free: 'Ücretsiz', perSeat: 'koltuk başı',
-    empty: 'Koltuk yok.', emptySection: 'Bu bölümde koltuk yok.',
-    seat: (row, number) => `${row} sırası, ${number} numara`,
-    left: (n, total) => (total == null ? `${n} boş koltuk` : `${total} koltuğun ${n} tanesi boş`),
-    leftShort: (n) => `${n} boş`, count: (n) => `${n} koltuk seçildi`, max: (n) => `(en fazla ${n})`,
+    title: 'Yerinizi seçin', hint: 'Önce bölüme, sonra koltuğa basın', map: 'Mekânın planı', back: 'Plana dön', stage: 'SAHNE', available: 'Boş', selected: 'Sizin', held: 'Biri satın alıyor', sold: 'Satıldı', accessible: 'Tekerlekli sandalye yeri', companion: 'Refakatçi', free: 'Ücretsiz', perSeat: 'yer başı', empty: 'Yer yok.', emptySection: 'Bu bölümde koltuk yok.',
+    seat: (row, number) => `${row} sırası, ${number} numara`, left: (n, all) => (all == null ? `${n} boş` : `${all} yerin ${n} tanesi boş`), leftShort: (n) => `${n} boş`, count: (n) => `${n} yer seçildi`, max: (n) => `(en fazla ${n})`,
   },
-  card: {
-    ticket: 'BİLET', event: 'Etkinlik', date: 'Tarih', time: 'Saat', venue: 'Mekân', city: 'Şehir', section: 'Bölüm', seat: 'Koltuk', attendee: 'Ad',
-    status: { VALID: 'Geçerli', USED: 'Kullanıldı', CANCELLED: 'İptal', REFUNDED: 'İade', TRANSFERRED: 'Devredildi' },
-  },
+  card: { ticket: 'BİLET', event: 'Etkinlik', date: 'Tarih', time: 'Saat', venue: 'Mekân', city: 'Şehir', section: 'Bölüm', seat: 'Koltuk', attendee: 'Ad', status: { VALID: 'Geçerli', USED: 'Kullanıldı', CANCELLED: 'İptal', REFUNDED: 'İade', TRANSFERRED: 'Devredildi' } },
 };
-
 export const W = { en, tr };
+
+/** What a link on the page around the frame can ask for; the first four are the walk of a visitor. */
+export const LOOKS = ['seats', 'hold', 'ticket', 'door', 'home', 'event', 'sales', 'hall', 'orders', 'artist', 'posts'] as const;
+export type Look = (typeof LOOKS)[number];
+export const isLook = (name: unknown): name is Look => LOOKS.includes(name as Look);

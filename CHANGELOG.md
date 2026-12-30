@@ -5,6 +5,12 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- SeatMapPicker: standing areas. A section with `standing` (places left and in all) counts on the map like one with seats, and `renderStanding` says
+  what its page shows, e.g. a number to choose. Sections without it are unchanged.
+- `previews/event-tickets`: the whole ticket platform in place of one purchase: the public site in the look of the event theme, the payment page,
+  and panels for the office, a hall, an artist and marketing, all on the same data. Seated and standing sections, a plan to drag, size and turn,
+  sessions in the hall's own time, orders with refunds and invoices, and a door that names the reason when it refuses. In English and Turkish.
+- `previews/page-builder`: the bar of an editor: the site's pages, name and address, published or draft, what is not saved, save and publish.
 - ConsentList: WhatsApp as a fourth channel, apart from SMS, in `CRM_CONSENT_CHANNELS`, `CrmConsentChannelEnum` and `messages.whatsapp`. It is
   shown by default; `channels={['email', 'sms', 'call']}` keeps the earlier list.
 - `previews/libraries`: VPN management for many companies as a whole application, with eighteen pages in the frame of this library. Each company has its own

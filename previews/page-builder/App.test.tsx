@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
-const list = () => { fireEvent.click(screen.getByRole('tab', { name: /Structure|Yapı/ })); return within(screen.getByRole('list')).getAllByRole('button', { pressed: false }).concat(within(screen.getByRole('list')).queryAllByRole('button', { pressed: true })); };
+const list = () => { fireEvent.click(screen.getByRole('tab', { name: /Layers|Katmanlar/ })); return within(screen.getByRole('list')).getAllByRole('button', { pressed: false }).concat(within(screen.getByRole('list')).queryAllByRole('button', { pressed: true })); };
 const order = () => { list(); return screen.getAllByRole('listitem').map((li) => li.querySelector('span span')?.textContent); };
 
 describe('the page builder preview', () => {
@@ -61,5 +61,22 @@ describe('the page builder preview', () => {
     expect(screen.getByRole('button', { name: 'Back to editing' })).toBeInTheDocument();
     act(() => { window.dispatchEvent(new CustomEvent('kui:look', { detail: 'nonsense' })); });
     expect(screen.queryByRole('tablist')).toBeNull();
+  });
+  it('says what is not saved yet, saves it, and keeps each page of the site', async () => {
+    render(<App lang="en" start="bakery" look="edit" />);
+    expect(screen.queryByText('Unsaved')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Rolls' } });
+    expect(screen.getByText('Unsaved')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 's', ctrlKey: true });
+    expect(screen.queryByText('Unsaved')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Address of the page'), { target: { value: 'Our Bread' } });
+    expect(screen.getByLabelText('Address of the page')).toHaveValue('our-bread');
+    await userEvent.click(screen.getByRole('button', { name: 'Pages' })); await userEvent.click(screen.getByRole('menuitem', { name: /^Empty/ }));
+    expect(screen.getByText('Draft')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(screen.getByText('Published')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Pages' })); await userEvent.click(screen.getByRole('menuitem', { name: /^Bakery/ }));
+    expect(screen.getByText('Unsaved')).toBeInTheDocument();
+    expect(order()[0]).toBe('Opening');
   });
 });

@@ -21,4 +21,10 @@ describe('SeatMapPicker texts', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Stalls: 1 free' }), { key: ' ' });
     expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });
+  it('counts a standing area on the map and opens what the page gives for it', () => {
+    const standing = [{ ...tree[0], seats: [], standing: { left: 40, total: 100 } }];
+    render(<SeatMapPicker {...props} sections={standing} renderStanding={(n) => <p>How many for {n.section.name}?</p>} messages={{ leftShort: (n) => `${n} free` }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stalls: 40 free' }));
+    expect(screen.getByText('How many for Stalls?')).toBeInTheDocument();
+  });
 });

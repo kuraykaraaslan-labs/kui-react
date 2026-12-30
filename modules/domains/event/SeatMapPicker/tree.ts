@@ -42,14 +42,14 @@ export function buildSectionTree(
 
 export function countAllSeats(node: SectionNode): number {
   return (
-    node.seats.length +
+    node.seats.length + (node.standing?.total ?? 0) +
     node.subsections.reduce((acc, sub) => acc + countAllSeats(sub), 0)
   );
 }
 
 export function countAvailSeats(node: SectionNode): number {
   return (
-    node.seats.filter((s) => s.status === 'AVAILABLE').length +
+    node.seats.filter((s) => s.status === 'AVAILABLE').length + (node.standing?.left ?? 0) +
     node.subsections.reduce((acc, sub) => acc + countAvailSeats(sub), 0)
   );
 }

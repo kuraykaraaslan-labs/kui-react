@@ -1,7 +1,7 @@
 @import "tailwindcss" source(none);
 @import "../../styles/index.css";
 @source "./";
-@source "../../modules/ui/{Button,TabGroup,ContributionBoundary,UnavailableContribution,Spinner}.tsx";
+@source "../../modules/ui/{Badge,Button,DropdownMenu,TabGroup,ContributionBoundary,UnavailableContribution,Spinner}.tsx";
 @source "../../modules/app/AppTopBar.tsx";
 @source "../../modules/app/SchemaForm";
 @source "../../modules/domains/landing/{hero,feature,how-it-works,stat,testimonial,pricing,faq,hours,newsletter}";
