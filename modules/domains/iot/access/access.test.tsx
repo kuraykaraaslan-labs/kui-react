@@ -81,7 +81,7 @@ describe('TargetAccessPanel', () => {
     const user = userEvent.setup();
     wrap(<TargetAccessPanel targetType="ASSET" targetId="bldg-a" targetName="Building A" />, { access: accessApi() });
     const table = await screen.findByRole('table', { name: 'Members and groups who can see Building A' });
-    expect(within(table).getByText('Hall 2 operators')).toBeInTheDocument();
+    expect(await within(table).findByText('Hall 2 operators')).toBeInTheDocument();
     await user.type(screen.getByRole('searchbox'), 'Ada');
     expect(await within(table).findByText('Ada Lovelace')).toBeInTheDocument();
     expect(within(table).queryByText('Hall 2 operators')).toBeNull();
@@ -92,7 +92,7 @@ describe('TargetAccessPanel', () => {
     wrap(<TargetAccessPanel targetType="ASSET" targetId="bldg-a" targetName="Building A" />, { access: api });
     const table = await screen.findByRole('table', { name: 'Members and groups who can see Building A' });
     expect(api.listGrants).toHaveBeenCalledWith({ targetType: 'ASSET', targetId: 'bldg-a', page: 1, pageSize: 200 }, expect.anything());
-    expect(within(table).getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(await within(table).findByText('Ada Lovelace')).toBeInTheDocument();
     expect(within(table).getByText('Member')).toBeInTheDocument();
     expect(within(table).getByText('Hall 2 operators')).toBeInTheDocument();
     expect(within(table).getByText('Group')).toBeInTheDocument();
@@ -195,7 +195,7 @@ describe('SubjectAccessPanel', () => {
     wrap(<SubjectAccessPanel subject={ADA} />, { access: api, assets: assetsApi(), devices: devicesApi() });
     const table = await screen.findByRole('table', { name: 'Sites, assets and devices Ada Lovelace can see' });
     expect(api.listGrants).toHaveBeenCalledWith({ subjectType: 'USER', subjectId: 'u-ada', page: 1, pageSize: 200 }, expect.anything());
-    expect(within(table).getByText('Building A')).toBeInTheDocument();
+    expect(await within(table).findByText('Building A')).toBeInTheDocument();
     expect(within(table).getByText('Site or asset')).toBeInTheDocument();
     expect(within(table).getByText('Pump 4')).toBeInTheDocument();
     expect(within(table).getAllByText('Device')).toHaveLength(2);

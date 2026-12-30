@@ -175,7 +175,7 @@ describe('DeviceDetailView: the Log tab', () => {
     await user.click(screen.getByRole('button', { name: 'Connections' }));
     await waitFor(() => expect(adapter.devices!.log).toHaveBeenLastCalledWith('d1', { page: 1, pageSize: 50, source: 'connection' }, expect.anything()));
     await waitFor(() => expect(screen.queryByText('Device edited')).toBeNull());
-    expect(screen.getByText('Disconnected')).toBeInTheDocument();
+    expect(await screen.findByText('Disconnected')).toBeInTheDocument();
   });
 
   it('an old ?tab=connections link opens the Log tab', async () => {

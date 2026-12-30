@@ -179,6 +179,8 @@ describe('rollouts in waves (NB iot_ota 03)', () => {
     render(<FirmwareDetailView adapter={adapter} packageId="pkg-2" can={CAN} />);
     await userEvent.click(await screen.findByRole('button', { name: OTA_MESSAGES.detail.assign }));
     const drawer = await screen.findByRole('dialog');
+    // the profiles are read when the drawer opens
+    await waitFor(() => expect(within(drawer).getByLabelText(OTA_MESSAGES.assign.profile).querySelector('option[value="p-rut"]')).toBeTruthy());
     await userEvent.selectOptions(within(drawer).getByLabelText(OTA_MESSAGES.assign.profile), 'p-rut');
     await userEvent.click(within(drawer).getByRole('checkbox', { name: OTA_MESSAGES.waves.toggle }));
     expect(within(drawer).getByRole('region', { name: OTA_MESSAGES.waves.editorTitle })).toBeTruthy();
@@ -207,6 +209,9 @@ describe('rollouts in waves (NB iot_ota 03)', () => {
     expect((await adapter.rollouts!.list({ packageId: 'pkg-2' }))[0]!.status).toBe('RUNNING');
     await userEvent.click(within(confirm).getByRole('button', { name: OTA_MESSAGES.waves.pause }));
     await waitFor(async () => expect((await adapter.rollouts!.list({ packageId: 'pkg-2' }))[0]!.status).toBe('PAUSED'));
+    // the first question is gone and the panel takes the next action
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.getByRole('button', { name: OTA_MESSAGES.waves.abort })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: OTA_MESSAGES.waves.abort }));
     confirm = (await screen.findAllByRole('dialog')).at(-1)!;
     await userEvent.click(within(confirm).getByRole('button', { name: OTA_MESSAGES.waves.abort }));

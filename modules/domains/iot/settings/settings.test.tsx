@@ -237,8 +237,10 @@ describe('DeviceSettingsView', () => {
     expect(within(ask).getByText(/undoes it by itself within 300 seconds/)).toBeTruthy();
     const go = within(ask).getByRole('button', { name: 'Save anyway' }) as HTMLButtonElement;
     expect(go.disabled).toBe(true);
+    // the dialog takes the focus when it opens; typing before that would lose letters
+    await waitFor(() => expect(ask.contains(document.activeElement)).toBe(true));
     await userEvent.type(within(ask).getByLabelText(/Type LTE to confirm/), 'LTE');
-    expect(go.disabled).toBe(false);
+    await waitFor(() => expect(go.disabled).toBe(false));
     await userEvent.click(go);
     await waitFor(() => expect(a.write).toHaveBeenCalledTimes(2));
     expect(a.write.mock.calls[1][2]).toMatchObject({ confirm: true, values: { mode: '4g' } });
@@ -438,7 +440,7 @@ describe('the fleet drawers keep what was typed', () => {
     unmount();
     render(<NewJobDrawer open adapter={fleetWith()} onClose={onClose} onCreated={() => undefined} />);
     drawer = await screen.findByRole('dialog', { name: 'New job' });
-    await waitFor(() => expect(within(drawer).getAllByRole('option').length).toBeGreaterThan(1));
+    await waitFor(() => expect(within(drawer).getByLabelText('Baseline').querySelector('option[value="b1"]')).toBeTruthy());
     await userEvent.selectOptions(within(drawer).getByLabelText('Baseline'), 'b1');
     await userEvent.keyboard('{Escape}');
     const ask = await screen.findByRole('dialog', { name: 'Discard your changes?' });

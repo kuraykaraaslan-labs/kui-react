@@ -62,8 +62,8 @@ describe('DeviceTelemetryView', () => {
     const { api, series } = telemetryApi();
     mount({ telemetry: api });
     const table = await screen.findByRole('table', { name: 'Latest values' });
-    expect(within(table).getByText('temperature')).toBeInTheDocument();
-    expect(within(table).getByText('21.5')).toBeInTheDocument();
+    expect(await within(table).findByText('temperature')).toBeInTheDocument();
+    expect(await within(table).findByText('21.5')).toBeInTheDocument();
     expect(within(table).getByText('On')).toBeInTheDocument();
     expect(within(table).getByText('eco')).toBeInTheDocument();
     expect(within(table).getAllByText(/1 min|2 min/).length).toBeGreaterThan(0);
@@ -85,7 +85,7 @@ describe('DeviceTelemetryView', () => {
     const { api } = telemetryApi(named);
     mount({ telemetry: api });
     const table = await screen.findByRole('table', { name: 'Latest values' });
-    expect(within(table).getByText('Pool level')).toBeInTheDocument();
+    expect(await within(table).findByText('Pool level')).toBeInTheDocument();
     expect(within(table).getByText('Pool temperature')).toBeInTheDocument();
     expect(within(table).queryByText('pool.value')).toBeNull();
     expect(within(table).getByText('meter_flow.running')).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('DeviceTelemetryView', () => {
     const { api, series } = telemetryApi();
     mount({ telemetry: api });
     await screen.findByRole('table', { name: 'Latest values' });
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Chart temperature' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Chart temperature' }));
     await waitFor(() => expect(series.mock.calls.some(([, q]) => q.keys.join() === 'humidity,temperature')).toBe(true));
     expect(screen.getByRole('checkbox', { name: 'Chart mode' })).toBeDisabled();
   });
@@ -168,7 +168,7 @@ describe('DeviceTelemetryView', () => {
     await screen.findByRole('table', { name: 'Latest values' });
     expect(screen.queryByText('At most 2 keys at a time.')).toBeNull();
     // the first two are charted (one at first, then a second); a third tick is one too many
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Chart b' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Chart b' }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'Chart c' }));
     expect(await screen.findByText('At most 2 keys at a time.')).toBeInTheDocument();
   });
@@ -240,7 +240,7 @@ describe('the View dialog: a value whole (JSON is cut in the table)', () => {
     expect(within(dialog).getByText('JSON')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Copy' }));
     expect(writeText).toHaveBeenCalledWith(JSON.stringify(BIG, null, 2));
-    expect(within(dialog).getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(await within(dialog).findByRole('button', { name: 'Copied' })).toBeInTheDocument();
     await user.click(within(dialog).getAllByRole('button', { name: 'Close' }).at(-1)!);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });

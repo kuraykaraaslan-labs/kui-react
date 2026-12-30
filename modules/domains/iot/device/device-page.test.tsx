@@ -73,6 +73,11 @@ function wrap(ui: React.ReactNode, o: { adapter?: IotAdapter; caps?: Partial<Iot
 
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
+/** The leave guard's mark on the history entry; an earlier test may have left its own there. */
+const leaveGuard = () => (window.history.state as Record<string, unknown> | null)?.__iotLeaveGuard;
+/** Waits until the guard of this test's page is on: from then on it watches links and going back. */
+const guardIsNew = (before: unknown) => waitFor(() => { expect(leaveGuard()).toBeTruthy(); expect(leaveGuard()).not.toBe(before); });
+
 describe('credentials (1.1, 2.3, 4.1, N3)', () => {
   it('sets an MQTT-basic credential with the rules checked here, names the device when it replaces one, and keeps the generated password until stored', async () => {
     const user = userEvent.setup();
@@ -133,7 +138,8 @@ describe('credentials (1.1, 2.3, 4.1, N3)', () => {
     await user.click(await screen.findByRole('button', { name: 'Set credential' }));
     const drawer = await screen.findByRole('dialog', { name: 'Credential of Pump 4' });
     await waitFor(() => expect(certificates).toHaveBeenCalledWith({ deviceId: 'd1', serial: 'RT-000123' }, expect.anything()));
-    await user.selectOptions(await within(drawer).findByLabelText(/^Certificate/), 'c1');
+    await waitFor(() => expect(within(drawer).getByLabelText(/^Certificate/).querySelector('option[value="c1"]')).toBeTruthy());
+    await user.selectOptions(within(drawer).getByLabelText(/^Certificate/), 'c1');
     await user.click(within(drawer).getByRole('button', { name: 'Set credential' }));
     await waitFor(() => expect(adapter.credentials.set).toHaveBeenCalledWith('d1', { type: 'X509_CERTIFICATE', certificateId: 'c1' }));
     unmount();
@@ -177,7 +183,7 @@ describe('credentials (1.1, 2.3, 4.1, N3)', () => {
     await user.click(screen.getByRole('button', { name: 'Show' }));
     await user.click(screen.getByRole('button', { name: 'Copy' }));
     expect(screen.getByTestId('issued-secret')).toHaveTextContent('FIRST');
-    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
     rerender(
       <IotAdapterProvider adapter={{}} capabilities={ALL} locale="en">
         <DeviceCredentialPanel credential={{ type: 'ACCESS_TOKEN' }} secret={{ token: 'SECOND' }} onSecretDismiss={onDismiss} deviceName="Pump 4" />
@@ -196,6 +202,7 @@ describe('credentials (1.1, 2.3, 4.1, N3)', () => {
 
   it('asks before a link leaves the page while a secret is not stored; "Stay" stays, "Leave" goes on with the same click', async () => {
     const user = userEvent.setup();
+    const before = leaveGuard();
     const followed = vi.fn((e: React.MouseEvent) => e.preventDefault());
     const adapter = adapterWith();
     wrap(<><a href="https://kui.example/elsewhere" onClick={followed}>Elsewhere</a><DeviceDetailView deviceId="d1" tab="credentials" /></>, { adapter });
@@ -203,6 +210,8 @@ describe('credentials (1.1, 2.3, 4.1, N3)', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Rotate secret' }));
     await screen.findByTestId('issued-secret');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // links are watched from when the guard entry is there
+    await guardIsNew(before);
     await user.click(screen.getByRole('link', { name: 'Elsewhere' }));
     const ask = await screen.findByRole('dialog', { name: IOT_MESSAGES.credential.leaveUnstored });
     expect(followed).not.toHaveBeenCalled();
@@ -426,7 +435,7 @@ describe('review fixes (NB 41-ui-fixes/22 C2, C3, C8–C12)', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Rotate secret' }));
     await screen.findByTestId('issued-secret');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(window.history.length).toBe(before + 1);
+    await waitFor(() => expect(window.history.length).toBe(before + 1));
     const guard = () => (window.history.state as Record<string, unknown> | null)?.__iotLeaveGuard;
     const mine = guard();
     expect(mine).toBeTruthy();
@@ -444,11 +453,14 @@ describe('review fixes (NB 41-ui-fixes/22 C2, C3, C8–C12)', () => {
 
   it('C2: "Leave" after back goes back for real, and is not asked again', async () => {
     const user = userEvent.setup();
+    const before = leaveGuard();
     wrap(<DeviceDetailView deviceId="d1" tab="credentials" />);
     await user.click(await screen.findByRole('button', { name: 'Rotate secret' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Rotate secret' }));
     await screen.findByTestId('issued-secret');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // the guard entry must be there before going back
+    await guardIsNew(before);
     act(() => window.history.back());
     const ask = await screen.findByRole('dialog', { name: IOT_MESSAGES.credential.leaveUnstored });
     const back = vi.spyOn(window.history, 'back');

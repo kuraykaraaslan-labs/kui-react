@@ -289,9 +289,11 @@ describe('AssetDrawer', () => {
     const assets = fakeAssets();
     const { unmount } = wrap(<AssetDrawer assetId="press-line" onClose={() => undefined} onOpenAsset={onOpenAsset} />, assets);
     await screen.findByRole('heading', { name: 'Press line' });
-    expect(assets.list).toHaveBeenCalledWith({ page: 1, pageSize: 10, parentId: 'press-line', sort: { key: 'name', dir: 'asc' } }, expect.anything());
+    await waitFor(() => expect(assets.list).toHaveBeenCalledWith({ page: 1, pageSize: 10, parentId: 'press-line', sort: { key: 'name', dir: 'asc' } }, expect.anything()));
     const table = await screen.findByRole('table', { name: 'Child assets' });
-    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(2));
+    // the "Loading…" line is a row too
+    await within(table).findByRole('button', { name: /Press 3/ });
+    expect(within(table).getAllByRole('row')).toHaveLength(2);
     const row = within(table).getAllByRole('row')[1];
     expect(within(row).getAllByRole('cell').map((c) => c.textContent)).toEqual(['MachinePress 3', '0', '2']);
     await user.click(within(row).getByRole('button', { name: /Press 3/ }));
@@ -451,7 +453,7 @@ describe('AssetsView', () => {
     const assets = fakeAssets();
     const onQueryChange = vi.fn();
     const { rerender } = wrap(<AssetsView onQueryChange={onQueryChange} initialQuery={{ alarmed: true, sort: { key: 'alarms', dir: 'desc' } }} />, assets);
-    await screen.findByRole('table', { name: 'Sites & assets' });
+    await within(await screen.findByRole('table', { name: 'Sites & assets' })).findByText('Press line');
     expect(assets.list).toHaveBeenCalledWith({ page: 1, pageSize: 20, alarmed: true, sort: { key: 'alarms', dir: 'desc' } }, expect.anything());
     await user.click(screen.getByRole('button', { name: /Devices/ }));
     await waitFor(() => expect(assets.list).toHaveBeenLastCalledWith(expect.objectContaining({ sort: { key: 'devices', dir: 'asc' }, alarmed: true }), expect.anything()));
@@ -818,8 +820,8 @@ describe('NB 41-ui-fixes/26: the device\'s placement and relations', () => {
     const { notify } = wrap(<DevicePlacementPanel deviceId="d1" />, assets);
     await user.click(await screen.findByRole('button', { name: 'Change placement' }));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('Now: Berlin plant › Hall A › Press 3')).toBeInTheDocument();
-    expect(within(dialog).getByText(assetsTruncatedText)).toBeInTheDocument();
+    expect(await within(dialog).findByText('Now: Berlin plant › Hall A › Press 3')).toBeInTheDocument();
+    expect(await within(dialog).findByText(assetsTruncatedText)).toBeInTheDocument();
     await user.type(within(dialog).getByRole('searchbox'), 'far');
     await waitFor(() => expect(list).toHaveBeenCalledWith({ page: 1, pageSize: 50, search: 'far' }, expect.anything()));
     await user.click(await within(dialog).findByText('Far pump · Hub'));

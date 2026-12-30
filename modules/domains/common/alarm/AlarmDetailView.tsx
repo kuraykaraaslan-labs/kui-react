@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Drawer } from '@/modules/ui/Drawer';
 import { SkeletonText } from '@/modules/ui/Skeleton';
@@ -70,7 +70,8 @@ export function AlarmDetailView({ alarmId, onNavigate, sourceIcon, headerMeta, n
   const [readAt, setReadAt] = useState<number | null>(null);
   const [runbookOpen, setRunbookOpen] = useState(false);
   const alarmRef = useRef<Alarm | null>(null);
-  useEffect(() => { alarmRef.current = alarm; }, [alarm]);
+  // with the drawing, not after it: a click on the button just drawn must find the alarm
+  useLayoutEffect(() => { alarmRef.current = alarm; }, [alarm]);
   // only the newest read is shown (a late answer of an older one is dropped)
   const seqRef = useRef(0);
 

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SubscriptionPlanCard, type SubscriptionPlan } from './SubscriptionPlanCard';
@@ -116,7 +116,7 @@ describe('SubscriptionPlanCard', () => {
     expect(onCancelRenewal).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole('button', { name: 'Cancel renewal' }));
     expect(onCancelRenewal).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('dialog', { name: 'Cancel automatic renewal' })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Cancel automatic renewal' })).toBeNull());
   });
 
   it('a plan that ends offers Resume renewal instead', async () => {

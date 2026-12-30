@@ -42,8 +42,8 @@ describe('ProvisioningKeysPanel', () => {
     const p = api();
     renderPanel(p, onInfo);
     const table = await screen.findByRole('table', { name: 'Provisioning keys' });
-    expect(within(table).getByText('pk-aaaa0001')).toBeInTheDocument();
-    expect(within(table).getByText('pk_aaaa000100000001')).toBeInTheDocument();
+    expect(await within(table).findByText('pk-aaaa0001')).toBeInTheDocument();
+    expect(await within(table).findByText('pk_aaaa000100000001')).toBeInTheDocument();
     expect(within(table).getByText('In use')).toBeInTheDocument();
     expect(within(table).getByText('Old, still accepted')).toBeInTheDocument();
     expect(within(table).getByText('Revoked')).toBeInTheDocument();

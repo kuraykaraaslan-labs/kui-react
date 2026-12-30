@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { errorMessage, type DeviceLogPage, type IotDevicesApi } from '../api/adapter';
 import type { DeviceConnectionEvent, DeviceLogEntry, DeviceLogFilter, DeviceLogSource } from '../types/device';
 
@@ -48,7 +48,8 @@ export function useDeviceLog(api: IotDevicesApi | undefined, deviceId: string, o
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [busy, setBusy] = useState(false);
   const current = useRef<Loaded | null>(null);
-  useEffect(() => { current.current = loaded; }, [loaded]);
+  // with the drawing, not after it: "Load more" pressed at once must ask for the next page, not the first again
+  useLayoutEffect(() => { current.current = loaded; }, [loaded]);
   // every read takes a number; an answer that is not the newest read's is dropped
   const seq = useRef(0);
 
