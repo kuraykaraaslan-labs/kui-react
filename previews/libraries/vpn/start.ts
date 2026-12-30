@@ -74,7 +74,7 @@ export function start(now: number, names: Names): World {
     const own = s.subnets.find((x) => x[1] === names.gateways)![0];
     w = { ...w, tenants: [...w.tenants, {
       id: s.id, name: s.name, plan: s.plan, on: true, block: s.block, refused: {}, decisions: [], flows: [], alerts: [], log: [], traffic: [], devices: [], machines: [], bans: [], rules: [],
-      subnets: s.subnets.map(([id, name, cidr, mode]) => ({ id, name, cidr, mode, dhcp: { ...options(cidr, domainOf(s)), reservations: s.reservations.filter((r) => r[0] === id).map(([, mac, ip, n]) => ({ mac, ip, name: n })) } })),
+      subnets: s.subnets.map(([id, name, cidr, mode]) => ({ id, name, cidr, mode, dhcp: { ...options(cidr, domainOf(s), s.block, mode), reservations: s.reservations.filter((r) => r[0] === id).map(([, mac, ip, n]) => ({ mac, ip, name: n })) } })),
       servers: s.servers.map(([name, city, proto, port, max], i) => ({ id: `v${i + 1}`, name, city, proto, port, max, state: 'up', address: `${['192.0.2', '198.51.100', '203.0.113'][i % 3]}.${10 + s.block.length * 3 + s.name.length + i}` })),
       groups: [...s.groups.map((g, i) => ({ ...g, id: `p${i + 1}` })), { id: GATEWAYS, name: names.gateways, subnet: own, quota: 2000, full: false }],
       users: s.people.map(([name, g, role], i) => ({ id: `u${i + 1}`, name, group: `p${g + 1}`, role, on: true })),

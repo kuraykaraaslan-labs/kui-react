@@ -51,7 +51,7 @@ export type Filter = { categories: Category[]; allow: string[]; deny: string[]; 
 export type Flow = { id: string; at: number; kind: 'device' | 'machine'; ref: string; name: string; via: string | null; to: Target; dest: string; service: Service; allow: boolean; why: 'rule' | 'none' | 'filter' | 'ban'; rule?: string; category?: Category | 'list' };
 export type Settings = { mfa: boolean; travel: boolean; rekey: number; mtu: number; keep: number };
 export type Step = 'ask' | 'quota' | 'server' | 'address' | 'routes' | 'place';
-export const STEPS: readonly Step[] = ['ask', 'quota', 'server', 'address', 'routes', 'place'];
+export const STEPS: readonly Step[] = ['server', 'ask', 'quota', 'place', 'address', 'routes'];
 export type Found = { step: Step; mark: 'ok' | 'warn' | 'no'; why: string; a?: string; n?: number; city?: City };
 export type Decision = { id: string; at: number; device: string; city: City; steps: Found[]; end: 'in' | 'slow' | 'out' };
 export type Severity = 'info' | 'warning' | 'critical';
@@ -97,8 +97,19 @@ export function kilometres(a: City, b: City): number {
   const r = Math.PI / 180, p = CITIES[a], q = CITIES[b], h = Math.sin(((q[0] - p[0]) * r) / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin(((q[1] - p[1]) * r) / 2) ** 2;
   return Math.round(12742 * Math.asin(Math.sqrt(h)));
 }
-/** The nearest server that takes new connections and has room. */
+/** The nearest server that takes new connections and has room: the one the DNS names to whoever asks for the company's server from there. */
 export const nearest = (t: Tenant, city: City): Server | undefined => t.servers.filter((g) => g.state === 'up' && on(t, g.id) < g.max).sort((a, b) => kilometres(a.city, city) - kilometres(b.city, city))[0];
+
+/** The subnet a client's own address is from. A bridged gateway sits in the one it bridges, a routed one with the other gateways. */
+export const homeOf = (t: Tenant, d: Device) => t.subnets.find((s) => s.id === (d.behind?.mode === 'bridged' ? d.behind.subnet : groupOf(t, d).subnet))!;
+/** Where a client ends up. A bridged subnet is one cable, so all its gateways have to meet on the same server. */
+function serverFor(t: Tenant, d: Device, city: City): Server | undefined {
+  const rest = { ...t, devices: t.devices.filter((x) => x !== d) }, b = d.behind;
+  const peer = b?.mode === 'bridged' && online(rest).find((x) => x.behind?.mode === 'bridged' && x.behind.subnet === b.subnet);
+  if (!peer) return nearest(rest, city);
+  const there = t.servers.find((s) => s.id === peer.session.server);
+  return there?.state === 'up' && on(rest, there.id) < there.max ? there : undefined;
+}
 
 const edit = (w: World, id: string, change: (t: Tenant) => Tenant): World => ({ ...w, seq: w.seq + 1, tenants: w.tenants.map((t) => (t.id === id ? change(t) : t)) });
 type Said = { a?: string; b?: string; n?: number; by?: Entry['by']; alert?: Severity };
@@ -121,14 +132,15 @@ export function checkSubnet(t: Tenant, name: string, cidr: string): Faults<'name
   return faults({ name: named(name, t.subnets), cidr: !b ? 'block' : !inside(sure(t.block), b) ? 'outside' : b.prefix > 29 ? 'small' : clash(t, b) && 'overlap' });
 }
 export const freeSubnet = (t: Tenant, prefix: number) => { const b = nextFree(sure(t.block), prefix, t.subnets.map((s) => sure(s.cidr))); return b && write(b); };
-/** Sensible options for a new subnet: the first address is the gateway's, the next few stay free for machines set by hand. */
-export function options(cidr: string, domain: string): Dhcp {
-  const b = sure(cidr), first = b.from + (size(b.prefix) >= 64 ? 10 : 2);
-  return { on: true, from: show(first), to: show(b.to - 1), lease: 3600, router: show(b.from + 1), dns: [show(b.from + 1)], domain, ntp: '', reservations: [] };
+/** Sensible options for a new subnet: the next few addresses stay free for machines set by hand. A bridged one has a router of its own, the server's
+ *  end of the bridge; routed ones all share the server's address in the tunnel, the first of the company's block. */
+export function options(cidr: string, domain: string, all: string, mode: Mode): Dhcp {
+  const b = sure(cidr), router = show((mode === 'bridged' ? b : sure(all)).from + 1), first = b.from + (size(b.prefix) >= 64 ? 10 : 2);
+  return { on: true, from: show(first), to: show(b.to - 1), lease: 3600, router, dns: [router], domain, ntp: '', reservations: [] };
 }
 export const slug = (name: string) => name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 export const domainOf = (t: { name: string }) => `${slug(t.name).split('-')[0]}.example`;
-export const addSubnet = (w: World, tid: string, name: string, cidr: string, mode: Mode = 'routed') => edit(w, tid, (t) => note(w, { ...t, subnets: [...t.subnets, { id: id(w, 's'), name: name.trim(), cidr: write(sure(cidr)), mode, dhcp: options(cidr, domainOf(t)) }] }, 'subnetAdded', { a: name.trim(), b: cidr }));
+export const addSubnet = (w: World, tid: string, name: string, cidr: string, mode: Mode = 'routed') => edit(w, tid, (t) => note(w, { ...t, subnets: [...t.subnets, { id: id(w, 's'), name: name.trim(), cidr: write(sure(cidr)), mode, dhcp: options(cidr, domainOf(t), t.block, mode) }] }, 'subnetAdded', { a: name.trim(), b: cidr }));
 /** Who still needs a subnet: groups whose devices live in it, gateways whose machines do. */
 export const usersOfSubnet = (t: Tenant, sid: string): { name: string }[] => [...t.groups.filter((g) => g.subnet === sid), ...gateways(t).filter((g) => g.behind.mode === 'bridged' && g.behind.subnet === sid)];
 export const removeSubnet = (w: World, tid: string, sid: string) => edit(w, tid, (t) => (usersOfSubnet(t, sid).length ? t : note(w, { ...t, subnets: t.subnets.filter((s) => s.id !== sid) }, 'subnetRemoved', { a: t.subnets.find((s) => s.id === sid)?.name })));
@@ -161,7 +173,7 @@ export type Edit = Omit<Dhcp, 'reservations'>;
 export function checkDhcp(s: Subnet, d: Edit): Faults<'from' | 'to' | 'router' | 'dns' | 'domain' | 'ntp' | 'lease'> {
   const b = sure(s.cidr), [from, to, router] = [ip(d.from), ip(d.to), ip(d.router)], good = (n: number | null) => (n === null ? 'ip' : n <= b.from || n >= b.to ? 'outside' : undefined);
   return faults({
-    from: good(from), to: good(to) ?? (from !== null && to !== null && to < from ? 'range' : undefined), router: good(router) ?? (router !== null && from !== null && to !== null && router >= from && router <= to ? 'taken' : undefined),
+    from: good(from), to: good(to) ?? (from !== null && to !== null && to < from ? 'range' : undefined), router: s.mode === 'bridged' && (good(router) ?? (router !== null && from !== null && to !== null && router >= from && router <= to ? 'taken' : undefined)),
     dns: !d.dns.length ? 'none' : d.dns.some((x) => ip(x) === null) && 'ip', domain: !!d.domain && !/^[a-z0-9-]+(\.[a-z0-9-]+)*$/i.test(d.domain) && 'domain', ntp: !!d.ntp && ip(d.ntp) === null && 'ip', lease: !(d.lease >= 60) && 'number',
   });
 }
@@ -175,15 +187,20 @@ export const unreserve = (w: World, tid: string, sid: string, m: string) => edit
 
 export type Said4 = { type: 'DISCOVER' | 'OFFER' | 'REQUEST' | 'ACK' | 'DECLINE'; from: 'machine' | 'server'; text: string };
 export type Talk = { mac: string; name: string; lines: Said4[]; ip: string | null; end: 'given' | 'full' | 'off' | 'refused' | 'declined' | 'cut' | 'banned' };
-/** What goes along with the address, by its number in RFC 2132. */
-export const sent = (t: Tenant, s: Subnet): [number, string][] => {
+/** What goes along with the address, by its number in RFC 2132. No routes (121): they would make a machine ignore its router (RFC 3442), and every way leads there anyway. */
+export const sent = (s: Subnet): [number, string][] => {
   const b = sure(s.cidr), d = s.dhcp;
-  return [[1, mask(b.prefix)], [3, d.router], [6, d.dns.join(', ')], ...(d.domain ? [[15, d.domain] as [number, string]] : []), ...(d.ntp ? [[42, d.ntp] as [number, string]] : []), [51, `${d.lease} s`], [54, d.router], ...(lans(t).length ? [[121, lans(t).map((x) => `${x} → ${d.router}`).join(', ')] as [number, string]] : [])];
+  return [[1, mask(b.prefix)], [3, d.router], [6, d.dns.join(', ')], ...(d.domain ? [[15, d.domain] as [number, string]] : []), ...(d.ntp ? [[42, d.ntp] as [number, string]] : []), [51, `${d.lease} s`], [54, d.router]];
 };
 /** The ranges behind routed gateways, as the others reach them. */
 export const lans = (t: Tenant) => gateways(t).flatMap((g) => (g.behind.mode === 'routed' ? [g.behind.seen] : []));
-/** What a client with a tunnel of its own is told in place of DHCP. */
-export const pushed = (t: Tenant, s: Subnet, address: string, ranges: string[]): string[] => [`ifconfig-push ${address} ${mask(sure(t.block).prefix)}`, ...s.dhcp.dns.map((x) => `push "dhcp-option DNS ${x}"`), ...(s.dhcp.domain ? [`push "dhcp-option DOMAIN ${s.dhcp.domain}"`] : []), ...ranges.filter((x) => !inside(sure(t.block), sure(x))).map((x) => { const b = sure(x); return `push "route ${show(b.from)} ${mask(b.prefix)}"`; })];
+/** What the control plane answers OpenVPN when a client is let in, in place of DHCP. `iroute` stays on the server: this LAN is behind that client. */
+export function pushed(t: Tenant, s: Subnet, d?: Device): string[] {
+  const address = d?.ip ?? s.dhcp.from, b = d?.behind, route = (x: string) => { const r = sure(x); return `${show(r.from)} ${mask(r.prefix)}`; };
+  if (b?.mode === 'bridged') return [`ifconfig-push ${address} ${mask(sure(s.cidr).prefix)}`];
+  return [`ifconfig-push ${address} ${mask(sure(t.block).prefix)}`, ...(b ? [`iroute ${route(b.seen)}`] : [...s.dhcp.dns.map((x) => `push "dhcp-option DNS ${x}"`), ...(s.dhcp.domain ? [`push "dhcp-option DOMAIN ${s.dhcp.domain}"`] : [])]),
+    ...(d && !b && groupOf(t, d).full ? ['push "redirect-gateway def1"'] : []), ...(d ? routes(t, d) : []).filter((x) => !inside(sure(t.block), sure(x))).map((x) => `push "route ${route(x)}"`)];
+}
 /** A machine is plugged in behind a bridged gateway and asks for an address. `twice`: it finds the address already in use and says no. */
 export function plug(w: World, tid: string, gid: string, m: string, name: string, twice = false): { world: World; talk: Talk } {
   const t = tenant(w, tid), g = gateways(t).find((x) => x.id === gid)!, sid = g.behind.mode === 'bridged' ? g.behind.subnet : '', s = t.subnets.find((x) => x.id === sid)!, ask: Said4 = { type: 'DISCOVER', from: 'machine', text: `${m} → 255.255.255.255` };
@@ -200,20 +217,15 @@ export function plug(w: World, tid: string, gid: string, m: string, name: string
 }
 
 /* Servers */
-export function checkServer(t: Tenant, name: string, port: number): Faults<'name' | 'port'> { return faults({ name: named(name, t.servers), port: !(Number.isInteger(port) && port > 0 && port < 65536) && 'port' }); }
+export function checkServer(t: Tenant, name: string, port: number): Faults<'name' | 'port'> { return faults({ name: named(name, t.servers), port: !(Number.isInteger(port) && port > 0 && port < 65536) ? 'port' : wires(t).some((_, i) => bridgePort(i) === port) && 'portUsed' }); }
 const publicIp = (n: number) => `${['192.0.2', '198.51.100', '203.0.113'][n % 3]}.${10 + ((n * 37) % 240)}`;
 export const addServer = (w: World, tid: string, g: Pick<Server, 'name' | 'city' | 'proto' | 'port' | 'max'>) => edit(w, tid, (t) => again(w, note(w, { ...t, servers: [...t.servers, { ...g, name: g.name.trim(), id: id(w, 'v'), address: publicIp(w.seq + 40), state: 'up' }] }, 'serverAdded', { a: g.name.trim() })));
-/** Everyone on a server that goes away gets the nearest other one; who finds no room is cut off. */
+/** A tunnel cannot be handed over: when a server goes away its tunnels close, and the clients dial again; the DNS then names them the nearest other one. */
 function moveAway(w: World, t: Tenant, gid: string): Tenant {
-  const going = online(t).filter((d) => d.session.server === gid), name = t.servers.find((g) => g.id === gid)?.name;
-  let next = t, moved = 0, dropped = 0;
-  for (const d of going) {
-    const to = nearest(next, d.session.city);
-    if (to) moved++; else dropped++;
-    next = { ...next, devices: swap(next.devices, d.id, (x) => ({ ...x, session: to ? { ...d.session, server: to.id } : null, back: to ? 0 : WAITS, last: { city: d.session.city, at: w.now } })) };
-  }
-  if (moved) next = note(w, next, 'moved', { n: moved, a: name, by: 'system' });
-  return dropped ? note(w, next, 'dropped', { n: dropped, a: name, by: 'system', alert: 'critical' }) : next;
+  const going = online(t).filter((d) => d.session.server === gid).map((d) => d.id), a = t.servers.find((g) => g.id === gid)?.name, other = t.servers.some((g) => g.state === 'up' && g.id !== gid);
+  if (!going.length) return t;
+  const next = { ...t, devices: t.devices.map((d) => (going.includes(d.id) ? { ...cut(w, d), back: other ? w.now + BACK_AFTER * 1000 : WAITS } : d)) };
+  return other ? note(w, next, 'moved', { n: going.length, a, by: 'system' }) : note(w, next, 'dropped', { n: going.length, a, by: 'system', alert: 'critical' });
 }
 /** Whoever waits dials now. */
 const again = (w: World, t: Tenant, who = (_: Device) => true): Tenant => ({ ...t, devices: t.devices.map((d) => (d.back === WAITS && who(d) ? { ...d, back: w.now + BACK_AFTER * 1000 } : d)) });
@@ -224,9 +236,17 @@ export const setServer = (w: World, tid: string, gid: string, state: ServerState
   return state === 'down' ? moveAway(w, next, gid) : state === 'up' ? again(w, next) : next;
 });
 export const removeServer = (w: World, tid: string, gid: string) => edit(w, tid, (t) => { const next = moveAway(w, { ...t, servers: swap(t.servers, gid, (g) => ({ ...g, state: 'down' })) }, gid); return note(w, { ...next, servers: next.servers.filter((g) => g.id !== gid) }, 'serverRemoved', { a: t.servers.find((g) => g.id === gid)?.name }); });
+/** The port of the bridge for the n-th bridged subnet; one more when the tunnels already use it. */
+const bridgePort = (n: number) => 1195 + n;
+/** A server that stops says so. Without it a client only notices after the minute of `keepalive`; over TCP it notices by itself. */
+const BYE = 'explicit-exit-notify 1';
+const wires = (t: Tenant) => t.subnets.filter((s) => s.mode === 'bridged');
+/** One OpenVPN process serves TUN or TAP, never both, so each bridged subnet has a process of its own beside the one for the tunnels. */
 export function serverConf(t: Tenant, g: Server): string {
-  const b = sure(t.block);
-  return [`# ${g.name}`, `proto ${g.proto}`, `port ${g.port}`, 'dev tun', 'topology subnet', `server ${show(b.from)} ${mask(b.prefix)} nopool`, `max-clients ${g.max}`, 'data-ciphers AES-256-GCM:CHACHA20-POLY1305', 'tls-version-min 1.3', `reneg-sec ${t.settings.rekey * 60}`, `tun-mtu ${t.settings.mtu}`, 'verify-client-cert require', 'crl-verify crl.pem', 'keepalive 10 60', 'management /run/openvpn/control.sock unix', 'management-client-auth', ...lans(t).map((x) => { const r = sure(x); return `route ${show(r.from)} ${mask(r.prefix)}`; })].join('\n');
+  const b = sure(t.block), shared = (name: string) => ['ca ca.crt', 'cert server.crt', 'key server.key', 'dh none', 'tls-crypt tls-crypt.key', 'crl-verify crl.pem', 'remote-cert-tls client', 'tls-version-min 1.3', 'data-ciphers AES-256-GCM:CHACHA20-POLY1305', `reneg-sec ${t.settings.rekey * 60}`, `tun-mtu ${t.settings.mtu}`, 'keepalive 10 60', `management /run/openvpn/${name}.sock unix`, 'management-client-auth', 'auth-user-pass-optional'];
+  return [`# ${g.name}: tunnels`, `proto ${g.proto}`, `port ${g.port}`, 'dev tun0', 'topology subnet', `server ${show(b.from)} ${mask(b.prefix)} nopool`, `max-clients ${g.max}`, ...(g.proto === 'udp' ? [BYE] : []), ...shared('tunnels'),
+    ...(t.settings.mfa ? ['# The code is asked again after 12 hours, not at every new dial', 'auth-gen-token 43200 3600 external-auth', 'auth-gen-token-secret tokens.key'] : []),
+    '# Addresses, iroute and routes: from the control plane, for each client', ...wires(t).flatMap((s, i) => ['', `# ${g.name}: bridge for ${s.name}, ${s.cidr}`, 'proto udp', `port ${bridgePort(i)}`, `dev tap${i}`, 'server-bridge nogw', BYE, ...shared(slug(s.name))])].join('\n');
 }
 
 /* Gateways: VPN clients that bring what stands behind them */
@@ -286,12 +306,12 @@ export function nft(t: Tenant): string {
   const shared = groupsOf(t).filter((g) => t.groups.some((x) => x !== g && x.subnet === g.subnet)), team = (g: Group) => `group_${slug(g.name).replace(/-/g, '_')}`;
   const range = (x: Target) => { const [kind, one] = x.split(':'), g = gateways(t).find((d) => d.id === one), p = t.groups.find((y) => y.id === one); return kind === 'group' && p ? (shared.includes(p) ? `@${team(p)}` : t.subnets.find((s) => s.id === p.subnet)?.cidr) : g?.behind.mode === 'routed' ? g.behind.seen : g && `@${set(g)}`; };
   const elements = (list: string[]) => (list.length ? [`    elements = { ${list.join(', ')} }`] : []), inner = [t.block, ...lans(t)].join(', ');
-  const banned = t.bans.map((b) => (b.kind === 'machine' ? t.machines.filter((m) => m.id === b.ref).map((m) => seenIp(t, m))[0] : t.devices.find((d) => d.id === b.ref)?.ip)).filter((x): x is string => !!x);
+  const banned = [...t.bans.map((b) => { const m = t.machines.find((x) => x.id === b.ref), address = m ? seenIp(t, m) : t.devices.find((d) => d.id === b.ref)?.ip; return address && `${address}${b.until === null ? '' : ` timeout ${Math.round((b.until - b.at) / 1000)}s`}`; }).filter((x): x is string => !!x), ...t.machines.filter((m) => m.back && !banOf(t, m.id)).map((m) => `${seenIp(t, m)} timeout ${BACK_AFTER}s`)];
   const lines = t.rules.filter((r) => r.on).map((r) => ['   ', r.from !== 'any' && `ip saddr ${range(r.from)}`, r.to === 'internet' ? `ip daddr != { ${inner} }` : r.to !== 'any' && `ip daddr ${range(r.to)}`, r.service !== 'any' && `tcp dport { ${PORTS[r.service].slice(4)} }`, `counter packets ${r.hits}`, r.allow ? 'accept' : 'drop'].filter(Boolean).join(' '));
-  return [`table inet vpn_${slug(t.name).replace(/-/g, '_')} {`, '  set blocked {', '    type ipv4_addr', ...elements(banned), '  }', ...shared.flatMap((g) => [`  set ${team(g)} {`, '    type ipv4_addr', ...elements(clients(t).filter((d) => d.ip && groupOf(t, d) === g).map((d) => d.ip!)), '  }']), ...bridged.flatMap((g) => [`  set ${set(g)} {`, '    type ipv4_addr', ...elements(t.machines.filter((m) => m.gateway === g.id).map((m) => m.ip)), '  }']), '  chain forward {', '    type filter hook forward priority filter; policy drop;', '    ip saddr @blocked drop', '    ip daddr @blocked drop', '    ct state established,related accept', ...lines, '  }', '}'].join('\n');
+  return [`table inet vpn_${slug(t.name).replace(/-/g, '_')} {`, '  set blocked {', '    type ipv4_addr', '    flags timeout', ...elements(banned), '  }', ...shared.flatMap((g) => [`  set ${team(g)} {`, '    type ipv4_addr', ...elements(clients(t).filter((d) => d.ip && groupOf(t, d) === g).map((d) => d.ip!)), '  }']), ...bridged.flatMap((g) => [`  set ${set(g)} {`, '    type ipv4_addr', ...elements(t.machines.filter((m) => m.gateway === g.id).map((m) => m.ip)), '  }']), ...(bridged.length > 1 ? ['  # br_netfilter is on, so what goes from one bridged site to another passes here too'] : []), '  chain forward {', '    type filter hook forward priority filter; policy drop;', '    ip saddr @blocked drop', '    ip daddr @blocked drop', '    ct state established,related accept', ...lines, '  }', '  chain out {', '    type nat hook postrouting priority srcnat;', `    ip saddr ${t.block} ip daddr != { ${inner} } masquerade`, '  }', '}'].join('\n');
 }
 
-/* Websites. The filter answers in the DNS: a closed name leads nowhere. */
+/* Websites. The filter answers in the DNS: a closed name leads nowhere. Whoever asks another DNS server gets past it; the texts say so. */
 /** A few made-up sites, so there is something to open and to close. */
 export const SITES: Record<string, Category | null> = { 'news.example': null, 'maps.example': null, 'mail.example': null, 'updates.example': null, 'friends.example': 'social', 'video.example': 'streaming', 'banner-ads.example': 'ads', 'lucky-casino.example': 'gambling', 'free-codec.example': 'malware', 'your-bank-login.example': 'phishing', 'over-18.example': 'adult' };
 const under = (name: string, domain: string) => name === domain || name.endsWith(`.${domain}`);
@@ -310,7 +330,7 @@ export const checkSite = (t: Tenant, list: 'allow' | 'deny', name: string): Wron
 
 /* Out and kept out */
 const forget = (list: Ban[], ref: string) => list.filter((b) => b.ref !== ref);
-/** Closes a tunnel, or drops a machine's lease and open connections. Both come back by themselves within seconds; only a block keeps them out. */
+/** Closes a tunnel; the client dials again. A machine behind a gateway has none, so the firewall drops it for as many seconds. Only a block keeps them out. */
 export const kick = (w: World, tid: string, kind: Ban['kind'], ref: string) => edit(w, tid, (t) => {
   const it = kind === 'device' ? t.devices.find((d) => d.id === ref) : t.machines.find((m) => m.id === ref), back = w.now + BACK_AFTER * 1000;
   if (!it) return t;
@@ -342,26 +362,28 @@ const device = (w: World, tid: string, did: string, kind: Kind, change: (d: Devi
 export const revoke = (w: World, tid: string, did: string) => device(w, tid, did, 'revoked', (d) => ({ ...cut(w, d), revoked: true, ip: null }));
 export const renew = (w: World, tid: string, did: string) => device(w, tid, did, 'renewed', (d) => ({ ...d, serial: serial(w.seq + 7), until: w.now + 365 * DAY, revoked: false }));
 export const topUp = (w: World, tid: string, did: string) => device(w, tid, did, 'topup', (d) => ({ ...d, used: 0, session: d.session && { ...d.session, slow: false } }));
+/** The name in it leads to the nearest server that is up; a bridged gateway asks for the server its bridge is on. */
 export function profile(t: Tenant, d: Device): string {
-  const all = t.servers.filter((g) => g.state !== 'down');
-  return ['client', d.behind?.mode === 'bridged' ? 'dev tap' : 'dev tun', ...all.map((g) => `remote ${slug(g.name)}.${domainOf(t)} ${g.port} ${g.proto}`), 'remote-cert-tls server', 'data-ciphers AES-256-GCM:CHACHA20-POLY1305', 'auth-nocache', ...(t.settings.mfa && !d.behind ? ['auth-user-pass', 'static-challenge "Code" 0'] : []), `# ${d.name}, ${d.serial}`, '<cert>…</cert>', '<key>…</key>', '<tls-crypt>…</tls-crypt>'].join('\n');
+  const b = d.behind, wire = b?.mode === 'bridged' ? wires(t).findIndex((s) => s.id === b.subnet) : -1, code = t.settings.mfa && !b;
+  const remotes = wire >= 0 ? [`remote ${slug(wires(t)[wire].name)}.vpn.${domainOf(t)} ${bridgePort(wire)} udp`] : [...new Set(t.servers.filter((g) => g.state !== 'down').map((g) => `remote vpn.${domainOf(t)} ${g.port} ${g.proto}`))];
+  return ['client', wire >= 0 ? 'dev tap' : 'dev tun', ...remotes, 'connect-timeout 5', 'resolv-retry infinite', 'nobind', 'persist-tun', 'remote-cert-tls server', 'tls-version-min 1.3', 'data-ciphers AES-256-GCM:CHACHA20-POLY1305', `tun-mtu ${t.settings.mtu}`, ...(code ? ['auth-user-pass', 'auth-nocache', 'static-challenge "Code" 0'] : ['auth-retry nointeract']), `# ${d.name}, ${d.serial}`, '<ca>…</ca>', '<cert>…</cert>', '<key>…</key>', '<tls-crypt>…</tls-crypt>'].join('\n');
 }
 
 /** The ranges a client hears about: the LANs and groups its rules open. */
 export const routes = (t: Tenant, d: Device): string[] => { const from = sourceOf(t, d); return [...new Set(targets(t).filter((x) => x !== 'internet' && x !== `gateway:${d.id}` && reaches(t, from, x).length).map((x) => { const [kind, one] = x.split(':'), b = gateways(t).find((g) => g.id === one)?.behind; return kind === 'gateway' && b?.mode === 'routed' ? b.seen : t.subnets.find((s) => s.id === (b?.mode === 'bridged' ? b.subnet : t.groups.find((p) => p.id === one)?.subnet))!.cidr; }))]; };
 /** A client knocks from a city, a person's device or a gateway. Everything is decided here, one question after the other; the first no ends it. */
 export function connect(w: World, tid: string, did: string, city: City): World {
-  const t = tenant(w, tid), d = t.devices.find((x) => x.id === did)!, u = userOf(t, d), g = groupOf(t, d), s = t.subnets.find((x) => x.id === g.subnet)!, steps: Found[] = [], out = banOf(t, did);
+  const t = tenant(w, tid), d = t.devices.find((x) => x.id === did)!, u = userOf(t, d), g = groupOf(t, d), s = homeOf(t, d), steps: Found[] = [], out = banOf(t, did);
   const add = (step: Step, mark: Found['mark'], why: string, rest: Partial<Found> = {}) => { steps.push({ step, mark, why, ...rest }); return mark !== 'no'; };
-  const slow = d.used >= g.quota, server = nearest({ ...t, devices: t.devices.filter((x) => x !== d) }, city), address = d.ip ?? freeIn(t, s, hash(d.id + d.name));
+  const slow = d.used >= g.quota, server = serverFor(t, d, city), address = d.ip ?? freeIn(t, s, hash(d.id + d.name));
   const last = d.session ? { city: d.session.city, at: w.now } : d.last, km = last ? kilometres(last.city, city) : 0, hours = last ? (w.now - last.at) / 3600e3 : 0;
   const ask = !t.on ? 'suspended' : d.revoked ? 'revoked' : d.until <= w.now ? 'expired' : u && !u.on ? 'off' : out ? (out.until ? 'out' : 'banned') : null, b = d.behind;
-  const good = (ask ? add('ask', 'no', ask, { n: Math.ceil(((out?.until ?? 0) - w.now) / 60e3) }) : add('ask', 'ok', b ? 'gateway' : 'yes', { a: g.name }))
+  const good = (server ? add('server', 'ok', 'near', { a: server.name, n: kilometres(server.city, city) }) : add('server', 'no', 'none'))
+    && (ask ? add('ask', 'no', ask, { n: Math.ceil(((out?.until ?? 0) - w.now) / 60e3) }) : add('ask', 'ok', b ? 'gateway' : 'yes', { a: g.name }))
     && (slow ? add('quota', 'warn', 'empty', { n: SLOW }) : add('quota', 'ok', 'left', { n: g.quota - d.used }))
-    && (server ? add('server', 'ok', 'near', { a: server.name, n: kilometres(server.city, city) }) : add('server', 'no', 'none'))
+    && (!t.settings.travel ? add('place', 'ok', 'unwatched') : !last ? add('place', 'ok', 'first') : km < NEAR ? add('place', 'ok', 'near') : km / hours > FASTEST ? add('place', 'no', d.session ? 'twice' : 'travel', { n: km, a: String(Math.round(hours * 60)), city: last.city }) : add('place', 'ok', 'possible', { n: km }))
     && (address ? add('address', 'ok', d.ip ? 'same' : 'fresh', { a: address }) : add('address', 'no', 'full', { a: s.name }))
-    && (!b ? add('routes', 'ok', 'routes', { a: routes(t, d).join(', ') }) : b.mode === 'bridged' ? add('routes', 'ok', 'bridged', { a: t.subnets.find((x) => x.id === b.subnet)?.name }) : b.lan === b.seen ? add('routes', 'ok', 'lan', { a: b.lan }) : add('routes', 'ok', 'standIn', { a: `${b.lan} → ${b.seen}` }))
-    && (!t.settings.travel ? add('place', 'ok', 'unwatched') : !last ? add('place', 'ok', 'first') : km < NEAR ? add('place', 'ok', 'near') : km / hours > FASTEST ? add('place', 'no', d.session ? 'twice' : 'travel', { n: km, a: String(Math.round(hours * 60)), city: last.city }) : add('place', 'ok', 'possible', { n: km }));
+    && (!b ? add('routes', 'ok', 'routes', { a: routes(t, d).join(', ') }) : b.mode === 'bridged' ? add('routes', 'ok', 'bridged', { a: t.subnets.find((x) => x.id === b.subnet)?.name }) : b.lan === b.seen ? add('routes', 'ok', 'lan', { a: b.lan }) : add('routes', 'ok', 'standIn', { a: `${b.lan} → ${b.seen}` }));
   const far = ['travel', 'twice'].includes(steps.at(-1)!.why), decision: Decision = { id: `${w.now}-${w.seq}`, at: w.now, device: did, city, steps, end: !good ? 'out' : slow ? 'slow' : 'in' };
   return edit(w, tid, (x) => {
     let next: Tenant = { ...x, decisions: [decision, ...x.decisions].slice(0, 40), devices: swap(x.devices, did, (y) => (good ? { ...y, ip: address, back: 0, last: { city, at: w.now }, session: { server: server!.id, city, from: publicIp(hash(y.id) + CITY_LIST.indexOf(city)), since: w.now, rx: 0, tx: 0, rate: 1, slow } } : { ...y, back: steps.at(-1)!.why === 'none' ? WAITS : 0, ip: far ? address : y.ip })) };
@@ -391,7 +413,7 @@ export function addTenant(w: World, name: string, plan: Plan, city: City, words:
   const cidr = freeTenant(w, PLANS[plan].prefix);
   if (!cidr) return w;
   const tid = id(w, 't'), t = fresh(tid, name.trim(), plan, cidr), first = write({ from: sure(cidr).from, prefix: 25 });
-  const second = write({ from: sure(cidr).from + 128, prefix: 28 }), made: Tenant = { ...t, subnets: [{ id: 's1', name: words.subnet, cidr: first, mode: 'routed', dhcp: options(first, domainOf(t)) }, { id: 's2', name: words.gateways, cidr: second, mode: 'routed', dhcp: options(second, domainOf(t)) }], groups: [{ id: 'p1', name: words.group, subnet: 's1', quota: 50, full: false }, { id: GATEWAYS, name: words.gateways, subnet: 's2', quota: 1000, full: false }], users: [{ id: 'u1', name: words.owner, group: 'p1', role: 'owner', on: true }], servers: [{ id: 'v1', name: `${slug(name).slice(0, 12)}-1`, city, proto: 'udp', port: 1194, address: publicIp(w.seq + 90), max: 100, state: 'up' }] };
+  const second = write({ from: sure(cidr).from + 128, prefix: 28 }), made: Tenant = { ...t, subnets: [{ id: 's1', name: words.subnet, cidr: first, mode: 'routed', dhcp: options(first, domainOf(t), cidr, 'routed') }, { id: 's2', name: words.gateways, cidr: second, mode: 'routed', dhcp: options(second, domainOf(t), cidr, 'routed') }], groups: [{ id: 'p1', name: words.group, subnet: 's1', quota: 50, full: false }, { id: GATEWAYS, name: words.gateways, subnet: 's2', quota: 1000, full: false }], users: [{ id: 'u1', name: words.owner, group: 'p1', role: 'owner', on: true }], servers: [{ id: 'v1', name: `${slug(name).slice(0, 12)}-1`, city, proto: 'udp', port: 1194, address: publicIp(w.seq + 90), max: 100, state: 'up' }] };
   return { ...w, seq: w.seq + 1, tenants: [...w.tenants, note(w, made, 'tenantAdded', { a: name.trim(), b: cidr })] };
 }
 export const setTenant = (w: World, tid: string, now: boolean) => edit(w, tid, (t) => { const next = note(w, { ...t, on: now, devices: now ? t.devices : t.devices.map((d) => wait(w, d)) }, now ? 'resumed' : 'suspended', { a: t.name }); return now ? again(w, next) : next; });

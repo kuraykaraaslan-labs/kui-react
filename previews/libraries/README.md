@@ -23,6 +23,8 @@ so run `npm ci` there first; `KUIDEPLOYER_ROOT` only gives the version number.
 
 The last page is there only with `KUINATIVE_ROOT`: that demo is an Expo app of its own, built in its repo with `npm run build:preview-bakery`.
 
+What `vpn/` writes (server and client files, answers for a client, nftables) was run once on OpenVPN 2.6.19 and nftables 1.0.9: tunnel, bridge, `iroute`, disconnect, block and the change to another server. Kept simple on purpose: the servers are linked with each other and that link is not shown; places come from the public address, which is rough for phones; a website filter in the DNS does not stop who asks another DNS server, and the page says so.
+
 Address: `?lang=en|tr&back=<address>`. The logic without a screen is in `plan.ts`, `week.ts`, `deploy.ts`, `handbook.ts`, `vpn/net.ts` (addresses), `vpn/world.ts` (the service) and `vpn/record.ts`, with tests.
 `disk.ts` stands in for `node:fs`; diagrams (mermaid) are left out of docs-engine's page because of their size.
 

@@ -14,7 +14,7 @@ import { Choice, Icon, ring } from '../Frame';
 import { block, layout, mask, show, size, sure, write } from './net';
 import { DeviceState, Lan, MachineRows, MachineState, Subject, useOut, type Of } from './subject';
 import { cityOptions, Code, Dialog, Meter, Mono, Panel, Rows, StateBadge, Sure, targetName, Two, useDesk, type Desk, type Question } from './ui';
-import { addGateway, addresses, addServer, addSubnet, checkDhcp, checkDns, checkGateway, checkReservation, checkServer, checkSubnet, connect, domainOf, freeSubnet, gatewayOf, gateways, groupOf, groupsOf, leasesOf, on, plug, presence, pushed, REGIONS, removeGateway, removeServer, removeSubnet, reserve, resolve, roomForDevices, routes, saveDhcp, saveDns, seenAs, sent, serverConf, setServer, tenant, through, unreserve, usage, usersOfSubnet, type City, type Edit, type Mode, type Server, type Subnet, type Talk, type Use } from './world';
+import { addGateway, addresses, addServer, addSubnet, checkDhcp, checkDns, checkGateway, checkReservation, checkServer, checkSubnet, connect, domainOf, freeSubnet, gatewayOf, gateways, groupsOf, homeOf, leasesOf, on, plug, presence, pushed, REGIONS, removeGateway, removeServer, removeSubnet, reserve, resolve, roomForDevices, saveDhcp, saveDns, seenAs, sent, serverConf, setServer, tenant, through, unreserve, usage, usersOfSubnet, type City, type Edit, type Mode, type Server, type Subnet, type Talk, type Use } from './world';
 
 const said = (d: Desk, code?: keyof Desk['w']['wrong']) => (code ? d.w.wrong[code] : undefined);
 
@@ -126,7 +126,7 @@ const LEASES = [600, 3600, 28800, 86400, 604800];
 export function Dhcp({ find }: { /** The subnet to open. */ find?: string }) {
   const d = useDesk(), { w, t, act } = d, [sid, setSid] = useState(find ?? ''), wire = t.subnets.find((x) => x.mode === 'bridged'), s = t.subnets.find((x) => x.id === sid) ?? wire ?? t.subnets[0];
   if (!s) return <p className="text-sm text-text-secondary">{w.nothing}</p>;
-  const one = t.devices.find((x) => x.ip && groupOf(t, x).subnet === s.id);
+  const one = t.devices.find((x) => x.ip && homeOf(t, x).id === s.id);
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
@@ -136,7 +136,7 @@ export function Dhcp({ find }: { /** The subnet to open. */ find?: string }) {
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Panel title={w.grid} text={w.addresses(String(size(sure(s.cidr).prefix)))}><Grid s={s} /></Panel>
-        {s.mode === 'bridged' ? <PlugIn key={`${t.id}${s.id}`} s={s} /> : <Panel title={w.pushedTitle} text={w.pushedText} end={wire && <Button size="xs" variant="ghost" onClick={() => setSid(wire.id)}>{w.toBridged}</Button>}><Code label={w.pushedTitle}>{(one ? [`# ${one.name}`, ...pushed(t, s, one.ip!, routes(t, one))] : pushed(t, s, s.dhcp.from, [])).join('\n')}</Code></Panel>}
+        {s.mode === 'bridged' ? <PlugIn key={`${t.id}${s.id}`} s={s} /> : <Panel title={w.pushedTitle} text={w.pushedText} end={wire && <Button size="xs" variant="ghost" onClick={() => setSid(wire.id)}>{w.toBridged}</Button>}><Code label={w.pushedTitle}>{[...(one ? [`# ${one.name}`] : []), ...pushed(t, s, one)].join('\n')}</Code></Panel>}
         <Options key={`o${t.id}${s.id}${JSON.stringify({ ...s.dhcp, reservations: 0 })}`} s={s} />
         {s.mode === 'bridged' && <Machines s={s} />}
       </div>
@@ -158,13 +158,15 @@ function Options({ s }: { s: Subnet }) {
   const d = useDesk(), { w, t, act } = d, [form, setForm] = useState<Edit & { dnsText: string }>({ ...s.dhcp, dnsText: s.dhcp.dns.join(', ') });
   const next: Edit = { on: s.dhcp.on, from: form.from.trim(), to: form.to.trim(), lease: form.lease, router: form.router.trim(), dns: form.dnsText.split(/[\s,]+/).filter(Boolean), domain: form.domain.trim(), ntp: form.ntp.trim() }, wrong = checkDhcp(s, next), changed = JSON.stringify(next) !== JSON.stringify({ ...next, ...Object.fromEntries(Object.keys(next).map((k) => [k, s.dhcp[k as keyof Edit]])) });
   const text = (key: 'from' | 'to' | 'router' | 'domain' | 'ntp', label: string) => <Input id={`o-${key}`} label={label} dir="ltr" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} error={said(d, wrong[key])} />;
+  // The numbers are DHCP's; with a tunnel the same things are told by OpenVPN.
+  const plain = (label: string) => (s.mode === 'bridged' ? label : label.replace(/ \(\d+\)$/, ''));
   return (
     <Panel title={w.optionsTitle} end={<Button size="sm" disabled={!changed || Object.keys(wrong).length > 0} onClick={() => act((x) => saveDhcp(x, t.id, s.id, next), w.saved)}>{w.save}</Button>}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {text('from', w.first)}{text('to', w.last)}{text('router', w.router)}
+        {text('from', w.first)}{text('to', w.last)}{s.mode === 'bridged' && text('router', w.router)}
         {s.mode === 'bridged' && <Select id="o-lease" label={w.lease} value={String(form.lease)} options={LEASES.map((v) => ({ value: String(v), label: w.leases[v] }))} onChange={(e) => setForm({ ...form, lease: Number(e.target.value) })} />}
-        <Input id="o-dns" label={w.dnsServers} dir="ltr" value={form.dnsText} onChange={(e) => setForm({ ...form, dnsText: e.target.value })} error={said(d, wrong.dns)} />
-        {text('domain', w.domain)}{s.mode === 'bridged' && text('ntp', w.ntp)}
+        <Input id="o-dns" label={plain(w.dnsServers)} dir="ltr" value={form.dnsText} onChange={(e) => setForm({ ...form, dnsText: e.target.value })} error={said(d, wrong.dns)} />
+        {text('domain', plain(w.domain))}{s.mode === 'bridged' && text('ntp', w.ntp)}
       </div>
     </Panel>
   );
@@ -211,7 +213,7 @@ function PlugIn({ s }: { s: Subnet }) {
         <div className="mt-4 space-y-3" aria-live="polite">
           <ol dir="ltr" className="space-y-1.5">{talk.lines.map((l, i) => <li key={`${talk.mac}${i}`} style={{ animationDelay: `${i * 220}ms` }} className={cn('kui-arrive flex', l.from === 'server' && 'justify-end')}><span className={cn('rounded-lg px-3 py-1.5 font-mono text-xs', l.from === 'server' ? 'bg-primary text-primary-fg' : l.type === 'DECLINE' ? 'bg-error-subtle text-error-fg' : 'bg-surface-overlay')}><strong>{l.type}</strong> {l.text}</span></li>)}</ol>
           <p className={cn('text-sm font-medium', talk.end === 'given' ? 'text-success-fg' : 'text-error-fg')}>{w.plugged[talk.end](talk.ip ?? '')}</p>
-          {talk.end === 'given' && <div><p className="mb-1.5 text-xs text-text-secondary">{w.sentAlong}</p><dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">{sent(t, s).map(([n, v]) => <div key={n} className="contents"><dt className="text-text-secondary">{w.option[n]} <span className="tabular-nums">({n})</span></dt><dd><Mono className="break-words">{v}</Mono></dd></div>)}</dl></div>}
+          {talk.end === 'given' && <div><p className="mb-1.5 text-xs text-text-secondary">{w.sentAlong}</p><dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">{sent(s).map(([n, v]) => <div key={n} className="contents"><dt className="text-text-secondary">{w.option[n]} <span className="tabular-nums">({n})</span></dt><dd><Mono className="break-words">{v}</Mono></dd></div>)}</dl></div>}
         </div>
       )}
     </Panel>

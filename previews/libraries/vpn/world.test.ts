@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { block, layout, mac, mask, nextFree, sure, write } from './net';
 import { archive, check, type Trick } from './record';
 import { start, type Names } from './start';
-import { addDevice, addGateway, addGroup, addresses, addRule, addServer, addSubnet, addTenant, addUser, ban, banOf, checkDhcp, checkGateway, checkReservation, checkSite, checkSubnet, clients, connect, freeSubnet, gateways, kick, leasesOf, mayOpen, mayReach, moveRule, nft, online, on, plug, presence, present, pushed, regroup, removeGateway, removeSubnet, resolve, revoke, routes, saveDhcp, saveFilter, seenIp, setServer, setTenant, setUser, tenant, through, tick, translation, unban, usage, type City, type World } from './world';
+import { addDevice, addGateway, addGroup, addresses, addRule, addServer, addSubnet, addTenant, addUser, ban, banOf, checkDhcp, checkGateway, checkReservation, checkServer, checkSite, checkSubnet, clients, connect, freeSubnet, gateways, homeOf, kick, leasesOf, mayOpen, mayReach, moveRule, nft, online, on, plug, presence, present, profile, pushed, regroup, removeGateway, removeSubnet, resolve, revoke, routes, saveDhcp, saveFilter, seenIp, serverConf, setServer, setTenant, setUser, tenant, through, tick, translation, unban, usage, type City, type World } from './world';
 
 const names = new Proxy({}, { get: (_, k) => String(k) }) as Names;
 const NOW = Date.UTC(2026, 0, 5, 9);
@@ -50,7 +50,8 @@ describe('subnets and DHCP', () => {
     expect(checkSubnet(t, 'x', '100.64.0.64/26').cidr).toBe('overlap'); expect(checkSubnet(t, 'x', '10.9.0.0/24').cidr).toBe('outside'); expect(checkSubnet(t, 'x', '100.64.3.0/30').cidr).toBe('small'); expect(checkSubnet(t, 'x', '100.64.3.1/24').cidr).toBe('block'); expect(checkSubnet(t, 'OFFICE', '100.64.3.0/24').name).toBe('used');
     expect(freeSubnet(t, 25)).toBe('100.64.0.128/25'); expect(freeSubnet(t, 24)).toBe('100.64.3.0/24');
     const w = addSubnet(open(), K, 'New', '100.64.3.0/24'), s = tenant(w, K).subnets.at(-1)!;
-    expect(s.dhcp).toMatchObject({ router: '100.64.3.1', from: '100.64.3.10', to: '100.64.3.254', dns: ['100.64.3.1'], domain: 'kestrel.example' });
+    expect(s.dhcp).toMatchObject({ router: '100.64.0.1', from: '100.64.3.10', to: '100.64.3.254', dns: ['100.64.0.1'], domain: 'kestrel.example' });
+    expect(tenant(addSubnet(open(), K, 'Wire', '100.64.4.0/26', 'bridged'), K).subnets.at(-1)!.dhcp).toMatchObject({ router: '100.64.4.1', dns: ['100.64.4.1'] });
   });
   it('keeps a subnet a group or a gateway still uses', () => { let w = open(); for (const s of ['s1', 's3', 's5']) expect(tenant(removeSubnet(w, K, s), K).subnets).toHaveLength(5); w = removeGateway(w, K, gate(w, 'yard').id); expect(tenant(removeSubnet(w, K, 's3'), K).subnets).toHaveLength(4); });
   it('gives the reserved address to its machine, the same one to a known machine, and none twice', () => {
@@ -80,13 +81,13 @@ describe('subnets and DHCP', () => {
 });
 
 describe('servers', () => {
-  it('moves everyone to the nearest other one, cuts off who finds none, and has them back when one is up', () => {
+  it('closes the tunnels of one that goes down, has the clients dial the nearest other one, cuts off who finds none, and has them back when one is up', () => {
     let w = open(); const before = online(tenant(w, K)).length;
     expect(on(tenant(w, K), 'v3')).toBeGreaterThan(0);
-    w = setServer(w, K, 'v3', 'down'); expect(on(tenant(w, K), 'v3')).toBe(0); expect(online(tenant(w, K))).toHaveLength(before);
+    w = setServer(w, K, 'v3', 'down'); expect(on(tenant(w, K), 'v3')).toBe(0); expect(online(tenant(w, K)).length).toBeLessThan(before); w = run(w, 8); expect(online(tenant(w, K))).toHaveLength(before);
     w = setServer(w, K, 'v2', 'draining'); expect(on(tenant(w, K), 'v2')).toBeGreaterThan(0);
     w = connect(w, K, of(w, 'truck-21').id, 'vienna'); expect(of(w, 'truck-21').session?.server).toBe('v1');
-    w = setServer(setServer(w, K, 'v2', 'down'), K, 'v1', 'down'); expect(online(tenant(w, K))).toHaveLength(0); expect(present(tenant(w, K))).toHaveLength(0); expect(tenant(w, K).alerts.some((a) => a.kind === 'dropped')).toBe(true);
+    w = setServer(run(setServer(w, K, 'v2', 'down'), 8), K, 'v1', 'down'); expect(online(tenant(w, K))).toHaveLength(0); expect(present(tenant(w, K))).toHaveLength(0); expect(tenant(w, K).alerts.some((a) => a.kind === 'dropped')).toBe(true);
     w = connect(w, K, of(w, 'ada-laptop').id, 'vienna'); expect(last(w).steps.at(-1)).toMatchObject({ step: 'server', mark: 'no' });
     w = run(w, 20); expect(online(tenant(w, K))).toHaveLength(0);
     w = run(setServer(w, K, 'v1', 'up'), 8); expect(online(tenant(w, K))).toHaveLength(before + 1);
@@ -99,7 +100,7 @@ describe('gateways', () => {
   it('is a client like any other: certificate, tunnel address, server, and a place at the door', () => {
     let w = open(); const g = gate(w, 'warehouse');
     expect(g.ip).toMatch(/^100\.64\.2\.(6|7)\d$/); expect(g.serial).toMatch(/^([0-9A-F]{2}:){3}/); expect(g.session?.server).toBe('v2');
-    w = connect(revoke(w, K, g.id), K, g.id, 'prague'); expect(last(w)).toMatchObject({ end: 'out', steps: [{ why: 'revoked' }] });
+    w = connect(revoke(w, K, g.id), K, g.id, 'prague'); expect(last(w)).toMatchObject({ end: 'out', steps: [{ step: 'server' }, { why: 'revoked' }] });
   });
   it('brings what stands behind it, and takes it away when its tunnel closes', () => {
     let w = open(); const g = gate(w, 'yard'), there = (x: World) => tenant(x, K).machines.filter((m) => m.gateway === g.id).map((m) => presence(tenant(x, K), m));
@@ -119,21 +120,31 @@ describe('gateways', () => {
   });
   it('checks a new one', () => { const t = tenant(open(), K); expect(checkGateway(t, lan('Depot', '192.168.1.5/24'))).toEqual({ name: 'used', lan: 'block' }); expect(checkGateway(t, { ...lan('New', ''), mode: 'bridged', subnet: 's1' })).toEqual({ subnet: 'none' }); expect(checkGateway(t, { ...lan('New', ''), mode: 'bridged', subnet: 's3' })).toEqual({}); });
   it('fills a new LAN with what it hears', () => { let w = addGateway(open(), K, lan('Own', '192.168.7.0/29')); const g = gate(w, 'Own'); w = run(connect(w, K, g.id, 'oslo'), 60); const got = tenant(w, K).machines.filter((m) => m.gateway === g.id); expect(got).toHaveLength(3); expect(got.every((m) => /^192\.168\.7\.[1-6]$/.test(m.ip))).toBe(true); });
-  it('tells a client its address with the tunnel, not by DHCP', () => { const t = tenant(open(), K); const of1 = (name: string) => { const d = t.devices.find((x) => x.name === name)!; return pushed(t, t.subnets[0], d.ip!, routes(t, d)).filter((l) => l.includes('route')); };
-    expect(of1('ada-laptop')).toEqual(['push "route 10.10.0.0 255.255.252.0"', 'push "route 192.168.1.0 255.255.255.0"', 'push "route 100.127.0.0 255.255.255.0"']); expect(of1('sam-tablet')).toEqual(['push "route 192.168.1.0 255.255.255.0"']); });
+  it('tells a client its address with the tunnel, not by DHCP', () => { const t = tenant(open(), K); const of1 = (name: string) => { const d = t.devices.find((x) => x.name === name)!; return pushed(t, homeOf(t, d), d).filter((l) => /route|gateway/.test(l)); };
+    expect(of1('ada-laptop')).toEqual(['push "route 10.10.0.0 255.255.252.0"', 'push "route 192.168.1.0 255.255.255.0"', 'push "route 100.127.0.0 255.255.255.0"']); expect(of1('sam-tablet')).toEqual(['push "route 192.168.1.0 255.255.255.0"']); expect(of1('truck-07')[0]).toBe('push "redirect-gateway def1"');
+    expect(of1('depot')).toContain('iroute 100.127.0.0 255.255.255.0'); expect(pushed(t, t.subnets[2], gate(open(), 'yard'))).toEqual([expect.stringMatching(/^ifconfig-push 100\.64\.2\.\d+ 255\.255\.255\.192$/)]); });
+  it('has the gateways of one bridged subnet meet on one server', () => {
+    let w = addGateway(open(), K, { name: 'Far yard', mode: 'bridged', lan: '', subnet: 's3' }); const far = gate(w, 'Far yard').id;
+    w = connect(w, K, far, 'lisbon'); expect(gate(w, 'Far yard').session?.server).toBe(gate(w, 'yard').session!.server); expect(gate(w, 'Far yard').ip).toMatch(/^100\.64\.2\.([1-5]?\d|6[0-2])$/);
+    w = run(setServer(w, K, 'v2', 'down'), 9); expect(gate(w, 'Far yard').session!.server).toBe(gate(w, 'yard').session!.server);
+  });
+  it('runs a process for the tunnels and another for each bridge, and asks for the code again only after hours', () => {
+    const t = tenant(open(), K), conf = serverConf(t, t.servers[0]); expect(conf.match(/^dev .*/gm)).toEqual(['dev tun0', 'dev tap0']); expect(conf).toContain('auth-gen-token 43200 3600 external-auth'); expect(checkServer(t, 'x', 1195).port).toBe('portUsed');
+    expect(profile(t, gate(open(), 'yard'))).toContain('dev tap\nremote machines.vpn.kestrel.example 1195 udp'); expect(profile(t, of(open(), 'ada-laptop'))).toContain('remote vpn.kestrel.example 1194 udp\nremote vpn.kestrel.example 443 tcp\n'); expect(profile(t, gate(open(), 'depot'))).not.toContain('auth-user-pass');
+  });
 });
 
 describe('out and kept out', () => {
   it('lets a kicked client dial again by itself, on the same address', () => { let w = open(); const d = of(w, 'ada-laptop'); w = kick(w, K, 'device', d.id); expect(of(w, 'ada-laptop').session).toBeNull(); w = run(w, 8); expect(of(w, 'ada-laptop')).toMatchObject({ ip: d.ip, back: 0 }); expect(of(w, 'ada-laptop').session).not.toBeNull(); });
   it('keeps a blocked client out until the time is over or somebody lets it in', () => {
     let w = open(); const d = of(w, 'ada-laptop').id;
-    w = run(ban(w, K, 'device', d, 1), 50); expect(of(w, 'ada-laptop').session).toBeNull(); w = connect(w, K, d, 'vienna'); expect(last(w).steps).toMatchObject([{ why: 'out' }]); w = run(w, 12); expect(of(w, 'ada-laptop').session).not.toBeNull();
-    w = run(ban(w, K, 'device', d, null), 300); expect(of(w, 'ada-laptop').session).toBeNull(); expect(last(connect(w, K, d, 'vienna')).steps).toMatchObject([{ why: 'banned' }]);
+    w = run(ban(w, K, 'device', d, 1), 50); expect(of(w, 'ada-laptop').session).toBeNull(); w = connect(w, K, d, 'vienna'); expect(last(w).steps.at(-1)).toMatchObject({ why: 'out', mark: 'no' }); w = run(w, 12); expect(of(w, 'ada-laptop').session).not.toBeNull();
+    w = run(ban(w, K, 'device', d, null), 300); expect(of(w, 'ada-laptop').session).toBeNull(); expect(last(connect(w, K, d, 'vienna')).steps.at(-1)).toMatchObject({ why: 'banned' });
     w = run(unban(w, K, d), 8); expect(of(w, 'ada-laptop').session).not.toBeNull();
   });
   it('kicks and blocks one machine behind a gateway and leaves the others', () => {
     let w = open(); const m = machine(w, 'scanner 1').id, state = () => presence(tenant(w, K), tenant(w, K).machines.find((x) => x.id === m)!), others = present(tenant(w, K)).length - 1;
-    w = kick(w, K, 'machine', m); expect(state()).toBe('back'); w = run(w, 7); expect(state()).toBe('on');
+    w = kick(w, K, 'machine', m); expect(state()).toBe('back'); expect(nft(tenant(w, K))).toContain(`${tenant(w, K).machines.find((x) => x.id === m)!.ip} timeout 6s`); w = run(w, 7); expect(state()).toBe('on');
     w = ban(w, K, 'machine', m, null); const from = Number(tenant(w, K).flows[0].id); w = run(w, 200); expect(state()).toBe('banned'); expect(present(tenant(w, K))).toHaveLength(others);
     const mine = tenant(w, K).flows.filter((f) => f.ref === m && Number(f.id) > from); expect(mine.length).toBeGreaterThan(0); expect(mine.every((f) => !f.allow && f.why === 'ban')).toBe(true);
     expect(nft(tenant(w, K))).toContain(tenant(w, K).machines.find((x) => x.id === m)!.ip); expect(plug(w, K, gate(w, 'yard').id, m, 'x').talk.end).toBe('banned');
@@ -186,12 +197,12 @@ describe('the door', () => {
   it('turns away a trip nobody can make, closes the other tunnel too, and opens again later', () => {
     let w = open(); const d = of(w, 'ada-laptop').id;
     w = connect(w, K, d, 'singapore'); expect(last(w).steps.at(-1)).toMatchObject({ why: 'twice', mark: 'no', city: 'vienna' }); expect(of(w, 'ada-laptop').session).toBeNull();
-    w = connect(w, K, d, 'vienna'); expect(last(w).steps).toMatchObject([{ why: 'out' }]);
+    w = connect(w, K, d, 'vienna'); expect(last(w).steps.at(-1)).toMatchObject({ why: 'out', mark: 'no' });
     w = run(w, 301); expect(last(w)).toMatchObject({ end: 'in', city: 'vienna' }); expect(of(w, 'ada-laptop').session).not.toBeNull();
   });
-  it('knows the speed of the way since last time', () => { const w = open(), go = (city: City) => last(connect(w, K, of(w, 'mira-laptop').id, city)).steps.at(-1); expect(go('singapore')).toMatchObject({ mark: 'ok', why: 'possible' }); const t = kick(w, K, 'device', of(w, 'ada-laptop').id); expect(last(connect(t, K, of(t, 'ada-laptop').id, 'lisbon')).steps.at(-1)).toMatchObject({ why: 'travel', mark: 'no' }); });
+  it('knows the speed of the way since last time', () => { const w = open(), go = (city: City) => last(connect(w, K, of(w, 'mira-laptop').id, city)).steps.find((s) => s.step === 'place'); expect(go('singapore')).toMatchObject({ mark: 'ok', why: 'possible' }); const t = kick(w, K, 'device', of(w, 'ada-laptop').id); expect(last(connect(t, K, of(t, 'ada-laptop').id, 'lisbon')).steps.at(-1)).toMatchObject({ why: 'travel', mark: 'no' }); });
   it('is shut for a revoked device, a person switched off and a suspended company', () => {
-    const w = open(), d = of(w, 'ada-laptop'), why = (x: World) => last(connect(x, K, d.id, 'vienna')).steps[0].why;
+    const w = open(), d = of(w, 'ada-laptop'), why = (x: World) => last(connect(x, K, d.id, 'vienna')).steps.at(-1)!.why;
     expect(why(revoke(w, K, d.id))).toBe('revoked'); expect(why(setUser(w, K, d.user!, false))).toBe('off');
     const shut = setTenant(w, K, false); expect(why(shut)).toBe('suspended'); expect(online(tenant(shut, K))).toHaveLength(0); expect(online(tenant(shut, 'alder'))).toHaveLength(5); expect(online(tenant(run(setTenant(shut, K, true), 8), K))).toHaveLength(12);
   });

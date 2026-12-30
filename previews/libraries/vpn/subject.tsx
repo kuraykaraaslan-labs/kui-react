@@ -33,7 +33,7 @@ export function useOut() {
   const buttons = (x: Of, name: string, wide = false): ReactNode => {
     const out = banOf(t, x.id), it = find(t, x), here = it && ('os' in it ? !!it.session : presence(t, it) === 'on'), size = wide ? 'sm' : 'xs', look = wide ? 'outline' : 'ghost';
     const press = (label: string, icon: IconDefinition, go: () => void) => <Button key={label} size={size} variant={look} iconOnly={!wide} aria-label={wide ? undefined : `${label}: ${name}`} title={wide ? undefined : label} onClick={(e) => { e.stopPropagation(); go(); }}><Icon icon={icon} className={wide ? undefined : 'h-3 w-3'} />{wide && <> {label}</>}</Button>;
-    return <>{here && press(w.kick, faXmark, () => act((v) => kick(v, t.id, x.kind, x.id), w.kicked))}{out ? press(w.unblock, faDoorOpen, () => act((v) => unban(v, t.id, x.id))) : press(w.block1, faBan, () => { setSpan(60); setOf(x); })}</>;
+    return <>{here && press(w.kick, faXmark, () => act((v) => kick(v, t.id, x.kind, x.id), x.kind === 'machine' ? w.kickedMachine : w.kicked))}{out ? press(w.unblock, faDoorOpen, () => act((v) => unban(v, t.id, x.id))) : press(w.block1, faBan, () => { setSpan(60); setOf(x); })}</>;
   };
   const ui = (
     <Dialog title={it ? w.blockTitle(it.name) : ''} open={!!it} close={() => setOf(null)} label={w.block1} send={() => { if (of) act((v) => ban(v, t.id, of.kind, of.id, span || null)); setOf(null); }}>
