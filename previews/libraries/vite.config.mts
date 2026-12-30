@@ -46,6 +46,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     license: { fileName: 'THIRD-PARTY' },
     modulePreload: { polyfill: false },
-    rolldownOptions: { input: Object.fromEntries([...Object.keys(libraries), 'docs', 'deployer', ...(native ? ['native'] : [])].map((n) => [n, resolve(import.meta.dirname, `${n}.html`)])) },
+    rolldownOptions: { input: Object.fromEntries([...Object.keys(libraries), 'docs', 'deployer', 'vpn', ...(native ? ['native'] : [])].map((n) => [n, resolve(import.meta.dirname, `${n}.html`)])) },
   },
 });

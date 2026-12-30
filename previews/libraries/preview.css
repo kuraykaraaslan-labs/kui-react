@@ -113,3 +113,9 @@ body { margin: 0; background: var(--surface-base); color: var(--text-primary); f
 
 /* The log on a phone: the words of a line matter more there than its number and time. */
 @media (max-width: 40rem) { [role="option"][data-severity] > :is(time, span[aria-hidden]) { display: none; } }
+
+/* The dashes of an open tunnel move towards the server; they stand still for whoever asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .kui-flow { animation: kui-flow 5.4s linear infinite; }
+  @keyframes kui-flow { to { stroke-dashoffset: -126; } }
+}
