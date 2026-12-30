@@ -32,6 +32,7 @@ function SeatMap({
   onSeatToggle,
   maxSelectable,
   showStage = true,
+  renderStanding,
   className,
   mapShapes,
   mapViewBox = '0 0 800 560',
@@ -76,14 +77,14 @@ function SeatMap({
 
         {activeNode ? (
           <div className="p-4">
-            <SectionView
+            {activeNode.standing && renderStanding ? renderStanding(activeNode) : <SectionView
               node={activeNode}
               selectedIds={selectedIds}
               onToggle={onSeatToggle}
               maxReached={maxReached}
               gridAngle={gridAngle}
               summary={false}
-            />
+            />}
           </div>
         ) : (
           <VenueMapView
@@ -162,12 +163,12 @@ function SeatMap({
       )}
 
       <div className="p-4 space-y-4">
-        <SectionView
+        {activeSection.standing && renderStanding ? renderStanding(activeSection) : <SectionView
           node={activeSection}
           selectedIds={selectedIds}
           onToggle={onSeatToggle}
           maxReached={maxReached}
-        />
+        />}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
           <Legend />
           <p className="text-sm font-semibold text-text-primary">

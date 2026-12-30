@@ -3,13 +3,15 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
-  faAlignLeft, faArrowDown, faArrowLeft, faArrowUp, faBullhorn, faChartSimple, faCheck, faCircleQuestion, faClock, faCopy, faDesktop, faEnvelope, faExpand, faEye, faGripVertical,
+  faAlignLeft, faArrowDown, faArrowLeft, faArrowUp, faBullhorn, faChartSimple, faCheck, faChevronDown, faCircleQuestion, faClock, faCopy, faDesktop, faEnvelope, faExpand, faEye, faGripVertical,
   faImage, faListOl, faMobileScreen, faPen, faQuoteLeft, faRotateLeft, faRotateRight, faTableCellsLarge, faTabletScreenButton, faTags, faTrash, faWindowMaximize,
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/libs/utils/cn';
 import { SchemaForm, type SchemaFieldOverrideProps } from '@/modules/app/SchemaForm';
 import { AppTopBar } from '@/modules/app/AppTopBar';
+import { Badge } from '@/modules/ui/Badge';
 import { Button } from '@/modules/ui/Button';
+import { DropdownMenu } from '@/modules/ui/DropdownMenu';
 import { TabGroup, type Tab } from '@/modules/ui/TabGroup';
 import { Canvas, type CanvasHandle } from './Canvas';
 import { fas } from './kit-icons';
@@ -46,6 +48,8 @@ function PictureField({ id, field, value, onChange }: SchemaFieldOverrideProps) 
     </div>
   );
 }
+/** A field that looks like text until it is touched. */
+const quiet = `rounded-md border border-transparent bg-transparent px-1.5 py-1 hover:border-border focus:border-border-focus ${ring}`;
 const FIELDS = { icon: IconField, img: PictureField };
 
 function useWide() {
@@ -90,10 +94,16 @@ function Tools({ lang, name, tools, at, last, full, className, onAct }: { lang: 
   return tools.map((tool) => <button key={tool} type="button" disabled={(tool === 'up' && at === 0) || (tool === 'down' && at === last) || (tool === 'copy' && full)} aria-label={w.of(name, w[tool])} title={w[tool]} onClick={() => onAct(tool)} className={className}><Icon icon={TOOL_ICON[tool]} className="h-3 w-3" /></button>);
 }
 
+const file = (name: string, slug: string, e: Editor) => JSON.stringify([name, slug, write(e.page)]);
+
 export function App({ lang, start: first = 'solidarity', look = 'build', back }: { lang: Lang; /** The sample page it opens with. */ start?: Start; /** The first view; the page can ask for another with the window event `kui:look`. */ look?: Look; back?: string }) {
   const w = W[lang];
   const wide = useWide();
   const [editor, setEditor] = useState<Editor>(() => { const e = open(STARTS[lang][first]); return look === 'edit' ? choose(e, 'b1') : e; });
+  // The site's pages, each with its name, its address, what was last saved of it and whether visitors see it.
+  const [at, setAt] = useState<Start>(first);
+  const [files, setFiles] = useState(() => Object.fromEntries((Object.keys(w.starts) as Start[]).map((s) => [s, { name: w.starts[s], slug: w.slugs[s], live: s !== 'empty', saved: file(w.starts[s], w.slugs[s], open(STARTS[lang][s])) }])) as Record<Start, { name: string; slug: string; live: boolean; saved: string }>);
+  const [drawers, setDrawers] = useState<Partial<Record<Start, Editor>>>({});
   const [device, setDevice] = useState<Device>(look === 'phone' || !wide ? 'phone' : 'desktop');
   const [panel, setPanel] = useState<Panel>(look === 'data' ? 'data' : look === 'edit' ? 'edit' : 'blocks');
   const [editing, setEditing] = useState(look !== 'preview');
@@ -123,6 +133,10 @@ export function App({ lang, start: first = 'solidarity', look = 'build', back }:
   const type = useCallback((change: (e: Editor) => Editor) => { now.current.editor = change(now.current.editor); setEditor(now.current.editor); }, []);
   const place = useCallback((what: What, at?: number) => apply((e) => ('type' in what ? add(e, what.type, w.kinds, at) : at === undefined ? e : move(e, what.id, at)), 'type' in what ? 'added' : 'moved'), [apply, w]);
   const take = useCallback((id: string) => apply((e) => remove(e, id), 'removed'), [apply]);
+  const mine = files[at], dirty = file(mine.name, mine.slug, editor) !== mine.saved;
+  const rename = (change: { name?: string; slug?: string }) => setFiles((f) => ({ ...f, [at]: { ...f[at], ...change } }));
+  const save = useCallback((live?: true) => { setFiles((f) => ({ ...f, [at]: { ...f[at], live: f[at].live || !!live, saved: file(f[at].name, f[at].slug, now.current.editor) } })); setSaid(live ? w.publishedNow : w.savedNow); }, [at, w]);
+  const turnTo = (to: Start) => { if (to === at) return; setDrawers((d) => ({ ...d, [at]: editor })); setEditor(drawers[to] ?? open(STARTS[lang][to])); setAt(to); };
   const start = (from: Start) => apply((e) => choose(replace(e, STARTS[lang][from])));
 
   // Dragging, the same from the list of blocks, from the handle and from the page itself.
@@ -178,10 +192,11 @@ export function App({ lang, start: first = 'solidarity', look = 'build', back }:
     if (e.key === 'Escape' && stop.current) { stop.current(); return; }
     if (!now.current.editing || isTyping(e.target)) return;
     const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-    if (mod && k === 'z') { e.preventDefault(); apply(e.shiftKey ? redo : undo); }
+    if (mod && k === 's') { e.preventDefault(); save(); }
+    else if (mod && k === 'z') { e.preventDefault(); apply(e.shiftKey ? redo : undo); }
     else if (mod && k === 'y') { e.preventDefault(); apply(redo); }
     else if (e.key === 'Delete' && now.current.editor.chosen) { e.preventDefault(); take(now.current.editor.chosen); }
-  }, [apply, take]);
+  }, [apply, take, save]);
   useEffect(() => { window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [onKey]);
   useEffect(() => {
     const show = (e: Event) => {
@@ -235,7 +250,7 @@ export function App({ lang, start: first = 'solidarity', look = 'build', back }:
         </div>
       </>
     ) },
-    { id: 'list', label: w.tabs.list, content: editor.page.length === 0 ? <p className="text-sm text-text-secondary">{w.emptyList}</p> : (
+    { id: 'list', label: w.tabs.list, badge: <span className="rounded-full bg-surface-overlay px-1.5 text-[10px] tabular-nums">{editor.page.length}</span>, content: editor.page.length === 0 ? <p className="text-sm text-text-secondary">{w.emptyList}</p> : (
       <ol className="space-y-1">
         {editor.page.map((b, i) => (
           <li key={b.id} className={cn('flex items-center gap-1 rounded-md border pe-1', b.id === editor.chosen ? 'border-primary bg-primary-subtle' : 'border-transparent hover:bg-surface-overlay')}>
@@ -252,6 +267,11 @@ export function App({ lang, start: first = 'solidarity', look = 'build', back }:
     ...(wide ? [] : [{ id: 'edit', label: w.tabs.edit, order: -1, content: settings }]),
   ];
 
+  const devices = (
+    <div role="group" aria-label={w.screen} className="flex shrink-0 gap-0.5 rounded-lg border border-border p-0.5">
+      {(Object.keys(DEVICES) as Device[]).map((d) => <button key={d} type="button" aria-pressed={device === d} aria-label={w.devices[d]} title={w.devices[d]} onClick={() => setDevice(d)} className={cn('flex h-7 w-9 items-center justify-center rounded-md', ring, device === d ? 'bg-primary text-primary-fg' : 'text-text-secondary hover:text-text-primary')}><Icon icon={DEVICE_ICON[d]} /></button>)}
+    </div>
+  );
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex h-14 shrink-0 items-center border-b border-border bg-surface-raised px-3">
@@ -259,15 +279,23 @@ export function App({ lang, start: first = 'solidarity', look = 'build', back }:
           start={
             <>
               {back && <a href={back} target="_top" aria-label={w.back} title={w.back} className={iconLink}><Icon icon={faArrowLeft} className="h-4 w-4" /></a>}
-              <h1 className="truncate ps-1 text-sm font-semibold">{w.title}</h1>
+              <h1 className="sr-only">{w.title}</h1>
+              <DropdownMenu portal align="left" trigger={<Button size="sm" variant="ghost" aria-label={w.pages} iconRight={<Icon icon={faChevronDown} className="h-3 w-3" />}>{w.pages}</Button>} items={(Object.keys(w.starts) as Start[]).map((s) => ({ id: s, label: files[s].name || w.starts[s], selected: s === at, trailing: <span className="font-mono text-xs text-text-secondary">/{files[s].slug}</span>, onClick: () => turnTo(s) }))} />
+              <span className="hidden min-w-0 items-center gap-1 border-s border-border ps-2 sm:flex">
+                <input aria-label={w.pageName} value={mine.name} readOnly={!editing} onChange={(e) => rename({ name: e.target.value })} className={cn(quiet, 'w-32 text-sm font-semibold')} />
+                <span aria-hidden="true" className="font-mono text-xs text-text-secondary max-xl:hidden">/</span><input aria-label={w.pageSlug} value={mine.slug} readOnly={!editing} spellCheck={false} onChange={(e) => rename({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })} className={cn(quiet, '-ms-1 w-36 font-mono text-xs text-text-secondary max-xl:hidden')} />
+                <Badge variant={mine.live ? 'success' : 'neutral'} dot>{mine.live ? w.published : w.draft}</Badge>{dirty && <Badge variant="warning">{w.unsaved}</Badge>}
+              </span>
             </>
           }
           end={
             <>
+              {wide && devices}
               <Button size="sm" variant="ghost" iconOnly aria-label={w.undo} title={w.undo} disabled={!editing || editor.past.length === 0} onClick={() => apply(undo)}><Icon icon={faRotateLeft} /></Button>
               <Button size="sm" variant="ghost" iconOnly aria-label={w.redo} title={w.redo} disabled={!editing || editor.future.length === 0} onClick={() => apply(redo)}><Icon icon={faRotateRight} /></Button>
-              {canFill && <Button size="sm" variant="ghost" iconOnly aria-label={w.full} title={w.full} onClick={fill}><Icon icon={faExpand} /></Button>}
-              <Button size="sm" variant={editing ? 'primary' : 'outline'} iconLeft={<Icon icon={editing ? faEye : faPen} />} onClick={() => setEditing(!editing)}>{editing ? w.preview : w.editAgain}</Button>
+              {canFill && <Button size="sm" variant="ghost" iconOnly className="max-sm:hidden" aria-label={w.full} title={w.full} onClick={fill}><Icon icon={faExpand} /></Button>}
+<Button size="sm" variant={editing ? 'ghost' : 'primary'} iconLeft={<Icon icon={editing ? faEye : faPen} />} aria-label={editing ? w.preview : w.editAgain} onClick={() => setEditing(!editing)}><span className={cn(editing && 'max-xl:hidden')}>{editing ? w.preview : w.editAgain}</span></Button>
+              {editing && <><Button size="sm" variant="outline" disabled={!dirty} onClick={() => save()}>{w.save}</Button>{(!mine.live || dirty) && <Button size="sm" className="max-sm:hidden" onClick={() => save(true)}>{w.publish}</Button>}</>}
             </>
           }
         />
@@ -276,9 +304,7 @@ export function App({ lang, start: first = 'solidarity', look = 'build', back }:
         <div className="flex h-[62vh] min-h-80 shrink-0 flex-col bg-surface-sunken lg:order-2 lg:h-auto lg:min-w-0 lg:flex-1 lg:shrink">
           <div className="flex shrink-0 items-center gap-3 border-b border-border bg-surface-base px-3 py-2">
             <p className="ms-auto hidden text-xs tabular-nums text-text-secondary sm:block">{w.size(DEVICES[device], Math.round(scale * 100))}</p>
-            <div role="group" aria-label={w.screen} className="flex shrink-0 gap-0.5 rounded-lg border border-border p-0.5 max-sm:ms-auto">
-              {(Object.keys(DEVICES) as Device[]).map((d) => <button key={d} type="button" aria-pressed={device === d} aria-label={w.devices[d]} title={w.devices[d]} onClick={() => setDevice(d)} className={cn('flex h-7 w-9 items-center justify-center rounded-md', ring, device === d ? 'bg-primary text-primary-fg' : 'text-text-secondary hover:text-text-primary')}><Icon icon={DEVICE_ICON[d]} /></button>)}
-            </div>
+            {!wide && devices}
           </div>
           <div className="min-h-0 flex-1">
             <Canvas page={editor.page} lang={lang} width={DEVICES[device]} editing={editing} chosen={editor.chosen} gap={held?.at} title={w.page} empty={w.emptyPage} broken={w.broken} handle={canvas}

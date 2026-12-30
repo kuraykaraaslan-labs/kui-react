@@ -3,8 +3,10 @@
 @source "./";
 @source "../../modules/domains/event/SeatMapPicker";
 @source "../../modules/domains/event/TicketCard.tsx";
-@source "../../modules/ui/Button.tsx";
-@source "../../modules/ui/Stepper.tsx";
+@source "../../modules/ui/{AlertBanner,Badge,BarList,Button,Card,Checkbox,CheckboxGroup,ConfirmDialog,DescriptionList,DropdownMenu,EmptyState,Input,Label,PageHeader,Progress,RadioGroup,SearchBar,Select,StatCard,Textarea,Toggle}.tsx";
+@source "../../modules/ui/{Overlays,Table}";
+@source "../../modules/ui/_shared";
+@source "../../modules/app/App{Shell,Sidebar,TopBar}.tsx";
 @source "../../libs/utils";
 @source not "../../modules/**/*.test.*";
 
@@ -85,3 +87,5 @@
 }
 
 body { margin: 0; background: var(--surface-base); color: var(--text-primary); font-family: var(--kui-font, ui-sans-serif, system-ui, sans-serif); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

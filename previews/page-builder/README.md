@@ -2,7 +2,9 @@
 
 Building a page from blocks, to try without an account: drag a block onto the page, change it in a form, look at it at the width of a phone, and
 read the page as the data it is. It opens with a page that
-stands with the Uyghur Turks, with the drawing of the popup on kuray.dev; the other sample pages are made-up businesses. Nothing is saved or sent.
+stands with the Uyghur Turks, with the drawing of the popup on kuray.dev; the other sample pages are made-up businesses. The bar above is an
+editor's own: the site's pages, name and address of this one, whether it is published, what is not saved yet, the width of the screen, save and
+publish. Saving lasts as long as the demo is open; nothing is sent.
 
 - `page.ts`: the page as a list of blocks, with adding, moving, copying, removing, undo and redo, and reading it back from JSON (pure).
 - `words.ts`: English and Turkish, the fields of every kind of block and what a new one starts with. `pictures.ts`: the drawn pictures.

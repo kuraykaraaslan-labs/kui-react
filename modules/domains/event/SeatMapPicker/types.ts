@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { SeatMapMessages } from './messages';
 import type { VenueSection, VenueSeat, EventSectionPricing, SeatStatus } from '../types';
 
@@ -19,6 +20,8 @@ export type SectionNode = {
   pricing: EventSectionPricing | null;
   seats: SeatInfo[];          // non-empty only for leaf sections
   subsections: SectionNode[];  // non-empty only for non-leaf sections
+  /** A standing area: places without a seat of their own. It counts on the map like the rest; pass `renderStanding` to choose how many. */
+  standing?: { left: number; total: number };
 };
 
 /**
@@ -51,6 +54,8 @@ export type SeatMapPickerProps = {
   onSeatToggle: (seatId: string) => void;
   maxSelectable?: number;
   showStage?: boolean;
+  /** What an opened standing area shows in place of its seats, e.g. a number to choose. */
+  renderStanding?: (section: SectionNode) => ReactNode;
   className?: string;
   /**
    * When provided, renders a full SVG venue map instead of the tab bar.
