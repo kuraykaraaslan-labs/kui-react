@@ -5,6 +5,8 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
+- ConsentList: WhatsApp as a fourth channel, apart from SMS, in `CRM_CONSENT_CHANNELS`, `CrmConsentChannelEnum` and `messages.whatsapp`. It is
+  shown by default; `channels={['email', 'sms', 'call']}` keeps the earlier list.
 - `previews/libraries`: VPN management for many companies as a whole application, with eighteen pages in the frame of this library. Each company has its own
   block of addresses, servers, subnets, people, firewall and website filter. A gateway is a VPN client that brings the machines behind it: routed, with a
   range that stands in when its LAN is taken, or bridged, with addresses from the DHCP server. Clients and machines behind gateways are in one list; each can
