@@ -1,11 +1,12 @@
 @import "tailwindcss" source(none);
 @import "../../styles/index.css";
 @source "./";
-@source "../../modules/ui/{Badge,Button,Input,Label,Select,Stepper,Toggle}.tsx";
+@source "../../modules/ui/{Badge,Button,Callout,Checkbox,ConfirmDialog,DescriptionList,DropdownMenu,Input,Label,Progress,SearchBar,Select,Stepper,Toggle}.tsx";
+@source "../../modules/ui/{Chart,Overlays,Table}";
 @source "../../modules/ui/LogViewer";
 @source "../../modules/ui/Virtual";
 @source "../../modules/ui/_shared";
-@source "../../modules/app/AppTopBar.tsx";
+@source "../../modules/app/App{Shell,Sidebar,TopBar}.tsx";
 @source "../../libs/utils";
 @source not "../../modules/**/*.test.*";
 
@@ -114,8 +115,10 @@ body { margin: 0; background: var(--surface-base); color: var(--text-primary); f
 /* The log on a phone: the words of a line matter more there than its number and time. */
 @media (max-width: 40rem) { [role="option"][data-severity] > :is(time, span[aria-hidden]) { display: none; } }
 
-/* The dashes of an open tunnel move towards the server; they stand still for whoever asked for less motion. */
+/* The dashes of an open tunnel move towards its gateway, and an answer arrives line by line; both stand still for whoever asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .kui-flow { animation: kui-flow 5.4s linear infinite; }
-  @keyframes kui-flow { to { stroke-dashoffset: -126; } }
+  .kui-flow-map { animation: kui-flow 2.4s linear infinite; }
+  @keyframes kui-flow { to { stroke-dashoffset: -25; } }
+  .kui-arrive { animation: kui-arrive 0.28s ease-out both; }
+  @keyframes kui-arrive { from { opacity: 0; transform: translateY(0.375rem); } }
 }
