@@ -170,6 +170,7 @@ export const CONSENT: CrmConsentRow[] = [
   { id: 'cr-3', channel: 'email', purpose: 'marketing', granted: true, source: 'platform', at: '2026-12-17T16:00:00Z', text: 'Newsletter double opt-in, text v3.', language: 'en', by: 'Mailing platform' },
   { id: 'cr-4', channel: 'sms', purpose: 'service', granted: true, source: 'checkout', at: '2026-12-03T10:38:00Z', text: 'Text me about my delivery.', language: 'en', by: '/checkout', iysReady: false },
   { id: 'cr-5', channel: 'sms', purpose: 'marketing', granted: false, source: 'staff', at: '2026-12-10T11:00:00Z', text: 'Said no on the phone.', by: 'Selin Aydın' },
+  { id: 'cr-6', channel: 'whatsapp', purpose: 'service', granted: true, source: 'staff', at: '2026-12-11T09:20:00Z', text: 'Asked for order updates in the chat.', by: 'Selin Aydın' },
 ];
 
 export const CASE: CrmCase = {

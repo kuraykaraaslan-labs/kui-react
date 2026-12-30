@@ -7,7 +7,7 @@
 - **status:** stable
 - **since:** 2026-12
 
-Consent per channel and purpose from the append-only ledger, the ledger in a DataTable, and staff entries through the ConfirmDialog.
+Consent per channel (e-mail, SMS, call, WhatsApp) and purpose from the append-only ledger, the ledger in a DataTable, and staff entries through the ConfirmDialog.
 
 ## Variants
 

@@ -142,6 +142,7 @@ const CONSENT: CrmConsentRow[] = [
   { id: 'r1', channel: 'email', purpose: 'service', granted: true, source: 'checkout', at: '2026-12-03T10:38:00Z', text: 'Send me order and delivery updates.', by: '/checkout' },
   { id: 'r2', channel: 'email', purpose: 'marketing', granted: true, source: 'platform', at: '2026-12-17T16:00:00Z', text: 'Newsletter double opt-in, text v3.', by: 'Mailing platform', iysReady: true },
   { id: 'r3', channel: 'sms', purpose: 'marketing', granted: false, source: 'staff', at: '2026-12-10T11:00:00Z', text: 'Said no on the phone.', by: 'Selin Aydın' },
+  { id: 'r4', channel: 'whatsapp', purpose: 'service', granted: true, source: 'staff', at: '2026-12-11T09:20:00Z', text: 'Asked for order updates in the chat.', by: 'Selin Aydın' },
 ];
 
 const CASE: CrmCase = {
@@ -589,7 +590,7 @@ export function buildCrmDomainData(): ShowcaseComponent[] {
       title: 'ConsentList',
       category: 'Domain',
       abbr: 'CCl',
-      description: 'Consent per channel and purpose from the append-only ledger, the ledger in a DataTable, and staff entries through the ConfirmDialog.',
+      description: 'Consent per channel (e-mail, SMS, call, WhatsApp) and purpose from the append-only ledger, the ledger in a DataTable, and staff entries through the ConfirmDialog.',
       filePath: 'modules/domains/crm/consent/ConsentList.tsx',
       sourceCode: `${imp('ConsentList')}\n<ConsentList rows={ledger} onRecord={record} onExport={exportProof} />`,
       variants: [

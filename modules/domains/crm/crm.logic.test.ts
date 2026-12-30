@@ -142,6 +142,14 @@ describe('consent ledger', () => {
     expect(hasConsent(rows, 'email', 'marketing')).toBe(false);
     expect(hasConsent(rows, 'sms', 'service')).toBe(true);
   });
+
+  it('keeps WhatsApp apart from SMS: a yes to one is not a yes to the other', () => {
+    expect(consentState(rows).filter((s) => s.channel === 'whatsapp').map((s) => s.purpose)).toEqual(['marketing', 'service']);
+    expect(hasConsent(rows, 'whatsapp', 'service')).toBe(false);
+    const withWhatsapp: CrmConsentRow[] = [...rows, { id: '4', channel: 'whatsapp', purpose: 'marketing', granted: true, source: 'staff', at: '2026-04-01T10:00:00Z' }];
+    expect(hasConsent(withWhatsapp, 'whatsapp', 'marketing')).toBe(true);
+    expect(hasConsent(withWhatsapp, 'sms', 'marketing')).toBe(false);
+  });
 });
 
 describe('lead SLA and SMS parts', () => {
