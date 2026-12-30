@@ -1,7 +1,7 @@
 import { toCrmDate } from '../format';
 import type { CrmConsentChannel, CrmConsentPurpose, CrmConsentRow } from '../types';
 
-export const CRM_CONSENT_CHANNELS: CrmConsentChannel[] = ['email', 'sms', 'call'];
+export const CRM_CONSENT_CHANNELS: CrmConsentChannel[] = ['email', 'sms', 'call', 'whatsapp'];
 export const CRM_CONSENT_PURPOSES: CrmConsentPurpose[] = ['marketing', 'service'];
 
 export type CrmConsentState = {
