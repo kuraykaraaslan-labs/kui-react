@@ -285,7 +285,7 @@ export const CrmSegmentSchema = z.object({
 
 /* ─── consent ─── */
 
-export const CrmConsentChannelEnum = z.enum(['email', 'sms', 'call'])
+export const CrmConsentChannelEnum = z.enum(['email', 'sms', 'call', 'whatsapp'])
 export const CrmConsentPurposeEnum = z.enum(['marketing', 'service'])
 export const CrmConsentSourceEnum = z.enum(['form', 'checkout', 'newsletter', 'staff', 'import', 'unsubscribe', 'platform'])
 

@@ -39,6 +39,25 @@ describe('ConsentList', () => {
     await user.click(confirm);
     await waitFor(() => expect(onRecord).toHaveBeenCalledWith({ channel: 'sms', purpose: 'service', granted: false, note: 'Asked on the phone' }));
   });
+
+  it('shows WhatsApp as a channel of its own and records an answer for it', async () => {
+    const user = userEvent.setup();
+    const onRecord = vi.fn();
+    const { container } = render(<ConsentList rows={consent} onRecord={onRecord} />);
+    const card = container.querySelector('[data-channel="whatsapp"][data-purpose="marketing"]') as HTMLElement;
+    expect(card).toHaveAttribute('data-state', 'never');
+    await user.click(within(card).getByRole('button', { name: /Record yes/ }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('textbox'), 'Wrote it in the chat');
+    await user.click(within(dialog).getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(onRecord).toHaveBeenCalledWith({ channel: 'whatsapp', purpose: 'marketing', granted: true, note: 'Wrote it in the chat' }));
+  });
+
+  it('leaves WhatsApp out when the channels are given', () => {
+    const { container } = render(<ConsentList rows={consent} channels={['email', 'sms', 'call']} />);
+    expect(container.querySelector('[data-channel="whatsapp"]')).toBeNull();
+    expect(container.querySelectorAll('[data-part="states"] > li')).toHaveLength(6);
+  });
 });
 
 const caseInfo: CrmCase = {

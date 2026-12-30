@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck, faCircleMinus, faCircleXmark, faEnvelope, faMessage, faPhone } from '@fortawesome/free-solid-svg-icons';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { cn } from '@/libs/utils/cn';
 import { Badge } from '@/modules/ui/Badge';
@@ -21,6 +22,7 @@ export type ConsentListMessages = {
   email: string;
   sms: string;
   call: string;
+  whatsapp: string;
   marketing: string;
   service: string;
   /** `{channel}`, `{purpose}` */
@@ -65,6 +67,7 @@ export const DEFAULT_CONSENT_LIST_MESSAGES: ConsentListMessages = {
   email: 'E-mail',
   sms: 'SMS',
   call: 'Phone call',
+  whatsapp: 'WhatsApp',
   marketing: 'Marketing',
   service: 'Service',
   stateLabel: '{purpose} by {channel}',
@@ -99,7 +102,7 @@ export const DEFAULT_CONSENT_LIST_MESSAGES: ConsentListMessages = {
   empty: 'No consent recorded yet.',
 };
 
-const CHANNEL_ICON: Record<CrmConsentChannel, IconDefinition> = { email: faEnvelope, sms: faMessage, call: faPhone };
+const CHANNEL_ICON: Record<CrmConsentChannel, IconDefinition> = { email: faEnvelope, sms: faMessage, call: faPhone, whatsapp: faWhatsapp };
 
 type Row = CrmConsentRow & Record<string, unknown>;
 
@@ -125,9 +128,9 @@ export type ConsentListProps = {
 } & Omit<React.HTMLAttributes<HTMLElement>, 'children'>;
 
 /**
- * ConsentList — a person's consent per channel (e-mail, SMS, call) and purpose (marketing, service) as the latest row
- * of the append-only ledger, and the ledger itself in a DataTable (time, answer, source, the text shown, page or
- * staff, İYS). Staff can record a yes or no with how it was given; nothing is ever edited or deleted.
+ * ConsentList — a person's consent per channel (e-mail, SMS, call, WhatsApp) and purpose (marketing, service) as the
+ * latest row of the append-only ledger, and the ledger itself in a DataTable (time, answer, source, the text shown,
+ * page or staff, İYS). Staff can record a yes or no with how it was given; nothing is ever edited or deleted.
  */
 export function ConsentList({
   rows,

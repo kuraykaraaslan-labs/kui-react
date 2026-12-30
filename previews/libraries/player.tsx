@@ -9,7 +9,7 @@ import { mountSkin } from '@player/embed/mountSkin';
 import type { PlayerTheme } from '@player/modules/videoplayer/videoplayer.types';
 import { Select } from '@/modules/ui/Select';
 import { Toggle } from '@/modules/ui/Toggle';
-import { asked, Choice, Frame, Part, ring, useLook } from './Frame';
+import { asked, Choice, Frame, List, ownColours, Part, ring, useLook } from './Frame';
 import { LOOKS, W, type Lang, type Look } from './words';
 
 const TONGUES = { en: undefined, tr, de, fr, es, ar } as const;
@@ -50,8 +50,8 @@ function Player({ lang, back, look }: { lang: Lang; back?: string; look: Look<'p
   const chapters = useMemo(() => p.chapters.map((title, i) => ({ title, start: CUTS[i], end: CUTS[i + 1] })), [p]);
   const name = new Intl.DisplayNames([lang], { type: 'language' });
   return (
-    <Frame lang={lang} back={back} title={p.title} version={__PLAYER__} side={<>
-      <Part title={p.modes}><Choice label={p.modes} options={LOOKS.player} value={mode} name={(m) => p.mode[m]} onChange={setMode} className="grid grid-cols-2" /><p className="mt-2 text-sm text-text-secondary">{p.about[mode]}</p></Part>
+    <Frame lang={lang} back={back} brand={{ name: 'KUI Player', version: __PLAYER__, github: 'https://github.com/kuraykaraaslan/kui-player' }} panel={p.panel} status={{ text: p.film, more: p.mode[mode] }} side={<>
+      <Part title={p.modes}><List label={p.modes} options={LOOKS.player} value={mode} name={(m) => p.mode[m]} onChange={setMode} /><p className="mt-2 text-sm text-text-secondary">{p.about[mode]}</p></Part>
       {mode === 'dress' ? <Toggle id="dressed" label={p.dressed} checked={on} onChange={setOn} /> : <Part title={p.theme}><Choice label={p.theme} options={THEMES} value={theme} name={(t) => p.themes[t]} onChange={setTheme} className="grid grid-cols-2" /></Part>}
       <Part title={p.colour}><div role="group" aria-label={p.colour} className="flex gap-2">{COLOURS.map((c, i) => <button key={c} type="button" aria-label={p.colours[i]} title={p.colours[i]} aria-pressed={c === colour} onClick={() => setColour(c)} className={`h-8 w-8 rounded-full border-2 border-surface-raised ${ring} ${c === colour ? 'outline-2 outline-offset-1 outline-text-primary' : ''}`} style={{ background: c }} />)}</div></Part>
       <Select id="tongue" label={p.language} value={tongue} onChange={(e) => setTongue(e.target.value as Tongue)} options={(Object.keys(TONGUES) as Tongue[]).map((t) => ({ value: t, label: name.of(t) ?? t }))} />
@@ -70,6 +70,7 @@ function Player({ lang, back, look }: { lang: Lang; back?: string; look: Look<'p
 declare const __PLAYER__: string;
 const { lang, back, look } = asked('player');
 document.documentElement.lang = lang;
+ownColours();
 document.title = W[lang].player.title;
 if (window.parent === window) document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
 createRoot(document.getElementById('root')!).render(<Player lang={lang} back={back} look={look} />);

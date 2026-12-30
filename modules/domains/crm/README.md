@@ -17,7 +17,7 @@ pipeline/    PipelineBoard, DealCard, ActivityBar (internal), pipeline.ts (stage
 lead/        LeadCard, leadSla
 merge/       MergeDialog, merge.ts (default choice, preview, conflicts)
 segment/     SegmentBuilder, segment.ts (operators per field type, validate, describe, match)
-consent/     ConsentList, consent.ts (latest row per channel and purpose)
+consent/     ConsentList, consent.ts (latest row per channel and purpose; channels: e-mail, SMS, call, WhatsApp)
 case/        CaseThread, CaseChecklist (caseChecklistState), CaseRateCard (caseRate)
 dashboard/   CrmDashboard
 partner/     PartnerCustomerList

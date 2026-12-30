@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '@/libs/config/fontawesome';
 import './preview.css';
 import { Toggle } from '@/modules/ui/Toggle';
-import { asked, Choice, Frame, Part, ring, useLook } from './Frame';
+import { asked, Choice, Frame, ownColours, Part, ring, useLook } from './Frame';
 import { W, type Lang, type Look } from './words';
 
 const SIZES = ['phone', 'two', 'tablet'] as const;
@@ -47,7 +47,7 @@ function Phones({ lang, back, look }: { lang: Lang; back?: string; look: Look<'n
   useEffect(() => { const watch = new MutationObserver(() => setDark(root.classList.contains('dark'))); watch.observe(root, { attributes: true, attributeFilter: ['class'] }); return () => watch.disconnect(); }, [root]);
   const all = { tab: tab.name, rtl, colour };
   return (
-    <Frame lang={lang} back={back} title={n.title} version={__NATIVE__} side={<>
+    <Frame lang={lang} back={back} brand={{ name: 'KUI Native', version: __NATIVE__ }} panel={n.app} status={{ text: n.running, more: n.size[size] }} side={<>
       <Part title={n.sizes}><Choice label={n.sizes} options={SIZES} value={size} name={(s) => n.size[s]} onChange={setSize} /><p className="mt-2 text-sm text-text-secondary">{n.about}</p></Part>
       <Part title={n.colour}><div role="group" aria-label={n.colour} className="flex gap-2">{(Object.keys(COLOURS) as Colour[]).map((c) => <button key={c} type="button" aria-label={n.colours[c]} title={n.colours[c]} aria-pressed={c === colour} onClick={() => setColour(c)} className={`h-8 w-8 rounded-full border-2 border-surface-raised ${ring} ${c === colour ? 'outline-2 outline-offset-1 outline-text-primary' : ''}`} style={{ background: COLOURS[c] }} />)}</div></Part>
       {size !== 'two' && <Toggle id="dark" label={n.dark} checked={dark} onChange={setDark} />}
@@ -66,6 +66,7 @@ declare const __NATIVE__: string;
 declare const __BAKERY__: string;
 const { lang, back, look } = asked('native');
 document.documentElement.lang = lang;
+ownColours();
 document.title = W[lang].native.title;
 if (window.parent === window) document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
 createRoot(document.getElementById('root')!).render(<Phones lang={lang} back={back} look={look} />);

@@ -7,8 +7,8 @@ import './preview.css';
 import { Calendar } from '@calendar/react/index';
 import { Button } from '@/modules/ui/Button';
 import { Input } from '@/modules/ui/Input';
-import { asked, Frame, Icon, Part, useLook } from './Frame';
-import { W, type Lang, type Look } from './words';
+import { asked, Frame, Icon, List, ownColours, Part, useLook } from './Frame';
+import { LOOKS, W, type Lang, type Look } from './words';
 import { BOOKS, doubles, freeHour, ROOMS, week, type Entry } from './week';
 
 const HOURS = { start: 9, end: 18, days: [1, 2, 3, 4, 5] };
@@ -32,7 +32,7 @@ function Studio({ lang, back, look }: { lang: Lang; back?: string; look: Look<'c
   const change = (id: string, to: Partial<Entry>) => setEntries((all) => all.map((e) => (e.id === id ? { ...e, ...to } : e)));
   const opened = entries.find((e) => e.id === open);
   return (
-    <Frame lang={lang} back={back} title={c.title} version={__CALENDAR__}
+    <Frame lang={lang} back={back} brand={{ name: 'KUI Calendar', version: __CALENDAR__, github: 'https://github.com/kuraykaraaslan/kui-calendar', npm: '@kuraykaraaslan/kui-calendar' }} panel={c.panel} count={c.count(entries.length)} status={{ text: twice ? c.clash : c.none, more: c.views[view], busy: !!twice }}
       actions={<Button size="sm" variant="outline" iconLeft={<Icon icon={faRotateLeft} />} onClick={() => { setEntries(week(new Date(), c.events)); setOpen(undefined); setDay(new Date()); setRound((n) => n + 1); }}>{w.reset}</Button>}
       side={<>
         {opened && (
@@ -46,6 +46,7 @@ function Studio({ lang, back, look }: { lang: Lang; back?: string; look: Look<'c
           {twice ? <><p className="flex gap-2"><Icon icon={faTriangleExclamation} className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{c.twice(c.rooms[twice[0].resourceId!], twice[0].title, twice[1].title)}</span></p>
             {free && <Button size="sm" className="mt-2" onClick={() => change(twice[1].id, { start: free, end: new Date(+free + (+twice[1].end - +twice[1].start)) })}>{c.move(hour(free))}</Button>}</> : c.none}
         </div>
+        <Part title={c.view}><List label={c.view} options={LOOKS.calendar} value={view} name={(v) => c.views[v]} onChange={setView} /></Part>
         <Part title={c.tasks}><ul className="list-disc space-y-1.5 ps-4 text-sm text-text-secondary">{c.hints.map((h) => <li key={h}>{h}</li>)}</ul></Part>
       </>}>
       <div ref={stage} data-hours>
@@ -63,6 +64,7 @@ function Studio({ lang, back, look }: { lang: Lang; back?: string; look: Look<'c
 declare const __CALENDAR__: string;
 const { lang, back, look } = asked('calendar');
 document.documentElement.lang = lang;
+ownColours();
 document.title = W[lang].calendar.title;
 if (window.parent === window) document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
 createRoot(document.getElementById('root')!).render(<Studio lang={lang} back={back} look={look} />);
