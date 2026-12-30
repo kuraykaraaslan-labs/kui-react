@@ -5,8 +5,9 @@ All notable changes to this project will be documented here. Format follows [Kee
 ## [Unreleased]
 
 ### Added
-- `previews/libraries`: an OpenVPN control plane, acted out from its rules: who knocks is let in, slowed down, turned away or thrown out in five steps,
-  groups may talk or not while every tunnel stays open, and a sealed record shows whoever changes it. In English and Turkish.
+- `previews/libraries`: VPN management for many companies as a whole application, with fifteen pages in the frame of this library. Each company has its own
+  block of addresses, subnets, DHCP options and leases, gateways that take over from each other, offices whose addresses may clash, DNS, devices with
+  certificates, groups and access rules; every connection is decided in six steps, and a sealed record shows whoever changes it. In English and Turkish.
 - `previews/libraries`: two more pages. docs-engine turns Markdown into a documentation site while one writes, and kui-deployer's rules are acted out
   with pushes, a queue, a live log, broken versions and going back. In English and Turkish.
 - `previews/libraries`: KUIplayer, KUIcalendar and KUIgantt at work, one page each, as static files (`npm run build:preview-libraries`):

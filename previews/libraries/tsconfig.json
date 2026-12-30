@@ -5,6 +5,6 @@
     "paths": { "@player/*": ["../../../kui-player/*"], "@calendar/*": ["../../../kui-calendar/*"], "@gantt/*": ["../../../kui-gantt/*"], "@docs/*": ["../../../docs-engine/src/*"], "@/*": ["../../*"],
       "*": ["../../node_modules/@types/*", "../../node_modules/*"] }
   },
-  "include": ["*.ts", "*.tsx"],
-  "exclude": ["node_modules", "*.test.*"]
+  "include": ["*.ts", "*.tsx", "vpn/*"],
+  "exclude": ["node_modules", "**/*.test.*"]
 }

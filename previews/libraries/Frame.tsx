@@ -34,7 +34,7 @@ export function useLook<L extends Library>(library: L, show: (look: Look<L>) => 
 }
 
 /** The page's own class decides light or dark; the button here turns only the demo. */
-function useDark(): [boolean, () => void] {
+export function useDark(): [boolean, () => void] {
   const root = document.documentElement;
   const [dark, setDark] = useState(() => root.classList.contains('dark'));
   useEffect(() => {
