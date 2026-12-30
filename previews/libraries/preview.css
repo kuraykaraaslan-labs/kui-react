@@ -1,7 +1,9 @@
 @import "tailwindcss" source(none);
 @import "../../styles/index.css";
 @source "./";
-@source "../../modules/ui/{Button,Input,Label,Select,Toggle}.tsx";
+@source "../../modules/ui/{Badge,Button,Input,Label,Select,Stepper,Toggle}.tsx";
+@source "../../modules/ui/LogViewer";
+@source "../../modules/ui/Virtual";
 @source "../../modules/ui/_shared";
 @source "../../modules/app/AppTopBar.tsx";
 @source "../../libs/utils";
@@ -95,3 +97,19 @@ body { margin: 0; background: var(--surface-base); color: var(--text-primary); f
 @media (max-width: 40rem) { .gantt-task-side { width: 10rem !important; } .gantt-task-side [role="row"] > span:not(:first-child) { display: none; } }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* docs-engine: its own colours for code (src/theme.css there; the rest of that file is this repo's tokens again). */
+.hljs { display: block; overflow-x: auto; background: var(--surface-sunken); color: var(--text-primary); }
+.hljs-comment, .hljs-quote { color: var(--text-disabled); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag { color: var(--secondary); }
+.hljs-string, .hljs-attr, .hljs-template-tag, .hljs-template-variable, .hljs-addition { color: var(--success); }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: var(--warning); }
+.hljs-title, .hljs-title.function_, .hljs-title.class_, .hljs-section { color: var(--primary); font-weight: 600; }
+.hljs-type, .hljs-built_in, .hljs-class .hljs-title { color: var(--info); }
+.hljs-variable, .hljs-name, .hljs-attribute { color: var(--text-primary); }
+.hljs-deletion { color: var(--error); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+
+/* The log on a phone: the words of a line matter more there than its number and time. */
+@media (max-width: 40rem) { [role="option"][data-severity] > :is(time, span[aria-hidden]) { display: none; } }
