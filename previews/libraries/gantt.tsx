@@ -7,7 +7,7 @@ import './preview.css';
 import { Gantt } from '@gantt/react/index';
 import { Button } from '@/modules/ui/Button';
 import { Toggle } from '@/modules/ui/Toggle';
-import { asked, Frame, Icon, Part, useLook } from './Frame';
+import { asked, Frame, Icon, ownColours, Part, useLook } from './Frame';
 import { W, type Lang, type Look } from './words';
 import { clashes, dateOf, dragged, END, loops, NO_CHANGE, schedule, STEPS, workdays, type Change } from './plan';
 
@@ -30,8 +30,9 @@ function Site({ lang, back, look }: { lang: Lang; back?: string; look: Look<'gan
   const late = +plan.end >= +first.end ? workdays(first.end, plan.end) : -workdays(plan.end, first.end);
   const both = clashes(plan.tasks)[0]?.map((id) => plan.tasks.find((t) => t.id === id)!);
   const permitLate = (change.days.permit ?? PERMIT) > PERMIT;
+  const steps = plan.tasks.filter((t) => !t.isGroup), done = Math.round(steps.reduce((n, t) => n + (t.progress ?? 0), 0) / steps.length);
   return (
-    <Frame lang={lang} back={back} title={g.title} version={__GANTT__}
+    <Frame lang={lang} back={back} brand={{ name: 'KUI Gantt', version: __GANTT__, github: 'https://github.com/kuraykaraaslan/kui-gantt' }} panel={g.panel} count={g.count(steps.length)} status={{ text: both ? g.busy : g.noClash, more: g.done(done), busy: !!both }}
       actions={<Button size="sm" variant="outline" iconLeft={<Icon icon={faRotateLeft} />} onClick={() => { setChange(NO_CHANGE); setBase(false); setNote(''); }}>{w.reset}</Button>}
       side={<>
         <div role="status" className="rounded-md border border-border bg-surface-base p-3"><p className="text-xs text-text-secondary">{g.end}</p><p data-end className="text-xl font-semibold tabular-nums">{dateOf(plan.end, lang)}</p><p className={`text-sm ${late > 0 ? 'text-error' : 'text-text-secondary'}`}>{late > 0 ? g.later(late) : late < 0 ? g.early(-late) : g.same}</p></div>
@@ -40,6 +41,7 @@ function Site({ lang, back, look }: { lang: Lang; back?: string; look: Look<'gan
           <Toggle id="crew" label={g.cases.crew} checked={change.secondCrew} onChange={(v) => setChange((c) => ({ ...c, secondCrew: v }))} />
         </div></Part>
         <div role="status" className={`rounded-md border p-3 text-sm ${both ? 'border-warning bg-warning-subtle text-warning-fg' : 'border-border text-text-secondary'}`}>{both ? <p className="flex gap-2"><Icon icon={faTriangleExclamation} className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{g.clash(both[0].owner!, both[0].name, both[1].name)}</span></p> : g.noClash}</div>
+        <Part title={g.sum}><dl className="grid grid-cols-2 gap-2">{([[steps.length, g.sums[0]], [plan.links.length, g.sums[1]], [plan.tasks.filter((t) => t.isMilestone).length, g.sums[2]], [`${done}%`, g.sums[3]]] as const).map(([n, name]) => <div key={name} className="flex flex-col-reverse rounded-xl border border-border bg-surface-base px-2.5 py-2"><dt className="text-[11px] text-text-secondary">{name}</dt><dd className="font-mono text-base font-semibold tabular-nums">{n}</dd></div>)}</dl></Part>
         <Toggle id="base" label={g.base} checked={base} onChange={setBase} />
         {note && <p role="alert" className="text-sm text-error">{note}</p>}
         <ul className="list-disc space-y-1.5 ps-4 text-sm text-text-secondary">{g.hints.map((h) => <li key={h}>{h}</li>)}</ul>
@@ -57,6 +59,7 @@ function Site({ lang, back, look }: { lang: Lang; back?: string; look: Look<'gan
 declare const __GANTT__: string;
 const { lang, back, look } = asked('gantt');
 document.documentElement.lang = lang;
+ownColours();
 document.title = W[lang].gantt.title;
 if (window.parent === window) document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
 createRoot(document.getElementById('root')!).render(<Site lang={lang} back={back} look={look} />);
