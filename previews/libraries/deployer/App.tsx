@@ -28,7 +28,7 @@ const ITEM: Record<Route['page'], Item> = { overview: 'overview', projects: 'pro
 /** What a link to the demo opens: the world already moved to where it is worth looking at. */
 function opened(look: Look<'deployer'>, lang: Lang): { world: World; route: Route } {
   const go = (w: World, n: number) => { for (let i = 0; i < n; i++) w = tick(w); return w; }, fresh = start(Date.now(), D[lang].names), page = (w: World): Route => ({ page: 'deployment', id: latest(w, SHOP)!.id });
-  if (look === 'broken') { const w = go(push(fresh, SHOP, 'type'), 34); return { world: w, route: page(w) }; }
+  if (look === 'broken') { const w = go(push(fresh, SHOP, 'silent'), 48); return { world: w, route: page(w) }; }
   if (look === 'queue') return { world: push(push(go(push(fresh, SHOP), 12), 'books'), 'station'), route: { page: 'queue' } };
   if (look === 'back') return { world: push(go(goBack(fresh, of(fresh, SHOP).find((d) => d.n === 40)!.id), 12), SHOP), route: { page: 'project', id: SHOP, tab: 'deployments' } };
   if (look === 'push') { const w = go(push(fresh, SHOP), 24); return { world: w, route: page(w) }; }
