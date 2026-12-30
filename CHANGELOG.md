@@ -9,8 +9,11 @@ All notable changes to this project will be documented here. Format follows [Kee
   block of addresses, servers, subnets, people, firewall and website filter. A gateway is a VPN client that brings the machines behind it: routed, with a
   range that stands in when its LAN is taken, or bridged, with addresses from the DHCP server. Clients and machines behind gateways are in one list; each can
   be disconnected or blocked, and leaves a line in the access log.
-- `previews/libraries`: two more pages. docs-engine turns Markdown into a documentation site while one writes, and kui-deployer's rules are acted out
-  with pushes, a queue, a live log, broken versions and going back. In English and Turkish.
+- `previews/libraries`: two more pages. docs-engine turns Markdown into a documentation site while one writes, and kui-deployer is acted
+  out as the application it is: projects with their deployments, live log, errors, cron jobs, domains, variables and webhooks, and databases, Redis,
+  the queue and settings beside them. GitHub and the visitors stand outside it, to push a good or a broken version. In English and Turkish.
+- `previews/libraries`: the pages of the libraries look like the libraries' own demo sites, in their own colours; docs-engine's result is a whole
+  documentation site with menu, top bar, contents and footer.
 - `previews/libraries`: KUIplayer, KUIcalendar and KUIgantt at work, one page each, as static files (`npm run build:preview-libraries`):
   a film of our own with chapters and subtitles, a studio's week with a room booked twice, and the plan of a timber cabin that moves when a permit
   is late, in English and Turkish. The three are built from checkouts beside this repo (`KUIPLAYER_ROOT`, `KUICALENDAR_ROOT`, `KUIGANTT_ROOT`).

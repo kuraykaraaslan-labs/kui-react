@@ -1,7 +1,7 @@
 @import "tailwindcss" source(none);
 @import "../../styles/index.css";
 @source "./";
-@source "../../modules/ui/{Badge,Button,Callout,Checkbox,ConfirmDialog,DescriptionList,DropdownMenu,Input,Label,Progress,SearchBar,Select,Stepper,Toggle}.tsx";
+@source "../../modules/ui/{AlertBanner,Badge,Button,Callout,Card,Checkbox,CheckboxGroup,ConfirmDialog,DescriptionList,DropdownMenu,Input,Label,PageHeader,Progress,SearchBar,Select,Stepper,TabGroup,Textarea,Toggle}.tsx";
 @source "../../modules/ui/{Chart,Overlays,Table}";
 @source "../../modules/ui/LogViewer";
 @source "../../modules/ui/Virtual";
