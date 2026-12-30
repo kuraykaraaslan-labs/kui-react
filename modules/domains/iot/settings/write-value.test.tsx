@@ -138,6 +138,8 @@ describe('WriteValueForm', () => {
     const onWritten = vi.fn();
     render(<WriteValueForm deviceId="d1" adapter={adapter} onWritten={onWritten} readPoints={async () => ({ 'relay.out1': true })} />);
     await user.click(await screen.findByRole('button', { name: 'Read current values' }));
+    // picked with the value read: the switch starts from it
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Read current values' })).toBeEnabled());
     await user.click(await screen.findByRole('button', { name: /Output 1/ }));
     expect(screen.getByText('Current value: On')).toBeInTheDocument();
     await user.click(screen.getByLabelText('Value'));

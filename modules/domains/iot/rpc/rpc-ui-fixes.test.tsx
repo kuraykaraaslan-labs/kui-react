@@ -113,9 +113,9 @@ describe('the send panel (1.5, 1.19, N1)', () => {
     await user.type(screen.getByLabelText(/Host/), 'h');
     await user.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText(/the command may have been sent/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await user.click(await screen.findByRole('button', { name: 'Send' }));
     await waitFor(() => expect(onSend).toHaveBeenCalledTimes(2));
-    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await user.click(await screen.findByRole('button', { name: 'Send' }));
     await waitFor(() => expect(onSend).toHaveBeenCalledTimes(3));
     const keys = onSend.mock.calls.map((c) => c[0].requestKey);
     expect(keys[1]).toBe(keys[0]);

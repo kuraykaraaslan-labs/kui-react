@@ -30,13 +30,20 @@ const alarm = (id: string, patch: Partial<Alarm> = {}): Alarm => ({
 function createFakeLive(initial: IotLiveState = 'live') {
   const subs = new Set<IotLiveSubscription>();
   const listeners = new Set<(s: IotLiveState) => void>();
+  // an event nobody listens to yet would be lost, and the test would fail later for no visible reason: it fails where it is sent
+  const to = (kind: string) => {
+    const found = [...subs].filter((s) => s.kind === kind);
+    if (!found.length) throw new Error(`Nobody listens to "${kind}" yet: await live.listening('${kind}') first.`);
+    return found;
+  };
   let state = initial;
-  const live: IotLive & { publish(kind: string, payload: unknown): void; snapshot(kind: string): void; set(s: IotLiveState): void; subs: Set<IotLiveSubscription> } = {
+  const live: IotLive & { publish(kind: string, payload: unknown): void; snapshot(kind: string): void; listening(kind: string): Promise<void>; set(s: IotLiveState): void; subs: Set<IotLiveSubscription> } = {
     get state() { return state; },
     subscribe(sub) { subs.add(sub as IotLiveSubscription); return () => { subs.delete(sub as IotLiveSubscription); }; },
     onState(l) { listeners.add(l); return () => { listeners.delete(l); }; },
-    publish(kind, payload) { for (const s of [...subs]) if (s.kind === kind) s.onLive(payload); },
-    snapshot(kind) { for (const s of [...subs]) if (s.kind === kind) s.onSnapshot?.({}); },
+    publish(kind, payload) { for (const s of to(kind)) s.onLive(payload); },
+    snapshot(kind) { for (const s of to(kind)) s.onSnapshot?.({}); },
+    listening: (kind) => waitFor(() => { to(kind); }),
     set(s) { state = s; for (const l of listeners) l(s); },
     subs,
   };
@@ -688,7 +695,9 @@ describe('AlarmListView', () => {
     const adapter = createFakeAdapter();
     const notify = vi.fn();
     wrap(<AlarmListView hrefs={{ alarm: (id) => `/a/${id}` }} now={NOW} />, { adapter, notify });
-    await user.click(await screen.findByRole('checkbox', { name: 'Select all rows on this page' }));
+    // the box is there before the rows it selects
+    await screen.findByText('Alarm a1');
+    await user.click(screen.getByRole('checkbox', { name: 'Select all rows on this page' }));
     await user.click(screen.getByRole('button', { name: 'Acknowledge (2)' }));
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Note (optional)'), 'on it');
@@ -847,6 +856,8 @@ describe('AlarmDetailView', () => {
     const live = createFakeLive();
     wrap(<AlarmDetailView alarmId="a1" />, { live });
     await screen.findByRole('button', { name: 'Acknowledge' });
+    // the view follows the alarm once it has read it
+    await live.listening('alarms');
     act(() => live.publish('alarms', { alarm: alarm('a1', { status: 'RESOLVED' }), transition: 'cleared' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Acknowledge' })).toBeNull());
   });

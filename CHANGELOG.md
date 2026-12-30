@@ -80,6 +80,9 @@ All notable changes to this project will be documented here. Format follows [Kee
   still the two-letter code. The deal registration demo asks for the contact's name, e-mail and phone.
 
 ### Fixed
+- DataTable (`mode="manual"`): a sort, page or search chosen right after the table was drawn could be taken back at once on a slow device.
+- AlarmDetailView and the device log: a click right after the page was drawn could be lost on a slow device (Acknowledge did nothing, "Load more"
+  read the first page again).
 - VideoPlayer: the video plays from hosts that send no `Access-Control-Allow-Origin`. `crossorigin="anonymous"` was always on the
   `<video>`, which blocked them; it is now set only when a subtitle comes from another origin, where browsers require it. **A page
   that draws the video of another origin on a canvas** relied on the attribute and has to load its own.
@@ -103,6 +106,8 @@ All notable changes to this project will be documented here. Format follows [Kee
   other, so their texts no longer overlap.
 
 ### Tests
+- The IoT, payment and subscription tests no longer fail now and then on a busy machine: they wait for what they use (a view that listens to live
+  events, a table's rows, a list's options, a dialog's focus). A live event sent while nobody listens now fails where it is sent.
 - RulesetEditor: tests pinned with `it.fails` for six defects the next-boilerplate automation editor's e2e matrix found
   (its rows E7, E9, E10, E16, E23): two blocks added or pasted within a second are one undo step; a repeated Ctrl+V lands on
   the copy before it; the canvas menu keeps inside its container, not the window; a save in one tab clears another tab's

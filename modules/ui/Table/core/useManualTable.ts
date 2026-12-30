@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { DataTableFilterValues, DataTableQuery, FilterState, SortState } from '../types';
 import { nextSortState } from './useTable';
 
@@ -54,7 +54,8 @@ export function useManualTable({
   };
 
   const latest = useRef({ current, filterValues, onQueryChange, toWire });
-  useEffect(() => {
+  // with the drawing, not after it: a click on what was just drawn starts from it
+  useLayoutEffect(() => {
     latest.current = { current, filterValues, onQueryChange, toWire };
   });
 
@@ -80,7 +81,10 @@ export function useManualTable({
   const patch = useCallback(
     (next: Partial<OwnQuery>) => {
       setInner((prev) => ({ ...prev, ...next }));
-      emit({ ...latest.current.current, ...next }, latest.current.filterValues);
+      const q = { ...latest.current.current, ...next };
+      // kept at once: the effect below may still be waiting for the drawing before this click, and must not report the query of then
+      latest.current = { ...latest.current, current: q };
+      emit(q, latest.current.filterValues);
     },
     [emit],
   );

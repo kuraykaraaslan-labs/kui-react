@@ -244,7 +244,7 @@ describe('EdgeAttachAction', () => {
     await userEvent.click(submit);
     // the move runs in the same drawer, as its Trial step
     const dialog = await screen.findByRole('dialog', { name: M.attach.title });
-    expect(within(dialog).getByText('Moving Tank level 4 to North tank Edge')).toBeTruthy();
+    expect(await within(dialog).findByText('Moving Tank level 4 to North tank Edge')).toBeTruthy();
     t = NOW + 5000;
     expect(await within(dialog).findByText('Tank level 4 is attached to North tank Edge')).toBeTruthy();
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ link: expect.objectContaining({ via: 'edge', edgeId: 'edge-1' }) }));

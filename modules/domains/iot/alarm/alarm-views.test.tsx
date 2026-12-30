@@ -27,13 +27,20 @@ const alarm = (id: string, patch: Partial<Alarm> = {}): Alarm => ({
 
 function createFakeLive(initial: IotLiveState = 'live') {
   const subs = new Set<IotLiveSubscription>();
+  // an event nobody listens to yet would be lost, and the test would fail later for no visible reason: it fails where it is sent
+  const to = (kind: string) => {
+    const found = [...subs].filter((s) => s.kind === kind);
+    if (!found.length) throw new Error(`Nobody listens to "${kind}" yet: await live.listening('${kind}') first.`);
+    return found;
+  };
   let state = initial;
-  const live: IotLive & { publish(kind: string, payload: unknown): void; snapshot(kind: string): void } = {
+  const live: IotLive & { publish(kind: string, payload: unknown): void; snapshot(kind: string): void; listening(kind: string): Promise<void> } = {
     get state() { return state; },
     subscribe(sub) { subs.add(sub as IotLiveSubscription); return () => { subs.delete(sub as IotLiveSubscription); }; },
     onState() { return () => undefined; },
-    publish(kind, payload) { for (const s of [...subs]) if (s.kind === kind) s.onLive(payload); },
-    snapshot(kind) { for (const s of [...subs]) if (s.kind === kind) s.onSnapshot?.({}); },
+    publish(kind, payload) { for (const s of to(kind)) s.onLive(payload); },
+    snapshot(kind) { for (const s of to(kind)) s.onSnapshot?.({}); },
+    listening: (kind) => waitFor(() => { to(kind); }),
   };
   void state;
   state = initial;
@@ -222,6 +229,8 @@ describe('AlarmDetailView (1.7, 1.8, 1.14)', () => {
     const adapter = adapterWith();
     wrap(<AlarmDetailView alarmId="a1" />, { adapter, live });
     expect(await screen.findByText(/Too hot/)).toBeInTheDocument();
+    // the view follows the alarm once it has read it
+    await live.listening('alarms');
     act(() => live.publish('alarms', { alarm: alarm('a1', { occurrences: 3, status: 'ACKNOWLEDGED' }), transition: 'updated' }));
     expect(await screen.findByText('Fired 3 times')).toBeInTheDocument();
     expect(screen.getByText(/Too hot/)).toBeInTheDocument();

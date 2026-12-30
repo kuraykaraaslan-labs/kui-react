@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PaymentMethodList, paymentMethodName, type SavedPaymentMethod } from './PaymentMethodList';
@@ -67,7 +67,7 @@ describe('PaymentMethodList', () => {
     expect(dialog).toHaveTextContent('Mastercard •••• 5559 is removed. It will not be charged again.');
     await user.click(within(dialog).getByRole('button', { name: 'Remove' }));
     expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ methodId: 'pm_mc' }));
-    expect(screen.queryByRole('dialog', { name: 'Remove payment method' })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Remove payment method' })).toBeNull());
   });
 
   it('keeps the dialog open with the error when the removal fails', async () => {
