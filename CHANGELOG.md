@@ -172,6 +172,7 @@ All notable changes to this project will be documented here. Format follows [Kee
   icon needs 3:1).
 
 ### Added
+- TeamMemberCard: `variant="top"` (the photo across the card's top, the text below it on the card's background), `variant="full"` (the photo fills the card, name and role lie on it) and `fallback="silhouette"` (a head and shoulders for a missing photo in place of the first letter, which stays the default). Cards fill the height of their grid cell, so a row lines up.
 - Site traffic, Live tab: "Visitors one by one", the latest visitors of the past 24 hours as a table, a row per person:
   country and device, source and channel, entry page, exit page (with the other site they went on to) or the page they are
   on now and for how long, pages opened, active time, last seen. A row opens on a click to the person's visits and their

@@ -3,7 +3,7 @@
   "name": "kui-react",
   "version": "0.1.0",
   "registryVersion": "1.0.0",
-  "generatedAt": "2026-12-30T19:02:30.914Z",
+  "generatedAt": "2026-12-31T12:36:05.133Z",
   "description": "Machine-readable catalog of every component, theme, design token, and convention in the kui-react library. Consume this from an AI assistant to know what exists, where it lives, and how to use it.",
   "layers": {
     "ui": "modules/ui/ — Primitive, locally-stateful components (atoms + molecules). No business logic. Every file starts with 'use client' and imports cn from @/libs/utils/cn.",
@@ -4914,11 +4914,11 @@
       "category": "Domain",
       "filePath": "modules/domains/landing/team/TeamMemberCard.tsx",
       "abbr": "LI",
-      "description": "Centered team card showing avatar (or initials fallback), name, role, optional bio, and social link icons for LinkedIn, X (Twitter), and GitHub.",
+      "description": "Team card: name, role, optional bio and social link icons (LinkedIn, X, GitHub), with a round photo above them, a photo across the card's top (variant top) or a photo that fills the card behind them (variant full). A missing photo becomes the first letter or a silhouette (fallback). Cards take the full height of their grid cell; auto-rows-fr on the grid makes every row equal.",
       "status": "stable",
       "since": "2026-05",
       "designTokens": [],
-      "variantCount": 2
+      "variantCount": 5
     },
     {
       "id": "landing-partner-logos-strip",

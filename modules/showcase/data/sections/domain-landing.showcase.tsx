@@ -413,6 +413,28 @@ function TeamMemberCardGridDemo() {
     </div>
   );
 }
+function TeamMemberCardTopDemo() {
+  return (
+    <div className="p-6 grid auto-rows-fr sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {TEAM.map((m) => <TeamMemberCard key={m.memberId} member={m} variant="top" fallback="silhouette" />)}
+    </div>
+  );
+}
+function TeamMemberCardFullDemo() {
+  return (
+    <div className="p-6 grid auto-rows-fr sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {TEAM.map((m) => <TeamMemberCard key={m.memberId} member={m} variant="full" fallback="silhouette" />)}
+    </div>
+  );
+}
+function TeamMemberCardSilhouetteDemo() {
+  return (
+    <div className="p-6 grid sm:grid-cols-2 gap-4 max-w-md">
+      <TeamMemberCard member={TEAM[0]} fallback="silhouette" />
+      <TeamMemberCard member={TEAM[1]} fallback="silhouette" />
+    </div>
+  );
+}
 
 function PartnerLogosStripDemo() {
   return (
@@ -741,7 +763,7 @@ import { StatsBar } from '@/modules/domains/landing/stat/StatsBar';
       title: 'TeamMemberCard',
       category: 'Domain',
       abbr: 'LI',
-      description: 'Centered team card showing avatar (or initials fallback), name, role, optional bio, and social link icons for LinkedIn, X (Twitter), and GitHub.',
+      description: 'Team card: name, role, optional bio and social link icons (LinkedIn, X, GitHub), with a round photo above them, a photo across the card\'s top (variant top) or a photo that fills the card behind them (variant full). A missing photo becomes the first letter or a silhouette (fallback). Cards take the full height of their grid cell; auto-rows-fr on the grid makes every row equal.',
       filePath: 'modules/domains/landing/team/TeamMemberCard.tsx',
       sourceCode: `'use client';
 import { TeamMemberCard } from '@/modules/domains/landing/team/TeamMemberCard';
@@ -759,6 +781,9 @@ import { TeamMemberCard } from '@/modules/domains/landing/team/TeamMemberCard';
       variants: [
         { title: 'Two cards', layout: 'stack', preview: <TeamMemberCardWithSocialDemo />, code: `<TeamMemberCard member={member} />` },
         { title: 'Four-column grid', layout: 'stack', preview: <TeamMemberCardGridDemo />, code: `{team.map((m) => <TeamMemberCard key={m.memberId} member={m} />)}` },
+        { title: 'Full card', layout: 'stack', preview: <TeamMemberCardFullDemo />, code: `<div className="grid auto-rows-fr sm:grid-cols-2 lg:grid-cols-4 gap-4">\n  {team.map((m) => <TeamMemberCard key={m.memberId} member={m} variant="full" fallback="silhouette" />)}\n</div>` },
+        { title: 'Photo on top', layout: 'stack', preview: <TeamMemberCardTopDemo />, code: `<div className="grid auto-rows-fr sm:grid-cols-2 lg:grid-cols-4 gap-4">\n  {team.map((m) => <TeamMemberCard key={m.memberId} member={m} variant="top" fallback="silhouette" />)}\n</div>` },
+        { title: 'Silhouette for a missing photo', layout: 'stack', preview: <TeamMemberCardSilhouetteDemo />, code: `<TeamMemberCard member={member} fallback="silhouette" />` },
       ],
     },
     {
