@@ -82,7 +82,7 @@ app/theme/       ← full-page theme demos, one per domain vertical
 libs/utils/      ← Shared utilities (e.g. cn)
 ```
 
-Counts drift as components ship, so this README doesn't hardcode them — see the live registry: `GET /api/registry?index=1`, or the sidebar counts in the [showcase](https://next-js-components.kuray.dev). As of the last snapshot: 63 ui, 35 app, 217 domain components across 18 verticals, 18 full-page themes.
+Counts drift as components ship, so this README doesn't hardcode them — see the live registry: `GET /api/registry?index=1`, or the sidebar counts in the [showcase](https://kui-react.kuray.dev). On 2 January 2027 the registry listed 107 ui, 40 app and 386 domain components in 20 domains plus the shared `common` one.
 
 Every layer builds on the one above. Business logic stays in `domains/` / `app/`; `ui/` is pure presentation.
 
@@ -105,11 +105,12 @@ import { cn } from '@/libs/utils/cn';
 
 ## Styling setup
 
-The package stylesheet carries the design tokens and Font Awesome's icon CSS. Import it after Tailwind:
+`styles/index.css` carries the design tokens and Font Awesome's icon CSS. The project is not on npm, so copy that file
+into your app (here as `app/kui-react.css`) and import it after Tailwind:
 
 ```css
 @import "tailwindcss";
-@import "@kuraykaraaslan/kui-react/styles";
+@import "./kui-react.css";
 ```
 
 Font Awesome's CSS sits in Tailwind's `base` layer, so a size class on an icon (`w-4 h-4`, `size-5`) beats Font
